@@ -1,0 +1,23 @@
+{
+  "empty-input": "Forgetting the empty or missing case",
+  "boundary": "Off-by-one and range limits",
+  "falsy-valid": "Treating 0, '' or false as missing",
+  "mutation": "Changing data the caller still owns",
+  "identity": "Confusing sameness of reference with equality, or sharing one object",
+  "coercion": "Implicit type conversion",
+  "this-binding": "Losing or misusing this",
+  "shared-state": "State captured or shared in the wrong scope",
+  "missing-await": "Not waiting for async work",
+  "stale-after-await": "Trusting state that was read before an await",
+  "lost-error": "Swallowing, hiding or never delivering an error",
+  "no-cleanup": "Leaving timers, listeners or resources behind",
+  "ordering": "Wrong assumptions about execution order or concurrency",
+  "untrusted-input": "Trusting input from outside",
+  "cost": "Time or memory that grows too fast",
+  "precision": "Number, date or text representation limits",
+  "builtin-collections": "Array, collection and iteration methods",
+  "builtin-text": "String, regex and URL methods",
+  "builtin-values": "Number, date and type conversions",
+  "builtin-language": "Language rules for objects, functions and syntax",
+  "builtin-async": "Promise, event and stream APIs"
+}

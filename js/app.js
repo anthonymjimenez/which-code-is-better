@@ -1,0 +1,62 @@
+import { createStore } from './store.js';
+import { connect, configured } from './remote.js';
+import { summarize } from './stats.js';
+import { el } from './ui.js';
+import { practice } from './pages/practice.js';
+import { round } from './pages/round.js';
+import { review } from './pages/review.js';
+import { progress } from './pages/progress.js';
+import { about } from './pages/about.js';
+import { login } from './pages/login.js';
+
+const PAGES = { practice, round, review, progress, about, login };
+const main = document.getElementById('main');
+const banner = document.getElementById('banner');
+const context = { evals: [], mistakes: {}, remote: null, configured };
+let notice;
+
+context.notify = message => {
+  banner.textContent = message;
+  banner.hidden = false;
+  clearTimeout(notice);
+  notice = setTimeout(() => { banner.hidden = true; }, 6000);
+};
+
+const route = () => (Object.hasOwn(PAGES, location.hash.slice(2)) ? location.hash.slice(2) : 'practice');
+
+function render() {
+  const name = route();
+  context.summary = summarize(context.store.attempts());
+  main.replaceChildren(PAGES[name](context));
+  const tab = name === 'round' ? 'practice' : name;
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === `#/${tab}`) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  document.getElementById('account').textContent = context.store.user() ? 'Account' : 'Log in';
+}
+context.rerender = render;
+
+async function json(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`${path} returned ${res.status}`);
+  return res.json();
+}
+
+async function init() {
+  [context.evals, context.mistakes] = await Promise.all([json('data/evals.json'), json('data/mistakes.json')]);
+  let storage;
+  try { storage = localStorage; storage.getItem('probe'); }
+  catch { storage = { getItem: () => null, setItem: () => { throw new Error('blocked'); } }; context.notify('This browser is blocking storage, so answers will be lost on reload.'); }
+  // Connect before building the store, but never let a failed connection stop the site.
+  try { context.remote = await connect(); }
+  catch { context.notify('Sign-in is unavailable right now. You can still practise.'); }
+  context.store = createStore({ storage, remote: context.remote });
+  context.store.subscribe(render);
+  context.remote?.onUser(user => context.store.setUser(user).then(render, () => { render(); context.notify('Could not sync. Your answers are kept in this browser.'); }));
+  addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); scrollTo(0, 0); });
+  addEventListener('online', () => context.store.sync().catch(() => {}));
+  render();
+}
+
+init().catch(err => main.replaceChildren(el('p', { textContent: `Could not load the site (${err.message}). Serve this folder over HTTP rather than opening the file.` })));

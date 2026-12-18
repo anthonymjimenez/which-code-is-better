@@ -1,0 +1,98 @@
+// The only file that reads or writes saved answers. Guests have owner null; records made or
+// claimed while signed in carry the user id, so one account never sees another's history.
+import { isAttempt } from './stats.js';
+
+const KEY = 'wcib.v1';
+
+export function createStore({ storage, remote = null, uuid = () => crypto.randomUUID(), now = Date.now }) {
+  let records = [];
+  let user = null;
+  let syncing = null;
+  const listeners = new Set();
+  try {
+    const data = JSON.parse(storage.getItem(KEY));
+    if (data?.version === 1 && Array.isArray(data.attempts)) records = data.attempts.filter(isAttempt);
+  } catch {}
+
+  const persist = () => {
+    try { storage.setItem(KEY, JSON.stringify({ version: 1, attempts: records })); return true; }
+    catch { return false; }
+  };
+  const changed = () => { persist(); listeners.forEach(f => f()); };
+  const mine = r => r.owner === null || r.owner === undefined || r.owner === user?.id;
+
+  async function runSync() {
+    const who = user;
+    if (!remote || !who) return;
+    for (const r of records) if (!r.owner) { r.owner = who.id; r.synced = false; }
+    persist();
+    const pending = records.filter(r => r.owner === who.id && !r.synced);
+    if (pending.length) {
+      await remote.push(who.id, pending);
+      pending.forEach(r => { r.synced = true; });
+    }
+    const theirs = await remote.pull(who.id);
+    if (user?.id !== who.id) return;               // signed out while waiting
+    const known = new Set(records.filter(r => r.owner === who.id).map(r => r.id));
+    for (const a of theirs) if (isAttempt(a) && !known.has(a.id)) records.push({ ...a, owner: who.id, synced: true });
+    changed();
+  }
+
+  const store = {
+    subscribe: f => { listeners.add(f); return () => listeners.delete(f); },
+    user: () => user,
+    attempts: () => records.filter(mine),
+    pending: () => (user ? records.filter(r => r.owner === user.id && !r.synced).length : 0),
+
+    record(evalId, pick, correct) {
+      records.push({ id: uuid(), evalId, pick, correct, at: now(), owner: user?.id ?? null, synced: false });
+      changed();
+      store.sync().catch(() => {});                // stays pending and retries later
+    },
+
+    // Calls never overlap: a call made during a sync runs another pass after it.
+    sync() {
+      const previous = syncing ?? Promise.resolve();
+      const next = previous.catch(() => {}).then(runSync);
+      syncing = next;
+      return next;
+    },
+
+    async setUser(value) {
+      if (value?.id === user?.id) return;
+      // Leaving an account removes its saved copy from this browser; unsent answers stay.
+      if (user) records = records.filter(r => !(r.owner === user.id && r.synced));
+      user = value;
+      changed();
+      await store.sync();
+    },
+
+    exportText: () => JSON.stringify({ version: 1, attempts: store.attempts()
+      .map(({ id, evalId, pick, correct, at }) => ({ id, evalId, pick, correct, at })) }),
+
+    importText(text) {
+      const data = JSON.parse(text);
+      if (data?.version !== 1 || !Array.isArray(data.attempts)) throw new Error('This is not an answer export from this site.');
+      const known = new Set(store.attempts().map(r => r.id));
+      let added = 0;
+      for (const a of data.attempts) {
+        if (!isAttempt(a) || known.has(a.id)) continue;
+        const { id, evalId, pick, correct, at } = a;
+        records.push({ id, evalId, pick, correct, at, owner: user?.id ?? null, synced: false });
+        known.add(id);
+        added++;
+      }
+      changed();
+      store.sync().catch(() => {});
+      return added;
+    },
+
+    async erase() {
+      const who = user;
+      if (who && remote) await remote.erase(who.id);
+      records = records.filter(r => !mine(r));
+      changed();
+    },
+  };
+  return store;
+}

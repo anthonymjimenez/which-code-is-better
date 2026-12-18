@@ -1,0 +1,22 @@
+// The practice round in progress. Kept per tab so a refresh does not lose it.
+import { buildRound } from './stats.js';
+const KEY = 'wcib.round';
+let round = null;
+try { round = JSON.parse(sessionStorage.getItem(KEY)); } catch {}
+
+export const saveRound = () => { try { sessionStorage.setItem(KEY, JSON.stringify(round)); } catch {} };
+export const getRound = () => round;
+
+function make(ids) {
+  // Sides are swapped at random so a remembered letter is no help.
+  round = { ids, pos: 0, picks: {}, swap: Object.fromEntries(ids.map(id => [id, Math.random() < 0.5])) };
+  saveRound();
+  if (location.hash === '#/round') dispatchEvent(new HashChangeEvent('hashchange'));
+  else location.hash = '#/round';
+}
+export const startRound = (evals, summary, choice) => {
+  const ids = buildRound(evals, summary, choice);
+  if (ids.length) make(ids);
+  return ids.length;
+};
+export const retryOne = id => make([id]);
