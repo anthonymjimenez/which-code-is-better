@@ -439,14 +439,24 @@ header .collapse:hover{background:#ffffff14;color:#fff}
 
 /* Arriving: inside Perfect AI's workspace */
 body.opening main{background:#140b08}body.opening #main{padding-bottom:0}
-.cold.boot{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;padding:0;height:100vh;height:100dvh;background:#3a170c}
-.cold.boot>.boot-window{position:relative;flex:0 0 28%;min-height:130px;max-width:none;margin:0;overflow:hidden}
-.boot-window img{width:100%;height:100%;object-fit:cover;object-position:50% 70%}
-@media (min-aspect-ratio:3/2) and (min-height:760px){.cold.boot>.boot-window{flex-basis:32%}}
-.boot-window::after{content:'';position:absolute;inset:-20% -50% 0;pointer-events:none;background:radial-gradient(1.5px 1.5px at 20% 30%,#ffd9b0cc 50%,#0000 51%),radial-gradient(1px 1px at 70% 60%,#ffd9b0aa 50%,#0000 51%),radial-gradient(2px 2px at 45% 80%,#ffc89a88 50%,#0000 51%),radial-gradient(1px 1px at 85% 25%,#ffe4c8aa 50%,#0000 51%);background-size:220px 130px,170px 110px,310px 190px,130px 90px;animation:dust 14s linear infinite}
+.cold.boot{display:block;position:relative;overflow:hidden;padding:0;height:100vh;height:100dvh;background:#3a170c}
+.cold.boot>.boot-scene{position:absolute;inset:0;max-width:none;margin:0;overflow:hidden}
+.boot-scene img{width:100%;height:100%;object-fit:cover;object-position:30% 50%;transform-origin:30% 70%;animation:drift 26s ease-out both}
+@keyframes drift{from{transform:scale(1.09)}to{transform:scale(1)}}
+.boot-scene::after{content:'';position:absolute;inset:-20% -50% 0;pointer-events:none;background:radial-gradient(1.5px 1.5px at 20% 30%,#ffd9b0cc 50%,#0000 51%),radial-gradient(1px 1px at 70% 60%,#ffd9b0aa 50%,#0000 51%),radial-gradient(2px 2px at 45% 80%,#ffc89a88 50%,#0000 51%),radial-gradient(1px 1px at 85% 25%,#ffe4c8aa 50%,#0000 51%);background-size:220px 130px,170px 110px,310px 190px,130px 90px;animation:dust 14s linear infinite}
 @keyframes dust{to{transform:translateX(25%)}}
-.boot-window figcaption{position:absolute;left:12px;top:10px;z-index:1;display:flex;flex-wrap:wrap;gap:6px;font:600 11px var(--mono);color:#fff}.boot-window figcaption span{background:#1b1311b8;border-radius:99px;padding:3px 10px}
-.cold.boot>.ai{width:min(1080px,100% - 16px);max-width:none;margin:-14px auto 8px;position:relative;z-index:1;flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+.cold.boot>.boot-title{position:absolute;left:clamp(16px,3.5vw,56px);top:clamp(14px,4vh,48px);flex:none;max-width:none;z-index:1;pointer-events:none;text-shadow:0 2px 18px #000a}
+.cold .boot-name{margin:0;font:900 clamp(26px,4.2vw,62px)/1.02 var(--head);color:#fff;letter-spacing:-.01em}.boot-name span{display:block}.boot-name span+span{color:#ffb27a}
+.cold .boot-tag{margin:8px 0 0;font-size:clamp(12px,1.3vw,17px);color:#f7dccb;max-width:30ch}
+.cold.boot>.boot-telemetry{position:absolute;left:clamp(16px,3.5vw,56px);bottom:14px;flex:none;max-width:none;z-index:1;margin:0;display:flex;flex-wrap:wrap;gap:6px;font:600 11px var(--mono);color:#fff}.boot-telemetry span{background:#1b1311b8;border-radius:99px;padding:3px 10px}
+.cold.boot>.ai{position:absolute;z-index:2;right:16px;bottom:16px;width:clamp(350px,36vw,500px);max-width:none;height:330px;min-height:0;margin:0;flex:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);box-shadow:0 18px 70px #0009,0 0 34px #b95cff55;transition:height .7s cubic-bezier(.2,.9,.3,1);animation:rise .7s .3s both}
+.cold.boot>.ai.open{height:calc(100% - 32px)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+.cold.boot .ai-side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:9px 14px;border-right:0;border-bottom:1px solid #3a2a26}
+.cold.boot .ai-hero{flex-direction:row;gap:10px;padding:0;text-align:left}.cold.boot .ai-hero .orb.large{--s:34px;margin:0}.cold.boot .ai-hero .orb.large::before{display:none}
+.cold.boot .ai-hero strong{font-size:19px}.cold.boot .ai-hero .ai-award,.cold.boot .ai-hero small,.cold.boot .ai-hero span:not(.orb),.cold.boot .ai-stats{display:none}
+.cold.boot .ai-seat{display:block;margin:0;font-size:13px}.boot .ai-seat a{color:#ffcf9b}
+.boot .ai-head{padding:9px 16px}.cold.boot .ai-head .ai-model{display:none}.cold.boot .ai-chat h1{font-size:17px}.boot .ai-feed{padding:18px 16px;gap:18px}.boot .ai-compose{padding:10px 14px 12px}
 .boot-offer{border-collapse:separate;border-spacing:0;background:#fbf3ec;color:#241713;border-radius:14px;padding:10px 14px 12px;width:100%;max-width:440px;font-size:13px}
 .boot-offer caption{caption-side:top;text-align:left;font:900 12px var(--head);letter-spacing:.06em;text-transform:uppercase;color:#ffd9a8;padding:0 0 6px}
 .boot-offer th{text-align:left;font-weight:700;padding:5px 10px 5px 0}.boot-offer thead th{font:800 11px var(--head);text-transform:uppercase;color:var(--muted)}
@@ -474,8 +484,8 @@ body.opening main{background:#140b08}body.opening #main{padding-bottom:0}
 @keyframes promote{from{opacity:0;transform:translateX(-14px) scale(1.25)}}
 .stamp{position:absolute;left:50%;bottom:0;translate:-50% 0;rotate:-12deg;padding:2px 9px;border:3px solid var(--good);border-radius:7px;color:var(--good);background:#fbf3ecee;font:900 13px var(--head);letter-spacing:.08em;animation:stamp .45s .9s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes stamp{from{opacity:0;scale:2.4}to{opacity:1;scale:1}}
-@media (max-width:1000px){.cold.boot>.ai{grid-template-rows:auto minmax(0,1fr)}.cold.boot .ai-side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 14px}.boot .ai-hero .orb.large{--s:28px}.boot .ai-seat{display:block;margin:0}.boot .ai-seat a{color:#ffcf9b}.boot .ai-chips button{flex:none}}
-@media (prefers-reduced-motion:reduce){.boot .ai,.boot .ai-them,.boot-dots i,.term li,.boot-window::after,.boot-offer i,.boot-badge s,.boot-badge dd span,.stamp{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+@media (max-width:719px){.boot-scene img{object-position:50% 0;transform-origin:50% 25%}.cold.boot>.ai{left:8px;right:8px;bottom:8px;width:auto;height:310px}.cold.boot>.ai.open{height:68%}.cold.boot>.boot-telemetry{display:none}.cold .boot-tag{margin-top:4px;max-width:21ch}}
+@media (prefers-reduced-motion:reduce){.boot .ai,.boot .ai-them,.boot-dots i,.term li,.boot-scene::after,.boot-scene img,.boot-offer i,.boot-badge s,.boot-badge dd span,.stamp{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 
 /* Your profile */
 .side-item.me-link{align-items:center}header nav .me-link{color:#fff;font-weight:700}
