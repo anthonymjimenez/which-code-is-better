@@ -8,7 +8,7 @@ import { face, message, begun, ticketHref, chip } from './shared.js';
 import { orb } from './ai.js';
 
 // Progress is a thin ring round the portrait and a few words, not a score.
-const grasp = c => (c.learned === 0 ? 'New to this' : c.learned === c.total ? 'Thinks like a reviewer' : c.learned * 2 < c.total ? 'Picking it up' : 'Getting sharp');
+export const grasp = c => (c.learned === 0 ? 'New to this' : c.learned === c.total ? 'Thinks like a reviewer' : c.learned * 2 < c.total ? 'Picking it up' : 'Getting sharp');
 export const PRESENCE = { okafor: 'on', marcus: 'on', jo: 'on', priya: 'away', hab: 'on' };
 const portrait = (who, c, size = '') => el('span', { className: `who-ring ${size}`, style: `--done:${c.learned / c.total}` }, face(who), el('i', { className: `presence ${PRESENCE[who]}` }));
 const doing = (who, state) => STATUS[who]?.[tierOf(state.trust)] ?? 'On the ship home, slow signal';
@@ -22,7 +22,8 @@ export function crew({ evals, store }) {
   return el('div');
 }
 
-const currentOf = (state, c) => c.open.find(x => !state.talks.get(x.id)?.right);
+// The question that affects this shift's handover goes to the front of the queue.
+const currentOf = (state, c) => c.open.find(x => x.id === state.waitingOn?.id) ?? c.open.find(x => !state.talks.get(x.id)?.right);
 
 let seen = '';       // land on the newest message when the conversation grows
 function chat(state, who, store) {
@@ -32,9 +33,11 @@ function chat(state, who, store) {
   const feed = [el('p', { className: 'dm-start', textContent: `This is the start of your direct messages with ${name}.` })];
   const say = (line, extra) => feed.push(message(who, '', el('p', { textContent: line }), extra));
   // Finished talks first, then the one you are on. Later ones wait their turn.
-  for (const talk of c.open) {
+  // Oldest answer first, so the thread reads in the order it happened.
+  const answeredAt = [...state.talks.keys()];
+  const shown = c.open.filter(x => x !== current && state.talks.get(x.id)?.right).sort((x, y) => answeredAt.indexOf(x.id) - answeredAt.indexOf(y.id));
+  for (const talk of current ? [...shown, current] : shown) {
     const mine = state.talks.get(talk.id);
-    if (!mine?.right && talk !== current) continue;
     const about = byId.get(talk.after);
     if (about) feed.push(el('a', { className: 'unfurl about', href: ticketHref(about) }, chip(`ARES-${about.id}`), el('strong', { textContent: about.title }), text('span', 'muted', 'View ticket →')));
     for (const line of talk.say) say(line);

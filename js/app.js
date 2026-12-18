@@ -11,6 +11,7 @@ import { perfectAI, popup, leaveAI } from './pages/ai.js';
 import { corrections } from './perfect.js';
 import { meet } from './pages/intro.js';
 import { crew } from './pages/crew.js';
+import { me } from './pages/me.js';
 import { sidebar, setupRail } from './pages/sidebar.js';
 import { lessons, lesson } from './pages/lessons.js';
 import { rationales, rationale } from './pages/rationales.js';
@@ -21,7 +22,7 @@ import { progress } from './pages/progress.js';
 import { about } from './pages/about.js';
 import { login } from './pages/login.js';
 
-const PAGES = { crew, ai: perfectAI, messages: chat, desk, ticket, log: stationLog, handbook: lessons, choose: practice, round, review, progress, about, login, rationales, rationale, lessons, lesson };
+const PAGES = { me, crew, ai: perfectAI, messages: chat, desk, ticket, log: stationLog, handbook: lessons, choose: practice, round, review, progress, about, login, rationales, rationale, lessons, lesson };
 const main = document.getElementById('main');
 const banner = document.getElementById('banner');
 const context = { evals: [], mistakes: {}, remote: null, configured };

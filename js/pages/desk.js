@@ -35,6 +35,7 @@ export function desk({ evals, store, rerender }) {
       trustMeter(state.trust)),
     el('section', { className: 'queue' }, el('h2', { textContent: `Open (${open.length})` }),
       open.length ? open : el('div', { className: 'qrow' }, text('span', 'qmain muted', state.cleared ? 'Nothing left for today.' : 'Desk is clear.'))),
+    state.waitingOn && el('a', { className: 'nudge', href: `#/crew/${state.waitingOn.who}`, textContent: `${PEOPLE[state.waitingOn.who][0]} would like an answer before the shift closes →` }),
     state.asks.length > 0 && el('a', { className: 'nudge', href: '#/', textContent: `${PEOPLE[state.asks[0].from][0]} is waiting for a reply in Messages →` }),
     closed.length > 0 && el('section', { className: 'queue' }, el('h2', { textContent: state.cleared ? 'Recently closed' : 'Done this shift' }),
       closed.map(l => row(l.ticket, { incident: l.incident, tag: l.quality === 'wrong' ? '✗' : '✓', tone: l.quality === 'wrong' ? 'p0' : 'ok', sub: answerText(l.ticket, l.incident, l.choice) }))),

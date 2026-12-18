@@ -1,31 +1,49 @@
-// First visit: you are issued credentials, and learn just enough of the story to start.
-import { el, text, button } from '../ui.js';
-import { begin, face } from './shared.js';
+// First visit. You are not reading about the station, you are in it: HAB boots, Priya's note is on the
+// screen, and your badge is waiting to be signed.
+import { el, text } from '../ui.js';
+import { begin, face, myName, saveName } from './shared.js';
 import { stationName, saveStationName } from './sidebar.js';
 
-const BRIEF = [
-  ['Where', 'A station on Mars, where everything runs on code: air, water, doors, the toaster.'],
-  ['What happened', 'The senior developers left on the return ship. The next one is 26 months away. You were promoted overnight.'],
-  ['Your job', 'Review the crew’s code before it ships. Tickets land on your desk, people message you, and you decide what goes in.'],
-  ['If you miss', 'Things break and the crew trusts you less. Let it pile up and the station goes down, back to your last checkpoint.'],
+const BOOT = [
+  ['05:52', 'Return ship departed. Aboard: every senior developer.'],
+  ['05:52', 'Next transport: 26 months.'],
+  ['05:53', 'Systems running on code: air, water, doors, toaster.'],
+  ['05:58', 'Changes waiting for a senior reviewer: many.'],
+  ['05:59', 'Senior reviewers on Mars: 0. Promoting whoever is awake.', 'warn'],
 ];
 
 export function arrive(onAccept) {
+  const name = el('input', { value: myName(), maxLength: 24, id: 'arrive-name', required: true, placeholder: 'Sign your name', autocomplete: 'nickname' });
   const station = el('input', { value: stationName(), maxLength: 32, id: 'arrive-station' });
-  const accept = el('form', { className: 'pass', onsubmit: e => {
+  const badge = el('form', { className: 'badge-card', onsubmit: e => {
     e.preventDefault();
+    if (badge.classList.contains('cleared') || !name.value.trim()) return;
+    saveName(name.value);
     saveStationName(station.value);
-    begin();
-    onAccept();
+    badge.classList.add('cleared');
+    const enter = () => { begin(); onAccept(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) enter(); else setTimeout(enter, 1100);
   } },
-    el('div', { className: 'pass-id' }, face('you'),
-      el('div', {}, el('strong', { textContent: 'Senior Reviewer (acting)' }), text('span', '', 'Effective 06:00 today · only you can approve'))),
+    el('div', { className: 'badge-top' }, text('strong', '', 'STAFF CREDENTIALS'), text('span', '', 'Mars surface · single issue')),
+    el('div', { className: 'badge-photo' }, face('you'), text('span', 'stamp', 'CLEARED')),
+    el('label', { for: 'arrive-name' }, 'Name', name),
+    el('dl', {}, el('dt', { textContent: 'Role' }), el('dd', { textContent: 'Senior Reviewer (acting)' }),
+      el('dt', { textContent: 'Authority' }), el('dd', { textContent: 'Only you can approve a change' })),
     el('label', { for: 'arrive-station' }, 'Station', station),
-    el('button', { type: 'submit', className: 'primary', textContent: 'Accept credentials' }));
+    el('button', { type: 'submit', className: 'primary', textContent: 'Accept credentials' }),
+    el('div', { className: 'barcode', 'aria-hidden': 'true' }));
+
   return el('div', { className: 'cold arrive' },
-    el('div', {},
-      text('p', 'eyebrow', 'Staff access · issued overnight'),
-      el('h1', { textContent: 'The last dev team on Mars' }),
-      el('dl', {}, BRIEF.flatMap(([term, line]) => [el('dt', { textContent: term }), el('dd', { textContent: line })]))),
-    el('div', {}, accept, el('p', { className: 'arrive-back' }, 'Been here before? ', el('a', { href: '#/login', textContent: 'Log in' }))));
+    el('div', { className: 'arrive-sky', 'aria-hidden': 'true' }),
+    el('div', { className: 'arrive-story' },
+      text('p', 'eyebrow', 'The last dev team on Mars'),
+      el('h1', { textContent: 'You’re the senior now.' }),
+      el('div', { className: 'term' },
+        el('div', { className: 'term-bar' }, face('hab'), text('span', '', 'HAB · station kernel')),
+        el('ol', {}, BOOT.map(([at, line, tone = ''], i) => el('li', { className: tone, style: `--i:${i}` }, text('time', '', at), text('span', '', line))))),
+      el('figure', { className: 'note' }, face('priya'),
+        el('div', {}, el('figcaption', { textContent: 'Priya, former lead · sent from the ship' }),
+          el('blockquote', { textContent: 'Sorry about the timing. Read what they give you, ask what input breaks it, and don’t ship what you can’t explain. If it all goes wrong, you can restore the last checkpoint. I did. Twice.' })))),
+    el('div', { className: 'arrive-badge' }, el('div', { className: 'lanyard', 'aria-hidden': 'true' }), badge,
+      el('p', { className: 'arrive-back' }, 'Badged in before? ', el('a', { href: '#/login', textContent: 'Log in' }))));
 }

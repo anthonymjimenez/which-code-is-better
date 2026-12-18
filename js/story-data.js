@@ -24,8 +24,8 @@ export const ACTS = [
 // The `urgent` ticket should be done first. A checkpoint is saved after each shift.
 export const SHIFTS = [
   { name: 'Morning', time: 6, urgent: 101, core: [101, 102, 103], extra: { low: 104, mid: 105, high: 106 },
-    intro: [['okafor', 'Morning. The senior team left on the return ship and the next one is 26 months out. Everything on this planet runs on code: air, water, doors, the toaster. Only you can approve a change.'],
-      ['priya', 'Sent from the ship: nobody expects you to know it all. Ask what input breaks it, then find the line. If it all goes wrong, restore the last checkpoint.'],
+    intro: [['okafor', 'Morning, {you}. The senior team left on the return ship and the next one is 26 months out. Everything on this planet runs on code: air, water, doors, the toaster. Only you can approve a change.'],
+      ['priya', '{you}, it’s Priya, on the ship. Nobody expects you to know it all. Ask what input breaks it, then find the line. If it all goes wrong, restore the last checkpoint.'],
       ['jo', 'Hi!! tickets go on your desk, I’ll ping you here. Also, the toaster is involved.'],
       ['priya', 'One more thing. Your login now has Perfect AI, senior reviewers only. It is powered by Hindsight, so it will be brilliant the moment it no longer helps.'],
       ['okafor', 'And talk to your people when you can, under Messages. The more they understand, the less they panic when you get one wrong.']],
@@ -53,7 +53,7 @@ export const STATUS = {
 };
 export const ENDINGS = {
   low: [['okafor', 'You got us to lights out. It was closer than I liked. Read the handbook before tomorrow. Yes, the AI one.']],
-  mid: [['okafor', 'Good first day. Same time tomorrow.'], ['jo', 'I write down the input AND what comes out now. Nobody has asked me “which inputs?” since.']],
+  mid: [['okafor', 'Good first day, {you}. Same time tomorrow.'], ['jo', 'I write down the input AND what comes out now. Nobody has asked me “which inputs?” since.']],
   high: [['okafor', 'I have sent Earth one line: “Do not hurry the replacement.” Get some sleep.'], ['jo', 'I am going to be insufferable about having worked with you.'], ['marcus', 'I will let you read my code before I run it. That is the highest honour I have.']],
 };
 

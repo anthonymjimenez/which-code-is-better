@@ -2,6 +2,7 @@
 import { TICKETS, SHIFTS } from './story-data.js';
 import { acceptedLines } from './path.js';
 import { TALKS, talkById, CREW } from './talks.js';
+import { HANDOFFS, BONUS } from './story-beats.js';
 
 export const START = 50, LOSE = 15, FLOOR = 40, INCIDENT = 100, SKIPPED = 3;
 
@@ -101,6 +102,11 @@ export function storyState(evals, attempts) {
       restart();
     } else if (!incidents.length && ticketsNow().every(id => answered.has(id))) {
       entry.checkpoint = true;
+      // Whoever you helped during the shift pays it back at the handover.
+      const helped = !!talks.get(HANDOFFS[shift].talk)?.right;
+      const bonus = helped ? Math.min(BONUS, 100 - trust) : 0;
+      entry.handoff = { helped, bonus };
+      trust += bonus;
       shift++;
       saved = trust;
       restart();
@@ -118,7 +124,10 @@ export function storyState(evals, attempts) {
   const urgent = fresh.find(t => t.id === SHIFTS[shift]?.urgent);
   const first = urgent ?? asks[0] ?? tickets[0];
   const next = due[0] ? { ticket: due[0], incident: true } : first ? { ticket: first } : null;
-  return { trust, shift, startTrust: saved, restores, log, next, answered, incidents, due, tickets, asks, urgent, slipped,
+  // The chat that will change the handover, once its ticket has come in and until you have answered it.
+  const key = talkById.get(HANDOFFS[shift]?.talk);
+  const waitingOn = key && !talks.get(key.id)?.right && answered.has(key.after) ? key : null;
+  return { waitingOn, trust, shift, startTrust: saved, restores, log, next, answered, incidents, due, tickets, asks, urgent, slipped,
     cleared: shift === SHIFTS.length, started: log.length > 0, talks, knowledge: share(), breaking: breakingPoint(share()),
     crew: Object.fromEntries(CREW.map(who => {
       const mine = TALKS.filter(x => x.who === who);

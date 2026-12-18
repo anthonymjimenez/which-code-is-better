@@ -12,6 +12,12 @@ const BEGUN = 'wcib.begun';
 export const begun = () => { try { return localStorage.getItem(BEGUN) === '1'; } catch { return false; } };
 export const begin = () => { try { localStorage.setItem(BEGUN, '1'); } catch {} };
 
+// Your name, as the crew and your badge use it. Kept in this browser.
+const WHO = 'wcib.name';
+export const myName = () => { try { return localStorage.getItem(WHO) ?? ''; } catch { return ''; } };
+export const saveName = name => { try { localStorage.setItem(WHO, name.trim()); } catch {} };
+export const toMe = line => line.replaceAll('{you}', myName() || 'Reviewer');
+
 export const face = (who, extra = '') => el('img', { className: `face ${extra}`, src: `img/crew-${who}.jpg`, alt: '', width: 36, height: 36 });
 
 // A still from the station camera in the area the ticket is about.
@@ -20,10 +26,10 @@ export const snapshot = (t, extra = '') => el('figure', { className: `snap ${ext
   el('figcaption', { textContent: `${t.system} cam` }));
 
 // Any portrait or name of a crew member opens your chat with them.
-export const profile = (who, ...children) => (who === 'you' ? children : el('a', { className: 'profile', href: `#/crew/${who}`, title: `Message ${PEOPLE[who][0]}` }, children));
+export const profile = (who, ...children) => el('a', { className: 'profile', ...(who === 'you' ? { href: '#/me', title: 'Your profile' } : { href: `#/crew/${who}`, title: `Message ${PEOPLE[who][0]}` }) }, children);
 
 export function message(who, time, body, extra = '') {
-  const [name, role] = who === 'you' ? ['You', 'Acting senior reviewer'] : PEOPLE[who];
+  const [name, role] = who === 'you' ? [myName() || 'You', 'Acting senior reviewer'] : PEOPLE[who];
   return el('div', { className: `msg ${extra}` }, profile(who, face(who)),
     el('div', { className: 'msg-body' },
       el('div', { className: 'msg-head' }, profile(who, el('strong', { textContent: name })), text('span', 'role', role), text('time', '', time)),

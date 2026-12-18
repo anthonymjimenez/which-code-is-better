@@ -2,8 +2,10 @@
 import { el, text, button } from '../ui.js';
 import { PEOPLE, SHIFTS, OPENERS, ENDINGS, COLLAPSE } from '../story-data.js';
 import { arrive } from './arrive.js';
+import { BEATS, HANDOFFS, handoffByTalk } from '../story-beats.js';
+import { TALKS } from '../talks.js';
 import { optionOrder, storyState, judge, tierOf, isChoice, byId, shiftTickets } from '../story.js';
-import { chip, ticketHref, begun, face, message, snapshot, code, why, answerText, trustMeter } from './shared.js';
+import { chip, ticketHref, begun, face, message, snapshot, code, why, answerText, trustMeter, toMe } from './shared.js';
 
 const clock = (shift, n) => `${String(SHIFTS[shift].time + Math.floor(n / 6)).padStart(2, '0')}:${String((n % 6) * 9 + 2).padStart(2, '0')}`;
 const divider = (label, tone = '') => el('div', { className: `day ${tone}`, role: 'separator' }, text('span', '', label));
@@ -11,12 +13,21 @@ const divider = (label, tone = '') => el('div', { className: `day ${tone}`, role
 const ticketCard = (t, incident) => el('a', { className: `unfurl${incident ? ' hot' : ''}`, href: ticketHref(t, incident) },
   chip(incident ? 'Incident' : `ARES-${t.id}`, incident ? 'bad' : ''), el('strong', { textContent: t.title }), text('span', 'muted', 'Open on desk →'));
 
+// A crew member writing to you directly, announced where everyone can see it.
+function dmCard(state, talk, shift) {
+  const done = state.talks.get(talk.id)?.right;
+  const pressing = !done && handoffByTalk.get(talk.id) === shift && state.shift === shift && !state.cleared;
+  return el('a', { className: `unfurl dmcard${pressing ? ' pressing' : ''}`, href: `#/crew/${talk.who}` }, face(talk.who, 'small'),
+    el('strong', { textContent: `${PEOPLE[talk.who][0]} sent you a direct message` }),
+    text('span', 'muted', done ? 'Replied' : pressing ? 'Wants an answer before the shift closes →' : 'Open chat →'));
+}
+
 // Builds the whole conversation from the saved story. Also used to count unread messages.
 export function conversation(evals, state, { started }) {
   const evalOf = new Map(evals.map(e => [e.id, e]));
   const feed = [];
   let shift = -1, n = 0, restored = false;
-  const say = (who, line, extra) => feed.push(message(who, clock(shift, n), text('p', '', line), extra));
+  const say = (who, line, extra) => feed.push(message(who, clock(shift, n), text('p', '', toMe(line)), extra));
 
   const openShift = (i, startTrust) => {
     shift = i; n = 0;
@@ -61,6 +72,8 @@ export function conversation(evals, state, { started }) {
         !good && pending && text('span', 'react', '👀 3')),
       isChoice(t.kind) && !incident && why(e, t, latest)]));
     if (good && !incident && t.chime) say(...t.chime);
+    if (!collapsed) for (const [p, l] of (good ? incident ? BEATS[t.id].fixed : BEATS[t.id].good : BEATS[t.id].bad) ?? []) say(p, l);
+    if (!incident && !collapsed) for (const talk of TALKS.filter(x => x.after === t.id)) feed.push(dmCard(state, talk, entry.shift));
     if (skipped) say(skipped.from, `While you were on that, “${skipped.title}” was still waiting. Urgent means first.`);
 
     if (collapsed) {
@@ -69,10 +82,16 @@ export function conversation(evals, state, { started }) {
       feed.push(divider('Restored to the last checkpoint'));
       restored = true;
     }
-    if (checkpoint) for (const [p, l] of SHIFTS[shift].done) say(p, l);
+    if (checkpoint) {
+      for (const [p, l] of SHIFTS[shift].done) say(p, l);
+      const { helped, bonus } = entry.handoff;
+      feed.push(divider('Handover'));
+      for (const [p, l] of HANDOFFS[shift][helped ? 'yes' : 'no']) say(p, l);
+      if (bonus) feed.push(el('p', { className: 'system' }, text('span', 'react up', `▲ ${bonus} trust · your crew stepped up`)));
+    }
   });
 
-  if (state.cleared) for (const [who, line] of ENDINGS[tierOf(state.trust)]) feed.push(message(who, '22:10', text('p', '', line)));
+  if (state.cleared) for (const [who, line] of ENDINGS[tierOf(state.trust)]) feed.push(message(who, '22:10', text('p', '', toMe(line))));
   else {
     if (state.shift !== shift || restored) openShift(state.shift, state.startTrust);
     n++;

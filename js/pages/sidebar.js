@@ -2,12 +2,14 @@
 import { el, text, button } from '../ui.js';
 import { PEOPLE } from '../story-data.js';
 import { CREW } from '../talks.js';
-import { face, ticketHref } from './shared.js';
+import { face, ticketHref, myName } from './shared.js';
 import { PRESENCE } from './crew.js';
 
 export function sidebar(state, started) {
   const here = location.hash || '#/';
   const current = href => (here === href ? { 'aria-current': 'page' } : {});
+  document.getElementById('me').replaceChildren(el('a', { className: 'side-item me-link', href: '#/me', ...current('#/me') },
+    face('you', 'tiny'), text('span', 'side-label', myName() || 'Your profile')));
   const tickets = !started ? [] : [...state.due.map(t => [t, true]), ...state.tickets.map(t => [t, false])];
   document.getElementById('side-tickets').replaceChildren(...tickets.map(([t, incident]) => {
     const href = ticketHref(t, incident);
