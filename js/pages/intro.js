@@ -8,6 +8,12 @@ const EXCUSES = ['The semicolon was looking at me funny', 'Mars gravity affects 
 let met = false;
 try { met = localStorage.getItem(MET) === '1'; } catch {}
 
+// The opening introduces it, so it does not introduce itself a second time.
+export function markMet() {
+  met = true;
+  try { localStorage.setItem(MET, '1'); } catch {}
+}
+
 export function meet({ again = false, mistake = false } = {}) {
   if ((met && !again) || document.querySelector('.meet')) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
