@@ -8,9 +8,11 @@ const list = x => Array.isArray(x);
 const obj = x => !!x && typeof x === 'object' && !list(x);
 const num = x => typeof x === 'number' && Number.isFinite(x);
 
-// One per shift. The shift's last job stays locked until it is written.
+// Used sparingly, and not until the player has found their feet: one at the end of Act 1 and two in Act 2.
+// The shift's last job stays locked until it is written. `shift: null` is one no longer asked, kept so
+// that saved answers to it still count.
 export const REVIEWS = [
-  { id: 401, shift: 0, from: 'marcus', system: 'Kitchen', tag: 'falsy-valid', fn: 'breakfastOrder', title: 'The new breakfast order',
+  { id: 401, shift: 2, from: 'marcus', system: 'Kitchen', tag: 'falsy-valid', fn: 'breakfastOrder', title: 'The new breakfast order',
     ask: 'rewrote the breakfast order so the galley knows how much to cook. it is longer than usual. that means it is good',
     rule: 'Return the number of portions to cook. Each person gets their own number, or 1 if none is set. Anyone fasting, or set to 0, gets nothing.',
     takes: 'a list of people like { name: "Jo", portions: 2, fasting: false }',
@@ -23,7 +25,7 @@ export const REVIEWS = [
     fixes: ['      const n = person.portions ?? 1;', '      const n = person.portions;', '      const n = person.portions || 0;'], fix: 0,
     takeaway: '|| replaces every falsy value. ?? replaces only null and undefined.', thanks: 'you typed an actual locker at me. i cannot argue with a locker. fixing it' },
 
-  { id: 402, shift: 1, from: 'jo', system: 'Logistics', tag: 'boundary', fn: 'loadRover', title: 'Loading the rover by weight',
+  { id: 402, shift: null, from: 'jo', system: 'Logistics', tag: 'boundary', fn: 'loadRover', title: 'Loading the rover by weight',
     ask: 'ok this one I REALLY tested. I think. please try to break it before you say yes',
     rule: 'Load the heaviest crates first, skipping any that would go over the limit. The manifest passed in must not change. A limit of 0 carries nothing.',
     takes: 'a list of crate weights, then the weight limit',
@@ -36,7 +38,7 @@ export const REVIEWS = [
     probes: ['[5, 3], 8', '[], 10', '[9], 5'],
     takeaway: 'Approving is a claim too. Say which hard input you tried and what came back.', thanks: 'you tried to break it and SAID how. that is the nicest yes I have ever had' },
 
-  { id: 403, shift: 2, from: 'marcus', system: 'Power', tag: 'boundary', fn: 'lightsToCut', title: 'Which lights go out tonight',
+  { id: 403, shift: null, from: 'marcus', system: 'Power', tag: 'boundary', fn: 'lightsToCut', title: 'Which lights go out tonight',
     ask: 'night cycle plan. switches off the hungriest rooms until we fit the budget. vital rooms stay on',
     rule: 'Return the names of rooms to switch off, biggest draw first, until the total is at or under the budget. Never a vital room. Cut nothing you do not need to.',
     takes: 'a list of rooms like { name: "Gym", watts: 30, vital: false }, then the budget',
@@ -49,7 +51,7 @@ export const REVIEWS = [
     fixes: ['    if (draw <= budget) break;', '    if (draw < budget - 1) break;', '    if (!draw) break;'], fix: 0,
     takeaway: 'At a limit, ask what happens when the number is exactly on it.', thanks: 'exactly on budget and i was about to black out the gym. changing it' },
 
-  { id: 1401, shift: 0, from: 'jo', system: 'Habitat', tag: 'shared-state', fn: 'register', title: 'Registering new residents',
+  { id: 1401, shift: null, from: 'jo', system: 'Habitat', tag: 'shared-state', fn: 'register', title: 'Registering new residents',
     ask: 'intake for Pim and whoever else is in the walls. makes a record for each newcomer from a template',
     rule: 'Return one record per newcomer. Each has their name and only their own allergies.',
     look: records => records.map(x => x.allergies), asked: 'the allergies on each record, as a list of lists',

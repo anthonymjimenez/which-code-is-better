@@ -201,7 +201,9 @@ export function storyState(evals, attempts) {
   // The chat that will change the handover, once its ticket has come in and until you have answered it.
   const key = talkById.get(HANDOFFS[shift]?.talk);
   const waitingOn = key && !talks.get(key.id)?.right && answered.has(key.after) ? key : null;
-  const errands = ERRANDS.filter(x => !found.has(x.id) && log.some(l => l.ticket.id === x.after));
+  // Oldest first, by when each was asked.
+  const askedAt = x => log.findIndex(l => l.ticket.id === x.after);
+  const errands = ERRANDS.filter(x => !found.has(x.id) && askedAt(x) >= 0).sort((a, b) => askedAt(a) - askedAt(b));
   // What the side of the story has earned you: each errand run is a spare cell for the test bench,
   // and anyone you have answered well leaves notes on their tickets.
   const cells = ERRANDS.filter(x => found.has(x.id)).length;
@@ -216,9 +218,10 @@ export function storyState(evals, attempts) {
     if (now && !exempt(i) && !answered.has(SHIFTS[i].urgent)) return [];
     return [{ review: r, required: now && !exempt(i) }];
   });
-  // One second look a shift, and each idea comes back only once in the whole story.
+  // Second looks start after Act 1, one an act at most, and each idea comes back only once in the whole story.
   const looked = [...written].filter(([id]) => reviewById.get(id).comeback).map(([, m]) => m);
-  if (!looked.some(m => m.merged && m.shift === at)) {
+  const actNow = SHIFTS[at].act.id;
+  if (actNow > 1 && !looked.some(m => m.merged && SHIFTS[m.shift].act.id === actNow)) {
     const seen = c => [1, 2].some(act => written.get(comebackId(act, c.key))?.merged);
     for (const l of log) {
       if (l.quality !== 'wrong' || l.incident || l.shift >= shift) continue;

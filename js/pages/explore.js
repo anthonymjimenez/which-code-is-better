@@ -3,15 +3,15 @@
 import { el, text, button } from '../ui.js';
 import { PEOPLE } from '../story-data.js';
 import { storyState } from '../story.js';
-import { AREAS, FACES } from '../explore-data.js';
+import { AREAS, areasIn, facesIn } from '../explore-data.js';
 import { ERRANDS } from '../acts.js';
 import { ROOM_SPOTS } from '../room-spots.js';
-import { stationMap, roomStates, ROOMS } from './map.js';
+import { stationMap, roomStates, ROOMS, NEWEST } from './map.js';
 import { begun, face, chip, myFace, saveFace, unlockedFaces, ticketHref } from './shared.js';
 
 const bySlug = new Map(Object.entries(AREAS).map(([system, a]) => [a.slug, system]));
 export const roomHref = system => `#/station/${AREAS[system].slug}`;
-const SPOTTED = Object.values(AREAS).flatMap(a => Object.values(a.spots));
+const spotted = act => areasIn(act).flatMap(([, a]) => Object.values(a.spots));
 
 let open = null, inside = null, scanning = false;
 export const leaveStation = () => { open = null; scanning = false; if (!location.hash.startsWith('#/station/')) inside = null; };
@@ -21,7 +21,8 @@ export function station(context) {
   const state = storyState(evals, store.storyAttempts());
   if (!state.started && !begun()) { location.replace('#/'); return el('div'); }
   const system = bySlug.get(location.hash.split('/')[2]);
-  return system ? room(system, state, store, rerender) : overview(state, rerender);
+  const there = system && areasIn(state.act.id).some(([key]) => key === system);
+  return there ? room(system, state, store, rerender) : overview(state, rerender);
 }
 
 const tally = (found, spots) => `${spots.filter(s => found.has(s.id)).length}/${spots.length}`;
@@ -35,20 +36,20 @@ function overview(state, rerender) {
   return el('div', { className: 'stack explore' },
     el('div', { className: 'chat-head' },
       el('div', {}, el('h1', { textContent: 'Station map' }), text('div', 'muted', 'Pick a building and go inside.')),
-      el('div', { className: 'row tight' }, chip(`Found ${tally(state.found, SPOTTED)}`), el('a', { className: 'tag', href: '#/me', textContent: `Portraits ${faces.size}/${Object.keys(FACES).length}` }))),
+      el('div', { className: 'row tight' }, chip(`Found ${tally(state.found, spotted(state.act.id))}`), el('a', { className: 'tag', href: '#/me', textContent: `Portraits ${faces.size}/${facesIn(state.act.id).length}` }))),
     // The newest requests are on show; older ones fold away so the map stays in reach.
     [...state.errands].reverse().slice(0, 2).map(errandCard),
     state.errands.length > 2 && el('details', { className: 'older-errands' }, el('summary', { textContent: `${state.errands.length - 2} more requests waiting` }),
       [...state.errands].reverse().slice(2).map(errandCard)),
     stationMap(state, { enter: system => { location.hash = roomHref(system); } }),
-    el('div', { className: 'doors' }, Object.entries(AREAS).map(([system, a]) => el('a', { href: roomHref(system), className: state.errands.some(e => e.area === system) ? 'wanted' : '' },
+    el('div', { className: 'doors' }, areasIn(state.act.id).map(([system, a]) => el('a', { href: roomHref(system), className: state.errands.slice(-NEWEST).some(e => e.area === system) ? 'wanted' : '' },
       el('img', { src: `img/rooms/${a.slug}.jpg`, alt: '', width: 240, height: 135, loading: 'lazy' }),
       el('strong', { textContent: ROOMS[system].name }), text('span', 'muted', `${tally(state.found, Object.values(a.spots))} found`)))));
 }
 
 function room(system, state, store, rerender) {
   const area = AREAS[system], name = ROOMS[system].name;
-  const systems = Object.keys(AREAS), at = systems.indexOf(system);
+  const systems = areasIn(state.act.id).map(([key]) => key), at = systems.indexOf(system);
   const step = d => systems[(at + d + systems.length) % systems.length];
   const fresh = inside !== system;
   inside = system;

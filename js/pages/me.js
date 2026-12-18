@@ -8,7 +8,7 @@ import { crewIn } from '../talks.js';
 import { face, chip, myFace, saveFace, unlockedFaces, ticketHref, answerText, myName, saveName } from './shared.js';
 import { stationName, saveStationName } from './sidebar.js';
 import { grasp } from './crew.js';
-import { FACES } from '../explore-data.js';
+import { facesIn } from '../explore-data.js';
 
 const ROLE = { low: 'Senior Reviewer (under watch)', mid: 'Senior Reviewer (acting)', high: 'Lead Reviewer' };
 const when = at => new Date(at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -49,7 +49,7 @@ export function me({ evals, store, rerender }) {
     el('div', { className: 'grid' }, stat(`${state.trust}`, 'crew trust'), stat(`${right}`, 'calls right'), stat(`${state.log.length - right}`, 'calls missed'),
       stat(`${answeredTalks}/${talksIn(state.act.id).length}`, 'crew questions answered'), stat(`${state.restores}`, 'checkpoint restores'), stat(`${spareCells(state)}`, 'saved testing tokens')),
     el('section', { className: 'panel stack tight' }, el('h2', { textContent: 'Profile picture' }),
-      el('div', { className: 'faces' }, [['', 'Standard issue'], ...Object.entries(FACES)].map(([key, label]) => {
+      el('div', { className: 'faces' }, [['', 'Standard issue'], ...facesIn(state.act.id)].map(([key, label]) => {
         const have = !key || unlockedFaces(state.found).has(key);
         return el('button', { type: 'button', disabled: !have, 'aria-pressed': String(myFace() === key), onclick: () => { saveFace(key); rerender(); } },
           el('img', { src: key ? `img/avatars/${key}.jpg` : 'img/crew-you.jpg', alt: '', width: 72, height: 72 }),

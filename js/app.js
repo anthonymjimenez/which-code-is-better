@@ -17,7 +17,7 @@ import { manual } from './pages/manual.js';
 import { writeReview } from './pages/pr.js';
 import { me } from './pages/me.js';
 import { station, leaveStation } from './pages/explore.js';
-import { closeMap } from './pages/map.js';
+import { closeMap, NEWEST } from './pages/map.js';
 import { sidebar, setupRail, callingYou } from './pages/sidebar.js';
 import { lessons, lesson } from './pages/lessons.js';
 import { rationales, rationale } from './pages/rationales.js';
@@ -96,7 +96,7 @@ function badges(page) {
   const unread = page === 'messages' || !started ? 0 : unreadCount(conversation(context.evals, state, { started }), state.started);
   const asking = started && callingYou(state) ? 1 : 0;
   for (const [selector, count] of [['nav a[href="#/"]', unread], ['nav a[href="#/desk"]', started ? state.tickets.length + state.due.length + (state.writing ? 1 : 0) : 0],
-    ['nav a[href="#/station"]', started ? state.errands.length : 0],
+    ['nav a[href="#/station"]', started ? Math.min(state.errands.length, NEWEST) : 0],
     ['#msgs-toggle', unread + asking]]) {
     const link = document.querySelector(selector);
     link.querySelector('.badge')?.remove();

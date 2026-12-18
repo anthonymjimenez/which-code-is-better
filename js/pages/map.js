@@ -3,9 +3,10 @@ import { el, text } from '../ui.js';
 import { PEOPLE } from '../story-data.js';
 import { ticketHref, chip } from './shared.js';
 import { BUILDINGS, svg, scene } from './station.js';
-import { AREAS } from '../explore-data.js';
+import { AREAS, areasIn } from '../explore-data.js';
 
 export const ROOMS = BUILDINGS;
+export const NEWEST = 2;
 
 const STATE = {
   alarm: ['!', 'broken now'], urgent: ['!', 'urgent ticket'], errand: ['?', 'someone wants something here'], open: ['•', 'ticket waiting'],
@@ -14,7 +15,7 @@ const STATE = {
 
 // What each room needs right now, most serious first.
 export function roomStates(state) {
-  const rooms = Object.fromEntries(Object.keys(ROOMS).map(k => [k, { state: 'idle', items: [] }]));
+  const rooms = Object.fromEntries(areasIn(state.act.id).map(([k]) => [k, { state: 'idle', items: [] }]));
   const rank = Object.keys(STATE).reverse();
   const put = (t, kind, incident = false) => {
     const room = rooms[t.system];
@@ -24,7 +25,8 @@ export function roomStates(state) {
   for (const t of state.due) put(t, 'alarm', true);
   for (const t of state.tickets) put(t, t === state.urgent ? 'urgent' : 'open');
   for (const t of state.asks) put(t, 'ask');
-  for (const e of state.errands) { const room = rooms[e.area]; if (rank.indexOf('errand') > rank.indexOf(room.state)) room.state = 'errand'; }
+  // Only the newest requests are flagged, so old ones never bury the map. The rest are still listed.
+  for (const e of state.errands.slice(-NEWEST)) { const room = rooms[e.area]; if (rank.indexOf('errand') > rank.indexOf(room.state)) room.state = 'errand'; }
   for (const i of state.incidents) if (!state.due.includes(i.ticket)) put(i.ticket, 'smoke', true);
   for (const l of state.log) if (l.shift === state.shift && state.answered.has(l.ticket.id) && !rooms[l.ticket.system].items.some(x => x.ticket === l.ticket)) put(l.ticket, 'ok');
   return rooms;
@@ -60,7 +62,7 @@ export function stationMap(state, { enter } = {}) {
         Object.assign(svg('text', { y: -2 }), { textContent: live > 1 ? String(live) : STATE[s][0] })))), key));
     return listen(svg('g', { class: `bld ${s}${key === selected ? ' picked' : ''}`, 'data-room': key, role: 'button', tabindex: 0, 'aria-pressed': String(key === selected), 'aria-label': `${b.name}: ${STATE[s][1]}` },
       art), key);
-  });
+  }, state.act.id);
   canvas = svg('svg', { viewBox: '0 0 1000 620', class: 'station-art', role: 'group', 'aria-label': 'Station map. Choose a building to see what it needs.' }, ...parts, pins, labels);
 
   const line = ({ ticket: t, kind, incident }) => {
