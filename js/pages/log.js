@@ -1,12 +1,12 @@
 import { el, text } from '../ui.js';
-import { ACTS, SHIFTS, TICKETS } from '../acts.js';
+import { ACTS, SHIFTS, TICKETS, storyEvals } from '../acts.js';
 import { storyState } from '../story.js';
 import { habits } from '../path.js';
 import { chip } from './shared.js';
 
 export function stationLog({ evals, mistakes, store, summary }) {
   const state = storyState(evals, store.storyAttempts());
-  const evalOf = new Map(evals.map(e => [e.id, e]));
+  const evalOf = new Map(storyEvals(evals).map(e => [e.id, e]));
   const tags = new Map();
   for (const id of state.slipped) { const tag = evalOf.get(TICKETS.find(t => t.id === id).eval).mistake; tags.set(tag, (tags.get(tag) ?? 0) + 1); }
   for (const h of habits(evals, summary)) tags.set(h.key, (tags.get(h.key) ?? 0) + h.missed);
@@ -18,7 +18,7 @@ export function stationLog({ evals, mistakes, store, summary }) {
     el('ol', { className: 'acts' }, ACTS.map((act, i) => {
       const { name, what, skill } = act;
       const cleared = !!act.shifts && state.shift > SHIFTS.findLastIndex(s => s.act === act);
-      const here = state.act === act && !cleared;
+      const here = !cleared && state.act === act;
       return el('li', { className: cleared ? 'done' : here ? 'here' : 'later' },
         text('span', 'num', i + 1), text('strong', '', name), text('span', 'muted', what), chip(skill),
         text('span', 'label', cleared ? 'Cleared' : here ? 'You are here' : 'Being written'));

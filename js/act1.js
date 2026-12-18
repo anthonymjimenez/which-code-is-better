@@ -172,6 +172,6 @@ export function show(v) {
 // Runs one of the scripts above against one version. Only code written in this file is ever run.
 export function run(source, script) {
   const lines = script.split('\n'), last = lines.pop();
-  try { return show(new Function(`${source}\n${lines.join('\n')}\nreturn (${last});`)()); }
+  try { return show(new Function(`'use strict';\n${source}\n${lines.join('\n')}\nreturn (${last});`)()); }
   catch (err) { return `💥 crash: ${err.name}`; }
 }

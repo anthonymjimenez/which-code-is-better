@@ -3,7 +3,7 @@
 import { el, text, button } from '../ui.js';
 import { PEOPLE } from '../story-data.js';
 import { storyState } from '../story.js';
-import { AREAS, FACES, ERRAND_TRUST } from '../explore-data.js';
+import { AREAS, FACES } from '../explore-data.js';
 import { ERRANDS } from '../acts.js';
 import { ROOM_SPOTS } from '../room-spots.js';
 import { stationMap, ROOMS } from './map.js';
@@ -26,6 +26,9 @@ export function station(context) {
 
 const tally = (found, spots) => `${spots.filter(s => found.has(s.id)).length}/${spots.length}`;
 
+const errandCard = e => el('a', { className: 'errand', href: roomHref(e.area) }, face(e.who, 'small'),
+  el('span', {}, el('strong', { textContent: `${PEOPLE[e.who][0]} needs something from ${ROOMS[e.area].name}` }), text('span', '', e.ask), text('span', 'pays', '◈ Pays a Perfect Testing token')));
+
 function overview(state, rerender) {
   inside = null;
   const faces = unlockedFaces(state.found);
@@ -33,9 +36,11 @@ function overview(state, rerender) {
     el('div', { className: 'chat-head' },
       el('div', {}, el('h1', { textContent: 'Station map' }), text('div', 'muted', 'Pick a building and go inside.')),
       el('div', { className: 'row tight' }, chip(`Found ${tally(state.found, SPOTTED)}`), el('a', { className: 'tag', href: '#/me', textContent: `Portraits ${faces.size}/${Object.keys(FACES).length}` }))),
-    state.errands.map(e => el('a', { className: 'errand', href: roomHref(e.area) }, face(e.who, 'small'),
-      el('span', {}, el('strong', { textContent: `${PEOPLE[e.who][0]} needs something from ${ROOMS[e.area].name}` }), text('span', '', e.ask), text('span', 'pays', '⚡ Pays a spare power cell')))),
-    stationMap(state, rerender, { enter: system => { location.hash = roomHref(system); } }),
+    // The newest requests are on show; older ones fold away so the map stays in reach.
+    [...state.errands].reverse().slice(0, 2).map(errandCard),
+    state.errands.length > 2 && el('details', { className: 'older-errands' }, el('summary', { textContent: `${state.errands.length - 2} more requests waiting` }),
+      [...state.errands].reverse().slice(2).map(errandCard)),
+    stationMap(state, { enter: system => { location.hash = roomHref(system); } }),
     el('div', { className: 'doors' }, Object.entries(AREAS).map(([system, a]) => el('a', { href: roomHref(system), className: state.errands.some(e => e.area === system) ? 'wanted' : '' },
       el('img', { src: `img/rooms/${a.slug}.jpg`, alt: '', width: 240, height: 135, loading: 'lazy' }),
       el('strong', { textContent: ROOMS[system].name }), text('span', 'muted', `${tally(state.found, Object.values(a.spots))} found`)))));
@@ -73,7 +78,7 @@ function room(system, state, store, rerender) {
       el('div', {}, el('h1', { textContent: name }), text('div', 'muted', area.blurb)),
       el('div', { className: 'row tight' }, chip(`${tally(state.found, Object.values(area.spots))} found`),
         button(scanning ? 'Scanning…' : '📡 Scan room', () => { scanning = true; rerender(); setTimeout(() => { scanning = false; rerender(); }, 1800); }))),
-    wanted && el('div', { className: 'errand' }, face(wanted.who, 'small'), el('span', {}, el('strong', { textContent: PEOPLE[wanted.who][0] }), text('span', '', wanted.ask), text('span', 'pays', '⚡ Pays a spare power cell'))),
+    wanted && el('div', { className: 'errand' }, face(wanted.who, 'small'), el('span', {}, el('strong', { textContent: PEOPLE[wanted.who][0] }), text('span', '', wanted.ask), text('span', 'pays', '◈ Pays a Perfect Testing token'))),
     el('div', { className: `room-view${fresh ? ' enter' : ''}${scanning ? ' scanning' : ''}` },
       el('img', { src: `img/rooms/${area.slug}.jpg`, alt: `Inside ${name}. ${area.blurb}`, width: 1600, height: 900 }), spots),
     card(system, state, rerender));
@@ -89,7 +94,7 @@ function card(system, state, rerender) {
     el('div', { className: 'stack tight' },
       el('strong', { textContent: spot.type === 'egg' ? `🥚 ${spot.name}` : spot.name }),
       text('p', '', spot.text),
-      done && el('p', { className: 'good' }, el('strong', { textContent: `${PEOPLE[done.who][0]}: ` }), `${done.thanks} (+${ERRAND_TRUST} trust · ⚡ a spare power cell for the test bench)`),
+      done && el('p', { className: 'good' }, el('strong', { textContent: `${PEOPLE[done.who][0]}: ` }), `${done.thanks} (crew trust up · ◈ a Perfect Testing token)`),
       spot.face && (myFace() === spot.face ? text('p', 'muted', 'This is your profile picture.')
         : el('div', { className: 'row' }, button('Use as profile picture', () => { saveFace(spot.face); rerender(); }, 'primary')))));
 }

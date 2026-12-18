@@ -9,8 +9,9 @@ import { PEOPLE, COLLAPSE } from '../story-data.js';
 import { storyState, judge, tierOf, isChoice, byId, shiftTickets, INCIDENT } from '../story.js';
 import { isIncidentId } from '../ids.js';
 import { stationMap } from './map.js';
+import { debrief } from './buddy.js';
 import { roomHref } from './explore.js';
-import { chip, ticketHref, begun, profile, face, code, why, answerText, trustMeter, authorOf, sidesOf } from './shared.js';
+import { chip, ticketHref, begun, profile, face, code, answerText, trustMeter, authorOf, sidesOf } from './shared.js';
 
 const KIND = { merge: 'Two fixes', approve: 'Review', hunt: 'Bug' };
 let pick = null, on = null, landed = null;
@@ -59,7 +60,7 @@ export function desk({ evals, store, rerender }) {
       row(t, { tag: t === state.urgent ? 'P1' : 'P2', tone: t === state.urgent ? 'p1' : '', sub: `ARES-${t.id} · ${KIND[t.kind]} · from ${PEOPLE[t.from][0]}` })),
     ...state.incidents.filter(i => !state.due.includes(i.ticket)).map(i => row(i.ticket, { tag: '…', sub: 'Shipped. Something is starting to smoke.', off: true, extra: 'faded' })),
   ];
-  const current = state.cleared ? [] : shiftTickets(state.shift, state.startTrust);
+  const current = state.cleared ? [] : shiftTickets(state.shift, state.startTrust, state.ever);
   const done = state.log.filter(l => !l.incident && !isChoice(l.ticket.kind) && l.shift === state.shift && current.includes(l.ticket.id) && state.answered.has(l.ticket.id));
   const closed = state.cleared ? state.log.filter(l => !isChoice(l.ticket.kind)).slice(-10) : done;
 
@@ -67,22 +68,30 @@ export function desk({ evals, store, rerender }) {
     el('div', { className: 'chat-head' },
       el('div', {}, el('h1', { textContent: 'Desk' }), text('div', 'muted', state.cleared ? state.act.finale.title : `${SHIFTS[state.shift].name} shift · checkpoint ${SHIFTS[state.shift].index + 1} of ${state.act.shifts.length}`)),
       trustMeter(state.trust)),
+    state.reviews.length > 0 && el('section', { className: 'queue reviews' }, el('h2', { textContent: 'Written reviews' }),
+      state.reviews.map(({ review, required, after }) => el('div', { className: 'qrow' },
+        el('a', { className: 'qlink', href: `#/pr/${review.id}` },
+          text('span', `prio ${required ? 'p1' : ''}`, required ? '✎' : after ? '↺' : '✎'),
+          el('span', { className: 'qmain' }, el('strong', { textContent: review.title }),
+            text('span', 'muted', required ? `${PEOPLE[review.from][0]} · the last job of the shift waits for this` : after ? `A second look, after “${after.title}” · optional` : `${PEOPLE[review.from][0]} · optional`)),
+          text('span', 'qsys', review.system)),
+        profile(review.from, face(review.from, 'small'))))),
     el('section', { className: 'queue' }, el('h2', { textContent: `Open (${open.length})` }),
-      open.length ? open : el('div', { className: 'qrow' }, text('span', 'qmain muted', state.cleared ? 'Nothing left for today.' : 'Desk is clear.'))),
+      open.length ? open : el('div', { className: 'qrow' }, text('span', 'qmain muted', state.cleared ? 'Nothing left for today.' : state.writing ? 'The last job arrives once the review is written.' : 'Desk is clear.'))),
     state.waitingOn && el('a', { className: 'nudge', href: `#/crew/${state.waitingOn.who}`, textContent: `${PEOPLE[state.waitingOn.who][0]} would like an answer before the shift closes →` }),
     state.asks.length > 0 && el('a', { className: 'nudge', href: '#/', textContent: `${PEOPLE[state.asks[0].from][0]} is waiting for a reply in Messages →` }),
     closed.length > 0 && el('section', { className: 'queue' }, el('h2', { textContent: state.cleared ? 'Recently closed' : 'Done this shift' }),
       closed.map(l => row(l.ticket, { incident: l.incident, tag: l.quality === 'wrong' ? '✗' : '✓', tone: l.quality === 'wrong' ? 'p0' : 'ok', sub: answerText(l.ticket, l.incident, l.choice) }))),
     state.errands.map(e => el('a', { className: 'nudge', href: roomHref(e.area), textContent: `${PEOPLE[e.who][0]} wants something from the station →` })),
-    stationMap(state, rerender));
+    stationMap(state));
 }
 
 // Losing the station stops everything: the picture, what the crew said, and the way back.
-function stationDown(t) {
+function stationDown(t, lines) {
   return el('article', { className: 'sheet station-down', role: 'alert' },
     el('div', { className: 'down-art' }, el('img', { src: `img/scenes/${t.id}-bad.jpg`, alt: '' }), el('h1', { textContent: 'Station down' })),
-    COLLAPSE.map(([who, line], i) => el('p', { className: 'down-line', style: `--i:${i}` }, face(who, 'small'), el('span', {}, el('strong', { textContent: `${PEOPLE[who][0]}: ` }), line))),
-    text('p', 'muted', 'Your last checkpoint is safe. This shift starts again, and the test bench is recharged.'),
+    lines.map(([who, line], i) => el('p', { className: 'down-line', style: `--i:${i}` }, face(who, 'small'), el('span', {}, el('strong', { textContent: `${PEOPLE[who][0]}: ` }), line))),
+    text('p', 'muted', 'Your last checkpoint is safe. This shift starts again, and your testing tokens are refilled.'),
     button('Restore the last checkpoint', () => { landed = null; location.hash = '#/desk'; }, 'primary'));
 }
 
@@ -103,7 +112,7 @@ export function ticket({ evals, store, rerender }) {
   const incident = isIncidentId(id);
   const t = byId.get(incident ? id - INCIDENT : id);
   const last = state.log.at(-1);
-  if (t && landed === id && last?.collapsed && last.ticket === t) return stationDown(t);
+  if (t && landed === id && last?.collapsed && last.ticket === t) return stationDown(t, SHIFTS[last.shift].act.collapse ?? COLLAPSE);
   const openNow = t && (incident ? state.due.includes(t) : state.tickets.includes(t));
   const entry = t && !openNow ? state.log.findLast(l => l.ticket === t && l.incident === incident) : undefined;
   if (!t || (!openNow && !entry) || (!state.started && !begun())) { location.replace('#/desk'); return el('div'); }
@@ -137,7 +146,9 @@ export function ticket({ evals, store, rerender }) {
     // The way onward comes first: the next job, or whoever is asking for you.
     const next = state.next;
     const asking = next && isChoice(next.ticket.kind) && !next.incident;
-    const onward = entry.checkpoint || entry.collapsed || state.cleared || !next ? null
+    const onward = entry.checkpoint || entry.collapsed || state.cleared ? null
+      : !next && state.writing ? el('a', { className: 'button primary', href: `#/pr/${state.writing.id}`, textContent: `Write the review: ${state.writing.title} →` })
+      : !next ? null
       : el('a', { className: 'button primary', href: asking ? '#/' : ticketHref(next.ticket, next.incident),
         textContent: asking ? `${PEOPLE[next.ticket.from][0]} is asking you something →` : next.incident ? 'Something is failing. Go →' : `Next ticket: ${next.ticket.title} →` });
     foot = el('div', { className: 'stack' },
@@ -148,7 +159,7 @@ export function ticket({ evals, store, rerender }) {
       el('div', { className: 'row' }, onward,
         !entry.checkpoint && el('a', { className: `button${onward ? '' : ' primary'}`, href: '#/', textContent: 'See what the crew said' }),
         state.waitingOn?.who === t.from && el('a', { className: 'button', href: `#/crew/${t.from}`, textContent: `${PEOPLE[t.from][0]} has a question for you` })),
-      reveal && why(e, t, true));
+      debrief(evals, state, entry, t, e, reveal));
   }
 
   // What the station is doing now. A wrong call stays broken until its incident is put right.

@@ -89,4 +89,6 @@ export const TALKS = [
     ['The crew also said this. You may all be disappointed together.', 'Correct. 100 starts with a 1. I find this deeply fair to the number 100.', 'Nothing threw. I checked under the desk.'],
     'With no comparator, sort compares the values as text.'),
 ];
-export const CREW = ['okafor', 'marcus', 'jo', 'priya', 'hab'];
+export const CREW = ['okafor', 'marcus', 'jo', 'priya', 'hab', 'sana', 'pim'];
+const JOINS = { sana: 2, pim: 2 };                         // the act each latecomer arrives in
+export const crewIn = act => CREW.filter(who => (JOINS[who] ?? 1) <= act);

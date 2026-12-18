@@ -3,14 +3,14 @@ import { el, text, button } from '../ui.js';
 import { rich } from '../rich.js';
 import { PEOPLE, STATUS } from '../story-data.js';
 import { optionOrder, storyState, tierOf, byId } from '../story.js';
-import { CREW } from '../talks.js';
+import { crewIn } from '../talks.js';
 import { face, message, begun, ticketHref, chip } from './shared.js';
 import { orb } from './ai.js';
 import { unseen, deliver } from '../deliver.js';
 
 // Progress is a thin ring round the portrait and a few words, not a score.
 export const grasp = c => (c.learned === 0 ? 'New to this' : c.learned === c.total ? 'Thinks like a reviewer' : c.learned * 2 < c.total ? 'Picking it up' : 'Getting sharp');
-export const PRESENCE = { okafor: 'on', marcus: 'on', jo: 'on', priya: 'away', hab: 'on' };
+export const PRESENCE = { okafor: 'on', marcus: 'on', jo: 'on', priya: 'away', hab: 'on', sana: 'on', pim: 'on' };
 const portrait = (who, c, size = '') => el('span', { className: `who-ring ${size}`, style: `--done:${c.learned / c.total}` }, face(who), el('i', { className: `presence ${PRESENCE[who]}` }));
 const doing = (who, state) => STATUS[who]?.[tierOf(state.trust)] ?? 'On the ship home, slow signal';
 
@@ -18,7 +18,7 @@ export function crew({ evals, store }) {
   const state = storyState(evals, store.storyAttempts());
   if (!state.started && !begun()) { location.replace('#/'); return el('div'); }
   const who = location.hash.split('/')[2];
-  if (CREW.includes(who)) return chat(state, who, store);
+  if (crewIn(state.act.id).includes(who)) return chat(state, who, store);
   location.replace('#/');      // the sidebar is the list of chats
   return el('div');
 }
