@@ -1,9 +1,17 @@
 // The workspace sidebar: the crew sit under Messages, open tickets under Desk, and the station's name at the bottom.
 import { el, text, button } from '../ui.js';
 import { PEOPLE } from '../story-data.js';
+import { TALKS } from '../acts.js';
 import { CREW } from '../talks.js';
 import { face, ticketHref, myName } from './shared.js';
 import { PRESENCE } from './crew.js';
+
+// One red dot at a time: whoever matters to this shift, or else whoever your last job gave a question.
+export function callingYou(state) {
+  if (state.waitingOn) return state.waitingOn.who;
+  const asked = x => x.after && state.log.some(l => l.ticket.id === x.after) && !state.talks.get(x.id)?.right;
+  return TALKS.findLast(asked)?.who ?? null;
+}
 
 export function sidebar(state, started) {
   const here = location.hash || '#/';
@@ -16,8 +24,9 @@ export function sidebar(state, started) {
     return el('a', { className: `side-item${incident ? ' hot' : ''}`, href, ...current(href) },
       text('span', `side-prio${incident ? ' p0' : t === state.urgent ? ' p1' : ''}`, ''), text('span', 'side-label', t.title));
   }));
+  const calling = started ? callingYou(state) : null;
   document.getElementById('side-dms').replaceChildren(...CREW.map(who => {
-    const waiting = started && state.crew[who].waiting > 0;
+    const waiting = who === calling;
     return el('a', { className: `side-item${waiting ? ' unread' : ''}`, href: `#/crew/${who}`, ...current(`#/crew/${who}`) },
       el('span', { className: 'side-face' }, face(who, 'tiny'), el('i', { className: `presence ${PRESENCE[who]}` })),
       text('span', 'side-label', PEOPLE[who][0]), waiting && el('span', { className: 'dm-dot', role: 'img', 'aria-label': 'Waiting on a reply' }));

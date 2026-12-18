@@ -109,4 +109,3 @@ export const HANDOFFS = [
     yes: [['okafor', 'I sent Earth your sentence about the cold store. The whole reply was “Understood.” Two years, and that has never happened.']],
     no: [['okafor', 'Earth asked why dinner was locked. I wrote “computers”. They have sent a form.']] },
 ];
-export const handoffByTalk = new Map(HANDOFFS.map((h, shift) => [h.talk, shift]));

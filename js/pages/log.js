@@ -1,5 +1,5 @@
 import { el, text } from '../ui.js';
-import { ACTS, TICKETS } from '../story-data.js';
+import { ACTS, SHIFTS, TICKETS } from '../acts.js';
 import { storyState } from '../story.js';
 import { habits } from '../path.js';
 import { chip } from './shared.js';
@@ -15,8 +15,10 @@ export function stationLog({ evals, mistakes, store, summary }) {
   return el('div', { className: 'stack' },
     text('h1', '', 'Station log'),
     text('p', 'muted', 'Each system you are cleared for brings harder code and more at stake.'),
-    el('ol', { className: 'acts' }, ACTS.map(([name, what, skill], i) => {
-      const here = i === 0 && !state.cleared, cleared = i === 0 && state.cleared;
+    el('ol', { className: 'acts' }, ACTS.map((act, i) => {
+      const { name, what, skill } = act;
+      const cleared = !!act.shifts && state.shift > SHIFTS.findLastIndex(s => s.act === act);
+      const here = state.act === act && !cleared;
       return el('li', { className: cleared ? 'done' : here ? 'here' : 'later' },
         text('span', 'num', i + 1), text('strong', '', name), text('span', 'muted', what), chip(skill),
         text('span', 'label', cleared ? 'Cleared' : here ? 'You are here' : 'Being written'));

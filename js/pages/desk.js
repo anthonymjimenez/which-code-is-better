@@ -1,13 +1,47 @@
 // The desk: the work. A queue of tickets, and one ticket at a time.
 import { el, text, button } from '../ui.js';
-import { PEOPLE, SHIFTS, TICKETS } from '../story-data.js';
+import { CODE, SHIFTS, TICKETS, storyEvals } from '../acts.js';
+import { scene } from '../scenes.js';
+import { bench } from '../bench.js';
+import { localSource } from '../perfect.js';
+import { goodSide, badSide } from '../story.js';
+import { PEOPLE, COLLAPSE } from '../story-data.js';
 import { storyState, judge, tierOf, isChoice, byId, shiftTickets, INCIDENT } from '../story.js';
+import { isIncidentId } from '../ids.js';
 import { stationMap } from './map.js';
-import { chip, ticketHref, begun, profile, face, snapshot, code, why, answerText, trustMeter, authorOf, sidesOf } from './shared.js';
+import { roomHref } from './explore.js';
+import { chip, ticketHref, begun, profile, face, code, why, answerText, trustMeter, authorOf, sidesOf } from './shared.js';
 
 const KIND = { merge: 'Two fixes', approve: 'Review', hunt: 'Bug' };
-let pick = null, on = null;
-export const leaveTicket = () => { pick = null; on = null; };
+let pick = null, on = null, landed = null;
+export const leaveTicket = () => { pick = null; on = null; landed = null; };
+
+// The moment after you decide: the camera wipes from how it was to how it is now, and gets stamped.
+function payoff(figure, trustBox, t, entry, incident) {
+  const good = entry.quality !== 'wrong';
+  const word = entry.collapsed ? 'Station down' : incident ? (good ? 'Resolved' : 'Still broken') : good ? (t.kind === 'hunt' ? 'Fixed' : 'Good call') : 'It broke';
+  figure.classList.add('payoff', good ? 'won' : 'lost');
+  figure.append(el('img', { className: 'before', src: `img/scenes/${t.id}-${incident ? 'bad' : 'wait'}.jpg`, alt: '' }),
+    el('span', { className: 'verdict-stamp', textContent: word }),
+    el('span', { className: 'verdict-delta', textContent: `${entry.after >= entry.before ? '▲ +' : '▼ −'}${Math.abs(entry.after - entry.before)} trust` }));
+  // The meter starts where it was and moves to where it is.
+  const fill = trustBox.querySelector('.bar span');
+  if (fill) { fill.style.width = `${entry.before}%`; setTimeout(() => { fill.style.width = `${entry.after}%`; }, 900); }
+}
+
+// Closing a shift is the big beat of the day, so it gets its own card.
+function shiftDone(state, entry) {
+  const calls = state.log.filter(l => l.shift === entry.shift && !l.collapsed);
+  const right = calls.filter(l => l.quality !== 'wrong').length;
+  const { act, index, name } = SHIFTS[entry.shift];
+  const next = SHIFTS[entry.shift + 1]?.act === act ? SHIFTS[entry.shift + 1] : null;
+  return el('section', { className: 'shift-done', role: 'status' },
+    text('p', 'eyebrow', 'Checkpoint saved'),
+    el('h2', { textContent: `${name} shift closed` }),
+    el('div', { className: 'shift-stats' }, [[`${right}/${calls.length}`, 'calls right'], [entry.after + (entry.handoff?.bonus ?? 0), 'crew trust'], [`${index + 1}/${act.shifts.length}`, 'checkpoints']]
+      .map(([value, label]) => el('div', {}, el('strong', { textContent: value }), text('span', '', label)))),
+    el('a', { className: 'button primary', href: '#/', textContent: next ? `Hear the handover · ${next.name} shift →` : 'See how the day ends →' }));
+}
 
 export function desk({ evals, store, rerender }) {
   const state = storyState(evals, store.storyAttempts());
@@ -31,7 +65,7 @@ export function desk({ evals, store, rerender }) {
 
   return el('div', { className: 'stack desk' },
     el('div', { className: 'chat-head' },
-      el('div', {}, el('h1', { textContent: 'Desk' }), text('div', 'muted', state.cleared ? 'Act 1 complete' : `${SHIFTS[state.shift].name} shift · checkpoint ${state.shift + 1} of ${SHIFTS.length}`)),
+      el('div', {}, el('h1', { textContent: 'Desk' }), text('div', 'muted', state.cleared ? state.act.finale.title : `${SHIFTS[state.shift].name} shift · checkpoint ${SHIFTS[state.shift].index + 1} of ${state.act.shifts.length}`)),
       trustMeter(state.trust)),
     el('section', { className: 'queue' }, el('h2', { textContent: `Open (${open.length})` }),
       open.length ? open : el('div', { className: 'qrow' }, text('span', 'qmain muted', state.cleared ? 'Nothing left for today.' : 'Desk is clear.'))),
@@ -39,23 +73,46 @@ export function desk({ evals, store, rerender }) {
     state.asks.length > 0 && el('a', { className: 'nudge', href: '#/', textContent: `${PEOPLE[state.asks[0].from][0]} is waiting for a reply in Messages →` }),
     closed.length > 0 && el('section', { className: 'queue' }, el('h2', { textContent: state.cleared ? 'Recently closed' : 'Done this shift' }),
       closed.map(l => row(l.ticket, { incident: l.incident, tag: l.quality === 'wrong' ? '✗' : '✓', tone: l.quality === 'wrong' ? 'p0' : 'ok', sub: answerText(l.ticket, l.incident, l.choice) }))),
+    state.errands.map(e => el('a', { className: 'nudge', href: roomHref(e.area), textContent: `${PEOPLE[e.who][0]} wants something from the station →` })),
     stationMap(state, rerender));
+}
+
+// Losing the station stops everything: the picture, what the crew said, and the way back.
+function stationDown(t) {
+  return el('article', { className: 'sheet station-down', role: 'alert' },
+    el('div', { className: 'down-art' }, el('img', { src: `img/scenes/${t.id}-bad.jpg`, alt: '' }), el('h1', { textContent: 'Station down' })),
+    COLLAPSE.map(([who, line], i) => el('p', { className: 'down-line', style: `--i:${i}` }, face(who, 'small'), el('span', {}, el('strong', { textContent: `${PEOPLE[who][0]}: ` }), line))),
+    text('p', 'muted', 'Your last checkpoint is safe. This shift starts again, and the test bench is recharged.'),
+    button('Restore the last checkpoint', () => { landed = null; location.hash = '#/desk'; }, 'primary'));
+}
+
+// Someone you have answered leaves you a pointer on their tickets. When trust is low Marcus does
+// anyway. Otherwise, say who could be helping, so the messages are worth opening.
+function note(t, state, low) {
+  const people = [t.from, ...(t.authors ?? [])];
+  const helper = people.find(who => state.helpers.has(who));
+  if (helper) return el('p', { className: 'hint' }, el('strong', { textContent: `📎 ${PEOPLE[helper][0]}, who owes you one: ` }), t.hint);
+  if (low) return el('p', { className: 'hint' }, el('strong', { textContent: 'Note from Marcus: ' }), t.hint);
+  const waiting = people.find(who => state.crew[who]?.waiting);
+  return waiting && el('a', { className: 'hint ask', href: `#/crew/${waiting}`, textContent: `${PEOPLE[waiting][0]} is waiting on a reply. Help them and they leave you notes →` });
 }
 
 export function ticket({ evals, store, rerender }) {
   const state = storyState(evals, store.storyAttempts());
   const id = Number(location.hash.split('/')[2]);
-  const incident = id > INCIDENT + 100;
+  const incident = isIncidentId(id);
   const t = byId.get(incident ? id - INCIDENT : id);
+  const last = state.log.at(-1);
+  if (t && landed === id && last?.collapsed && last.ticket === t) return stationDown(t);
   const openNow = t && (incident ? state.due.includes(t) : state.tickets.includes(t));
   const entry = t && !openNow ? state.log.findLast(l => l.ticket === t && l.incident === incident) : undefined;
   if (!t || (!openNow && !entry) || (!state.started && !begun())) { location.replace('#/desk'); return el('div'); }
   if (on !== id) { on = id; pick = null; }
 
-  const e = evals.find(x => x.id === t.eval);
+  const e = storyEvals(evals).find(x => x.id === t.eval);
   const kind = incident ? 'hunt' : t.kind;
   const low = tierOf(entry ? entry.startTrust : state.startTrust) === 'low';
-  const send = value => { pick = null; store.recordStory(id, value, judge(t, e, value, incident) === 'full'); };   // redraws
+  const send = value => { pick = null; landed = id; scrollTo(0, 0); store.recordStory(id, value, judge(t, e, value, incident) === 'full'); };   // redraws
   const choose = value => { pick = value; rerender(); };
   const tapping = openNow && (kind === 'hunt' || (pick !== null && (kind === 'merge' || pick === 'no')));
   const tap = tapping && (line => send(kind === 'hunt' ? line.toLowerCase() : kind === 'approve' ? `no${line.toLowerCase()}` : `${pick.toLowerCase()}${line.toLowerCase()}`));
@@ -71,33 +128,51 @@ export function ticket({ evals, store, rerender }) {
         : pick === null
           ? ['Which one do you merge?', '', sidesOf(e).map(s => button(`Merge ${name(s)}’s`, () => choose(s), 'dark')).concat(button('I don’t know', () => send('u')))]
           : [`Merging ${name(pick)}’s. Which line decided it?`, 'Tap a line in either fix.', [button('Change my mind', () => choose(null))]];
-    foot = el('div', { className: 'composer' }, el('div', {}, el('strong', { textContent: ask[0] }), ask[1] && text('div', 'muted', ask[1])), el('div', { className: 'row' }, ask[2]));
+    foot = el('div', { className: `composer${tapping ? ' tapping' : ''}` }, el('div', {}, el('strong', { textContent: ask[0] }), ask[1] && text('div', 'muted', ask[1])), el('div', { className: 'row' }, ask[2]));
   } else {
     const good = entry.quality !== 'wrong';
     const delta = entry.after - entry.before;
     const status = entry.collapsed ? 'The station went down' : incident ? (good ? 'Resolved' : 'Still broken')
       : entry.quality === 'full' ? 'Closed' : entry.quality === 'partial' ? 'Closed: right call, different line' : entry.pending ? 'Shipped, and it broke' : 'Wrong call';
+    // The way onward comes first: the next job, or whoever is asking for you.
+    const next = state.next;
+    const asking = next && isChoice(next.ticket.kind) && !next.incident;
+    const onward = entry.checkpoint || entry.collapsed || state.cleared || !next ? null
+      : el('a', { className: 'button primary', href: asking ? '#/' : ticketHref(next.ticket, next.incident),
+        textContent: asking ? `${PEOPLE[next.ticket.from][0]} is asking you something →` : next.incident ? 'Something is failing. Go →' : `Next ticket: ${next.ticket.title} →` });
     foot = el('div', { className: 'stack' },
       el('div', { className: `verdict ${good ? 'good' : 'bad'}`, role: 'status' },
         el('div', {}, el('h2', { textContent: status }), text('p', '', answerText(t, incident, entry.choice))),
         text('span', 'delta', `${delta >= 0 ? '+' : '−'}${Math.abs(delta)} trust`)),
-      reveal && why(e, t, true),
-      el('div', { className: 'row' }, el('a', { className: 'button primary', href: '#/', textContent: 'See what the crew said' }),
-        el('a', { className: 'button', href: '#/desk', textContent: 'Back to desk' }),
-        state.crew[t.from].waiting > 0 && el('a', { className: 'button', href: `#/crew/${t.from}`, textContent: `${PEOPLE[t.from][0]} has a question for you` })));
+      entry.checkpoint && shiftDone(state, entry),
+      el('div', { className: 'row' }, onward,
+        !entry.checkpoint && el('a', { className: `button${onward ? '' : ' primary'}`, href: '#/', textContent: 'See what the crew said' }),
+        state.waitingOn?.who === t.from && el('a', { className: 'button', href: `#/crew/${t.from}`, textContent: `${PEOPLE[t.from][0]} has a question for you` })),
+      reveal && why(e, t, true));
   }
 
-  const meta = (k, v) => el('div', {}, text('dt', '', k), el('dd', {}, v));
+  // What the station is doing now. A wrong call stays broken until its incident is put right.
+  const stillOpen = state.incidents.some(i => i.ticket === t);
+  const look = openNow ? (incident ? 'bad' : 'wait') : stillOpen || entry.quality === 'wrong' ? 'bad' : 'good';
+  // The bench shows only what is actually up for decision, never the answer beside it.
+  const sides = kind === 'hunt' ? [[incident ? 'What you shipped' : 'Running now', badSide(e)]]
+    : kind === 'approve' ? [[`${PEOPLE[t.from][0]}’s`, t.show === 'good' ? goodSide(e) : badSide(e)]]
+      : kind === 'merge' ? sidesOf(e).map(s => [`${PEOPLE[authorOf(t, s)][0]}’s`, s]) : [];
   const reporter = incident ? 'hab' : t.from;
+  const tries = `${t.id}${incident ? 'i' : ''}.${state.shift}.${state.restores}`;
+  const meter = trustMeter(state.trust);
+  const view = scene(t.id, look);
+  if (entry && landed === id) payoff(view, meter, t, entry, incident);
   return el('article', { className: 'sheet stack' },
-    el('div', { className: 'row between' }, el('a', { href: '#/desk', textContent: '← Desk' }), el('div', { className: 'mini' }, trustMeter(state.trust))),
-    el('div', { className: 'row tight' }, chip(incident ? 'Incident' : `ARES-${t.id}`, incident ? 'bad' : ''), chip(t.system)),
+    el('div', { className: 'row between' }, el('a', { href: '#/desk', textContent: '← Desk' }), el('div', { className: 'mini' }, meter)),
+    el('div', { className: 'row tight' }, chip(incident ? 'P0 incident' : SHIFTS.some(s => s.urgent === t.id) ? 'P1 · do first' : `ARES-${t.id}`, incident ? 'bad' : ''), chip(t.system),
+      profile(reporter, face(reporter, 'tiny'), ` ${PEOPLE[reporter][0]}`)),
     el('h1', { textContent: t.title }),
-    el('dl', { className: 'meta' }, meta('Reported by', profile(reporter, face(reporter, 'tiny'), ` ${PEOPLE[reporter][0]}`)),
-      meta('Priority', incident ? 'P0 · broken now' : SHIFTS.some(s => s.urgent === t.id) ? 'P1 · do first' : 'P2'),
-      meta('Type', incident ? 'Incident' : KIND[kind]), meta('Status', openNow ? 'Waiting on you' : 'Answered')),
-    el('div', { className: 'brief' }, el('p', { className: 'desc', textContent: incident ? t.wrong : t.brief }), snapshot(t, incident ? 'hot' : '')),
-    low && !incident && el('p', { className: 'hint' }, el('strong', { textContent: 'Note from Marcus: ' }), t.hint),
+    view,
+    openNow ? el('p', { className: 'goal' }, el('strong', { textContent: 'Must: ' }), CODE[t.id].goal) : text('p', 'goal', look === 'good' ? t.right : t.wrong),
+    !incident && openNow && note(t, state, low),
+    !openNow && foot,
     code(e, t, incident, { tap, reveal, choice: entry?.choice }),
-    foot);
+    openNow && sides.length > 0 && bench(t, tries, sides.map(([name, side]) => [name, localSource(e, t, side)]), state, rerender),
+    openNow && foot);
 }

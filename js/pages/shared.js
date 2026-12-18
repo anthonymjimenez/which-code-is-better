@@ -2,6 +2,7 @@
 import { el, text } from '../ui.js';
 import { rich } from '../rich.js';
 import { PEOPLE } from '../story-data.js';
+import { AREAS, FACES, ERRANDS, CROWN } from '../explore-data.js';
 import { localSource } from '../perfect.js';
 import { tierOf, goodSide, badSide, isChoice, INCIDENT } from '../story.js';
 
@@ -18,11 +19,18 @@ export const myName = () => { try { return localStorage.getItem(WHO) ?? ''; } ca
 export const saveName = name => { try { localStorage.setItem(WHO, name.trim()); } catch {} };
 export const toMe = line => line.replaceAll('{you}', myName() || 'Reviewer');
 
-export const face = (who, extra = '') => el('img', { className: `face ${extra}`, src: `img/crew-${who}.jpg`, alt: '', width: 36, height: 36 });
+// Your profile picture can be swapped for one you found on the station.
+const FACE = 'wcib.face';
+export const myFace = () => { try { const f = localStorage.getItem(FACE); return Object.hasOwn(FACES, f) ? f : ''; } catch { return ''; } };
+export const saveFace = picture => { try { localStorage.setItem(FACE, picture); } catch {} };
+export const unlockedFaces = found => new Set([...Object.values(AREAS).flatMap(a => Object.values(a.spots)).filter(s => s.face && found.has(s.id)).map(s => s.face),
+  ...(ERRANDS.every(e => found.has(e.id)) ? [CROWN] : [])]);
+
+export const face = (who, extra = '') => el('img', { className: `face ${extra}`, src: who === 'you' && myFace() ? `img/avatars/${myFace()}.jpg` : `img/crew-${who}.jpg`, alt: '', width: 36, height: 36 });
 
 // A still from the station camera in the area the ticket is about.
 export const snapshot = (t, extra = '') => el('figure', { className: `snap ${extra}` },
-  el('img', { src: `img/photo-${t.photo}.jpg`, alt: `Station camera, ${t.system}: ${t.title}`, width: 320, height: 200, loading: 'lazy' }),
+  el('img', { src: `img/scenes/${t.id}-${extra === 'hot' ? 'bad' : 'wait'}.jpg`, alt: `Station camera, ${t.system}: ${t.title}`, width: 320, height: 180, loading: 'lazy' }),
   el('figcaption', { textContent: `${t.system} cam` }));
 
 // Any portrait or name of a crew member opens your chat with them.

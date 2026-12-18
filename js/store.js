@@ -6,6 +6,10 @@ import { isLesson } from './lesson.js';
 import { isStory } from './story.js';
 
 const KEY = 'wcib.v1';
+// The story was rebuilt, and answers to the old one no longer mean the same thing (line numbers moved).
+// Answers to this version are saved above STORY_BASE; older ones are kept, but not replayed.
+const STORY_BASE = 10000;
+const current = r => isStory(r) && r.evalId > STORY_BASE;
 
 export function createStore({ storage, remote = null, uuid = () => crypto.randomUUID(), now = Date.now }) {
   let records = [];
@@ -52,7 +56,8 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
     subscribe: f => { listeners.add(f); return () => listeners.delete(f); },
     user: () => user,
     attempts: () => records.filter(r => mine(r) && !isRationale(r) && !isLesson(r) && !isStory(r)),   // drills only
-    storyAttempts: () => records.filter(r => mine(r) && isStory(r)),
+    storyAttempts: () => records.filter(r => mine(r) && current(r)).map(r => ({ ...r, evalId: r.evalId - STORY_BASE })),
+    hasRetiredStory: () => records.some(r => mine(r) && isStory(r) && !current(r)),
     lessonAttempts: () => records.filter(r => mine(r) && isLesson(r)),   // code answers only
     rationaleAttempts: () => records.filter(r => mine(r) && isRationale(r)),
     pending: () => (user ? records.filter(r => r.owner === user.id && !r.synced).length : 0),
@@ -75,7 +80,7 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
     },
 
     recordStory(ticketId, choice, correct) {
-      records.push({ id: uuid(), evalId: ticketId, pick: 'R', choice, correct, kind: 'st', at: now(), owner: user?.id ?? null, synced: false });
+      records.push({ id: uuid(), evalId: STORY_BASE + ticketId, pick: 'R', choice, correct, kind: 'st', at: now(), owner: user?.id ?? null, synced: false });
       changed();
       store.sync().catch(() => {});
     },

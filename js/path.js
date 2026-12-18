@@ -13,6 +13,7 @@ export const runOf = a => Number(a.kind.slice(1));
 // A tapped line counts if our notes name it, or if it differs between the two snippets:
 // someone who points at any real difference has seen the point.
 export function acceptedLines(e) {
+  if (e.accept) return new Set(e.accept);      // story tickets name the guilty lines outright
   const ok = new Set(e.notes.flatMap(n => n.lines.map(l => n.snippet + l)));
   const lines = side => e.snippets[side].split('\n').map(l => l.trim());
   for (const [side, otherSide] of [['A', 'B'], ['B', 'A']]) {

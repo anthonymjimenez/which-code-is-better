@@ -1,6 +1,6 @@
-// Act 1, on a planet where everything is software. Each ticket points at a tested question in
-// data/evals.json and adds the job around it. Ids stay below 200 and must not be reused:
-// saved answers refer to them. Incidents are stored as id + 100. `rename` only changes what the
+// Act 1 (registered in acts.js), on a planet where everything is software. Each ticket points at a tested question in
+// data/evals.json and adds the job around it. Ids follow ids.js and must not be reused:
+// saved answers refer to them. `rename` only changes what the
 // code is called on screen, so it reads like station code.
 export const PEOPLE = {
   okafor: ['Okafor', 'Commander', '#a4481f'],
@@ -10,25 +10,14 @@ export const PEOPLE = {
   hab: ['HAB', 'Station system', '#2b6cb0'],
 };
 
-export const ACTS = [
-  ['First day', 'Keep everyone fed and breathing', 'Arrays and basics'],
-  ['Habitat', 'Crew records and power', 'Objects'],
-  ['Greenhouse', 'Sensors and controllers', 'Closures and state'],
-  ['The relay', 'Talking to Earth on a delay', 'Async and promises'],
-  ['Airlocks and rovers', 'Many things at once', 'Concurrency'],
-  ['Life support', 'No room for error', 'Security and performance'],
-];
-
 // Three jobs everyone gets, plus one that depends on how much the crew trusts you when the shift
 // starts. Code to ship or fix is a ticket on the desk; a question or a comment to judge is a message.
 // The `urgent` ticket should be done first. A checkpoint is saved after each shift.
 export const SHIFTS = [
   { name: 'Morning', time: 6, urgent: 101, core: [101, 102, 103], extra: { low: 104, mid: 105, high: 106 },
-    intro: [['okafor', 'Morning, {you}. The senior team left on the return ship and the next one is 26 months out. Everything on this planet runs on code: air, water, doors, the toaster. Only you can approve a change.'],
-      ['priya', '{you}, it’s Priya, on the ship. Nobody expects you to know it all. Ask what input breaks it, then find the line. If it all goes wrong, restore the last checkpoint.'],
-      ['jo', 'Hi!! tickets go on your desk, I’ll ping you here. Also, the toaster is involved.'],
-      ['priya', 'One more thing. Your login now has Perfect AI, senior reviewers only. It is powered by Hindsight, so it will be brilliant the moment it no longer helps.'],
-      ['okafor', 'And talk to your people when you can, under Messages. The more they understand, the less they panic when you get one wrong.']],
+    intro: [['okafor', 'Morning, {you}. Everything here runs on code, and only you can approve a change.'],
+      ['priya', 'Run it on the input you think will break it, then decide. Power for two runs a ticket.'],
+      ['jo', 'Hi!! tickets go on your desk. The toaster is involved.']],
     done: [['okafor', 'Morning shift closed. Checkpoint saved.']] },
   { name: 'Midday', time: 11, urgent: 112, core: [111, 112, 115], extra: { low: 114, mid: 113, high: 116 },
     intro: [['marcus', 'Rover run leaves at two and the air audit is due. I may have written some of what you are about to read.']],

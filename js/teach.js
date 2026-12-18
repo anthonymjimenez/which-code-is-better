@@ -11,7 +11,7 @@ export const TICKET_LESSONS = {
     'An empty list has no first item to borrow. There is nothing sensible to return, so reduce throws.',
     'With 0 as the starting value there is always something to hand back. An empty list adds up to 0.',
     'It hides well: every list with something in it gives the right answer. Only the empty one finds it.']),
-  102: t('pageSize', 'return f({ size: 0 });', '10', '0', [
+  102: t('pageSize', 'return f({ cycles: 0 });', '10', '0', [
     '|| means “use the left side unless it is falsy”. It does not ask whether a value was provided.',
     '0 is falsy. So a deliberate 0 is thrown away and 10 takes its place.',
     '?? only falls back for null or undefined, which is what “nobody said” actually looks like.',
@@ -25,7 +25,7 @@ export const TICKET_LESSONS = {
   104: t('ranked', 'const bunks = [2, 9, 5];\nf(bunks);\nreturn bunks;', '[9,5,2]', '[2,9,5]', [
     'sort does not hand you a sorted copy. It rearranges the very list you gave it, then returns that same list.',
     'Whoever passed it in is still holding it. Their “bunk order” is now “water order”.',
-    '[...scores] makes a new list with the same items, and only that new one gets shuffled.',
+    '[...litres] makes a new list with the same items, and only that new one gets shuffled.',
     'The output looked perfect, which is why you have to check what happened to the input too.']),
   105: t('lowest', 'return f([]);', 'Infinity', 'null', [
     'Math.min starts from “bigger than everything” and works downwards as it sees numbers.',
@@ -34,7 +34,7 @@ export const TICKET_LESSONS = {
     'A review comment should hand over that exact input and result, so the author can try it in ten seconds.'], {
     picked: { 0: '“Could cause problems with some inputs” names no input. Nobody can act on it, and Marcus did not.', 2: 'Math.min does handle it, in the sense that it returns Infinity without complaining. That is the bug.' } }),
   106: t('addTag', "f('lab leak');\nreturn f('greenhouse');", '["lab leak","greenhouse"]', '["greenhouse"]', [
-    'EMPTY is made once, when the file loads. It is a single array, however empty its name sounds.',
+    'NO_TAGS is made once, when the file loads. It is a single array, whatever its name promises.',
     'Every call without a list is given that same array, and push writes into it.',
     'So the second alert opens its “new” list and finds the first alert already sitting there.',
     'Writing = [] as the default builds a fresh array on each call. Same look, completely different lifetime.']),
@@ -46,7 +46,7 @@ export const TICKET_LESSONS = {
   112: t('chunk', 'return f([1, 2, 3, 4, 5], 2);', '[[1,2],[3,4]]', '[[1,2],[3,4],[5]]', [
     'Five crates, two per trip. That is two full trips and one crate left standing there.',
     'Math.floor(5 / 2) is 2, so the loop runs twice and never looks at the fifth.',
-    'Looping while i is less than the length keeps going as long as anything is left.',
+    'Math.ceil rounds up to 3 trips, so the leftover crate gets one.',
     'With four crates both versions agree, which is why “I tried it” proves so little.']),
   113: t('completeAll', 'const week = [{ done: false }];\nf(week);\nreturn week;', '[{"done":true}]', '[{"done":false}]', [
     '[...tasks] copies the list, but the list only holds references. Both lists point at the same task objects.',
@@ -67,7 +67,7 @@ export const TICKET_LESSONS = {
   116: t('merge', 'const defaults = { heat: true };\nf(defaults, { heat: false });\nreturn defaults;', '{"heat":false}', '{"heat":true}', [
     'Object.assign copies properties into its first argument. The first argument is the destination, not a spare.',
     'Here the destination is defaults, so tonight’s override is written into the permanent settings.',
-    '{ ...defaults, ...options } pours both into a brand new object.',
+    'Object.assign({}, defaults, override) pours both into a brand new object.',
     'The returned value was correct both times. The damage is in the object you were not looking at.']),
   121: t('average', 'return f([-5, 5]);', 'null', '0', [
     'The readings average to exactly 0 degrees, which for a cold store is an ordinary morning.',
@@ -90,10 +90,10 @@ export const TICKET_LESSONS = {
     '“100” comes before “21”, which comes before “9”, because it compares the first characters.',
     '(a, b) => a - b tells sort to compare them as quantities.',
     'Single digits sort correctly by accident, so test with numbers of different lengths.']),
-  125: t('total', 'return f([{ price: 2 }, { price: 3 }, { price: 4 }]);', 'NaN', '9', [
+  125: t('total', 'return f([{ watts: 2 }, { watts: 3 }, { watts: 4 }]);', 'NaN', '9', [
     'With no starting value, the running total begins as the first item itself, a whole object.',
-    'The first step adds sum.price + l.price and returns a number. So far it looks right.',
-    'On the second step, sum is that number. A number has no .price, so you add undefined and get NaN.',
+    'The first step adds sum.watts + l.watts and returns a number. So far it looks right.',
+    'On the second step, sum is that number. A number has no .watts, so you add undefined and get NaN.',
     'Start with 0, so the total is a number from the first step to the last. With one or two lines this bug stays hidden.']),
   126: t('split', 'return f(100, 3).reduce((a, b) => a + b, 0);', '99', '100', [
     '100 litres between 3 is 33.33 each, and rounding gives everyone 33.',

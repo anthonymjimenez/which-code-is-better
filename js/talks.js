@@ -89,5 +89,4 @@ export const TALKS = [
     ['The crew also said this. You may all be disappointed together.', 'Correct. 100 starts with a 1. I find this deeply fair to the number 100.', 'Nothing threw. I checked under the desk.'],
     'With no comparator, sort compares the values as text.'),
 ];
-export const talkById = new Map(TALKS.map(x => [x.id, x]));
 export const CREW = ['okafor', 'marcus', 'jo', 'priya', 'hab'];
