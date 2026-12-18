@@ -6,8 +6,8 @@ import { storyState } from '../story.js';
 import { AREAS, FACES } from '../explore-data.js';
 import { ERRANDS } from '../acts.js';
 import { ROOM_SPOTS } from '../room-spots.js';
-import { stationMap, ROOMS } from './map.js';
-import { begun, face, chip, myFace, saveFace, unlockedFaces } from './shared.js';
+import { stationMap, roomStates, ROOMS } from './map.js';
+import { begun, face, chip, myFace, saveFace, unlockedFaces, ticketHref } from './shared.js';
 
 const bySlug = new Map(Object.entries(AREAS).map(([system, a]) => [a.slug, system]));
 export const roomHref = system => `#/station/${AREAS[system].slug}`;
@@ -53,6 +53,7 @@ function room(system, state, store, rerender) {
   const fresh = inside !== system;
   inside = system;
   const wanted = state.errands.find(e => e.area === system);
+  const work = roomStates(state)[system].items.filter(i => i.kind === 'alarm' || i.kind === 'urgent' || i.kind === 'open');
 
   const look = (key, spot) => {
     open = key;
@@ -61,13 +62,15 @@ function room(system, state, store, rerender) {
     if (!save.length) return rerender();
     for (const id of save) store.recordStory(id, '1', true);        // each one redraws
   };
+  // What you found is written under the picture: bring it on screen if it is not.
+  const reveal = () => requestAnimationFrame(() => document.querySelector('.find.panel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
 
   const spots = Object.entries(area.spots).map(([key, spot]) => {
     const [x, y, w, h] = ROOM_SPOTS[area.slug][key];
     const found = state.found.has(spot.id);
     return el('button', { type: 'button', id: `spot-${key}`, className: `spot ${spot.type}${found ? ' found' : ''}${open === key ? ' open' : ''}`,
       style: `left:${x}%;top:${y}%;width:${w}%;height:${h}%`, 'aria-label': found || spot.type !== 'egg' ? spot.name : 'Something here', title: found ? spot.name : '',
-      onclick: () => look(key, spot) }, el('i', { 'aria-hidden': 'true' }));
+      onclick: () => { look(key, spot); reveal(); } }, el('i', { 'aria-hidden': 'true' }));
   });
 
   return el('div', { className: 'stack explore' },
@@ -78,6 +81,8 @@ function room(system, state, store, rerender) {
       el('div', {}, el('h1', { textContent: name }), text('div', 'muted', area.blurb)),
       el('div', { className: 'row tight' }, chip(`${tally(state.found, Object.values(area.spots))} found`),
         button(scanning ? 'Scanning…' : '📡 Scan room', () => { scanning = true; rerender(); setTimeout(() => { scanning = false; rerender(); }, 1800); }))),
+    work.map(({ ticket: t, incident }) => el('a', { className: `room-work${incident ? ' hot' : ''}`, href: ticketHref(t, incident) },
+      el('strong', { textContent: t.title }), text('span', '', incident ? 'Broken now. Fix it →' : 'Open ticket →'))),
     wanted && el('div', { className: 'errand' }, face(wanted.who, 'small'), el('span', {}, el('strong', { textContent: PEOPLE[wanted.who][0] }), text('span', '', wanted.ask), text('span', 'pays', '◈ Pays a Perfect Testing token'))),
     el('div', { className: `room-view${fresh ? ' enter' : ''}${scanning ? ' scanning' : ''}` },
       el('img', { src: `img/rooms/${area.slug}.jpg`, alt: `Inside ${name}. ${area.blurb}`, width: 1600, height: 900 }), spots),
