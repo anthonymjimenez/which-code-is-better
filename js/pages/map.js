@@ -31,12 +31,9 @@ export function roomStates(state) {
 }
 
 let selected = null;
+export const closeMap = () => { selected = null; };
 export function stationMap(state, { enter } = {}) {
   const rooms = roomStates(state);
-  const order = ['alarm', 'urgent', 'errand', 'open', 'ask'];
-  const busiest = order.map(s => Object.keys(rooms).find(k => rooms[k].state === s)).find(Boolean);
-  const current = selected && rooms[selected] ? selected : busiest ?? 'Kitchen';
-
   // Labels and pins sit in layers above the picture, so a nearer building never covers them.
   const labels = svg('g', { class: 'labels' }), pins = svg('g', { class: 'pins' });
   let canvas;
@@ -61,7 +58,7 @@ export function stationMap(state, { enter } = {}) {
       svg('g', {}, svg('g', { class: 'bob' },
         svg('circle', { class: 'ring', r: 17, cy: -8 }), svg('path', { d: 'M0 16C-6 6-18 2-18-8a18 18 0 0 1 36 0C18 2 6 6 0 16z' }),
         Object.assign(svg('text', { y: -2 }), { textContent: live > 1 ? String(live) : STATE[s][0] })))), key));
-    return listen(svg('g', { class: `bld ${s}${key === current ? ' picked' : ''}`, 'data-room': key, role: 'button', tabindex: 0, 'aria-pressed': String(key === current), 'aria-label': `${b.name}: ${STATE[s][1]}` },
+    return listen(svg('g', { class: `bld ${s}${key === selected ? ' picked' : ''}`, 'data-room': key, role: 'button', tabindex: 0, 'aria-pressed': String(key === selected), 'aria-label': `${b.name}: ${STATE[s][1]}` },
       art), key);
   });
   canvas = svg('svg', { viewBox: '0 0 1000 620', class: 'station-art', role: 'group', 'aria-label': 'Station map. Choose a building to see what it needs.' }, ...parts, pins, labels);
@@ -75,28 +72,57 @@ export function stationMap(state, { enter } = {}) {
       el('div', {}, el('strong', { textContent: t.title }), href ? el('a', { href, textContent: label }) : text('span', 'muted', label)));
   };
 
-  const details = key => {
-    const { state: s, items } = rooms[key];
-    return el('div', { className: 'room-panel', role: 'status' },
-      el('div', { className: 'row tight' }, el('strong', { textContent: ROOMS[key].name }), chip(STATE[s][1], s === 'alarm' || s === 'smoke' ? 'bad' : s === 'ok' ? 'good' : '')),
+  // The card opens on the map, beside the building you chose, so the answer is where you are looking.
+  const holder = el('div', { className: 'station-map' }, canvas);
+  let card = null;
+  const close = () => {
+    card?.remove(); card = null; selected = null;
+    canvas.querySelectorAll('.bld').forEach(n => { n.classList.remove('picked'); n.setAttribute('aria-pressed', 'false'); });
+  };
+  // Beside the building, on whichever side has room, and always wholly inside the map.
+  const place = (node, b) => {
+    const W = holder.clientWidth, H = holder.clientHeight, w = node.offsetWidth, h = node.offsetHeight;
+    const clamp = (v, max) => Math.round(Math.max(8, Math.min(v, max - 8)));
+    const middle = b.x * W / 1000, half = b.w * W / 2000;
+    const tall = b.top * H / 620, centre = b.y * H / 620 - tall / 2;
+    const side = [middle + half + 10, middle - half - 10 - w].find(x => x >= 8 && x + w <= W - 8);
+    // With no room on either side (a narrow window), it goes above or below instead.
+    const above = centre - tall / 2 - h - 8, below = centre + tall / 2 + 8;
+    const stacked = above >= 8 ? above : below + h <= H - 8 ? below : undefined;
+    // Failing all of those, it takes the far corner.
+    const x = side ?? (stacked !== undefined ? middle - w / 2 : middle < W / 2 ? W : 0);
+    const y = side !== undefined || stacked === undefined ? centre - h / 2 : stacked;
+    node.style.left = `${clamp(x, W - w)}px`;
+    node.style.top = `${clamp(y, H - h)}px`;
+  };
+  const show = key => {
+    const { state: s, items } = rooms[key], b = ROOMS[key];
+    card?.remove();
+    card = el('div', { className: 'room-panel', role: 'dialog', 'aria-label': b.name },
+      el('div', { className: 'row between' },
+        el('div', { className: 'row tight' }, el('strong', { textContent: b.name }), chip(STATE[s][1], s === 'alarm' || s === 'smoke' ? 'bad' : s === 'ok' ? 'good' : '')),
+        el('button', { type: 'button', className: 'room-close', textContent: '×', 'aria-label': 'Close', onclick: close })),
       items.length ? items.map(line) : text('span', 'muted', 'Nothing needs you here.'),
       el('a', { className: 'go-in', href: `#/station/${AREAS[key].slug}`, textContent: 'Go inside →' }));
+    holder.append(card);
+    requestAnimationFrame(() => place(card, b));
   };
-  let panel = details(current);
 
   // Picking a building changes only the outline and the card: nothing else is rebuilt, so nothing jumps.
   function choose(key) {
+    // On the station page a quiet building is just a door.
+    if (enter && !rooms[key].items.some(i => i.kind !== 'ok')) return enter(key);
     selected = key;
-    if (enter) return enter(key);
     canvas.querySelectorAll('.bld').forEach(n => {
       n.classList.toggle('picked', n.dataset.room === key);
       n.setAttribute('aria-pressed', String(n.dataset.room === key));
     });
-    const next = details(key);
-    next.classList.add('swapped');
-    panel.replaceWith(next);
-    panel = next;
+    show(key);
   }
+  holder.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  canvas.addEventListener('click', e => { if (!e.target.closest('[data-room]')) close(); });
+  // A redraw keeps the card you had open.
+  if (selected && rooms[selected]) show(selected);
 
-  return el('section', { className: 'station', 'aria-label': 'Station map' }, canvas, panel);
+  return el('section', { className: 'station', 'aria-label': 'Station map' }, holder);
 }

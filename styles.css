@@ -639,10 +639,15 @@ a.hint.ask { display: block; text-decoration: none; }
 .epilogue li.missed { opacity: .55; }
 .rebuilt { margin: 8px 0; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; font-size: 13px; color: var(--muted); }
 /* The card under the map keeps its height, and new details fade in. */
-.station .room-panel { min-height: 150px; }
-.room-panel.swapped { animation: swap .22s ease-out; }
+.station-map { position: relative; }
+.station-map .room-panel { position: absolute; z-index: 2; left: 8px; top: 8px; width: min(290px, calc(100% - 16px)); min-height: 0; max-height: calc(100% - 16px); overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px #0007; animation: swap .18s ease-out; }
+.room-close { min-height: 0; padding: 2px 9px; box-shadow: none; }
+@media (max-width: 760px) { .station-map .room-panel { position: static; width: auto; max-height: none; border-width: 2px 0 0; border-radius: 0; box-shadow: none; } }
+.room-work { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border: 2px solid var(--acc); border-radius: 14px; background: var(--panel); color: var(--ink); text-decoration: none; }
+.room-work.hot { border-color: var(--bad); }
+.room-work span { color: var(--acc); font-weight: 700; }
 @keyframes swap { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .room-panel.swapped { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .station-map .room-panel { animation: none; } }
 
 /* The station manual: the crew's shared document, built from the same parts as the rest of the station. */
 .manual { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 18px; }
@@ -718,9 +723,8 @@ table.edges { width: 100%; border-collapse: collapse; font-size: 13px; }
 /* Perfect AI in the corner, and on the ticket you just decided. */
 .buddy { position: fixed; z-index: 30; right: 16px; bottom: calc(16px + var(--lift, 0px)); display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
 .buddy > * { pointer-events: auto; }
-.buddy .buddy-orb { min-height: 0; margin: 0; padding: 9px; width: 56px; height: 56px; border-radius: 50%; border: 2px solid #ffcf9b; background: #1b1311; box-shadow: 0 6px 22px #7b5cff66; transform: none; }
+.buddy .buddy-orb { min-height: 0; margin: 0; padding: 9px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #ffcf9b; background: #1b1311; box-shadow: 0 4px 14px #7b5cff40; transform: none; }
 .buddy .buddy-bubble { min-height: 0; margin: 0 0 8px; max-width: min(260px, 62vw); padding: 9px 13px; border: 0; border-radius: 14px 14px 4px 14px; background: #1b1311; color: #f4e9e2; box-shadow: 0 8px 24px #2a1a1440; font: 500 13px/1.4 var(--body); text-align: left; transform: none; animation: swap .3s ease-out; }
-.buddy-bubble.quiet { display: none; }
 .buddy.open { top: 12px; bottom: 12px; align-items: flex-end; }
 .buddy.open .buddy-orb { display: none; }
 .buddy-panel { width: min(360px, calc(100vw - 24px)); max-height: 100%; overflow: auto; overscroll-behavior: contain; background: #1b1311; color: #f4e9e2; border: 2px solid #5a3f33; border-radius: 20px; box-shadow: 0 20px 50px #2a1a1466; padding: 16px; display: flex; flex-direction: column; gap: 12px; animation: swap .25s ease-out; }

@@ -17,6 +17,8 @@ import { ticketHref, chip, begun } from './shared.js';
 const heading = words => text('h3', 'buddy-h', words);
 const tried = new Map();        // puzzles answered this visit
 let dock = null, open = false, place = '', hush = null;
+const SPEAKS = 6000;              // how long a remark stays up
+const said = new Map();           // each remark this visit, and when it stops showing
 
 // The symbols in the code, each one tappable.
 function glossary(source) {
@@ -107,7 +109,7 @@ function content(context, page, state, redraw) {
 
 // Called after every draw of the app. `fresh` is a mistake made just now.
 // The bar can arrive late (it waits for messages to finish), so this runs again whenever the page grows.
-const BARS = '#main .composer:not([hidden]), #main .workorder, #main .reply:not([hidden])';
+const BARS = '#main .composer:not([hidden]), #main .workorder, #main .reply:not([hidden]), #main .find.panel';
 const lift = () => {
   const bar = document.querySelector(BARS);
   const box = bar?.getBoundingClientRect();
@@ -128,7 +130,12 @@ export function buddy(context, page, fresh) {
     const { line, body } = content(context, page, state, draw);
     const words = fresh && page !== 'ticket' ? 'I know why that happened. Now.' : line;
     const orbit = el('button', { type: 'button', className: 'buddy-orb', 'aria-expanded': String(open), 'aria-label': 'Perfect AI', onclick: () => { open = !open; draw(); } }, orb());
-    const bubble = !open && page !== 'manual' && !(page === 'ticket' && document.querySelector('#main .bench')) && el('button', { type: 'button', className: 'buddy-bubble', textContent: words, onclick: () => { open = true; draw(); } });
+    // Never twice, and not where the page already points the way (the map, the desk, the manual, Perfect Testing).
+    const room = !['manual', 'station', 'desk'].includes(page) && !(page === 'ticket' && document.querySelector('#main .bench'));
+    if (room && !said.has(words)) said.set(words, Date.now() + SPEAKS);
+    const left = room ? said.get(words) - Date.now() : 0;
+    clearTimeout(hush);
+    const bubble = !open && left > 0 && el('button', { type: 'button', className: 'buddy-bubble', textContent: words, onclick: () => { open = true; draw(); } });
     const panel = open && el('aside', { className: 'buddy-panel', 'aria-label': 'Perfect AI' },
       el('div', { className: 'buddy-head' }, orb(), el('div', {}, el('strong', { className: 'gaudy', textContent: 'Perfect AI' }), text('span', '', 'never early, always here')),
         el('button', { type: 'button', textContent: '×', 'aria-label': 'Close', onclick: () => { open = false; draw(); } })),
@@ -138,7 +145,7 @@ export function buddy(context, page, fresh) {
     document.body.append(next);
     // It steps up out of the way of whatever is asking you to answer.
     requestAnimationFrame(lift);
-    if (bubble) hush = setTimeout(() => bubble.classList.add('quiet'), 9000);
+    if (bubble) hush = setTimeout(() => bubble.remove(), left);
   };
   draw();
 }

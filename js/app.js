@@ -17,6 +17,7 @@ import { manual } from './pages/manual.js';
 import { writeReview } from './pages/pr.js';
 import { me } from './pages/me.js';
 import { station, leaveStation } from './pages/explore.js';
+import { closeMap } from './pages/map.js';
 import { sidebar, setupRail, callingYou } from './pages/sidebar.js';
 import { lessons, lesson } from './pages/lessons.js';
 import { rationales, rationale } from './pages/rationales.js';
@@ -129,7 +130,7 @@ async function init() {
     });
   });
   addEventListener('storage', e => { if (e.key === null || e.key === 'wcib.v1') context.store.reload(); });
-  addEventListener('hashchange', () => { leaveTicket(); stopDelivery(); leaveStation(); render(); main.focus({ preventScroll: true }); scrollTo(0, 0); });
+  addEventListener('hashchange', () => { leaveTicket(); stopDelivery(); leaveStation(); closeMap(); render(); main.focus({ preventScroll: true }); scrollTo(0, 0); });
   addEventListener('online', () => context.store.sync().catch(() => {}));
   setupRail();
   render();
