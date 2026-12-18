@@ -44,8 +44,9 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
     attempts: () => records.filter(mine),
     pending: () => (user ? records.filter(r => r.owner === user.id && !r.synced).length : 0),
 
-    record(evalId, pick, correct) {
-      records.push({ id: uuid(), evalId, pick, correct, at: now(), owner: user?.id ?? null, synced: false });
+    record(evalId, pick, correct, { line, kind } = {}) {
+      records.push({ id: uuid(), evalId, pick, correct, ...(line && { line }), ...(kind && { kind }),
+        at: now(), owner: user?.id ?? null, synced: false });
       changed();
       store.sync().catch(() => {});                // stays pending and retries later
     },
@@ -68,7 +69,7 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
     },
 
     exportText: () => JSON.stringify({ version: 1, attempts: store.attempts()
-      .map(({ id, evalId, pick, correct, at }) => ({ id, evalId, pick, correct, at })) }),
+      .map(({ owner, synced, ...attempt }) => attempt) }),
 
     importText(text) {
       const data = JSON.parse(text);
@@ -77,8 +78,8 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
       let added = 0;
       for (const a of data.attempts) {
         if (!isAttempt(a) || known.has(a.id)) continue;
-        const { id, evalId, pick, correct, at } = a;
-        records.push({ id, evalId, pick, correct, at, owner: user?.id ?? null, synced: false });
+        const { id, evalId, pick, correct, at, line, kind } = a;
+        records.push({ id, evalId, pick, correct, at, ...(line && { line }), ...(kind && { kind }), owner: user?.id ?? null, synced: false });
         known.add(id);
         added++;
       }

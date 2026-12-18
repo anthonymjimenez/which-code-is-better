@@ -1,11 +1,12 @@
 import { el, text, button, statRow } from '../ui.js';
 import { group, strengths, MIN_TO_RATE } from '../stats.js';
 import { startRound, retryOne } from '../round.js';
+import { isSolid } from '../path.js';
 
 export function review({ evals, mistakes, summary }) {
   if (!summary.latest.size) return el('div', { className: 'stack' }, text('h1', '', 'What to work on'),
     text('p', 'dim', 'Answer a few questions and your strengths and weak spots will show here.'),
-    el('a', { className: 'button primary', href: '#/practice', textContent: 'Start practising', style: 'align-self:flex-start' }));
+    el('a', { className: 'button primary', href: '#/today', textContent: 'Start practising', style: 'align-self:flex-start' }));
 
   const topics = strengths(group(evals, summary, e => e.category));
   const habits = strengths(group(evals, summary, e => e.mistake));
@@ -17,12 +18,12 @@ export function review({ evals, mistakes, summary }) {
 
   const worst = topics.weak[0];
   const callout = worst && el('div', { className: 'panel accent-top row between' },
-    el('div', {}, text('h2', '', `${name(worst.key)} is your weakest topic`), text('p', 'dim', `You got ${worst.right} of ${worst.tried} right on the first try.`)),
+    el('div', {}, text('h2', '', `${name(worst.key)} is your weakest topic`), text('p', 'dim', `You got ${worst.right} of ${worst.tried} right on the first try, counting the line you tapped.`)),
     button('Practise 10 on this', () => startRound(evals, summary, { topics: [worst.key] }), 'primary'));
 
   const byId = new Map(evals.map(e => [e.id, e]));
   // Most recent wrong answers that have not since been corrected.
-  const missed = [...summary.latest.values()].filter(a => !a.correct && byId.has(a.evalId))
+  const missed = [...summary.latest.values()].filter(a => byId.has(a.evalId) && !isSolid(a, byId.get(a.evalId)))
     .sort((a, b) => b.at - a.at).slice(0, 8);
 
   return el('div', { className: 'stack' },
@@ -43,7 +44,7 @@ export function review({ evals, mistakes, summary }) {
         const times = summary.misses.get(e.id);
         return el('li', { className: 'row between' },
           el('div', { style: 'flex:1 1 420px' }, el('strong', { textContent: `#${e.id} ${e.title}` }),
-            text('p', 'muted', note ? `In the version you picked: ${note.text}` : e.takeaway)),
+            text('p', 'muted', a.correct ? `Right snippet, different line. ${e.takeaway}` : note ? `In the version you picked: ${note.text}` : e.takeaway)),
           text('span', 'label bad', times > 1 ? `Missed ${times} times` : 'Missed once'),
           button('Try again', () => retryOne(e.id)));
       })) : text('p', 'muted', 'Nothing outstanding.')));

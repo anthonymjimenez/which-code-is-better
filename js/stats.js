@@ -1,32 +1,37 @@
 // Pure functions over the attempt log. Every number on the site is derived from it.
 import { schedule, streak, dayKey } from './review.js';
+import { isSolid } from './path.js';
 
 export const MIN_TO_RATE = 5;
 
 export function isAttempt(a) {
   return !!a && typeof a.id === 'string' && a.id.length > 0 && a.id.length <= 64 &&
     Number.isInteger(a.evalId) && a.evalId > 0 && a.evalId < 100000 &&
-    (a.pick === 'A' || a.pick === 'B') && typeof a.correct === 'boolean' &&
+    ['A', 'B', 'U'].includes(a.pick) && typeof a.correct === 'boolean' && !(a.pick === 'U' && a.correct) &&
+    (a.line === undefined || /^[AB]\d{1,3}$/.test(a.line)) &&
+    (a.kind === undefined || /^(practice|p\d{1,4})$/.test(a.kind)) &&
     typeof a.at === 'number' && Number.isFinite(a.at) && a.at > 0 && a.at < 1e14;
 }
 
 const byTime = (a, b) => a.at - b.at || a.id.localeCompare(b.id);
 
-export function summarize(attempts, now = Date.now()) {
-  const first = new Map(), latest = new Map(), review = new Map(), misses = new Map();
+export function summarize(attempts, now = Date.now(), evals = []) {
+  const byId = new Map(evals.map(e => [e.id, e]));
+  const solidFirst = new Set(), first = new Map(), latest = new Map(), review = new Map(), misses = new Map();
   const days = new Set();
   for (const a of [...attempts].sort(byTime)) {
-    if (!first.has(a.evalId)) first.set(a.evalId, a);
+    const solid = byId.has(a.evalId) ? isSolid(a, byId.get(a.evalId)) : a.correct;
+    if (!first.has(a.evalId)) { first.set(a.evalId, a); if (solid) solidFirst.add(a.evalId); }
     latest.set(a.evalId, a);
     days.add(dayKey(new Date(a.at)));
-    if (!a.correct) misses.set(a.evalId, (misses.get(a.evalId) ?? 0) + 1);
+    if (!solid) misses.set(a.evalId, (misses.get(a.evalId) ?? 0) + 1);
     // Replaying the log gives the review queue, so it never needs to be stored or synced.
-    const entry = schedule(review.get(a.evalId), a.correct, a.at);
+    const entry = schedule(review.get(a.evalId), solid, a.at);
     if (entry) review.set(a.evalId, entry);
     else review.delete(a.evalId);
   }
   const due = [...review].filter(([, r]) => r.due <= now).sort((x, y) => x[1].due - y[1].due).map(([id]) => id);
-  return { first, latest, review, misses, due, days: [...days], streak: streak([...days], new Date(now)) };
+  return { first, solidFirst, latest, review, misses, due, days: [...days], streak: streak([...days], new Date(now)) };
 }
 
 // First-try results grouped by any property of an eval (level, category, mistake).
@@ -37,7 +42,7 @@ export function group(evals, summary, keyOf) {
     const g = groups.get(key) ?? { key, total: 0, tried: 0, right: 0 };
     g.total++;
     const a = summary.first.get(e.id);
-    if (a) { g.tried++; if (a.correct) g.right++; }
+    if (a) { g.tried++; if (summary.solidFirst.has(e.id)) g.right++; }
     groups.set(key, g);
   }
   return [...groups.values()];

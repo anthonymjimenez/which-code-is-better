@@ -15,17 +15,17 @@ export async function connect() {
       for (let i = 0; i < records.length; i += 500) {
         check(await db.from('attempts').upsert(records.slice(i, i + 500).map(r => ({
           id: r.id, user_id: userId, eval_id: r.evalId, pick: r.pick,
-          correct: r.correct, answered_at: new Date(r.at).toISOString(),
+          correct: r.correct, answered_at: new Date(r.at).toISOString(), line: r.line ?? null, kind: r.kind ?? null,
         })), { onConflict: 'user_id,id', ignoreDuplicates: true }));
       }
     },
     async pull(userId) {
       const out = [];
       for (let from = 0; ; from += PAGE) {
-        const rows = check(await db.from('attempts').select('id,eval_id,pick,correct,answered_at')
+        const rows = check(await db.from('attempts').select('id,eval_id,pick,correct,answered_at,line,kind')
           .eq('user_id', userId).order('answered_at').order('id').range(from, from + PAGE - 1));
         out.push(...rows.map(r => ({ id: r.id, evalId: r.eval_id, pick: r.pick,
-          correct: r.correct, at: Date.parse(r.answered_at) })));
+          correct: r.correct, at: Date.parse(r.answered_at), ...(r.line && { line: r.line }), ...(r.kind && { kind: r.kind }) })));
         if (rows.length < PAGE) return out;
       }
     },

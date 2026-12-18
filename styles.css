@@ -45,3 +45,11 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:14px 0;border-to
 .narrow{width:100%;max-width:420px;margin:24px auto}
 details pre{background:var(--panel);padding:12px 16px;white-space:pre-wrap;border-radius:4px;margin-top:8px}
 @media (max-width:760px){h1{font-size:26px}.stat-row{grid-template-columns:minmax(0,1fr) 96px}.stat-row .bar{display:none}}
+button.ln{width:100%;min-height:30px;border:0;border-radius:0;justify-content:flex-start;align-items:center;text-align:left;font:inherit;gap:14px;padding:0 16px}
+button.ln:hover{background:#ffffff12}
+.ln.tapped{background:#ff8f8533}.ln.chosen{background:#ffd16638}
+ol.path{list-style:none;margin:0;padding:0}ol.path li{display:flex;gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.step{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:4px;font-family:var(--mono);color:var(--muted)}
+.here .step{border-color:var(--acc);color:var(--acc)}.done .step{border-color:var(--good);color:var(--good)}
+.meter{display:flex;gap:4px}.meter span{flex:1;height:10px;background:var(--line)}.meter span.on{background:var(--acc)}
+.center{width:100%;max-width:760px;margin:0 auto}

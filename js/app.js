@@ -1,6 +1,7 @@
 import { createStore } from './store.js';
 import { connect, configured } from './remote.js';
 import { summarize } from './stats.js';
+import { start, placementPage, result, today } from './pages/path.js';
 import { el } from './ui.js';
 import { practice } from './pages/practice.js';
 import { round } from './pages/round.js';
@@ -9,7 +10,7 @@ import { progress } from './pages/progress.js';
 import { about } from './pages/about.js';
 import { login } from './pages/login.js';
 
-const PAGES = { practice, round, review, progress, about, login };
+const PAGES = { today, start, placement: placementPage, result, choose: practice, round, review, progress, about, login };
 const main = document.getElementById('main');
 const banner = document.getElementById('banner');
 const context = { evals: [], mistakes: {}, remote: null, configured };
@@ -22,13 +23,16 @@ context.notify = message => {
   notice = setTimeout(() => { banner.hidden = true; }, 6000);
 };
 
-const route = () => (Object.hasOwn(PAGES, location.hash.slice(2)) ? location.hash.slice(2) : 'practice');
+function route() {
+  const name = location.hash.slice(2);
+  return Object.hasOwn(PAGES, name) ? name : name === 'practice' ? 'choose' : 'today';
+}
 
 function render() {
   const name = route();
-  context.summary = summarize(context.store.attempts());
+  context.summary = summarize(context.store.attempts(), Date.now(), context.evals);
   main.replaceChildren(PAGES[name](context));
-  const tab = name === 'round' ? 'practice' : name;
+  const tab = ['round', 'start', 'placement', 'result', 'choose'].includes(name) ? 'today' : name;
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === `#/${tab}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
