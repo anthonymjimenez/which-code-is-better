@@ -96,7 +96,7 @@ function build() {
     if (interrupted) return;
     interrupted = true;                          // you never do get to say yes
     foot.replaceChildren();
-    box.classList.add('urgent');
+    box.classList.add('urgent', 'open');    // the small window takes over
     title.textContent = 'URGENT';
     status.textContent = '● HAB is interrupting';
     await say('Hold that thought.', el('div', { className: 'term' },
@@ -148,8 +148,13 @@ function build() {
     for (const event of ['pointerenter', 'pointermove', 'focus']) yes.addEventListener(event, urgent);
   })();
 
-  const outside = el('figure', { className: 'boot-window' },
-    el('img', { src: 'img/mars-view.jpg', alt: 'Out of the window: Mars at dawn, the station domes, and Earth very far away.', width: 2400, height: 800 }),
-    el('figcaption', {}, text('span', '', 'Mars · Sol 1 · 06:00'), text('span', '', '−63 °C'), text('span', '', 'Earth: the small dot')));
-  return el('div', { className: 'cold boot' }, outside, box);
+  // The whole page is the view: the last ship going, and you, watching.
+  const outside = el('picture', { className: 'boot-scene' },
+    el('source', { media: '(max-width: 719px)', srcset: 'img/mars-tall.jpg' }),
+    el('img', { src: 'img/mars-wide.jpg', alt: 'Mars at dawn. A lone figure in a space suit watches the last ship leave the station behind.' }));
+  const masthead = el('div', { className: 'boot-title' },
+    el('p', { className: 'boot-name' }, text('span', '', 'The Last Dev Team'), text('span', '', 'on Mars')),
+    el('p', { className: 'boot-tag', textContent: 'A code review game. Somebody has to check it.' }));
+  const telemetry = el('p', { className: 'boot-telemetry' }, text('span', '', 'Sol 1 · 06:00'), text('span', '', '−63 °C'), text('span', '', 'Next transport: 26 months'));
+  return el('div', { className: 'cold boot' }, outside, masthead, telemetry, box);
 }
