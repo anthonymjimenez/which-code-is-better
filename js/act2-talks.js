@@ -83,6 +83,8 @@ export const HANDOFFS_2 = [
 ];
 
 export const ERRANDS_2 = [
+  { id: 1805, after: 1102, who: 'pim', area: 'Ship', spot: 'album', find: 1601,
+    ask: 'My relatives are still in the ship, in the picture. Your walls are very good but they have no relatives on them. Would you look in on them?', thanks: 'You said hello. They will be unbearable about this.' },
   { id: 1801, after: 1101, who: 'pim', area: 'Fabrication', spot: 'spools', find: 704,
     ask: 'I would like to make myself a name badge. Where do your colours live? The fabricating room, I think.', thanks: 'Five colours. I have chosen the purple one. It is for emergencies, and this is one.' },
   { id: 1802, after: 1103, who: 'sana', area: 'Medical', spot: 'clipboard', find: 634,

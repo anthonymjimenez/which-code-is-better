@@ -18,10 +18,11 @@ export const SHIFTS_2 = [
     done: [['okafor', 'Storm is over us and every door knows its people. Including the new one.']] },
 ];
 
+const PARKED = ['pim', 'I have moved my ship next to your station. It was lonely where it was. Visitors are permitted. It is on the map.'];
 export const OPENERS_2 = {
-  low: [['sana', 'I am checking your approvals against my own notes for a bit. Nothing personal. Jo is leaving you pointers.']],
-  mid: [],
-  high: [['pim', 'On my world we would call you “the one who reads the whole line”. It is a title. There is no hat.']],
+  low: [['sana', 'I am checking your approvals against my own notes for a bit. Nothing personal. Jo is leaving you pointers.'], PARKED],
+  mid: [PARKED],
+  high: [['pim', 'On my world we would call you “the one who reads the whole line”. It is a title. There is no hat.'], PARKED],
 };
 
 export const ENDINGS_2 = {

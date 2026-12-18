@@ -76,6 +76,15 @@ export const AREAS = {
     seals: look(705, 'Good seals. Somebody handled the empty queue.', 'Seals'),
     vise: look(706, 'Holding nothing, very firmly.', 'Vise'),
     tools: look(707, 'Every tool on its hook. Suspicious.', 'Tool wall') } },
+  // Not part of the station: it arrives with Act 2.
+  Ship: { slug: 'ship', act: 2, blurb: 'Pim’s. It hums, politely, in a key nobody has named.', spots: {
+    album: item(1601, 'The family picture', 'Three relatives, or one relative three times. Pim says both are rude to ask about.'),
+    window: look(1602, 'It shows where Pim is from. It is not a window. Pim knows, and likes it anyway.', 'The window'),
+    nest: look(1603, 'Warm. There is a station blanket in it, and a note: “borrowed, with intention”.', 'The nest'),
+    helm: look(1604, 'Three handprints. Nobody with two hands has ever taken off.', 'The helm'),
+    jars: egg(1605, 'Specimens', 'Mars dust. A toast crumb. One of Marcus’s snack wrappers, labelled “rare”.'),
+    stew: egg(1606, 'The pot', 'It was lunch once. It has since asked not to be disturbed.'),
+    feelers: face(1607, 'Spare feelers', 'feelers', 'Pim says they suit you. Pim says that about the fire extinguisher too.') } },
   Logistics: { slug: 'rover-bay', blurb: 'The rover rests here between grudges.', spots: {
     rock: egg(711, 'Pet rock', 'Name: Regolith. Reviews: zero. Opinions: none. The perfect colleague.'),
     map: look(712, 'The route to the far dome. A note: “count the crates BEFORE leaving”.', 'Route map'),
@@ -84,11 +93,18 @@ export const AREAS = {
     tyres: look(715, 'Spares. Mars is hard on rubber and harder on estimates.', 'Spare tyres'),
     kit: egg(716, 'First aid kit', 'Plasters, gauze, and one emergency crown from a party nobody will discuss.') } },
 };
+// Portraits that can be had by a given act: none from a place that has not arrived yet.
+export const facesIn = act => Object.entries(FACES).filter(([key]) =>
+  !Object.values(AREAS).some(a => (a.act ?? 1) > act && Object.values(a.spots).some(s => s.face === key)));
+
+// The areas there are by a given act.
+export const areasIn = act => Object.entries(AREAS).filter(([, a]) => (a.act ?? 1) <= act);
+
 // The crown is the reward for running every errand, so it has no spot of its own.
 export const CROWN = 'crown';
 
 export const FACES = { cat: 'Biscuit', toaster: 'The toaster', duck: 'Duck hat', leaf: 'Plant crown', orange: 'Orange suit',
-  chef: 'Chef', snowman: 'Snowman', crown: 'Station legend' };
+  chef: 'Chef', snowman: 'Snowman', feelers: 'Honorary Martian', crown: 'Station legend' };
 
 // Things the crew send you to find. Asked once the ticket `after` is answered; worth a little trust.
 export const ERRANDS = [

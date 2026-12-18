@@ -372,7 +372,63 @@ def rover_bay():
     box(1.9, .2, .25, .6, .4, .46, paint('#3f9a6a'), r=.08); cross(1.9, -.01, .26, .24, white()); spot('kit', 1.9, .2, .27, .34, .3)
     barrel(-4.6, .2, '#c4442c', .9, .3)
 
-ROOMS = {'kitchen': kitchen, 'quarters': quarters, 'water': water, 'medical': medical, 'life-support': life_support, 'oxygen': oxygen,
+def ship_shell():
+    """Round and grown, not bolted: nothing in Pim's ship has a corner."""
+    wall = mat('#3f7f68', .45, coat=.5, noise=.06)
+    for i in range(-6, 7):
+        cx = i * .95; back = 3.2 - (i * .13) ** 2 * 1.6
+        ball(cx, back + .5, 2.0, 1.0, wall, sx=.72, sy=.55, sz=3.4)
+        tube([(cx + .47, back - .05, 0), (cx + .47, back + .15, 2.6), (cx * .82, back - .5, 4.6)], .05, mat('#6fcf8a', .3, coat=.8))
+    box(0, 0, -.2, 24, 7.4, .4, mat('#2c4b44', .3, coat=.5, noise=.08), r=.02)
+    for r in (1.3, 2.5, 3.8): ring(0, .2, .004, r, .018, mat('#6fcf8a', .4, emit=.9), rot=(0, 0, 0))
+    for x in (-3.4, -1.1, 1.1, 3.4): ball(x, 2.0, 4.55, .17, mat('#ffb08a', .3, emit=4), sz=.55)
+
+def ship():
+    ship_shell()
+    glow = mat('#ff8a5c', .3, emit=2.6)
+    # the window, with home in it
+    cyl(0, 3.0, 2.6, 1.05, .1, mat('#150f2a', .9), rot=FRONT); ring(0, 2.9, 2.6, 1.08, .13, mat('#6fcf8a', .25, coat=.8))
+    for i in range(60):
+        random.seed(i + 7); a, r = random.uniform(0, math.tau), random.random() ** .5 * .95
+        ball(math.cos(a) * r, 2.93, 2.6 + math.sin(a) * r, random.uniform(.006, .022), mat('#ffffff', .3, emit=3))
+    ball(.35, 2.9, 2.85, .2, mat('#c4603a', .8, emit=.6, noise=.6), sy=.2)
+    spot('window', 0, 2.9, 2.6, 1.0, 1.0)
+    # a nest, which is a bed if you have three feet
+    ring(-3.0, 1.5, .32, .85, .3, mat('#c2410c', .9, noise=.8), rot=(0, 0, 0))
+    ball(-3.0, 1.5, .24, .72, mat('#f1c9a8', .95, noise=.6), sz=.3)
+    for dx in (-.3, .1): ball(-3.0 + dx, 1.4, .52, .2, mat('#fff0dc', .95, noise=.5), sx=1.5, sz=.7)
+    spot('nest', -3.0, 1.4, .4, 1.0, .45)
+    # the helm: a mushroom of glass with three handprints
+    cone(1.9, 1.2, .45, .32, .16, .9, mat('#2f8f62', .35, coat=.5))
+    ball(1.9, 1.2, .98, .55, mat('#a8f0e4', .06, glass=.45, coat=1, emit=.35), sz=.32)
+    for dx, dy in ((-.26, -.1), (0, -.22), (.26, -.1)): ball(1.9 + dx, 1.2 + dy, 1.15, .07, glow, sz=.4)
+    spot('helm', 1.9, 1.2, 1.0, .55, .34)
+    # relatives, framed
+    box(-2.35, 2.45, 2.35, 1.15, .1, .85, mat('#e8b99a', .5), r=.1); box(-2.35, 2.38, 2.35, .98, .03, .7, mat('#241a3a', .8), r=.04)
+    for k, (dx, z, sc_) in enumerate(((-.3, 2.24, .13), (0, 2.34, .17), (.3, 2.2, .11))):
+        ball(-2.35 + dx, 2.3, z, sc_, mat('#6fcf8a', .5, emit=.35), sy=.4)
+        for ex in (-.05, .05): ball(-2.35 + dx + ex, 2.22, z + .03, .028, dark())
+        for ex in (-.07, .07): ball(-2.35 + dx + ex, 2.26, z + sc_ + .07, .022, glow)
+    spot('album', -2.35, 2.35, 2.35, .62, .48)
+    # jars of things Earth left lying about
+    box(2.9, 2.35, 1.75, 1.9, .5, .09, mat('#6fcf8a', .3, coat=.8), r=.04)
+    for i, c in enumerate(('#c4603a', '#e3b21f', '#d8d2c8')):
+        x = 2.3 + i * .6
+        cyl(x, 2.35, 2.1, .2, .55, mat('#d6ecf4', .08, glass=.9), r=.08); cyl(x, 2.35, 1.96, .17, .26, mat(c, .9, noise=.9)); cyl(x, 2.35, 2.42, .15, .08, dark())
+    spot('jars', 2.9, 2.35, 2.1, .95, .4)
+    # a pot of something that is still deciding
+    cyl(.25, .5, .2, .34, .4, mat('#8a4ac8', .4, coat=.6), r=.1)
+    for i in range(14):
+        random.seed(i + 90); ball(.25 + random.uniform(-.2, .2), .5 + random.uniform(-.15, .15), .42 + random.random() * .16, random.uniform(.06, .11), mat('#b8e05a', .4, emit=.5))
+    spot('stew', .25, .5, .4, .4, .36)
+    # spare feelers on a stand
+    cyl(3.75, .7, .45, .05, .9, chrome()); ball(3.75, .7, .95, .18, mat('#f1c9a8', .7))
+    for dx in (-1, 1):
+        tube([(3.75 + dx * .08, .7, 1.08), (3.75 + dx * .16, .7, 1.4), (3.75 + dx * .3, .7, 1.46)], .022, mat('#6fcf8a', .4))
+        ball(3.75 + dx * .3, .7, 1.46, .08, glow)
+    spot('feelers', 3.75, .7, 1.25, .45, .4)
+
+ROOMS = {'ship': ship, 'kitchen': kitchen, 'quarters': quarters, 'water': water, 'medical': medical, 'life-support': life_support, 'oxygen': oxygen,
          'pressure': pressure, 'cold-store': cold_store, 'airlock': airlock, 'power': power, 'fabrication': fabrication, 'rover-bay': rover_bay}
 
 # ---------------------------------------------------------------- profile pictures
@@ -432,6 +488,12 @@ def av_crown():
             a = i * math.tau / 8; cone(math.cos(a) * .42, math.sin(a) * .42, 2.62, .1, .005, .38, gold)
             ball(math.cos(a) * .42, math.sin(a) * .42, 2.82, .045, mat('#d8402a', .1, emit=1))
     bust('#6c47ff', '#4a2a3a', extra)
+def av_feelers():
+    def extra():
+        for dx in (-1, 1):
+            tube([(dx * .3, 0, 2.44), (dx * .5, 0, 2.82), (dx * .72, 0, 2.88)], .045, mat('#6fcf8a', .4))
+            ball(dx * .72, 0, 2.88, .15, mat('#ff8a5c', .3, emit=3))
+    bust('#2f8f62', '#4a3a5a', extra)
 def av_cat():
     box(0, 1.6, 1.4, 8, .2, 8, mat('#6f6a85', .8, noise=.1), r=0)
     cat(0, 0, .35, 'sit')
@@ -449,7 +511,7 @@ def av_snowman():
     for dx in (-.2, .2): ball(dx, -.49, 1.86, .07, dark())
     cyl(0, 0, 2.3, .36, .42, dark()); cyl(0, 0, 2.12, .55, .06, dark())
 
-AVATARS = {'orange': av_orange, 'leaf': av_leaf, 'chef': av_chef, 'duck': av_duck, 'crown': av_crown, 'cat': av_cat, 'toaster': av_toaster, 'snowman': av_snowman}
+AVATARS = {'feelers': av_feelers, 'orange': av_orange, 'leaf': av_leaf, 'chef': av_chef, 'duck': av_duck, 'crown': av_crown, 'cat': av_cat, 'toaster': av_toaster, 'snowman': av_snowman}
 
 # ---------------------------------------------------------------- run
 def setup(samples, w, h, path):

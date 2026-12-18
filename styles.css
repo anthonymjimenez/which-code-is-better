@@ -192,6 +192,7 @@ img.face{display:block;object-fit:cover}
 .station-art{display:block;width:100%;height:auto;background:#7a3a24}
 .station-art .shade{fill:#140a08;opacity:0;transition:opacity .2s;pointer-events:none}.station-art.hovering .shade{opacity:.48}
 .station-art .bld{cursor:pointer;outline:none}.station-art .hit{fill:transparent}
+.station-art .cut.landed{opacity:1}.station-art.hovering .bld:not(.hot) .cut.landed{filter:brightness(.55)}
 .station-art .cut{opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .station-art .bld.hot .cut{opacity:1;transform:translateY(-7px);filter:brightness(1.08) drop-shadow(0 9px 8px #0009)}
 .station-art .halo{fill:#ffe2a0;fill-opacity:0;stroke:#fff;stroke-width:2.5;stroke-opacity:0;stroke-linejoin:round;pointer-events:none;transition:fill-opacity .2s,stroke-opacity .2s}

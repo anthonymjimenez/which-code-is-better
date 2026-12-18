@@ -50,11 +50,16 @@ function upToReview(start) {
   return { answers, push, state: () => S.storyState(evals, answers) };
 }
 
+test('nobody is asked to write a review in the first two shifts, and only three are ever asked', async () => {
+  const { shiftReview } = S;
+  assert.deepEqual(shiftReview.map(r => r?.id ?? null), [null, null, 401, null, 1402, 1403]);
+});
+
 test('the last job of a shift waits for the written review', () => {
   const { push, state } = upToReview(1);
   assert.equal(state().next, null);
   assert.equal(state().writing.id, 401);
-  assert.equal(state().shift, 0);
+  assert.equal(state().shift, 2);
   push(401, 'v0');                                        // approving broken code is a slip, not an end
   assert.equal(state().written.get(401).merged, false);
   for (const choice of written(reviewById.get(401))) push(401, choice);
@@ -64,10 +69,10 @@ test('the last job of a shift waits for the written review', () => {
 
 test('a shift already under way before reviews existed is not held up', () => {
   const { state } = upToReview(S.REBALANCED - 1000);
-  assert.ok(state().shift > 0);
+  assert.ok(state().shift > 2, 'it went on into Act 2');
 });
 
-test('an idea that caught you comes back once, in a later shift', () => {
+test('an idea that caught you comes back once, after Act 1', () => {
   const answers = [];
   let at = 1;
   const push = (evalId, choice) => answers.push({ id: `a${String(at).padStart(16, '0')}`, evalId, choice, kind: 'st', at: at++ });
@@ -81,7 +86,8 @@ test('an idea that caught you comes back once, in a later shift', () => {
   call(false);
   const again = () => state().reviews.filter(x => x.after);
   assert.equal(again().length, 0, 'not in the shift it happened');
-  while (state().shift === 0) {
+  while (state().shift < 3) {
+    assert.equal(again().length, 0, 'not while Act 1 is still on');
     if (state().next) call(true);
     else for (const choice of written(state().writing)) push(state().writing.id, choice);
   }

@@ -412,4 +412,4 @@ def main():
             f.write('// Written by render/station.py: where each building sits in station.jpg, in a 1000 x 620 space.\n')
             f.write('export const SPOTS = {\n' + '\n'.join(spots) + '\n};\n')
 
-main()
+if __name__ == '__main__': main()
