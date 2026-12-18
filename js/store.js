@@ -2,6 +2,7 @@
 // claimed while signed in carry the user id, so one account never sees another's history.
 import { isAttempt } from './stats.js';
 import { isRationale } from './rationale.js';
+import { isLesson } from './lesson.js';
 
 const KEY = 'wcib.v1';
 
@@ -49,7 +50,8 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
   const store = {
     subscribe: f => { listeners.add(f); return () => listeners.delete(f); },
     user: () => user,
-    attempts: () => records.filter(r => mine(r) && !isRationale(r)),   // code answers only
+    attempts: () => records.filter(r => mine(r) && !isRationale(r) && !isLesson(r)),
+    lessonAttempts: () => records.filter(r => mine(r) && isLesson(r)),   // code answers only
     rationaleAttempts: () => records.filter(r => mine(r) && isRationale(r)),
     pending: () => (user ? records.filter(r => r.owner === user.id && !r.synced).length : 0),
 
@@ -66,6 +68,12 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
     recordRationale(evalId, stage, choice, correct) {
       records.push({ id: uuid(), evalId, pick: 'R', choice, correct, kind: stage === 'compare' ? 'rc' : 'rj',
         at: now(), owner: user?.id ?? null, synced: false });
+      changed();
+      store.sync().catch(() => {});
+    },
+
+    recordLesson(questionId, choice, correct) {
+      records.push({ id: uuid(), evalId: questionId, pick: 'R', choice, correct, kind: 'lq', at: now(), owner: user?.id ?? null, synced: false });
       changed();
       store.sync().catch(() => {});
     },

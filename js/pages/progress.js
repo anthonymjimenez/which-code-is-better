@@ -1,8 +1,9 @@
 import { el, text, button, statRow } from '../ui.js';
 import { group } from '../stats.js';
+import { lessonStats } from '../lesson.js';
 import { dayKey, practiceDay, LATE_HOURS } from '../review.js';
 
-export function progress({ evals, summary, store, notify }) {
+export function progress({ evals, lessons, summary, store, notify }) {
   const levels = group(evals, summary, e => e.level).sort((a, b) => a.key - b.key);
   const names = new Map(evals.map(e => [e.level, e.levelName]));
   const tried = levels.reduce((s, g) => s + g.tried, 0);
@@ -10,7 +11,7 @@ export function progress({ evals, summary, store, notify }) {
   const stat = (n, label) => el('div', { className: 'panel' }, text('div', 'big', n), text('div', 'muted', label));
 
   const perDay = new Map();
-  for (const a of [...store.attempts(), ...store.rationaleAttempts()]) {
+  for (const a of [...store.attempts(), ...store.rationaleAttempts(), ...store.lessonAttempts()]) {
     const k = practiceDay(a.at);
     perDay.set(k, (perDay.get(k) ?? 0) + 1);
   }
@@ -48,7 +49,8 @@ export function progress({ evals, summary, store, notify }) {
       stat(`${tried} / ${evals.length}`, 'questions answered'),
       stat(tried ? `${Math.round((100 * right) / tried)}%` : '–', 'correct on first try'),
       stat(summary.due.length, 'reviews due now'),
-      stat(summary.streak, 'day streak')),
+      stat(summary.streak, 'day streak'),
+      stat(`${lessonStats(lessons, store.lessonAttempts()).done} / ${lessons.length}`, 'lessons complete')),
     el('div', { className: 'cols' },
       el('section', { className: 'panel wide stack' }, text('h2', '', 'Answered by level'),
         el('div', {}, levels.map(g => statRow(`${g.key}. ${names.get(g.key)}`, g.tried, g.total, `${g.tried}/${g.total}`)))),

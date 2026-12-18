@@ -7,8 +7,8 @@ export const MIN_TO_RATE = 5;
 export function isAttempt(a) {
   return !!a && typeof a.id === 'string' && a.id.length > 0 && a.id.length <= 64 &&
     Number.isInteger(a.evalId) && a.evalId > 0 && a.evalId < 100000 &&
-    (a.pick === 'R'
-      ? (a.kind === 'rc' || a.kind === 'rj') && /^[a-z0-9]{1,12}$/.test(a.choice ?? '') && a.line === undefined
+    (a.pick === 'R'                                    // a chosen option: rationales and lesson quizzes
+      ? (a.kind === 'rc' || a.kind === 'rj' || a.kind === 'lq') && /^[a-z0-9]{1,12}$/.test(a.choice ?? '') && a.line === undefined
       : ['A', 'B', 'U'].includes(a.pick) && (a.kind === undefined || /^(practice|p\d{1,4})$/.test(a.kind)) && a.choice === undefined) &&
     typeof a.correct === 'boolean' && !(a.pick === 'U' && a.correct) &&
     (a.line === undefined || /^[AB]\d{1,3}$/.test(a.line)) &&

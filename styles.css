@@ -57,3 +57,7 @@ ol.path{list-style:none;margin:0;padding:0}ol.path li{display:flex;gap:18px;padd
 button.quote{height:auto;justify-content:flex-start}button.quote:hover{border-left-color:var(--acc)}
 .quote.sound{border-left-color:var(--good)}.quote p{margin:6px 0 0}
 .quote code{font-family:var(--mono);font-size:.92em;background:#ffffff12;padding:1px 4px;border-radius:3px}
+pre.example{margin:0;padding:12px 16px;overflow-x:auto;background:#ffffff08;border:1px solid var(--line);border-radius:4px;font-family:var(--mono);line-height:1.6}
+.quote code,p code,li code{font-family:var(--mono);font-size:.92em;background:#ffffff12;padding:1px 4px;border-radius:3px}
+.quote.wrong{border-left-color:var(--bad)}fieldset.panel{min-width:0;margin:0}
+textarea{width:100%;font:inherit;line-height:1.5;padding:12px;background:var(--bg,transparent);color:inherit;border:1px solid var(--line);border-radius:4px;resize:vertical}

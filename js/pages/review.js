@@ -2,8 +2,9 @@ import { el, text, button, statRow } from '../ui.js';
 import { group, strengths, MIN_TO_RATE } from '../stats.js';
 import { startRound, retryOne } from '../round.js';
 import { isSolid } from '../path.js';
+import { lessonFor } from '../lesson.js';
 
-export function review({ evals, mistakes, summary }) {
+export function review({ evals, mistakes, summary, lessons }) {
   if (!summary.latest.size) return el('div', { className: 'stack' }, text('h1', '', 'What to work on'),
     text('p', 'dim', 'Answer a few questions and your strengths and weak spots will show here.'),
     el('a', { className: 'button primary', href: '#/today', textContent: 'Start practising', style: 'align-self:flex-start' }));
@@ -19,7 +20,9 @@ export function review({ evals, mistakes, summary }) {
   const worst = topics.weak[0];
   const callout = worst && el('div', { className: 'panel accent-top row between' },
     el('div', {}, text('h2', '', `${name(worst.key)} is your weakest topic`), text('p', 'dim', `You got ${worst.right} of ${worst.tried} right on the first try, counting the line you tapped.`)),
-    button('Practise 10 on this', () => startRound(evals, summary, { topics: [worst.key] }), 'primary'));
+    el('div', { className: 'row' },
+      lessonFor(lessons, worst.key) && el('a', { className: 'button', href: `#/lesson/${lessonFor(lessons, worst.key).id}`, textContent: 'Read the lesson' }),
+      button('Practise 10 on this', () => startRound(evals, summary, { topics: [worst.key] }), 'primary')));
 
   const byId = new Map(evals.map(e => [e.id, e]));
   // Most recent wrong answers that have not since been corrected.

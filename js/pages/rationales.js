@@ -1,12 +1,11 @@
 import { el, text, button } from '../ui.js';
+import { rich } from '../rich.js';
 import { FLAWS, choiceIsRight, stageStats, flawStats, rationaleRound } from '../rationale.js';
 
 const KEY = 'wcib.rationale';
 let run = null;
 try { run = JSON.parse(sessionStorage.getItem(KEY)); } catch {}
 const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(run)); } catch {} };
-// Comments mark code with backticks.
-const rich = (tag, className, s) => el(tag, { className }, s.split('`').map((part, i) => (i % 2 ? el('code', { textContent: part }) : part)));
 // The label above already says "Sound".
 const trim = s => s.replace(/^Sound[:.,]\s*(\w)/, (_, c) => c.toUpperCase());
 const other = side => (side === 'A' ? 'B' : 'A');
