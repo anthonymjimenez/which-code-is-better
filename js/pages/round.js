@@ -7,7 +7,7 @@ const other = side => (side === 'A' ? 'B' : 'A');
 export function round({ evals, store, rerender }) {
   const state = getRound();
   const byId = new Map(evals.map(e => [e.id, e]));
-  if (!state?.ids.every(id => byId.has(id))) { location.replace('#/today'); return el('div'); }
+  if (!state?.ids.every(id => byId.has(id))) { location.replace('#/'); return el('div'); }
   if (state.pos >= state.ids.length) return finished(state, byId);
 
   const e = byId.get(state.ids[state.pos]);
@@ -16,7 +16,7 @@ export function round({ evals, store, rerender }) {
   const go = delta => { state.pos = Math.max(0, state.pos + delta); saveRound(); rerender(); scrollTo(0, 0); };
   const card = question({
     e, swap: state.swap[e.id], picked, line: state.lines[e.id], pending: state.pending[e.id],
-    label: `${state.session ? 'Today’s session' : 'Practice'} · ${state.pos + 1} of ${state.ids.length}`,
+    label: `${state.session ? 'Drill' : 'Practice'} · ${state.pos + 1} of ${state.ids.length}`,
     choose: side => { state.pending[e.id] = side; saveRound(); rerender(); },
     answer: (pick, line) => {
       state.picks[e.id] = pick;
@@ -31,7 +31,7 @@ export function round({ evals, store, rerender }) {
       button(last ? 'Finish' : picked ? 'Next question' : 'Skip', () => go(1), picked ? 'primary' : '')),
   });
   return el('div', { className: 'stack' },
-    el('a', { href: state.session ? '#/today' : '#/choose', textContent: state.session ? 'Back to today' : 'Change what you practise' }), card);
+    el('a', { href: state.session ? '#/' : '#/choose', textContent: state.session ? 'Back to messages' : 'Change what you practise' }), card);
 }
 
 // One question: pick a snippet, then tap the deciding line. Picks and lines use stored letters.
@@ -98,6 +98,6 @@ function finished(state, byId) {
     text('p', 'dim', missed.length ? 'These are in your review queue now:' : 'Nothing new to review from this round.'),
     el('ul', { className: 'plain' }, missed.map(e => el('li', {}, el('strong', { textContent: `#${e.id} ${e.title}` }), text('p', 'muted', e.takeaway)))),
     el('div', { className: 'row' },
-      el('a', { className: 'button primary', href: '#/today', textContent: 'Back to today' }),
+      el('a', { className: 'button primary', href: '#/', textContent: 'Back to messages' }),
       el('a', { className: 'button', href: '#/review', textContent: 'See your review' })));
 }

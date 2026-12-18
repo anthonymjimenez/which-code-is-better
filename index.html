@@ -3,20 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Which code is better?</title>
-<meta name="description" content="Practise JavaScript code review: pick the better of two snippets and learn why.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<title>The Last Dev Team on Mars</title>
+<meta name="description" content="A code review game: you are the last senior reviewer on Mars.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header>
-  <a class="brand" href="#/today">Which code is better?</a>
-  <nav aria-label="Main">
-    <a href="#/today">Today</a>
-    <a href="#/lessons">Lessons</a>
-    <a href="#/rationales">Rationales</a>
-    <a href="#/progress">Progress</a><a href="#/review">Review</a>
-    <a href="#/about">About</a><a href="#/login" id="account">Log in</a>
+  <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="rail">☰ Menu</button>
+  <div class="scrim" id="scrim"></div>
+  <button type="button" class="collapse" id="collapse" aria-controls="rail" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">«</button>
+  <nav id="rail" aria-label="Main">
+    <a href="#/ai" class="nav-ai"><span class="orb" aria-hidden="true"><b></b><i>✦</i><i>✧</i><i>✦</i></span><span class="nav-ai-name">Perfect AI</span></a>
+    <button type="button" class="side-head" id="msgs-toggle" aria-expanded="true" aria-controls="side-msgs">Messages</button>
+    <div class="side-list" id="side-msgs">
+      <a class="side-item" href="#/"><span class="side-hash">#</span><span class="side-label">general</span></a>
+      <div class="side-sub" id="side-dms"></div>
+    </div>
+    <a href="#/desk">Desk</a>
+    <div class="side-list" id="side-tickets"></div>
+    <a href="#/handbook" class="side-extra">Handbook</a>
+    <a href="#/log">Station log</a>
+    <div class="side-foot">
+      <a href="#/login" id="account">Log in</a>
+      <div id="station"></div>
+    </div>
   </nav>
 </header>
 <div id="banner" role="status" hidden></div>

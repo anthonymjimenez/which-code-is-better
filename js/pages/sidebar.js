@@ -1,0 +1,102 @@
+// The workspace sidebar: the crew sit under Messages, open tickets under Desk, and the station's name at the bottom.
+import { el, text, button } from '../ui.js';
+import { PEOPLE } from '../story-data.js';
+import { CREW } from '../talks.js';
+import { face, ticketHref } from './shared.js';
+import { PRESENCE } from './crew.js';
+
+export function sidebar(state, started) {
+  const here = location.hash || '#/';
+  const current = href => (here === href ? { 'aria-current': 'page' } : {});
+  const tickets = !started ? [] : [...state.due.map(t => [t, true]), ...state.tickets.map(t => [t, false])];
+  document.getElementById('side-tickets').replaceChildren(...tickets.map(([t, incident]) => {
+    const href = ticketHref(t, incident);
+    return el('a', { className: `side-item${incident ? ' hot' : ''}`, href, ...current(href) },
+      text('span', `side-prio${incident ? ' p0' : t === state.urgent ? ' p1' : ''}`, ''), text('span', 'side-label', t.title));
+  }));
+  document.getElementById('side-dms').replaceChildren(...CREW.map(who => {
+    const waiting = started && state.crew[who].waiting > 0;
+    return el('a', { className: `side-item${waiting ? ' unread' : ''}`, href: `#/crew/${who}`, ...current(`#/crew/${who}`) },
+      el('span', { className: 'side-face' }, face(who, 'tiny'), el('i', { className: `presence ${PRESENCE[who]}` })),
+      text('span', 'side-label', PEOPLE[who][0]), waiting && el('span', { className: 'dm-dot', role: 'img', 'aria-label': 'Waiting on a reply' }));
+  }));
+}
+
+// Messages folds away, like a channel list. The choice is remembered.
+const FOLD = 'wcib.msgs';
+const RAIL = 'wcib.rail';
+const NAME = 'wcib.station';
+const DEFAULT_NAME = 'Ares Station';
+const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const write = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+
+export const stationName = () => read(NAME) || DEFAULT_NAME;
+export const saveStationName = name => { write(NAME, name.trim()); showName(); };
+
+export function setupRail() {
+  const fold = document.getElementById('msgs-toggle');
+  const open = on => {
+    fold.setAttribute('aria-expanded', on);
+    document.getElementById('side-msgs').hidden = !on;
+  };
+  open(read(FOLD) !== 'closed');
+  fold.addEventListener('click', () => {
+    const on = fold.getAttribute('aria-expanded') !== 'true';
+    write(FOLD, on ? 'open' : 'closed');
+    open(on);
+  });
+
+  // On a phone the sidebar slides in over the page.
+  const menu = document.getElementById('menu');
+  const drawer = on => {
+    document.body.classList.toggle('nav-open', on);
+    menu.setAttribute('aria-expanded', on);
+  };
+  menu.addEventListener('click', () => drawer(!document.body.classList.contains('nav-open')));
+  document.getElementById('scrim').addEventListener('click', () => drawer(false));
+  document.getElementById('rail').addEventListener('click', e => { if (e.target.closest('a')) drawer(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
+
+  // On a wider screen it collapses to a thin strip, and stays that way.
+  const collapse = document.getElementById('collapse');
+  const shut = on => {
+    document.body.classList.toggle('rail-closed', on);
+    collapse.textContent = on ? '»' : '«';
+    collapse.title = on ? 'Expand sidebar' : 'Collapse sidebar';
+    collapse.setAttribute('aria-label', collapse.title);
+    collapse.setAttribute('aria-expanded', !on);
+  };
+  shut(read(RAIL) === 'closed');
+  collapse.addEventListener('click', () => {
+    const on = !document.body.classList.contains('rail-closed');
+    write(RAIL, on ? 'closed' : 'open');
+    shut(on);
+  });
+
+  showName();
+}
+
+function showName() {
+  const name = stationName();
+  const rename = button('', edit, 'station-name');
+  rename.append(text('span', 'side-label', name), text('span', 'station-edit', 'Rename'));
+  document.getElementById('station').replaceChildren(rename);
+}
+
+function edit() {
+  const input = el('input', { value: stationName(), maxLength: 32, 'aria-label': 'Station name' });
+  let done = false;
+  const finish = save => {
+    if (done) return;
+    done = true;
+    if (save) write(NAME, input.value.trim());
+    showName();
+  };
+  input.addEventListener('blur', () => finish(true));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') finish(true);
+    if (e.key === 'Escape') { e.stopPropagation(); finish(false); }
+  });
+  document.getElementById('station').replaceChildren(input);
+  input.select();
+}

@@ -7,7 +7,7 @@ import { lessonFor } from '../lesson.js';
 export function review({ evals, mistakes, summary, lessons }) {
   if (!summary.latest.size) return el('div', { className: 'stack' }, text('h1', '', 'What to work on'),
     text('p', 'dim', 'Answer a few questions and your strengths and weak spots will show here.'),
-    el('a', { className: 'button primary', href: '#/today', textContent: 'Start practising', style: 'align-self:flex-start' }));
+    el('a', { className: 'button primary', href: '#/', textContent: 'Start practising', style: 'align-self:flex-start' }));
 
   const topics = strengths(group(evals, summary, e => e.category));
   const habits = strengths(group(evals, summary, e => e.mistake));

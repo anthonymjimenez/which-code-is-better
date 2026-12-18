@@ -5,7 +5,7 @@ export function login({ store, remote, configured, notify, rerender }) {
   const box = (...children) => el('section', { className: 'panel accent-top stack narrow' }, children);
   if (!configured) return box(text('h1', '', 'Log in'),
     text('p', 'dim', 'Accounts are not set up on this copy of the site yet. Your answers are saved in this browser.'),
-    el('a', { className: 'button primary', href: '#/today', textContent: 'Practise without an account' }));
+    el('a', { className: 'button primary', href: '#/', textContent: 'Practise without an account' }));
   if (!remote) return box(text('h1', '', 'Log in'), text('p', 'dim', 'The sign-in service could not be reached. Check your connection and reload.'));
   if (user) return box(text('h1', '', 'Your account'), text('p', 'dim', user.email),
     text('p', 'muted', store.pending() ? `${store.pending()} answers are waiting to upload.` : 'All answers are saved to your account.'),
@@ -28,5 +28,5 @@ export function login({ store, remote, configured, notify, rerender }) {
     }
   };
   return box(text('h1', '', 'Log in'), text('p', 'muted', 'Keep your answers on every device. No password needed. Answers already in this browser move into your account.'),
-    form, el('a', { href: '#/today', textContent: 'Continue without an account' }));
+    form, el('a', { href: '#/', textContent: 'Continue without an account' }));
 }

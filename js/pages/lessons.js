@@ -2,6 +2,11 @@ import { el, text, button, bar } from '../ui.js';
 import { rich } from '../rich.js';
 import { lessonStats } from '../lesson.js';
 import { startRound } from '../round.js';
+import { REMARKS } from '../perfect.js';
+import { orb } from './ai.js';
+
+const byline = () => el('div', { className: 'ai-brand' }, orb(), el('div', {}, el('strong', { textContent: 'Perfect AI’s Handbook' }), text('span', '', 'powered by Hindsight')));
+const remark = id => el('p', { className: 'remark' }, el('strong', { textContent: 'Perfect AI: ' }), REMARKS[id - 1]);
 
 // Per visit: option order, questions being retried, and drafts, which are never saved.
 const order = new Map(), retry = new Set(), drafts = new Map(), revealed = new Set();
@@ -15,26 +20,30 @@ export function lessons({ lessons: data, store }) {
   const stats = lessonStats(data, store.lessonAttempts());
   const groups = [...new Set(data.map(l => l.group))];
   return el('div', { className: 'center stack' },
-    text('h1', '', 'Lessons'),
-    text('p', 'dim', 'What to look for when you assess JavaScript, and how to write down what you found.'),
-    text('p', 'muted', `${stats.done} of ${data.length} complete. A lesson is complete when its quiz is all correct.`),
+    byline(),
+    text('h1', '', 'Everything I wish you had known'),
+    text('p', 'dim', 'What to look for in the code, and how to write down what you found. Compiled from your station’s incidents, shortly after each one. Read it before the next, if that sort of thing is possible.'),
+    el('div', { className: 'grid' },
+      el('a', { className: 'door', href: '#/rationales' }, el('strong', { textContent: 'Mentoring practice' }), text('span', 'muted', 'Judge other people’s review comments. A rare chance to be wise first.')),
+      el('a', { className: 'door', href: '#/choose' }, el('strong', { textContent: 'Drills' }), text('span', 'muted', '320 code pairs, by level or topic. Fail safely.'))),
+    text('p', 'muted', `${stats.done} of ${data.length} chapters learned. A chapter counts when its quiz is all correct.`),
     bar(stats.done, data.length, 'good'),
     stats.next && el('a', { className: 'button primary', href: `#/lesson/${stats.next.id}`, style: 'align-self:flex-start',
-      textContent: stats.latest.size ? `Continue: ${stats.next.title}` : 'Start the first lesson' }),
+      textContent: stats.latest.size ? `Continue: ${stats.next.title}` : 'Start chapter 1' }),
     groups.map(group => el('section', { className: 'stack rule' }, text('h2', '', group),
       el('ul', { className: 'plain' }, stats.each.filter(x => x.lesson.group === group).map(x => el('li', { className: 'row between' },
-        el('div', { style: 'flex:1 1 360px' }, el('a', { href: `#/lesson/${x.lesson.id}`, textContent: `${x.lesson.id}. ${x.lesson.title}` }), rich('p', 'muted', x.lesson.summary)),
-        text('span', `label${x.done ? ' good' : ''}`, x.done ? 'Complete' : x.answered ? `${x.right} of ${x.lesson.questions.length} right` : 'Not started')))))));
+        el('div', { style: 'flex:1 1 360px' }, el('a', { href: `#/lesson/${x.lesson.id}`, textContent: `${x.lesson.id}. ${x.lesson.title}` }), rich('p', 'muted', x.lesson.summary), remark(x.lesson.id)),
+        text('span', `label${x.done ? ' good' : ''}`, x.done ? 'Learned' : x.answered ? `${x.right} of ${x.lesson.questions.length} right` : 'Unread')))))));
 }
 
 export function lesson({ lessons: data, evals, summary, store, rerender }) {
   const l = data.find(x => x.id === Number(location.hash.split('/')[2]));
-  if (!l) { location.replace('#/lessons'); return el('div'); }
+  if (!l) { location.replace('#/handbook'); return el('div'); }
   const stats = lessonStats(data, store.lessonAttempts());
   const mine = stats.each[l.id - 1];
 
   const section = s => {
-    const out = [text('h2', '', s.heading)];
+    const out = [rich('h2', '', s.heading)];
     let list = null;
     for (const b of s.blocks) {
       if (b.item) { if (!list) out.push(list = el('ol')); list.append(rich('li', '', b.item)); continue; }
@@ -60,7 +69,7 @@ export function lesson({ lessons: data, evals, summary, store, rerender }) {
           rich('span', '', q.options[index]), picked && text('span', `label ${saved.correct ? 'good' : 'bad'}`, ' · your answer'));
       }),
       saved && el('div', { className: 'stack', role: 'status' },
-        saved.correct ? rich('p', 'good', `Right. ${q.why}`) : text('p', 'bad', 'Not that one. Read the section again and retry.'),
+        saved.correct ? rich('p', 'good', `Right, and before it mattered. ${q.why}`) : text('p', 'bad', 'Not that one. I knew you would pick it, just now. Read the section again and retry.'),
         button(saved.correct ? 'Answer again' : 'Try again', () => { retry.add(q.id); order.delete(q.id); rerender(); })));
   };
 
@@ -81,12 +90,13 @@ export function lesson({ lessons: data, evals, summary, store, rerender }) {
 
   const next = data[l.id];
   return el('article', { className: 'center stack' },
-    el('a', { href: '#/lessons', textContent: 'All lessons' }),
-    text('div', 'label', `${l.group} · lesson ${l.id} of ${data.length}${mine.done ? ' · complete' : ''}`),
-    text('h1', '', l.title), rich('p', 'dim', l.summary),
+    el('a', { href: '#/handbook', textContent: '← Handbook' }),
+    byline(),
+    text('div', 'label', `${l.group} · chapter ${l.id} of ${data.length}${mine.done ? ' · learned' : ''}`),
+    text('h1', '', l.title), rich('p', 'dim', l.summary), remark(l.id),
     l.sections.map(section),
     l.drills.map(drill),
-    el('section', { className: 'stack rule' }, text('h2', '', 'Quiz'), l.questions.map(question)),
+    el('section', { className: 'stack rule' }, text('h2', '', 'Quiz: a rare chance to be right in advance'), l.questions.map(question)),
     el('div', { className: 'row' },
       next && el('a', { className: `button${mine.done ? ' primary' : ''}`, href: `#/lesson/${next.id}`, textContent: `Next: ${next.title}` }),
       l.practice.length > 0 && button('Practise this on real pairs', () => startRound(evals, summary, { topics: l.practice })),

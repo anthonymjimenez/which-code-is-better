@@ -35,7 +35,7 @@ export function practice({ evals, summary }) {
     const due = summary.due.length;
 
     main.replaceChildren(
-      el('div', { className: 'stack' }, el('a', { href: '#/today', textContent: 'Back to today' }), text('h1', '', 'Practise something specific'),
+      el('div', { className: 'stack' }, el('a', { href: '#/', textContent: 'Back to messages' }), text('h1', '', 'Practise something specific'),
         text('p', 'dim', 'Pick difficulty levels, topics or both. Leave a group empty to include all of it.'),
         due > 0 && text('p', 'label', `${due} due for review. Those in your selection come first.`)),
       el('div', { className: 'cols' },

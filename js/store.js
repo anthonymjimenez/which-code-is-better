@@ -3,6 +3,7 @@
 import { isAttempt } from './stats.js';
 import { isRationale } from './rationale.js';
 import { isLesson } from './lesson.js';
+import { isStory } from './story.js';
 
 const KEY = 'wcib.v1';
 
@@ -50,7 +51,8 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
   const store = {
     subscribe: f => { listeners.add(f); return () => listeners.delete(f); },
     user: () => user,
-    attempts: () => records.filter(r => mine(r) && !isRationale(r) && !isLesson(r)),
+    attempts: () => records.filter(r => mine(r) && !isRationale(r) && !isLesson(r) && !isStory(r)),   // drills only
+    storyAttempts: () => records.filter(r => mine(r) && isStory(r)),
     lessonAttempts: () => records.filter(r => mine(r) && isLesson(r)),   // code answers only
     rationaleAttempts: () => records.filter(r => mine(r) && isRationale(r)),
     pending: () => (user ? records.filter(r => r.owner === user.id && !r.synced).length : 0),
@@ -68,6 +70,12 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
     recordRationale(evalId, stage, choice, correct) {
       records.push({ id: uuid(), evalId, pick: 'R', choice, correct, kind: stage === 'compare' ? 'rc' : 'rj',
         at: now(), owner: user?.id ?? null, synced: false });
+      changed();
+      store.sync().catch(() => {});
+    },
+
+    recordStory(ticketId, choice, correct) {
+      records.push({ id: uuid(), evalId: ticketId, pick: 'R', choice, correct, kind: 'st', at: now(), owner: user?.id ?? null, synced: false });
       changed();
       store.sync().catch(() => {});
     },

@@ -1,8 +1,17 @@
 import { createStore } from './store.js';
 import { connect, configured } from './remote.js';
 import { summarize } from './stats.js';
-import { start, placementPage, result, today } from './pages/path.js';
+import { chat, conversation, leaveChat } from './pages/chat.js';
+import { desk, ticket, leaveTicket } from './pages/desk.js';
+import { begun } from './pages/shared.js';
+import { storyState } from './story.js';
+import { stationLog } from './pages/log.js';
 import { el } from './ui.js';
+import { perfectAI, popup, leaveAI } from './pages/ai.js';
+import { corrections } from './perfect.js';
+import { meet } from './pages/intro.js';
+import { crew } from './pages/crew.js';
+import { sidebar, setupRail } from './pages/sidebar.js';
 import { lessons, lesson } from './pages/lessons.js';
 import { rationales, rationale } from './pages/rationales.js';
 import { practice } from './pages/practice.js';
@@ -12,7 +21,7 @@ import { progress } from './pages/progress.js';
 import { about } from './pages/about.js';
 import { login } from './pages/login.js';
 
-const PAGES = { today, start, placement: placementPage, result, choose: practice, round, review, progress, about, login, rationales, rationale, lessons, lesson };
+const PAGES = { crew, ai: perfectAI, messages: chat, desk, ticket, log: stationLog, handbook: lessons, choose: practice, round, review, progress, about, login, rationales, rationale, lessons, lesson };
 const main = document.getElementById('main');
 const banner = document.getElementById('banner');
 const context = { evals: [], mistakes: {}, remote: null, configured };
@@ -27,21 +36,75 @@ context.notify = message => {
 
 function route() {
   const name = location.hash.slice(2).split('/')[0];   // #/lesson/3
-  return Object.hasOwn(PAGES, name) ? name : name === 'practice' ? 'choose' : 'today';
+  return Object.hasOwn(PAGES, name) ? name : name === 'practice' ? 'choose' : 'messages';
 }
 
 function render() {
   const name = route();
-  context.summary = summarize(context.store.attempts(), Date.now(), context.evals, [...context.store.rationaleAttempts(), ...context.store.lessonAttempts()].map(a => a.at));
+  context.summary = summarize(context.store.attempts(), Date.now(), context.evals, [...context.store.rationaleAttempts(), ...context.store.lessonAttempts(), ...context.store.storyAttempts()].map(a => a.at));
   main.replaceChildren(PAGES[name](context));
-  const tab = ['round', 'start', 'placement', 'result', 'choose'].includes(name) ? 'today' : name === 'rationale' ? 'rationales' : name === 'lesson' ? 'lessons' : name;
+  const tab = { ticket: 'desk', lessons: 'handbook', lesson: 'handbook', rationales: 'handbook', rationale: 'handbook',
+    choose: 'handbook', round: 'handbook', review: 'log', progress: 'log', about: 'log' }[name] ?? name;
+  document.body.classList.toggle('pai', tab === 'handbook');
+  document.body.classList.toggle('opening', !!main.querySelector('.cold'));
   for (const a of document.querySelectorAll('nav a')) {
-    if (a.hash === `#/${tab}`) a.setAttribute('aria-current', 'page');
+    if (a.getAttribute('href') === (tab === 'messages' ? '#/' : `#/${tab}`)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+  badges(name);
+  const state = storyState(context.evals, context.store.storyAttempts());
+  sidebar(state, state.started || begun());
+  hindsight(name);
+  if (name === 'ai' && main.querySelector('.ai')) meet();
   document.getElementById('account').textContent = context.store.user() ? 'Account' : 'Log in';
 }
 context.rerender = render;
+
+// Perfect AI turns up after each mistake made in this visit, and counts the ones you have not read.
+const AI_READ = 'wcib.ai';
+const opened = Date.now();
+let shown = opened, card;
+function hindsight(page) {
+  const list = corrections(context.evals, storyState(context.evals, context.store.storyAttempts()));
+  const latest = list.at(-1);
+  const close = () => { card?.remove(); card = null; };
+  if (page === 'ai' || !latest) close();
+  if (latest && latest.entry.at > shown) {
+    shown = latest.entry.at;
+    if (latest.answered) setTimeout(() => meet({ mistake: true }), 900);     // does nothing once you have met
+    if (page !== 'ai') { close(); card = popup(latest, context.lessons, close); document.body.append(card); }
+  }
+  let unread = 0;
+  try {
+    if (page === 'ai') localStorage.setItem(AI_READ, list.length);
+    else unread = Math.max(0, list.length - Number(localStorage.getItem(AI_READ) ?? 0));
+  } catch {}
+  const link = document.querySelector('nav a[href="#/ai"]');
+  link.querySelector('.badge')?.remove();
+  if (unread) link.append(el('span', { className: 'badge', textContent: unread }));
+}
+
+// Unread messages and open tickets, so each side of the game calls you to the other.
+const READ = 'wcib.read';
+function badges(page) {
+  const state = storyState(context.evals, context.store.storyAttempts());
+  const started = state.started || begun();
+  const total = conversation(context.evals, state, { started }).length;
+  let read = total;
+  try {
+    if (page === 'messages') localStorage.setItem(READ, total);
+    else read = Number(localStorage.getItem(READ) ?? 0);
+  } catch {}
+  // Folded away, Messages still says how much is waiting inside it.
+  const unread = Math.max(0, total - read);
+  const asking = started ? Object.values(state.crew).reduce((sum, c) => sum + c.waiting, 0) : 0;
+  for (const [selector, count] of [['nav a[href="#/"]', unread], ['nav a[href="#/desk"]', started ? state.tickets.length + state.due.length : 0],
+    ['#msgs-toggle', unread + asking]]) {
+    const link = document.querySelector(selector);
+    link.querySelector('.badge')?.remove();
+    if (count) link.append(el('span', { className: 'badge', textContent: count }));
+  }
+}
 
 async function json(path) {
   const res = await fetch(path);
@@ -69,8 +132,9 @@ async function init() {
     });
   });
   addEventListener('storage', e => { if (e.key === null || e.key === 'wcib.v1') context.store.reload(); });
-  addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); scrollTo(0, 0); });
+  addEventListener('hashchange', () => { leaveTicket(); leaveChat(); leaveAI(); render(); main.focus({ preventScroll: true }); scrollTo(0, 0); });
   addEventListener('online', () => context.store.sync().catch(() => {}));
+  setupRail();
   render();
 }
 

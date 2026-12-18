@@ -1,0 +1,72 @@
+// Private chats with the crew. You read their reasoning or take their question, and pick your reply.
+import { el, text, button } from '../ui.js';
+import { rich } from '../rich.js';
+import { PEOPLE, STATUS } from '../story-data.js';
+import { optionOrder, storyState, tierOf, byId } from '../story.js';
+import { CREW } from '../talks.js';
+import { face, message, begun, ticketHref, chip } from './shared.js';
+import { orb } from './ai.js';
+
+// Progress is a thin ring round the portrait and a few words, not a score.
+const grasp = c => (c.learned === 0 ? 'New to this' : c.learned === c.total ? 'Thinks like a reviewer' : c.learned * 2 < c.total ? 'Picking it up' : 'Getting sharp');
+export const PRESENCE = { okafor: 'on', marcus: 'on', jo: 'on', priya: 'away', hab: 'on' };
+const portrait = (who, c, size = '') => el('span', { className: `who-ring ${size}`, style: `--done:${c.learned / c.total}` }, face(who), el('i', { className: `presence ${PRESENCE[who]}` }));
+const doing = (who, state) => STATUS[who]?.[tierOf(state.trust)] ?? 'On the ship home, slow signal';
+
+export function crew({ evals, store }) {
+  const state = storyState(evals, store.storyAttempts());
+  if (!state.started && !begun()) { location.replace('#/'); return el('div'); }
+  const who = location.hash.split('/')[2];
+  if (CREW.includes(who)) return chat(state, who, store);
+  location.replace('#/');      // the sidebar is the list of chats
+  return el('div');
+}
+
+const currentOf = (state, c) => c.open.find(x => !state.talks.get(x.id)?.right);
+
+let seen = '';       // land on the newest message when the conversation grows
+function chat(state, who, store) {
+  const c = state.crew[who];
+  const current = currentOf(state, c);
+  const name = PEOPLE[who][0];
+  const feed = [el('p', { className: 'dm-start', textContent: `This is the start of your direct messages with ${name}.` })];
+  const say = (line, extra) => feed.push(message(who, '', el('p', { textContent: line }), extra));
+  // Finished talks first, then the one you are on. Later ones wait their turn.
+  for (const talk of c.open) {
+    const mine = state.talks.get(talk.id);
+    if (!mine?.right && talk !== current) continue;
+    const about = byId.get(talk.after);
+    if (about) feed.push(el('a', { className: 'unfurl about', href: ticketHref(about) }, chip(`ARES-${about.id}`), el('strong', { textContent: about.title }), text('span', 'muted', 'View ticket →')));
+    for (const line of talk.say) say(line);
+    if (talk.quote) feed.push(el('blockquote', { className: 'shared-note' }, text('span', '', talk.who === 'okafor' ? 'Forwarded note' : 'Draft comment'), el('p', { textContent: talk.quote })));
+    for (const choice of mine?.choices ?? []) {
+      const right = choice === talk.answer;
+      feed.push(message('you', '', el('p', { textContent: talk.options[choice] }), 'mine'));
+      say(talk.back[choice]);
+      feed.push(right ? el('p', { className: 'takeaway' }, rich('span', '', talk.why))
+        : el('div', { className: 'ai-aside' }, orb(), el('p', {}, el('strong', { textContent: 'Perfect AI, only visible to you: ' }), 'That one did not land. Have another go; I will know how it went.')));
+    }
+  }
+
+  const tried = state.talks.get(current?.id)?.choices ?? [];
+  const foot = current
+    ? el('div', { className: 'reply' }, text('span', 'reply-label', `Reply to ${name}`),
+      optionOrder(current.id).map(i => !tried.includes(i) && button(current.options[i], () => store.recordStory(current.id, String(i), i === current.answer), 'reply-option')))
+    : el('p', { className: 'reply-idle', textContent: c.learned === c.total ? `${name} has nothing more to ask.` : `${name} will message when something comes up.` });
+
+  const size = `${who}:${feed.length}`;
+  if (seen !== size) {
+    const grew = seen.startsWith(`${who}:`);
+    seen = size;
+    if (grew) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+  }
+
+  return el('div', { className: 'dms' },
+    el('div', { className: 'dm-window' },
+      el('div', { className: 'dm-bar' }, portrait(who, c), el('div', { className: 'dm-main' }, el('h1', { textContent: name }),
+        text('span', 'muted', `${PEOPLE[who][1]} · ${doing(who, state)}`)), text('span', 'dm-grasp', grasp(c))),
+      state.tickets.some(t => t.from === who) && el('div', { className: 'dm-tickets' }, text('span', 'muted', `Waiting on you from ${name}:`),
+        state.tickets.filter(t => t.from === who).map(t => el('a', { href: ticketHref(t), textContent: `ARES-${t.id} ${t.title}` }))),
+      el('div', { className: 'feed' }, feed),
+      foot));
+}
