@@ -31,7 +31,7 @@ export function roomStates(state) {
 }
 
 let selected = null;
-export function stationMap(state, rerender, { enter } = {}) {
+export function stationMap(state, { enter } = {}) {
   const rooms = roomStates(state);
   const order = ['alarm', 'urgent', 'errand', 'open', 'ask'];
   const busiest = order.map(s => Object.keys(rooms).find(k => rooms[k].state === s)).find(Boolean);
@@ -45,8 +45,8 @@ export function stationMap(state, rerender, { enter } = {}) {
     canvas.querySelectorAll(`[data-room="${key}"]`).forEach(n => n.classList.toggle('hot', on));
   };
   const events = key => ({ pointerenter: () => hover(key, true), pointerleave: () => hover(key, false), focus: () => hover(key, true), blur: () => hover(key, false),
-    click: () => { selected = key; if (enter) enter(key); else rerender(); },
-    keydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selected = key; if (enter) enter(key); else rerender(); } } });
+    click: () => choose(key),
+    keydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(key); } } });
   const listen = (node, key) => { for (const [type, fn] of Object.entries(events(key))) node.addEventListener(type, fn); return node; };
 
   const parts = scene((key, b, art) => {
@@ -66,7 +66,6 @@ export function stationMap(state, rerender, { enter } = {}) {
   });
   canvas = svg('svg', { viewBox: '0 0 1000 620', class: 'station-art', role: 'group', 'aria-label': 'Station map. Choose a building to see what it needs.' }, ...parts, pins, labels);
 
-  const { state: s, items } = rooms[current];
   const line = ({ ticket: t, kind, incident }) => {
     const [href, label] = kind === 'ask' ? ['#/', `${PEOPLE[t.from][0]} is asking in Messages →`]
       : kind === 'smoke' ? [null, 'Shipped. It will need you shortly.']
@@ -76,10 +75,28 @@ export function stationMap(state, rerender, { enter } = {}) {
       el('div', {}, el('strong', { textContent: t.title }), href ? el('a', { href, textContent: label }) : text('span', 'muted', label)));
   };
 
-  return el('section', { className: 'station', 'aria-label': 'Station map' },
-    canvas,
-    el('div', { className: 'room-panel', role: 'status' },
-      el('div', { className: 'row tight' }, el('strong', { textContent: ROOMS[current].name }), chip(STATE[s][1], s === 'alarm' || s === 'smoke' ? 'bad' : s === 'ok' ? 'good' : '')),
+  const details = key => {
+    const { state: s, items } = rooms[key];
+    return el('div', { className: 'room-panel', role: 'status' },
+      el('div', { className: 'row tight' }, el('strong', { textContent: ROOMS[key].name }), chip(STATE[s][1], s === 'alarm' || s === 'smoke' ? 'bad' : s === 'ok' ? 'good' : '')),
       items.length ? items.map(line) : text('span', 'muted', 'Nothing needs you here.'),
-      el('a', { className: 'go-in', href: `#/station/${AREAS[current].slug}`, textContent: 'Go inside →' })));
+      el('a', { className: 'go-in', href: `#/station/${AREAS[key].slug}`, textContent: 'Go inside →' }));
+  };
+  let panel = details(current);
+
+  // Picking a building changes only the outline and the card: nothing else is rebuilt, so nothing jumps.
+  function choose(key) {
+    selected = key;
+    if (enter) return enter(key);
+    canvas.querySelectorAll('.bld').forEach(n => {
+      n.classList.toggle('picked', n.dataset.room === key);
+      n.setAttribute('aria-pressed', String(n.dataset.room === key));
+    });
+    const next = details(key);
+    next.classList.add('swapped');
+    panel.replaceWith(next);
+    panel = next;
+  }
+
+  return el('section', { className: 'station', 'aria-label': 'Station map' }, canvas, panel);
 }

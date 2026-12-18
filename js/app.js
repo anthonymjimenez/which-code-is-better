@@ -8,10 +8,13 @@ import { begun } from './pages/shared.js';
 import { storyState } from './story.js';
 import { stationLog } from './pages/log.js';
 import { el } from './ui.js';
-import { perfectAI, popup } from './pages/ai.js';
+import { perfectAI } from './pages/ai.js';
+import { buddy } from './pages/buddy.js';
 import { corrections } from './perfect.js';
 import { meet } from './pages/intro.js';
 import { crew } from './pages/crew.js';
+import { manual } from './pages/manual.js';
+import { writeReview } from './pages/pr.js';
 import { me } from './pages/me.js';
 import { station, leaveStation } from './pages/explore.js';
 import { sidebar, setupRail, callingYou } from './pages/sidebar.js';
@@ -24,7 +27,7 @@ import { progress } from './pages/progress.js';
 import { about } from './pages/about.js';
 import { login } from './pages/login.js';
 
-const PAGES = { station, me, crew, ai: perfectAI, messages: chat, desk, ticket, log: stationLog, handbook: lessons, choose: practice, round, review, progress, about, login, rationales, rationale, lessons, lesson };
+const PAGES = { pr: writeReview, manual, station, me, crew, ai: perfectAI, messages: chat, desk, ticket, log: stationLog, handbook: lessons, choose: practice, round, review, progress, about, login, rationales, rationale, lessons, lesson };
 const main = document.getElementById('main');
 const banner = document.getElementById('banner');
 const context = { evals: [], mistakes: {}, remote: null, configured };
@@ -46,7 +49,7 @@ function render() {
   const name = route();
   context.summary = summarize(context.store.attempts(), Date.now(), context.evals, [...context.store.rationaleAttempts(), ...context.store.lessonAttempts(), ...context.store.storyAttempts()].map(a => a.at));
   main.replaceChildren(PAGES[name](context));
-  const tab = { ticket: 'desk', lessons: 'handbook', lesson: 'handbook', rationales: 'handbook', rationale: 'handbook',
+  const tab = { pr: 'desk', ticket: 'desk', lessons: 'handbook', lesson: 'handbook', rationales: 'handbook', rationale: 'handbook',
     choose: 'handbook', round: 'handbook', review: 'log', progress: 'log', about: 'log' }[name] ?? name;
   document.body.classList.toggle('pai', tab === 'handbook');
   document.body.classList.toggle('opening', !!main.querySelector('.cold'));
@@ -58,25 +61,22 @@ function render() {
   const state = storyState(context.evals, context.store.storyAttempts());
   sidebar(state, state.started || begun());
   hindsight(name);
+  buddy(context, name, fresh);
   if (name === 'ai' && main.querySelector('.ai')) meet();
   document.getElementById('account').textContent = context.store.user() ? 'Account' : 'Log in';
 }
 context.rerender = render;
 
-// Perfect AI counts the mistakes it can talk about and offers, quietly, when there is a new one.
-// Anything still broken is sealed: finding it is the player's job.
+// Perfect AI counts the mistakes it can talk about. Anything still broken is sealed: finding it is the player's job.
 const AI_READ = 'wcib.ai2';
-let known, card;
+let known, fresh = null, freshOn = null;       // a mistake made just now, and the page it happened on
 function hindsight(page) {
   const list = corrections(context.evals, storyState(context.evals, context.store.storyAttempts())).filter(c => !c.sealed);
-  const close = () => { card?.remove(); card = null; };
-  close();                                                       // never follows you to another page
   const wrong = list.filter(c => c.answered);
-  const fresh = known && wrong.findLast(c => !known.has(c.entry.at));
+  const made = known && wrong.findLast(c => !known.has(c.entry.at));
   known = new Set(wrong.map(c => c.entry.at));
-  if (fresh) offer = location.hash;
-  if (offer !== location.hash || page === 'ai') offer = null;
-  if (offer) { card = popup(() => { offer = null; close(); }); document.body.append(card); }
+  if (made) { fresh = made; freshOn = location.hash; }
+  if (freshOn !== location.hash || page === 'ai') fresh = null;
   let unread = 0;
   try {
     if (page === 'ai') localStorage.setItem(AI_READ, list.length);
@@ -86,7 +86,6 @@ function hindsight(page) {
   link.querySelector('.badge')?.remove();
   if (unread) link.append(el('span', { className: 'badge', textContent: unread }));
 }
-let offer = null;              // the page the offer was made on
 
 // Unread messages and open tickets, so each side of the game calls you to the other.
 function badges(page) {
@@ -95,7 +94,7 @@ function badges(page) {
   // On the Messages page they are arriving in front of you, so no count.
   const unread = page === 'messages' || !started ? 0 : unreadCount(conversation(context.evals, state, { started }), state.started);
   const asking = started && callingYou(state) ? 1 : 0;
-  for (const [selector, count] of [['nav a[href="#/"]', unread], ['nav a[href="#/desk"]', started ? state.tickets.length + state.due.length : 0],
+  for (const [selector, count] of [['nav a[href="#/"]', unread], ['nav a[href="#/desk"]', started ? state.tickets.length + state.due.length + (state.writing ? 1 : 0) : 0],
     ['nav a[href="#/station"]', started ? state.errands.length : 0],
     ['#msgs-toggle', unread + asking]]) {
     const link = document.querySelector(selector);

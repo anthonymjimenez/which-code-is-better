@@ -102,6 +102,105 @@ export const TICKET_LESSONS = {
     'Whenever you split something, add the pieces back up and compare.']),
 };
 
+// Act 2
+const L = (id, name, probe, bad, good, steps, extra) => { TICKET_LESSONS[id] = t(name, probe, bad, good, steps, extra); };
+
+L(1101, 'headCount', "return f({ jo: 'A', pim: 'B' });", '0', '2', [
+  'The crew record is a plain object: one key per resident.',
+  'Arrays have a length. Plain objects do not, so crew.length is undefined.',
+  '|| 0 then turns that undefined into a confident, tidy zero.',
+  'Object.keys(crew) makes a real array of the names, and that has a length.']);
+L(1102, 'onFile', 'return f([{ id: 7 }], { id: 7 });', 'false', 'true', [
+  'includes compares with ===, and for objects === means “the very same object”.',
+  'The scanner builds a new object each time, so it is never the one in the file.',
+  'some lets you say what “the same visitor” means: the same id.',
+  'It works in a test where you pass the same object twice, which is why it ships.'], {
+  picked: { 0: 'Same contents, yes. === never opens them to look.', 2: 'Nothing throws. It just answers no, politely, forever.' } });
+L(1103, 'allergicTo', "return f({ allergies: null }, 'kelp');", 'TypeError: it crashes', 'false', [
+  '{ allergies = [] } looks like “use an empty list if there is nothing”.',
+  'The default only applies to undefined. null is a value, so it is used as it is.',
+  'null.includes throws. ?? [] covers both kinds of nothing.',
+  'Forms, databases and JSON are very fond of null. Try it.']);
+L(1104, 'queueOrder', "return f([{ bunk: 9, name: 'Jo' }, { bunk: 2, name: 'Pim' }]);", '["Pim","Jo"]', '["Jo","Pim"]', [
+  'The tempting version files people in a plain object under their bunk number.',
+  'An object lists number-like keys in number order, so bunk 2 would jump bunk 9.',
+  'A Map gives back its keys in the order they went in.',
+  'Marcus wrote the careful one. Knowing why it is careful is the point.'], { shown: 'good' });
+L(1105, 'lockerCount', 'return f({ locker: {} });', 'TypeError: it crashes', '0', [
+  '?. asks one question: is the thing to my left null or undefined?',
+  'member.locker?. guards the locker. Here there is a locker, so it carries on.',
+  'items is undefined, and .length on undefined throws before ?? gets a turn.',
+  'Guard every link that can be missing: locker?.items?.length.'], {
+  picked: { 0: 'It guards the link it is written on, not the rest of the road.', 2: '|| would not help: the crash happens before either one is reached.' } });
+L(1106, 'newLocker', "const a = f('Pim');\nconst b = f('Jo');\na.items.push('bulb');\nreturn b.items;", '["bulb"]', '[]', [
+  '{ ...BLANK } makes a new object with the same values in it.',
+  'For items, the value is a reference to one array. The copy gets the same reference.',
+  'Push into any locker’s list and every locker’s list changes, the template included.',
+  'Writing items: [] after the spread builds a new array per locker.']);
+L(1111, 'draftManifest', "const real = { crates: ['soup'] };\nf(real);\nreturn real;", '{"crates":["soup","census forms"]}', '{"crates":["soup"]}', [
+  'A spread copies one level. The manifest’s crates array is one level down.',
+  'So draft.crates and the real crates are the same list.',
+  'structuredClone copies the whole tree, and pushing into the draft touches nothing else.',
+  'Jo wrote the careful one. Knowing why it is careful is the point.'], { shown: 'good' });
+L(1112, 'bunkSettings', "return f({ light: 'on' }, { light: 'off' });", '{"light":"on"}', '{"light":"off"}', [
+  'A spread writes keys into the new object one after another.',
+  'When two sources have the same key, the later one replaces the earlier.',
+  'Defaults last means defaults always win, and nobody’s choice does anything.',
+  'General first, specific last.']);
+L(1113, 'doorButton', "return f({ name: 'Pim', greet() { return 'Welcome ' + this.name; } });", 'TypeError: it crashes', 'Welcome Pim', [
+  'resident.greet is just a function. Taking it does not take the resident along.',
+  'Called as announce(), there is nothing before the dot, so this is not the resident.',
+  'bind makes a version of the function with this already filled in.',
+  'Anywhere a method is passed around, ask who will call it, and on what.']);
+L(1114, 'countKinds', "return f([{ kind: 'martian' }]).martian;", 'NaN', '1', [
+  'The counts object starts empty, so counts.martian is undefined.',
+  'undefined + 1 is NaN, and NaN + 1 is still NaN for every later resident.',
+  '(counts[kind] ?? 0) + 1 starts each new kind at zero.',
+  'Any running total needs a starting value. You have seen this in reduce.']);
+L(1115, 'reload', "return f({ name: 'Pim', bunk: undefined });", '["name"]', '["name","bunk"]', [
+  'JSON has strings, numbers, booleans, null, lists and objects. It has no undefined.',
+  'A key holding undefined is left out of the text altogether.',
+  'Loaded again, the field does not exist, so code that lists the fields skips it.',
+  'Use null for “empty but real” in anything you save.'], {
+  picked: { 0: 'Both names were in the object. Only one made it into the text.', 2: 'It does not throw. It quietly leaves the key out, which is worse.' } });
+L(1116, 'sealRules', 'const r = f({ air: { min: 19 } });\nr.air.min = 0;\nreturn r.air.min;', '0', 'TypeError: it crashes', [
+  'Object.freeze stops the object’s own keys being added, removed or reassigned.',
+  'r.air is a key whose value is another object. That object was never frozen.',
+  'So r.air.min can still be set to anything at all.',
+  'Freeze the inner objects too. Then a write is refused out loud, which is the crash you want.']);
+L(1121, 'findById', "return f([{ id: 7, name: 'Pim' }], '7');", 'unknown', 'Pim', [
+  'Anything typed into a box arrives as a string.',
+  '=== never converts, so 7 === "7" is false.',
+  'find returns nothing, and the fallback says “unknown” as if that were a fact.',
+  'Convert at the door: Number(typed).']);
+L(1122, 'publicRecord', "const r = { name: 'Sana', note: 'x' };\nf(r);\nreturn r;", '{"name":"Sana"}', '{"name":"Sana","note":"x"}', [
+  'record is not a copy. It is the object the caller is still holding.',
+  'delete removes the key from that object.',
+  'const { note, ...open } = record builds a new object out of everything else.',
+  'A test that only reads the return value cannot see any of this.'], {
+  picked: { 1: 'The length of the note changes nothing. It is deleted either way.', 2: 'An empty object has no note to lose, so both versions pass.' } });
+L(1123, 'mayPass', "return f({ level: '10' });", 'false', 'true', [
+  'Badge levels arrive as text.',
+  'Compared as text, "10" comes before "2", because "1" comes before "2".',
+  'Number() turns the level into a quantity before comparing.',
+  'Jo’s check is right. Trying level 10 is how you know.'], { shown: 'good' });
+L(1124, 'rollCall', "return f([{ name: 'Pim' }, { name: 'Jo' }]);", '["Pim","Jo"]', '["Jo","Pim"]', [
+  'sort asks your function about two items and reads the number it returns.',
+  'Negative means a first, positive means b first, zero means leave them.',
+  'true becomes 1 and false becomes 0, so it can never say “a first”.',
+  'localeCompare gives all three answers.']);
+L(1125, 'addOnce', 'const list = [{ id: 7 }];\nf(list, { id: 7 });\nreturn list.length;', '2', '1', [
+  'Every reload of the records builds brand new objects.',
+  'includes looks for that exact object, which the list has never seen.',
+  'So the same resident is added again, each time.',
+  'Decide what makes two records the same person, and compare that.']);
+L(1126, 'handOut', 'return f([{ id: 1 }, { id: 2 }]);', '1', '2', [
+  'Object keys are strings. Anything else is turned into one first.',
+  'Every plain object turns into the same text: “[object Object]”.',
+  'So once one resident is marked served, they all are.',
+  'Key by something unique, such as the id, or use a Map.']);
+
+
 // The habit behind each kind of bug, and one question to try it on. `run` gives the true answer.
 export const HABITS = {
   'empty-input': { name: 'the empty case', ask: 'What does this do with nothing in it?', check: 'Math.max()', options: ['0', '-Infinity', 'It throws'], run: () => Math.max() },
@@ -109,6 +208,10 @@ export const HABITS = {
   'builtin-collections': { name: 'what the array method really returns', ask: 'Do I know exactly what this method hands back?', check: "['a', 'b'].indexOf('a')", options: ['true', '0', '1'], run: () => ['a', 'b'].indexOf('a') },
   mutation: { name: 'changing someone else’s data', ask: 'After this runs, what has happened to the input?', check: 'const a = [1, 2];\nconst b = a;\nb.push(3);\na.length', options: ['2', '3', 'It throws'], run: () => { const a = [1, 2], b = a; b.push(3); return a.length; } },
   identity: { name: 'one object wearing two names', ask: 'Is this a new one each time, or the same one again?', check: '[] === []', options: ['true', 'false', 'It throws'], run: () => { const a = [], b = []; return a === b; } },
+  coercion: { name: 'what JavaScript turns things into', ask: 'What type is this really, and what will it be converted to?', check: "'10' < '9'", options: ['true', 'false', 'It throws'], run: () => '10' < '9' },
+  'builtin-language': { name: 'what the syntax actually does', ask: 'Do I know the exact rule, or only the usual case?', check: 'const { a = 1 } = { a: null };\na', options: ['1', 'null', 'undefined'], run: () => { const { a = 1 } = { a: null }; return a; } },
+  'shared-state': { name: 'one thing shared by many', ask: 'Who else is holding this?', check: 'const a = { list: [] };\nconst b = { ...a };\nb.list.push(1);\na.list.length', options: ['0', '1', 'It throws'], run: () => { const a = { list: [] }; const b = { ...a }; b.list.push(1); return a.list.length; } },
+  'this-binding': { name: 'who “this” is', ask: 'Who is calling this function, and on what?', check: "const o = { n: 1, f() { return this?.n; } };\nconst g = o.f;\ng()", options: ['1', 'undefined', 'It throws'], run: () => { const o = { n: 1, f() { return this?.n; } }; const g = o.f; return g(); } },
   boundary: { name: 'the edges', ask: 'What happens at zero, at one, and with one left over?', check: '[1, 2, 3].slice(-1)', options: ['[3]', '[1,2]', '[1,2,3]'], run: () => [1, 2, 3].slice(-1) },
   'builtin-values': { name: 'JavaScript’s stranger values', ask: 'What if this value is NaN, null or undefined?', check: 'typeof NaN', options: ["'NaN'", "'number'", "'undefined'"], run: () => `'${typeof NaN}'` },
   precision: { name: 'numbers that do not quite add up', ask: 'If I add the pieces back together, do I get what I started with?', check: '0.1 + 0.2 === 0.3', options: ['true', 'false', 'It throws'], run: () => 0.1 + 0.2 === 0.3 },

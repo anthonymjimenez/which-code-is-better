@@ -2,7 +2,7 @@
 import { el, text, button } from '../ui.js';
 import { PEOPLE } from '../story-data.js';
 import { TALKS } from '../acts.js';
-import { CREW } from '../talks.js';
+import { crewIn } from '../talks.js';
 import { face, ticketHref, myName } from './shared.js';
 import { PRESENCE } from './crew.js';
 
@@ -24,8 +24,9 @@ export function sidebar(state, started) {
     return el('a', { className: `side-item${incident ? ' hot' : ''}`, href, ...current(href) },
       text('span', `side-prio${incident ? ' p0' : t === state.urgent ? ' p1' : ''}`, ''), text('span', 'side-label', t.title));
   }));
+  document.getElementById('manual-link').hidden = state.act.id < 2 && !state.manual.size;
   const calling = started ? callingYou(state) : null;
-  document.getElementById('side-dms').replaceChildren(...CREW.map(who => {
+  document.getElementById('side-dms').replaceChildren(...crewIn(state.act.id).map(who => {
     const waiting = who === calling;
     return el('a', { className: `side-item${waiting ? ' unread' : ''}`, href: `#/crew/${who}`, ...current(`#/crew/${who}`) },
       el('span', { className: 'side-face' }, face(who, 'tiny'), el('i', { className: `presence ${PRESENCE[who]}` })),

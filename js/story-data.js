@@ -8,6 +8,8 @@ export const PEOPLE = {
   jo: ['Jo', 'Junior developer', '#b8417a'],
   priya: ['Priya', 'Former lead, on the ship home', '#6c47ff'],
   hab: ['HAB', 'Station system', '#2b6cb0'],
+  sana: ['Sana', 'Station medic', '#2f7d4f'],
+  pim: ['Pim', 'Martian, newly on file', '#c2410c'],
 };
 
 // Three jobs everyone gets, plus one that depends on how much the crew trusts you when the shift
@@ -16,7 +18,7 @@ export const PEOPLE = {
 export const SHIFTS = [
   { name: 'Morning', time: 6, urgent: 101, core: [101, 102, 103], extra: { low: 104, mid: 105, high: 106 },
     intro: [['okafor', 'Morning, {you}. Everything here runs on code, and only you can approve a change.'],
-      ['priya', 'Run it on the input you think will break it, then decide. Power for two runs a ticket.'],
+      ['priya', 'Run it on the input you think will break it, then decide. Perfect Testing gives you two tokens a ticket.'],
       ['jo', 'Hi!! tickets go on your desk. The toaster is involved.']],
     done: [['okafor', 'Morning shift closed. Checkpoint saved.']] },
   { name: 'Midday', time: 11, urgent: 112, core: [111, 112, 115], extra: { low: 114, mid: 113, high: 116 },
@@ -39,6 +41,8 @@ export const STATUS = {
   marcus: { low: 'Shipping without asking', mid: 'Writing code, bravely', high: 'Waiting for your opinion' },
   jo: { low: 'Worried', mid: 'Taking notes', high: 'Copying your comments' },
   hab: { low: 'Coffee ration reduced', mid: 'All systems talking', high: 'Has unlocked the good coffee' },
+  sana: { low: 'Keeping paper copies', mid: 'Filing', high: 'Trusts your records' },
+  pim: { low: 'Hiding in the wall, politely', mid: 'Learning Earth', high: 'Telling relatives about you' },
 };
 export const ENDINGS = {
   low: [['okafor', 'You got us to lights out. It was closer than I liked. Read the handbook before tomorrow. Yes, the AI one.']],

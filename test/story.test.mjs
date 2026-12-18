@@ -3,13 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as A from '../js/acts.js';
+import { written } from './write.mjs';
 import { idProblems, isIncidentId, isFindId } from '../js/ids.js';
 import { acceptedLines } from '../js/path.js';
 
 // A stand-in second act, added before the story loads, to prove that acts chain and numbers stay apart.
-const extra = { id: 2, name: 'Test act' };
-const copy = t => ({ ...t, id: t.id + 1000 });
-extra.shifts = [{ name: 'Test', time: 6, urgent: 1101, core: [1101], extra: { low: 1102, mid: 1102, high: 1102 }, intro: [], done: [] }];
+const extra = { id: 3, name: 'Test act' };
+const copy = t => ({ ...t, id: t.id + 2000 });
+extra.shifts = [{ name: 'Test', time: 6, urgent: 2101, core: [2101], extra: { low: 2102, mid: 2102, high: 2102 }, intro: [], done: [] }];
 const extraTickets = A.TICKETS.slice(0, 2).map(copy);
 
 const evals = JSON.parse(fs.readFileSync(new URL('../data/evals.json', import.meta.url)));
@@ -24,6 +25,7 @@ const push = (evalId, choice) => answers.push({ id: `a${at}`, evalId, choice: St
 const state = () => S.storyState(evals, answers);
 
 function play(right) {
+  if (!state().next) { const r = state().writing; for (const choice of written(r)) push(r.id, choice); }
   const { ticket: t, incident } = state().next;
   const e = A.storyEvals(evals).find(x => x.id === t.eval);
   const line = side => [...acceptedLines(e)].find(l => l[0] === side).toLowerCase();
@@ -72,4 +74,20 @@ test('an errand earns a spare cell and a good reply earns a favour', () => {
   const talk = A.TALKS.find(t => !t.after);
   push(talk.id, talk.answer);
   assert.ok(state().helpers.has(talk.who));
+});
+
+test('the manual merges a section once every slot is right, and slips cost a little', async () => {
+  const { slotsOf, edgeOptions } = await import('../js/act2.js');
+  const section = A.SECTIONS[0];
+  answers.length = 0;
+  push(section.id, `c${(section.answer + 1) % 3}`);
+  assert.ok(state().trust < 50);
+  push(section.id, `c${section.answer}`);
+  section.edges.forEach((_, i) => push(section.id, `e${i}${edgeOptions(section, i).answer}`));
+  push(section.id, `m${section.comments.findIndex(c => c.right)}`);
+  assert.equal(state().manual.get(section.id).merged, false);
+  push(section.id, `r${section.reasons.findIndex(c => c.right)}`);
+  assert.equal(state().manual.get(section.id).merged, true);
+  assert.equal(state().manual.get(section.id).done.size, slotsOf(section).length);
+  assert.equal(state().storyTrust, 50);
 });

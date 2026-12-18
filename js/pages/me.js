@@ -1,10 +1,10 @@
 // Your own file: badge, record, how the crew are doing with you, and everything you have signed.
 import { el, text, button } from '../ui.js';
 import { PEOPLE } from '../story-data.js';
-import { SHIFTS, TALKS, talkById } from '../acts.js';
+import { SHIFTS, talkById } from '../acts.js';
 import { spareCells } from '../bench.js';
-import { storyState, tierOf } from '../story.js';
-import { CREW } from '../talks.js';
+import { storyState, tierOf, talksIn } from '../story.js';
+import { crewIn } from '../talks.js';
 import { face, chip, myFace, saveFace, unlockedFaces, ticketHref, answerText, myName, saveName } from './shared.js';
 import { stationName, saveStationName } from './sidebar.js';
 import { grasp } from './crew.js';
@@ -16,7 +16,7 @@ const when = at => new Date(at).toLocaleString(undefined, { month: 'short', day:
 export function me({ evals, store, rerender }) {
   const state = storyState(evals, store.storyAttempts());
   const right = state.log.filter(l => l.quality !== 'wrong').length;
-  const answeredTalks = TALKS.filter(t => state.talks.get(t.id)?.right).length;
+  const answeredTalks = talksIn(state.act.id).filter(t => state.talks.get(t.id)?.right).length;
 
   const name = el('input', { value: myName(), maxLength: 24, id: 'me-name', placeholder: 'Your name' });
   const station = el('input', { value: stationName(), maxLength: 32, id: 'me-station' });
@@ -47,7 +47,7 @@ export function me({ evals, store, rerender }) {
         text('div', 'muted', `${ROLE[tierOf(state.trust)]} · ${stationName()}`)),
       edit),
     el('div', { className: 'grid' }, stat(`${state.trust}`, 'crew trust'), stat(`${right}`, 'calls right'), stat(`${state.log.length - right}`, 'calls missed'),
-      stat(`${answeredTalks}/${TALKS.length}`, 'crew questions answered'), stat(`${state.restores}`, 'checkpoint restores'), stat(`${spareCells(state)}`, 'spare power cells')),
+      stat(`${answeredTalks}/${talksIn(state.act.id).length}`, 'crew questions answered'), stat(`${state.restores}`, 'checkpoint restores'), stat(`${spareCells(state)}`, 'saved testing tokens')),
     el('section', { className: 'panel stack tight' }, el('h2', { textContent: 'Profile picture' }),
       el('div', { className: 'faces' }, [['', 'Standard issue'], ...Object.entries(FACES)].map(([key, label]) => {
         const have = !key || unlockedFaces(state.found).has(key);
@@ -57,7 +57,7 @@ export function me({ evals, store, rerender }) {
       })),
       el('a', { href: '#/station', textContent: 'Explore the station →' })),
     el('section', { className: 'panel stack tight' }, el('h2', { textContent: 'Your crew' }),
-      el('div', { className: 'me-crew' }, CREW.map(who => el('a', { href: `#/crew/${who}` }, face(who),
+      el('div', { className: 'me-crew' }, crewIn(state.act.id).map(who => el('a', { href: `#/crew/${who}` }, face(who),
         el('span', {}, el('strong', { textContent: PEOPLE[who][0] }), text('span', 'muted', grasp(state.crew[who]))))))),
     el('section', { className: 'panel stack tight' }, el('h2', { textContent: 'History' }),
       history.length ? el('ol', { className: 'history' }, history.map(h => el('li', {},

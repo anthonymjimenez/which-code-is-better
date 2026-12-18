@@ -1,14 +1,14 @@
 // Messages: the people. Tickets are announced and reacted to here; questions are answered here.
 import { el, text, button } from '../ui.js';
 import { PEOPLE, OPENERS, COLLAPSE } from '../story-data.js';
-import { ACTS, SHIFTS, TALKS, ERRANDS, BEATS, HANDOFFS, handoffByTalk, storyEvals } from '../acts.js';
-import { CREW } from '../talks.js';
+import { SECTIONS, SHIFTS, TALKS, ERRANDS, BEATS, HANDOFFS, handoffByTalk, storyEvals } from '../acts.js';
+import { crewIn } from '../talks.js';
 import { arrive } from './arrive.js';
 import { unseen, foldEarlier, deliver } from '../deliver.js';
 import { scene } from '../scenes.js';
 import { AREAS } from '../explore-data.js';
 import { ROOMS } from './map.js';
-import { optionOrder, storyState, judge, tierOf, isChoice, byId, shiftTickets } from '../story.js';
+import { optionOrder, storyState, judge, tierOf, isChoice, byId, shiftTickets, shiftReview } from '../story.js';
 import { chip, ticketHref, begun, face, message, snapshot, code, why, answerText, trustMeter, toMe } from './shared.js';
 
 const clock = (shift, n) => `${String(SHIFTS[shift].time + Math.floor(n / 6)).padStart(2, '0')}:${String((n % 6) * 9 + 2).padStart(2, '0')}`;
@@ -28,10 +28,12 @@ function finale(state, act, trust) {
   const calls = state.log.filter(l => !l.collapsed && SHIFTS[l.shift].act === act);
   const restores = state.log.filter(l => l.collapsed && SHIFTS[l.shift].act === act).length;
   const errands = act.errands.filter(e => state.found.has(e.id)).length;
+  const approved = (act.sections ?? []).filter(s => state.manual.get(s.id)?.merged).length;
   return el('section', { className: 'shift-done final' }, text('p', 'eyebrow', act.finale.eyebrow), el('h2', { textContent: act.finale.title }),
-    el('div', { className: 'shift-stats' }, [[`${calls.filter(l => l.quality !== 'wrong').length}/${calls.length}`, 'calls right'], [trust, 'crew trust'], [restores, restores === 1 ? 'restore' : 'restores'], [`${errands}/${act.errands.length}`, 'errands']]
+    el('div', { className: 'shift-stats' }, [[`${calls.filter(l => l.quality !== 'wrong').length}/${calls.length}`, 'calls right'], [trust, 'crew trust'], [restores, restores === 1 ? 'restore' : 'restores'], [`${errands}/${act.errands.length}`, 'errands'],
+      ...(act.sections ? [[`${approved}/${act.sections.length}`, 'manual']] : [])]
       .map(([value, label]) => el('div', {}, el('strong', { textContent: value }), text('span', '', label)))),
-    el('ul', { className: 'epilogue' }, CREW.filter(who => act.epilogue[who]).map(who => {
+    el('ul', { className: 'epilogue' }, crewIn(act.id).filter(who => act.epilogue[who]).map(who => {
       const helped = act.talks.some(t => t.who === who && state.talks.get(t.id)?.right);
       return el('li', { className: helped ? '' : 'missed' }, face(who, 'small'),
         el('span', {}, el('strong', { textContent: PEOPLE[who][0] }), text('span', '', act.epilogue[who][helped ? 0 : 1])));
@@ -70,10 +72,17 @@ export function conversation(evals, state, { started }) {
     shift = i; n = 0; stem = `shift${i}.${falls}`; part = 0;
     add(shiftHead(i), null, `head${i}.${falls}`);
     if (!restored) for (const [who, line] of SHIFTS[i].intro) say(who, line);
-    if (i > 0) for (const [who, line] of OPENERS[tierOf(startTrust)]) say(who, line);
+    if (i > 0) for (const [who, line] of (SHIFTS[i].act.openers ?? OPENERS)[tierOf(startTrust)]) say(who, line);
+    // The manual arrives with its act, and grows a little every shift.
+    const { act, index } = SHIFTS[i];
+    if (act.sections) {
+      const added = act.sections.filter(s => s.shift === index).length;
+      post('hab', clock(i, n), [text('p', '', index ? `${added} more sections have appeared in the manual. Someone has already drawn in the margin.` : `I have opened a shared document: “How We Stay Alive”. ${added} sections are waiting for you.`),
+        el('a', { className: 'unfurl', href: '#/manual' }, chip('Shared doc'), el('strong', { textContent: 'How We Stay Alive' }), text('span', 'muted', 'Open the manual →'))], '', `manual.open${i}.${falls}`);
+    }
     restored = false;
     if (i === 0 && !started) return;
-    for (const id of shiftTickets(i, startTrust)) {
+    for (const id of shiftTickets(i, startTrust, state.ever)) {
       const t = byId.get(id);
       // Only the urgent one comes with a camera still. The rest are a line and a link.
       if (!isChoice(t.kind)) post(t.from, clock(i, n), [text('p', '', t.ping), t.id === SHIFTS[i].urgent && snapshot(t), ticketCard(t)], '', `ping${t.id}.${falls}`);
@@ -90,7 +99,16 @@ export function conversation(evals, state, { started }) {
     add(finale(state, act, trust), null, `endcard${tail}`);
   };
 
+  const merges = SECTIONS.map(s => [s, state.manual.get(s.id)]).filter(([, m]) => m?.merged).sort((a, b) => a[1].at - b[1].at);
+  const announce = before => {
+    while (merges.length && merges[0][1].at < before) {
+      const [s] = merges.shift();
+      post('hab', clock(Math.max(shift, 0), n), text('p', '', `Now running your version of “${s.title}”.`), '', `manual.${s.id}`);
+    }
+  };
+
   state.log.forEach((entry, index) => {
+    announce(entry.at);
     const { ticket: t, incident, quality, choice, before, after, collapsed, checkpoint, pending, skipped } = entry;
     if (entry.shift !== shift || restored) openShift(entry.shift, entry.startTrust);
     const e = evalOf.get(t.eval);
@@ -114,24 +132,32 @@ export function conversation(evals, state, { started }) {
     post(who, clock(shift, n), [text('p', '', line), latest && !isChoice(t.kind) && scene(t.id, good ? 'good' : 'bad'),
       el('div', { className: 'reactions' },
         delta !== 0 && text('span', `react ${delta > 0 ? 'up' : 'down'}`, `${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)} trust`),
-        good && text('span', 'react', after >= 68 ? '🚀 3' : '👍 2'),
+        good && text('span', 'react', tierOf(after) === 'high' ? '🚀 3' : '👍 2'),
         !good && pending && text('span', 'react', '👀 3')),
       isChoice(t.kind) && !incident && why(e, t, false)]);
     const chimed = good && !incident && t.chime;
     if (chimed) say(...t.chime);
     if (!collapsed && !chimed) for (const [p, l] of (good ? incident ? BEATS[t.id]?.fixed : BEATS[t.id]?.good : BEATS[t.id]?.bad)?.slice(0, 1) ?? []) say(p, l);
     if (!incident && !collapsed) for (const talk of TALKS.filter(x => x.after === t.id && handoffByTalk.has(x.id))) add(dmCard(state, talk, entry.shift), talk.who, `dmcard${talk.id}`);
+    // The shift's written review arrives once its urgent job is done.
+    const review = shiftReview[entry.shift];
+    if (!incident && !collapsed && review && t.id === SHIFTS[entry.shift].urgent && (state.written.get(review.id)?.merged || state.writing?.id === review.id)) {
+      const done = state.written.get(review.id)?.merged;
+      post(review.from, clock(shift, n), [text('p', '', review.ask), el('a', { className: 'unfurl', href: `#/pr/${review.id}` },
+        chip('Written review', done ? 'good' : ''), el('strong', { textContent: review.title }), text('span', 'muted', done ? 'Reviewed ✓' : 'Write your review →'))], '', `review${review.id}`);
+      if (done) post(review.from, clock(shift, n), text('p', '', review.thanks), '', `review${review.id}.done`);
+    }
     if (!incident && !collapsed) for (const e of ERRANDS.filter(x => x.after === t.id)) {
       const done = state.found.has(e.id);
       post(e.who, clock(shift, n), [text('p', '', e.ask), el('a', { className: 'unfurl', href: `#/station/${AREAS[e.area].slug}` },
-        chip('Errand', done ? 'good' : ''), el('strong', { textContent: ROOMS[e.area].name }), text('span', 'muted', done ? 'Done ✓ · ⚡ spare cell earned' : 'Go and look · pays ⚡ a spare cell →'))]);
+        chip('Errand', done ? 'good' : ''), el('strong', { textContent: ROOMS[e.area].name }), text('span', 'muted', done ? 'Done ✓ · ◈ token earned' : 'Go and look · pays ◈ a token →'))]);
       if (done) say(e.who, e.thanks);
     }
     if (skipped) say(skipped.from, `While you were on that, “${skipped.title}” was still waiting. Urgent means first.`);
 
     if (collapsed) {
       add(divider('Station down', 'bad'));
-      for (const [p, l] of COLLAPSE) say(p, l);
+      for (const [p, l] of SHIFTS[entry.shift].act.collapse ?? COLLAPSE) say(p, l);
       add(divider('Restored to the last checkpoint'));
       restored = true;
       falls++;
@@ -147,9 +173,14 @@ export function conversation(evals, state, { started }) {
     }
   });
 
-  if (state.cleared) closeAct(state.act, state.trust);
+  if (state.cleared) {
+    const last = state.log.at(-1);
+    closeAct(state.act, last.after + (last.handoff?.bonus ?? 0));
+    announce(Infinity);
+  }
   else {
     if (state.shift !== shift || restored) openShift(state.shift, state.startTrust);
+    announce(Infinity);
     n++;
     if (started) {
       for (const t of state.due) alarm(t, clock(shift, n));
@@ -189,7 +220,8 @@ export function chat({ evals, store, rerender }) {
   const bar = (title, note, actions) => el('div', { className: 'composer' },
     el('div', {}, el('strong', { textContent: title }), note && text('div', 'muted', note)), el('div', { className: 'row' }, [actions].flat(Infinity)));
   let composer;
-  if (state.cleared) composer = bar(state.act.finale.bar, `Act ${state.act.id + 1}, ${ACTS[state.act.id]?.name}, is being written.`, el('a', { className: 'button primary', href: '#/choose', textContent: 'Keep practising in drills' }));
+  if (state.cleared) composer = bar(state.act.finale.title, 'The station manual stays open.',
+    [el('a', { className: 'button primary', href: '#/manual', textContent: 'Open the manual →' }), el('a', { className: 'button', href: '#/choose', textContent: 'Practise in drills' })]);
   else if (state.asks.length && !state.due.length) {
     const t = state.asks[0];
     composer = bar(t.kind === 'predict' ? `Reply to ${PEOPLE[t.from][0]}: what happens?` : t.kind === 'test' ? 'Which test would have caught it?' : 'What do you tell Jo?', '',
@@ -199,7 +231,8 @@ export function chat({ evals, store, rerender }) {
         return b;
       }));
     composer.classList.add('answering');
-  } else composer = workOrder(state, rerender);
+  } else composer = workOrder(state, rerender) ?? (state.writing && !state.tickets.length && !state.due.length
+    ? bar(`${PEOPLE[state.writing.from][0]} is waiting for your review`, 'The last job of the shift comes after it.', el('a', { className: 'button primary', href: `#/pr/${state.writing.id}`, textContent: 'Write the review →' })) : null);
 
   const fresh = unseen(feed, state.started);
   const shown = foldEarlier(feed, fresh);

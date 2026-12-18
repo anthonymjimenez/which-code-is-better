@@ -114,10 +114,3 @@ export function perfectAI({ evals, lessons, store, rerender }) {
         el('form', { onsubmit: e => { e.preventDefault(); send(input.value); } }, input, el('button', { type: 'submit', textContent: '↑', 'aria-label': 'Send' })),
         text('small', '', 'Perfect AI is never wrong about the past. It is a scripted part of the game, not a live model.'))));
 }
-
-// A small offer after a mistake. It says nothing until you choose to open it.
-export function popup(onClose) {
-  return el('aside', { className: 'ai-nudge', role: 'status' }, orb(),
-    el('a', { href: '#/ai', textContent: 'Perfect AI knows why. Now. →', onclick: () => onClose() }),
-    el('button', { type: 'button', textContent: '×', 'aria-label': 'Dismiss', onclick: () => onClose() }));
-}

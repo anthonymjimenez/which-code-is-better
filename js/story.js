@@ -1,21 +1,40 @@
 // The story is replayed from saved answers: crew trust, the shift, and what is waiting.
 import { acceptedLines } from './path.js';
-import { TICKETS, SHIFTS, TALKS, talkById, ERRANDS, HANDOFFS, storyEvals } from './acts.js';
+import { TICKETS, SHIFTS, TALKS, talkById, ERRANDS, HANDOFFS, SECTIONS, storyEvals } from './acts.js';
+import { judgeSlot, slotsOf } from './act2.js';
+import { REVIEWS, COMEBACKS, reviewById, comebackId, judgeStep, stepsOf } from './reviews.js';
 import { ERRAND_TRUST } from './explore-data.js';
-import { CREW } from './talks.js';
+import { crewIn } from './talks.js';
 import { BONUS } from './story-beats.js';
-import { INCIDENT, isIncidentId, isFindId } from './ids.js';
+import { INCIDENT, isIncidentId, isFindId, isSectionId, isReviewId } from './ids.js';
 
 export { INCIDENT };
 
 export const START = 50, LOSE = 15, FLOOR = 40, SKIPPED = 3;
+export const SLIP = 2, MERGED = 6;        // the manual: a wrong pick, and a finished section
+const sectionById = new Map(SECTIONS.map(s => [s.id, s]));
+// The review that belongs to each shift, in the same order as SHIFTS.
+export const shiftReview = SHIFTS.map(s => REVIEWS.find(r => r.shift === s.index && Math.floor(r.id / 1000) + 1 === s.act.id) ?? null);
 
 // Crew knowledge is how much of what you have talked through has stuck. A crew that understands the
 // work forgives more: at full knowledge a mistake costs half the trust, and the station holds 8 lower.
 export const softened = (change, share) => (change < 0 ? Math.min(-1, Math.round(change * (1 - share / 2))) : change);
 export const breakingPoint = share => LOSE - Math.round(8 * share);
-export const tierOf = trust => (trust < 45 ? 'low' : trust < 68 ? 'mid' : 'high');
+export const LOW = 45, HIGH = 75, CEILING = 95;
+export const tierOf = trust => (trust < LOW ? 'low' : trust < HIGH ? 'mid' : 'high');
+// Trust is harder to win the more you have: full value up to 45, then less and less, never past the
+// ceiling. Losses are always felt in full, so a high score has to be kept up.
+// Answers saved before this moment keep the score they were given at the time, so no published save
+// is replayed into a station-down it never had. This is when the change was published.
+export const REBALANCED = 1797618349000;
+export const gain = (points, trust, at) => {
+  if (points <= 0) return points;
+  if (at > 1e12 && at < REBALANCED) return Math.min(points, 100 - trust);
+  return Math.max(trust < CEILING ? 1 : 0, Math.round(points * Math.min(1, Math.max(0, CEILING - trust) / 50)));
+};
 export const isStory = a => a.kind === 'st';
+const actOfTalk = talk => Math.floor(talk.id / 1000) + 1;
+export const talksIn = act => TALKS.filter(t => actOfTalk(t) <= act);
 export const byId = new Map(TICKETS.map(t => [t.id, t]));
 
 export const goodSide = e => e.better;
@@ -53,24 +72,67 @@ export const causesIncident = (ticket, choice) => ticket.kind === 'hunt' ||
   (ticket.kind === 'merge' && choice !== 'u') || (ticket.kind === 'approve' && ticket.show === 'bad');
 
 // The fourth ticket depends on the trust the shift started with.
-export const shiftTickets = (shift, startTrust) => [...SHIFTS[shift].core, SHIFTS[shift].extra[tierOf(startTrust)]];
+// One already answered stays the fourth, so a change to the trust rules never swaps it out of a saved game.
+export const shiftTickets = (shift, startTrust, ever) => {
+  const { core, extra } = SHIFTS[shift];
+  return [...core, Object.values(extra).find(id => ever?.has(id)) ?? extra[tierOf(startTrust)]];
+};
 
 export function storyState(evals, attempts) {
   const evalOf = new Map(storyEvals(evals).map(e => [e.id, e]));
   const log = [], slipped = new Set();
   let shift = 0, trust = START, saved = START, restores = 0, answered = new Set(), incidents = [];
-  const ticketsNow = () => (SHIFTS[shift] ? shiftTickets(shift, saved) : []);
+  const ever = new Set(attempts.filter(isStory).map(a => a.evalId));
+  const ticketsNow = () => (SHIFTS[shift] ? shiftTickets(shift, saved, ever) : []);
+  const written = new Map();          // review id -> { tried: {step: [picks]}, done: Set, merged }
+  // A shift already under way before reviews existed is not held up by one.
+  const before = new Set(attempts.filter(a => isStory(a) && a.at > 1e12 && a.at < REBALANCED).map(a => a.evalId));
+  const exempt = i => [...SHIFTS[i].core, ...Object.values(SHIFTS[i].extra)].some(id => before.has(id));
+  const owed = () => {
+    const r = shiftReview[shift];
+    return r && !written.get(r.id)?.merged && !exempt(shift) && !answered.has(ticketsNow().at(-1)) ? r : null;
+  };
   const restart = () => { answered = new Set(); incidents = []; };
   const found = new Set();          // things clicked on the station, and errands run
   const talks = new Map();            // talk id -> { choices, right }; kept through restores
+  const manual = new Map();           // section id -> { tried: {slot: [picks]}, done: Set, merged }
+  let storyTrust = null;              // what trust was before any work on the manual
   const earned = () => [...talks].reduce((sum, [, x]) => sum + (x.right ? (x.choices.length === 1 ? 2 : 1) : 0), 0);
-  const share = () => earned() / (TALKS.length * 2);
+  const reached = () => SHIFTS[Math.min(shift, SHIFTS.length - 1)].act.id;
+  const share = () => earned() / (talksIn(reached()).length * 2);
 
   for (const a of [...attempts].filter(isStory).sort((x, y) => x.at - y.at || x.id.localeCompare(y.id))) {
     if (isFindId(a.evalId)) {
       const errand = ERRANDS.find(x => x.id === a.evalId);
-      if (errand && !found.has(a.evalId) && log.some(l => l.ticket.id === errand.after)) trust = Math.min(100, trust + ERRAND_TRUST);
+      if (errand && !found.has(a.evalId) && log.some(l => l.ticket.id === errand.after)) trust += gain(ERRAND_TRUST, trust, a.at);
       found.add(a.evalId);
+      continue;
+    }
+    if (isReviewId(a.evalId)) {
+      const review = reviewById.get(a.evalId), judged = review && judgeStep(review, String(a.choice));
+      if (!judged) continue;
+      const mine = written.get(review.id) ?? { tried: {}, done: new Set(), merged: false };
+      written.set(review.id, mine);
+      if (mine.done.has(judged.step)) continue;
+      (mine.tried[judged.step] ??= []).push(judged.picked);
+      // Same stakes as the manual: a slip costs a little and never takes the station down.
+      if (!judged.right) trust = Math.max(Math.min(trust, FLOOR), trust + softened(-SLIP, share()));
+      else mine.done.add(judged.step);
+      if (!mine.merged && stepsOf(review).every(step => mine.done.has(step))) { mine.merged = true; mine.at = a.at; mine.shift = Math.min(shift, SHIFTS.length - 1); trust += gain(MERGED, trust, a.at); }
+      continue;
+    }
+    if (isSectionId(a.evalId)) {
+      const section = sectionById.get(a.evalId), judged = section && judgeSlot(section, String(a.choice));
+      if (!judged) continue;
+      const mine = manual.get(section.id) ?? { tried: {}, done: new Set(), merged: false };
+      manual.set(section.id, mine);
+      if (mine.done.has(judged.slot)) continue;
+      (mine.tried[judged.slot] ??= []).push(judged.picked);
+      storyTrust ??= trust;
+      // A slip costs a little, but the manual never takes the station down.
+      if (!judged.right) trust = Math.max(Math.min(trust, FLOOR), trust + softened(-SLIP, share()));
+      else mine.done.add(judged.slot);
+      if (!mine.merged && slotsOf(section).every(slot => mine.done.has(slot))) { mine.merged = true; mine.at = a.at; trust += gain(MERGED, trust, a.at); }
       continue;
     }
     const chat = talkById.get(a.evalId);
@@ -92,7 +154,7 @@ export function storyState(evals, attempts) {
     const quality = judge(ticket, evalOf.get(ticket.eval), a.choice, incident);
     const before = trust;
     const change = points(ticket, quality, incident, a.choice) - (skipped ? SKIPPED : 0);
-    trust = Math.max(0, Math.min(100, trust + softened(change, share())));
+    trust = Math.max(0, trust + gain(softened(change, share()), trust, a.at));
     if (!incident) {
       answered.add(ticket.id);
       for (const i of incidents) i.wait--;
@@ -115,7 +177,7 @@ export function storyState(evals, attempts) {
       entry.checkpoint = true;
       // Whoever you helped during the shift pays it back at the handover.
       const helped = !!talks.get(HANDOFFS[shift]?.talk)?.right;
-      const bonus = helped ? Math.min(BONUS, 100 - trust) : 0;
+      const bonus = helped ? gain(BONUS, trust, a.at) : 0;
       entry.handoff = { helped, bonus };
       trust += bonus;
       shift++;
@@ -125,7 +187,8 @@ export function storyState(evals, attempts) {
   }
 
   // What is waiting. An incident comes back after one more job, so trouble can pile up, or at once when nothing else is left.
-  const fresh = ticketsNow().filter(id => !answered.has(id)).map(id => byId.get(id));
+  const locked = shift < SHIFTS.length && owed() ? ticketsNow().at(-1) : null;
+  const fresh = ticketsNow().filter(id => !answered.has(id) && id !== locked).map(id => byId.get(id));
   const tickets = fresh.filter(t => !isChoice(t.kind));
   // Messages alternate with desk work: the next one arrives after another ticket is dealt with.
   const done = ticketsNow().filter(id => answered.has(id)).map(id => byId.get(id));
@@ -144,10 +207,32 @@ export function storyState(evals, attempts) {
   const cells = ERRANDS.filter(x => found.has(x.id)).length;
   const helpers = new Set([...talks].filter(([, x]) => x.right).map(([id]) => talkById.get(id).who));
   const act = SHIFTS[Math.min(shift, SHIFTS.length - 1)].act;
-  return { act, cells, helpers, found, errands, waitingOn, trust, shift, startTrust: saved, restores, log, next, answered, incidents, due, tickets, asks, urgent, slipped,
+  // Reviews you can write now: this shift's once its urgent job is done, any you went past, and a second
+  // look at whatever caught you in an earlier shift.
+  const at = Math.min(shift, SHIFTS.length - 1);
+  const open = shiftReview.flatMap((r, i) => {
+    if (!r || written.get(r.id)?.merged || i > at) return [];
+    const now = i === shift;
+    if (now && !exempt(i) && !answered.has(SHIFTS[i].urgent)) return [];
+    return [{ review: r, required: now && !exempt(i) }];
+  });
+  // One second look a shift, and each idea comes back only once in the whole story.
+  const looked = [...written].filter(([id]) => reviewById.get(id).comeback).map(([, m]) => m);
+  if (!looked.some(m => m.merged && m.shift === at)) {
+    const seen = c => [1, 2].some(act => written.get(comebackId(act, c.key))?.merged);
+    for (const l of log) {
+      if (l.quality !== 'wrong' || l.incident || l.shift >= shift) continue;
+      const c = COMEBACKS.find(x => x.tags.includes(evalOf.get(l.ticket.eval).mistake) && !seen(x));
+      if (!c) continue;
+      open.push({ review: reviewById.get(comebackId(SHIFTS[at].act.id, c.key)), required: false, after: l.ticket });
+      break;
+    }
+  }
+  const writing = open.find(x => x.required)?.review ?? null;
+  return { reviews: open, writing, written, ever, manual, storyTrust: storyTrust ?? trust, act, cells, helpers, found, errands, waitingOn, trust, shift, startTrust: saved, restores, log, next, answered, incidents, due, tickets, asks, urgent, slipped,
     cleared: shift === SHIFTS.length, started: log.length > 0, talks, knowledge: share(), breaking: breakingPoint(share()),
-    crew: Object.fromEntries(CREW.map(who => {
-      const mine = TALKS.filter(x => x.who === who);
+    crew: Object.fromEntries(crewIn(act.id).map(who => {
+      const mine = talksIn(act.id).filter(x => x.who === who);
       const open = mine.filter(x => !x.after || log.some(l => l.ticket.id === x.after));
       return [who, { open, waiting: open.filter(x => !talks.get(x.id)?.right).length, total: mine.length, learned: mine.filter(x => talks.get(x.id)?.right).length }];
     })) };
