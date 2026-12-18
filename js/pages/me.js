@@ -1,11 +1,14 @@
 // Your own file: badge, record, how the crew are doing with you, and everything you have signed.
 import { el, text, button } from '../ui.js';
-import { PEOPLE, SHIFTS } from '../story-data.js';
+import { PEOPLE } from '../story-data.js';
+import { SHIFTS, TALKS, talkById } from '../acts.js';
+import { spareCells } from '../bench.js';
 import { storyState, tierOf } from '../story.js';
-import { talkById, TALKS, CREW } from '../talks.js';
-import { face, chip, ticketHref, answerText, myName, saveName } from './shared.js';
+import { CREW } from '../talks.js';
+import { face, chip, myFace, saveFace, unlockedFaces, ticketHref, answerText, myName, saveName } from './shared.js';
 import { stationName, saveStationName } from './sidebar.js';
 import { grasp } from './crew.js';
+import { FACES } from '../explore-data.js';
 
 const ROLE = { low: 'Senior Reviewer (under watch)', mid: 'Senior Reviewer (acting)', high: 'Lead Reviewer' };
 const when = at => new Date(at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -44,7 +47,15 @@ export function me({ evals, store, rerender }) {
         text('div', 'muted', `${ROLE[tierOf(state.trust)]} · ${stationName()}`)),
       edit),
     el('div', { className: 'grid' }, stat(`${state.trust}`, 'crew trust'), stat(`${right}`, 'calls right'), stat(`${state.log.length - right}`, 'calls missed'),
-      stat(`${answeredTalks}/${TALKS.length}`, 'crew questions answered'), stat(`${state.restores}`, 'checkpoint restores')),
+      stat(`${answeredTalks}/${TALKS.length}`, 'crew questions answered'), stat(`${state.restores}`, 'checkpoint restores'), stat(`${spareCells(state)}`, 'spare power cells')),
+    el('section', { className: 'panel stack tight' }, el('h2', { textContent: 'Profile picture' }),
+      el('div', { className: 'faces' }, [['', 'Standard issue'], ...Object.entries(FACES)].map(([key, label]) => {
+        const have = !key || unlockedFaces(state.found).has(key);
+        return el('button', { type: 'button', disabled: !have, 'aria-pressed': String(myFace() === key), onclick: () => { saveFace(key); rerender(); } },
+          el('img', { src: key ? `img/avatars/${key}.jpg` : 'img/crew-you.jpg', alt: '', width: 72, height: 72 }),
+          text('span', '', have ? label : key === 'crown' ? 'Run every errand' : 'Find it on the station'));
+      })),
+      el('a', { href: '#/station', textContent: 'Explore the station →' })),
     el('section', { className: 'panel stack tight' }, el('h2', { textContent: 'Your crew' }),
       el('div', { className: 'me-crew' }, CREW.map(who => el('a', { href: `#/crew/${who}` }, face(who),
         el('span', {}, el('strong', { textContent: PEOPLE[who][0] }), text('span', 'muted', grasp(state.crew[who]))))))),

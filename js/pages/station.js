@@ -1,4 +1,4 @@
-// The station picture: a render of the whole site (art/station.swift), with one cut-out per work area.
+// The station picture: a render of the whole site (render/station.py), with one cut-out per work area.
 // Everything is placed in a 1000x620 space; spots.js is written by the renderer and says where each one sits.
 import { SPOTS } from './spots.js';
 

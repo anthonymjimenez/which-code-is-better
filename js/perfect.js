@@ -3,6 +3,7 @@
 import { PEOPLE } from './story-data.js';
 import { goodSide, badSide, isChoice } from './story.js';
 import { acceptedLines } from './path.js';
+import { storyEvals } from './acts.js';
 import { TICKET_LESSONS, HABITS, opener } from './teach.js';
 
 export const isMistake = l => l.quality !== 'full' || !!l.skipped;
@@ -28,7 +29,7 @@ export function rightCall(t, e, incident) {
 }
 
 // A ticket's code as the player sees it, with the story's names.
-export const localSource = (e, t, side) => Object.entries(t.rename ?? {}).reduce((source, [from, to]) => source.replace(new RegExp(`\\b${from}\\b`, 'g'), to), e.snippets[side]);
+export const localSource = (e, t, side) => Object.entries((!e.story && t.rename) || {}).reduce((source, [from, to]) => source.replace(new RegExp(`\\b${from}\\b`, 'g'), to), e.snippets[side]);
 
 // The lines that were wrong, so they can be shown on the spot. Nothing for code that was fine.
 export function badLines(t, e, incident) {
@@ -96,10 +97,16 @@ function lesson(l, e) {
 
 // One entry for each mistake, oldest first.
 export function corrections(evals, state) {
-  const evalOf = new Map(evals.map(e => [e.id, e]));
+  const evalOf = new Map(storyEvals(evals).map(e => [e.id, e]));
   const seen = new Set();
+  const open = new Set(state.incidents.map(i => i.ticket));
   return state.log.filter(isMistake).map((l, i) => {
     const t = l.ticket, e = evalOf.get(t.eval);
+    // While the thing is still broken, finding the line is the player's job: say nothing about it.
+    if (l.quality === 'wrong' && !l.collapsed && open.has(t)) {
+      return { entry: l, ticket: t, eval: e, sealed: true, answered: true, chapter: null, notes: [], lines: [], teach: null, tapped: null,
+        opener: 'I know exactly what went wrong. I will tell you once you no longer need to hear it.', closer: '', verdict: '' };
+    }
     const answered = l.quality !== 'full';
     const chapter = chapterFor(l, e, i === 0, seen.has(e.mistake));
     if (answered) seen.add(e.mistake);

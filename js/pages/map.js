@@ -3,11 +3,12 @@ import { el, text } from '../ui.js';
 import { PEOPLE } from '../story-data.js';
 import { ticketHref, chip } from './shared.js';
 import { BUILDINGS, svg, scene } from './station.js';
+import { AREAS } from '../explore-data.js';
 
 export const ROOMS = BUILDINGS;
 
 const STATE = {
-  alarm: ['!', 'broken now'], urgent: ['!', 'urgent ticket'], open: ['•', 'ticket waiting'],
+  alarm: ['!', 'broken now'], urgent: ['!', 'urgent ticket'], errand: ['?', 'someone wants something here'], open: ['•', 'ticket waiting'],
   ask: ['…', 'someone is asking about it'], smoke: ['~', 'something is starting to smoke'], ok: ['✓', 'sorted this shift'], idle: ['', 'all quiet'],
 };
 
@@ -23,15 +24,16 @@ export function roomStates(state) {
   for (const t of state.due) put(t, 'alarm', true);
   for (const t of state.tickets) put(t, t === state.urgent ? 'urgent' : 'open');
   for (const t of state.asks) put(t, 'ask');
+  for (const e of state.errands) { const room = rooms[e.area]; if (rank.indexOf('errand') > rank.indexOf(room.state)) room.state = 'errand'; }
   for (const i of state.incidents) if (!state.due.includes(i.ticket)) put(i.ticket, 'smoke', true);
   for (const l of state.log) if (l.shift === state.shift && state.answered.has(l.ticket.id) && !rooms[l.ticket.system].items.some(x => x.ticket === l.ticket)) put(l.ticket, 'ok');
   return rooms;
 }
 
 let selected = null;
-export function stationMap(state, rerender) {
+export function stationMap(state, rerender, { enter } = {}) {
   const rooms = roomStates(state);
-  const order = ['alarm', 'urgent', 'open', 'ask'];
+  const order = ['alarm', 'urgent', 'errand', 'open', 'ask'];
   const busiest = order.map(s => Object.keys(rooms).find(k => rooms[k].state === s)).find(Boolean);
   const current = selected && rooms[selected] ? selected : busiest ?? 'Kitchen';
 
@@ -43,8 +45,8 @@ export function stationMap(state, rerender) {
     canvas.querySelectorAll(`[data-room="${key}"]`).forEach(n => n.classList.toggle('hot', on));
   };
   const events = key => ({ pointerenter: () => hover(key, true), pointerleave: () => hover(key, false), focus: () => hover(key, true), blur: () => hover(key, false),
-    click: () => { selected = key; rerender(); },
-    keydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selected = key; rerender(); } } });
+    click: () => { selected = key; if (enter) enter(key); else rerender(); },
+    keydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selected = key; if (enter) enter(key); else rerender(); } } });
   const listen = (node, key) => { for (const [type, fn] of Object.entries(events(key))) node.addEventListener(type, fn); return node; };
 
   const parts = scene((key, b, art) => {
@@ -70,7 +72,7 @@ export function stationMap(state, rerender) {
       : kind === 'smoke' ? [null, 'Shipped. It will need you shortly.']
         : kind === 'ok' ? [ticketHref(t, incident), 'Sorted. See the ticket →']
           : [ticketHref(t, incident), incident ? 'Broken now. Fix it →' : 'Open ticket →'];
-    return el('div', { className: 'room-item' }, el('img', { src: `img/photo-${t.photo}.jpg`, alt: '', width: 80, height: 50 }),
+    return el('div', { className: 'room-item' }, el('img', { src: `img/scenes/${t.id}-${incident ? 'bad' : kind === 'ok' ? 'good' : 'wait'}.jpg`, alt: '', width: 80, height: 45 }),
       el('div', {}, el('strong', { textContent: t.title }), href ? el('a', { href, textContent: label }) : text('span', 'muted', label)));
   };
 
@@ -78,5 +80,6 @@ export function stationMap(state, rerender) {
     canvas,
     el('div', { className: 'room-panel', role: 'status' },
       el('div', { className: 'row tight' }, el('strong', { textContent: ROOMS[current].name }), chip(STATE[s][1], s === 'alarm' || s === 'smoke' ? 'bad' : s === 'ok' ? 'good' : '')),
-      items.length ? items.map(line) : text('span', 'muted', 'Nothing needs you here.')));
+      items.length ? items.map(line) : text('span', 'muted', 'Nothing needs you here.'),
+      el('a', { className: 'go-in', href: `#/station/${AREAS[current].slug}`, textContent: 'Go inside →' })));
 }

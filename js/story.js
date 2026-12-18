@@ -1,10 +1,14 @@
 // The story is replayed from saved answers: crew trust, the shift, and what is waiting.
-import { TICKETS, SHIFTS } from './story-data.js';
 import { acceptedLines } from './path.js';
-import { TALKS, talkById, CREW } from './talks.js';
-import { HANDOFFS, BONUS } from './story-beats.js';
+import { TICKETS, SHIFTS, TALKS, talkById, ERRANDS, HANDOFFS, storyEvals } from './acts.js';
+import { ERRAND_TRUST } from './explore-data.js';
+import { CREW } from './talks.js';
+import { BONUS } from './story-beats.js';
+import { INCIDENT, isIncidentId, isFindId } from './ids.js';
 
-export const START = 50, LOSE = 15, FLOOR = 40, INCIDENT = 100, SKIPPED = 3;
+export { INCIDENT };
+
+export const START = 50, LOSE = 15, FLOOR = 40, SKIPPED = 3;
 
 // Crew knowledge is how much of what you have talked through has stuck. A crew that understands the
 // work forgives more: at full knowledge a mistake costs half the trust, and the station holds 8 lower.
@@ -52,23 +56,30 @@ export const causesIncident = (ticket, choice) => ticket.kind === 'hunt' ||
 export const shiftTickets = (shift, startTrust) => [...SHIFTS[shift].core, SHIFTS[shift].extra[tierOf(startTrust)]];
 
 export function storyState(evals, attempts) {
-  const evalOf = new Map(evals.map(e => [e.id, e]));
+  const evalOf = new Map(storyEvals(evals).map(e => [e.id, e]));
   const log = [], slipped = new Set();
   let shift = 0, trust = START, saved = START, restores = 0, answered = new Set(), incidents = [];
   const ticketsNow = () => (SHIFTS[shift] ? shiftTickets(shift, saved) : []);
   const restart = () => { answered = new Set(); incidents = []; };
+  const found = new Set();          // things clicked on the station, and errands run
   const talks = new Map();            // talk id -> { choices, right }; kept through restores
   const earned = () => [...talks].reduce((sum, [, x]) => sum + (x.right ? (x.choices.length === 1 ? 2 : 1) : 0), 0);
   const share = () => earned() / (TALKS.length * 2);
 
   for (const a of [...attempts].filter(isStory).sort((x, y) => x.at - y.at || x.id.localeCompare(y.id))) {
+    if (isFindId(a.evalId)) {
+      const errand = ERRANDS.find(x => x.id === a.evalId);
+      if (errand && !found.has(a.evalId) && log.some(l => l.ticket.id === errand.after)) trust = Math.min(100, trust + ERRAND_TRUST);
+      found.add(a.evalId);
+      continue;
+    }
     const chat = talkById.get(a.evalId);
     if (chat) {
       const mine = talks.get(chat.id) ?? { choices: [], right: false };
       if (!mine.right) { mine.choices.push(Number(a.choice)); mine.right = Number(a.choice) === chat.answer; talks.set(chat.id, mine); }
       continue;
     }
-    const incident = a.evalId > INCIDENT + 100;
+    const incident = isIncidentId(a.evalId);
     const ticket = byId.get(incident ? a.evalId - INCIDENT : a.evalId);
     if (!ticket || !evalOf.has(ticket.eval) || !ticketsNow().includes(ticket.id)) continue;
     const live = incidents.find(i => i.ticket === ticket);
@@ -103,7 +114,7 @@ export function storyState(evals, attempts) {
     } else if (!incidents.length && ticketsNow().every(id => answered.has(id))) {
       entry.checkpoint = true;
       // Whoever you helped during the shift pays it back at the handover.
-      const helped = !!talks.get(HANDOFFS[shift].talk)?.right;
+      const helped = !!talks.get(HANDOFFS[shift]?.talk)?.right;
       const bonus = helped ? Math.min(BONUS, 100 - trust) : 0;
       entry.handoff = { helped, bonus };
       trust += bonus;
@@ -127,7 +138,13 @@ export function storyState(evals, attempts) {
   // The chat that will change the handover, once its ticket has come in and until you have answered it.
   const key = talkById.get(HANDOFFS[shift]?.talk);
   const waitingOn = key && !talks.get(key.id)?.right && answered.has(key.after) ? key : null;
-  return { waitingOn, trust, shift, startTrust: saved, restores, log, next, answered, incidents, due, tickets, asks, urgent, slipped,
+  const errands = ERRANDS.filter(x => !found.has(x.id) && log.some(l => l.ticket.id === x.after));
+  // What the side of the story has earned you: each errand run is a spare cell for the test bench,
+  // and anyone you have answered well leaves notes on their tickets.
+  const cells = ERRANDS.filter(x => found.has(x.id)).length;
+  const helpers = new Set([...talks].filter(([, x]) => x.right).map(([id]) => talkById.get(id).who));
+  const act = SHIFTS[Math.min(shift, SHIFTS.length - 1)].act;
+  return { act, cells, helpers, found, errands, waitingOn, trust, shift, startTrust: saved, restores, log, next, answered, incidents, due, tickets, asks, urgent, slipped,
     cleared: shift === SHIFTS.length, started: log.length > 0, talks, knowledge: share(), breaking: breakingPoint(share()),
     crew: Object.fromEntries(CREW.map(who => {
       const mine = TALKS.filter(x => x.who === who);
