@@ -3,6 +3,7 @@ import { connect, configured } from './remote.js';
 import { summarize } from './stats.js';
 import { start, placementPage, result, today } from './pages/path.js';
 import { el } from './ui.js';
+import { rationales, rationale } from './pages/rationales.js';
 import { practice } from './pages/practice.js';
 import { round } from './pages/round.js';
 import { review } from './pages/review.js';
@@ -10,7 +11,7 @@ import { progress } from './pages/progress.js';
 import { about } from './pages/about.js';
 import { login } from './pages/login.js';
 
-const PAGES = { today, start, placement: placementPage, result, choose: practice, round, review, progress, about, login };
+const PAGES = { today, start, placement: placementPage, result, choose: practice, round, review, progress, about, login, rationales, rationale };
 const main = document.getElementById('main');
 const banner = document.getElementById('banner');
 const context = { evals: [], mistakes: {}, remote: null, configured };
@@ -30,9 +31,9 @@ function route() {
 
 function render() {
   const name = route();
-  context.summary = summarize(context.store.attempts(), Date.now(), context.evals);
+  context.summary = summarize(context.store.attempts(), Date.now(), context.evals, context.store.rationaleAttempts().map(a => a.at));
   main.replaceChildren(PAGES[name](context));
-  const tab = ['round', 'start', 'placement', 'result', 'choose'].includes(name) ? 'today' : name;
+  const tab = ['round', 'start', 'placement', 'result', 'choose'].includes(name) ? 'today' : name === 'rationale' ? 'rationales' : name;
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === `#/${tab}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -48,7 +49,7 @@ async function json(path) {
 }
 
 async function init() {
-  [context.evals, context.mistakes] = await Promise.all([json('data/evals.json'), json('data/mistakes.json')]);
+  [context.evals, context.mistakes, context.rationales] = await Promise.all(['evals', 'mistakes', 'rationales'].map(n => json(`data/${n}.json`)));
   let storage;
   try { storage = localStorage; storage.getItem('probe'); }
   catch { storage = { getItem: () => null, setItem: () => { throw new Error('blocked'); } }; context.notify('This browser is blocking storage, so answers will be lost on reload.'); }

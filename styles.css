@@ -53,3 +53,7 @@ ol.path{list-style:none;margin:0;padding:0}ol.path li{display:flex;gap:18px;padd
 .here .step{border-color:var(--acc);color:var(--acc)}.done .step{border-color:var(--good);color:var(--good)}
 .meter{display:flex;gap:4px}.meter span{flex:1;height:10px;background:var(--line)}.meter span.on{background:var(--acc)}
 .center{width:100%;max-width:760px;margin:0 auto}
+.quote{display:block;width:100%;margin:0;text-align:left;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:4px;line-height:1.5}
+button.quote{height:auto;justify-content:flex-start}button.quote:hover{border-left-color:var(--acc)}
+.quote.sound{border-left-color:var(--good)}.quote p{margin:6px 0 0}
+.quote code{font-family:var(--mono);font-size:.92em;background:#ffffff12;padding:1px 4px;border-radius:3px}

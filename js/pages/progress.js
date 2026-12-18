@@ -10,7 +10,7 @@ export function progress({ evals, summary, store, notify }) {
   const stat = (n, label) => el('div', { className: 'panel' }, text('div', 'big', n), text('div', 'muted', label));
 
   const perDay = new Map();
-  for (const a of store.attempts()) {
+  for (const a of [...store.attempts(), ...store.rationaleAttempts()]) {
     const k = practiceDay(a.at);
     perDay.set(k, (perDay.get(k) ?? 0) + 1);
   }

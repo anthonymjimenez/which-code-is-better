@@ -1,6 +1,7 @@
 // The only file that reads or writes saved answers. Guests have owner null; records made or
 // claimed while signed in carry the user id, so one account never sees another's history.
 import { isAttempt } from './stats.js';
+import { isRationale } from './rationale.js';
 
 const KEY = 'wcib.v1';
 
@@ -48,7 +49,8 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
   const store = {
     subscribe: f => { listeners.add(f); return () => listeners.delete(f); },
     user: () => user,
-    attempts: () => records.filter(mine),
+    attempts: () => records.filter(r => mine(r) && !isRationale(r)),   // code answers only
+    rationaleAttempts: () => records.filter(r => mine(r) && isRationale(r)),
     pending: () => (user ? records.filter(r => r.owner === user.id && !r.synced).length : 0),
 
     // Another tab saved: take its copy, so our next save does not overwrite it.
@@ -59,6 +61,13 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
         at: now(), owner: user?.id ?? null, synced: false });
       changed();
       store.sync().catch(() => {});                // stays pending and retries later
+    },
+
+    recordRationale(evalId, stage, choice, correct) {
+      records.push({ id: uuid(), evalId, pick: 'R', choice, correct, kind: stage === 'compare' ? 'rc' : 'rj',
+        at: now(), owner: user?.id ?? null, synced: false });
+      changed();
+      store.sync().catch(() => {});
     },
 
     // Calls never overlap: a call made during a sync runs another pass after it.
@@ -78,18 +87,18 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
       await store.sync();
     },
 
-    exportText: () => JSON.stringify({ version: 1, attempts: store.attempts()
+    exportText: () => JSON.stringify({ version: 1, attempts: records.filter(mine)
       .map(({ owner, synced, ...attempt }) => attempt) }),
 
     importText(text) {
       const data = JSON.parse(text);
       if (data?.version !== 1 || !Array.isArray(data.attempts)) throw new Error('This is not an answer export from this site.');
-      const known = new Set(store.attempts().map(r => r.id));
+      const known = new Set(records.filter(mine).map(r => r.id));
       let added = 0;
       for (const a of data.attempts) {
         if (!isAttempt(a) || known.has(a.id)) continue;
-        const { id, evalId, pick, correct, at, line, kind } = a;
-        records.push({ id, evalId, pick, correct, at, ...(line && { line }), ...(kind && { kind }), owner: user?.id ?? null, synced: false });
+        const { id, evalId, pick, correct, at, line, kind, choice } = a;
+        records.push({ id, evalId, pick, correct, at, ...(line && { line }), ...(kind && { kind }), ...(choice && { choice }), owner: user?.id ?? null, synced: false });
         known.add(id);
         added++;
       }
