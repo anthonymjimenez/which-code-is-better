@@ -13,6 +13,10 @@ export function schedule(entry, right, now) {
 export const dayKey = date =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
+// A practice day runs until 4am, so a session that passes midnight counts once.
+export const LATE_HOURS = 4;
+export const practiceDay = at => dayKey(new Date(at - LATE_HOURS * 3600000));
+
 // Consecutive practice days ending today, or yesterday if today has none yet.
 export function streak(days, today) {
   const seen = new Set(days);

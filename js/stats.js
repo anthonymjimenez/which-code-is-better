@@ -1,5 +1,5 @@
 // Pure functions over the attempt log. Every number on the site is derived from it.
-import { schedule, streak, dayKey } from './review.js';
+import { schedule, streak, practiceDay, LATE_HOURS } from './review.js';
 import { isSolid } from './path.js';
 
 export const MIN_TO_RATE = 5;
@@ -23,7 +23,7 @@ export function summarize(attempts, now = Date.now(), evals = []) {
     const solid = byId.has(a.evalId) ? isSolid(a, byId.get(a.evalId)) : a.correct;
     if (!first.has(a.evalId)) { first.set(a.evalId, a); if (solid) solidFirst.add(a.evalId); }
     latest.set(a.evalId, a);
-    days.add(dayKey(new Date(a.at)));
+    days.add(practiceDay(a.at));
     if (!solid) misses.set(a.evalId, (misses.get(a.evalId) ?? 0) + 1);
     // Replaying the log gives the review queue, so it never needs to be stored or synced.
     const entry = schedule(review.get(a.evalId), solid, a.at);
@@ -31,7 +31,7 @@ export function summarize(attempts, now = Date.now(), evals = []) {
     else review.delete(a.evalId);
   }
   const due = [...review].filter(([, r]) => r.due <= now).sort((x, y) => x[1].due - y[1].due).map(([id]) => id);
-  return { first, solidFirst, latest, review, misses, due, days: [...days], streak: streak([...days], new Date(now)) };
+  return { first, solidFirst, latest, review, misses, due, days: [...days], streak: streak([...days], new Date(now - LATE_HOURS * 3600000)) };
 }
 
 // First-try results grouped by any property of an eval (level, category, mistake).

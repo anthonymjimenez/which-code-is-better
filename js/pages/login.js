@@ -1,6 +1,6 @@
 import { el, text, button } from '../ui.js';
 
-export function login({ store, remote, configured, notify }) {
+export function login({ store, remote, configured, notify, rerender }) {
   const user = store.user();
   const box = (...children) => el('section', { className: 'panel accent-top stack narrow' }, children);
   if (!configured) return box(text('h1', '', 'Log in'),
@@ -9,7 +9,7 @@ export function login({ store, remote, configured, notify }) {
   if (!remote) return box(text('h1', '', 'Log in'), text('p', 'dim', 'The sign-in service could not be reached. Check your connection and reload.'));
   if (user) return box(text('h1', '', 'Your account'), text('p', 'dim', user.email),
     text('p', 'muted', store.pending() ? `${store.pending()} answers are waiting to upload.` : 'All answers are saved to your account.'),
-    button('Sync now', () => store.sync().then(() => notify('Synced.'), () => notify('Could not sync. Your answers are kept here.'))),
+    button('Sync now', () => store.sync().then(() => { rerender(); notify('Synced.'); }, () => notify('Could not sync. Your answers are kept here.'))),
     button('Log out', () => remote.signOut().catch(() => notify('Could not log out. Try again.'))));
 
   const email = el('input', { type: 'email', id: 'email', required: true, autocomplete: 'email' });

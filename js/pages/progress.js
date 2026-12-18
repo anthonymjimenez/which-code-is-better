@@ -1,6 +1,6 @@
 import { el, text, button, statRow } from '../ui.js';
 import { group } from '../stats.js';
-import { dayKey } from '../review.js';
+import { dayKey, practiceDay, LATE_HOURS } from '../review.js';
 
 export function progress({ evals, summary, store, notify }) {
   const levels = group(evals, summary, e => e.level).sort((a, b) => a.key - b.key);
@@ -11,11 +11,11 @@ export function progress({ evals, summary, store, notify }) {
 
   const perDay = new Map();
   for (const a of store.attempts()) {
-    const k = dayKey(new Date(a.at));
+    const k = practiceDay(a.at);
     perDay.set(k, (perDay.get(k) ?? 0) + 1);
   }
   const cells = Array.from({ length: 42 }, (_, i) => {
-    const d = new Date();
+    const d = new Date(Date.now() - LATE_HOURS * 3600000);
     d.setDate(d.getDate() - (41 - i));
     const count = perDay.get(dayKey(d)) ?? 0;
     return el('span', { className: count ? `d${count < 5 ? 1 : count < 15 ? 2 : 3}` : '', title: `${d.toLocaleDateString()}: ${count} answers` });

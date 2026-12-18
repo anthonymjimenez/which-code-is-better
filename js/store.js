@@ -9,10 +9,13 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
   let user = null;
   let syncing = null;
   const listeners = new Set();
-  try {
-    const data = JSON.parse(storage.getItem(KEY));
-    if (data?.version === 1 && Array.isArray(data.attempts)) records = data.attempts.filter(isAttempt);
-  } catch {}
+  const load = () => {
+    try {
+      const data = JSON.parse(storage.getItem(KEY));
+      if (data?.version === 1 && Array.isArray(data.attempts)) records = data.attempts.filter(isAttempt);
+    } catch {}
+  };
+  load();
 
   const persist = () => {
     try { storage.setItem(KEY, JSON.stringify({ version: 1, attempts: records })); return true; }
@@ -29,13 +32,17 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
     const pending = records.filter(r => r.owner === who.id && !r.synced);
     if (pending.length) {
       await remote.push(who.id, pending);
-      pending.forEach(r => { r.synced = true; });
+      // By id, not by object: another tab may have reloaded the records while we waited.
+      const sent = new Set(pending.map(r => r.id));
+      for (const r of records) if (r.owner === who.id && sent.has(r.id)) r.synced = true;
+      persist();
     }
     const theirs = await remote.pull(who.id);
     if (user?.id !== who.id) return;               // signed out while waiting
     const known = new Set(records.filter(r => r.owner === who.id).map(r => r.id));
-    for (const a of theirs) if (isAttempt(a) && !known.has(a.id)) records.push({ ...a, owner: who.id, synced: true });
-    changed();
+    const fresh = theirs.filter(a => isAttempt(a) && !known.has(a.id));
+    records.push(...fresh.map(a => ({ ...a, owner: who.id, synced: true })));
+    if (fresh.length) changed();                   // nothing new: leave the page as it is
   }
 
   const store = {
@@ -43,6 +50,9 @@ export function createStore({ storage, remote = null, uuid = () => crypto.random
     user: () => user,
     attempts: () => records.filter(mine),
     pending: () => (user ? records.filter(r => r.owner === user.id && !r.synced).length : 0),
+
+    // Another tab saved: take its copy, so our next save does not overwrite it.
+    reload() { load(); listeners.forEach(f => f()); },
 
     record(evalId, pick, correct, { line, kind } = {}) {
       records.push({ id: uuid(), evalId, pick, correct, ...(line && { line }), ...(kind && { kind }),

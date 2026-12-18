@@ -57,7 +57,16 @@ async function init() {
   catch { context.notify('Sign-in is unavailable right now. You can still practise.'); }
   context.store = createStore({ storage, remote: context.remote });
   context.store.subscribe(render);
-  context.remote?.onUser(user => context.store.setUser(user).then(render, () => { render(); context.notify('Could not sync. Your answers are kept in this browser.'); }));
+  // Wait briefly to learn who is signed in, so a reload does not first show an empty history.
+  // setUser redraws when the user changes; repeat auth events (tab focus) leave the page alone.
+  if (context.remote) await new Promise(ready => {
+    setTimeout(ready, 3000);
+    context.remote.onUser(user => {
+      context.store.setUser(user).catch(() => context.notify('Could not sync. Your answers are kept in this browser.'));
+      ready();
+    });
+  });
+  addEventListener('storage', e => { if (e.key === null || e.key === 'wcib.v1') context.store.reload(); });
   addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); scrollTo(0, 0); });
   addEventListener('online', () => context.store.sync().catch(() => {}));
   render();
