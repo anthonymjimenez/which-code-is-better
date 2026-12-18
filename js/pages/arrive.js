@@ -1,49 +1,155 @@
-// First visit. You are not reading about the station, you are in it: HAB boots, Priya's note is on the
-// screen, and your badge is waiting to be signed.
+// First visit. It looks like any other morning in Perfect AI's workspace, until you reach for "Yes".
 import { el, text } from '../ui.js';
 import { begin, face, myName, saveName } from './shared.js';
 import { stationName, saveStationName } from './sidebar.js';
+import { orb } from './ai.js';
+import { markMet } from './intro.js';
 
-const BOOT = [
+const NEWS = [
   ['05:52', 'Return ship departed. Aboard: every senior developer.'],
   ['05:52', 'Next transport: 26 months.'],
-  ['05:53', 'Systems running on code: air, water, doors, toaster.'],
-  ['05:58', 'Changes waiting for a senior reviewer: many.'],
-  ['05:59', 'Senior reviewers on Mars: 0. Promoting whoever is awake.', 'warn'],
+  ['05:53', 'Air, water and doors: still running on code.'],
 ];
+// The job, in three lines.
+const JOB = [
+  ['🗂', 'Changes land on your desk. Each says what it has to do. You decide whether it does.'],
+  ['🧪', 'Don’t take the author’s word for it. Give Perfect Testing an input and watch what comes out.'],
+  ['💥', 'Ship something broken and a piece of the station stops working. Then I explain why. Afterwards.'],
+];
+const COMEBACKS = [['No pressure.', 'Some. Mostly the atmospheric kind.'], ['Is there training?', 'You’re in it.'], ['I quit.', 'To where?']];
 
-export function arrive(onAccept) {
-  const name = el('input', { value: myName(), maxLength: 24, id: 'arrive-name', required: true, placeholder: 'Sign your name', autocomplete: 'nickname' });
-  const station = el('input', { value: stationName(), maxLength: 32, id: 'arrive-station' });
-  const badge = el('form', { className: 'badge-card', onsubmit: e => {
-    e.preventDefault();
-    if (badge.classList.contains('cleared') || !name.value.trim()) return;
-    saveName(name.value);
-    saveStationName(station.value);
-    badge.classList.add('cleared');
-    const enter = () => { begin(); onAccept(); };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) enter(); else setTimeout(enter, 1100);
-  } },
-    el('div', { className: 'badge-top' }, text('strong', '', 'STAFF CREDENTIALS'), text('span', '', 'Mars surface · single issue')),
-    el('div', { className: 'badge-photo' }, face('you'), text('span', 'stamp', 'CLEARED')),
-    el('label', { for: 'arrive-name' }, 'Name', name),
-    el('dl', {}, el('dt', { textContent: 'Role' }), el('dd', { textContent: 'Senior Reviewer (acting)' }),
-      el('dt', { textContent: 'Authority' }), el('dd', { textContent: 'Only you can approve a change' })),
-    el('label', { for: 'arrive-station' }, 'Station', station),
-    el('button', { type: 'submit', className: 'primary', textContent: 'Accept credentials' }),
-    el('div', { className: 'barcode', 'aria-hidden': 'true' }));
+let page = null, onDone = null;
+export function arrive(done) {
+  onDone = done;
+  return page ??= build();         // a redraw part way through keeps your place
+}
 
-  return el('div', { className: 'cold arrive' },
-    el('div', { className: 'arrive-sky', 'aria-hidden': 'true' }),
-    el('div', { className: 'arrive-story' },
-      text('p', 'eyebrow', 'The last dev team on Mars'),
-      el('h1', { textContent: 'You’re the senior now.' }),
-      el('div', { className: 'term' },
-        el('div', { className: 'term-bar' }, face('hab'), text('span', '', 'HAB · station kernel')),
-        el('ol', {}, BOOT.map(([at, line, tone = ''], i) => el('li', { className: tone, style: `--i:${i}` }, text('time', '', at), text('span', '', line))))),
-      el('figure', { className: 'note' }, face('priya'),
-        el('div', {}, el('figcaption', { textContent: 'Priya, former lead · sent from the ship' }),
-          el('blockquote', { textContent: 'Sorry about the timing. Read what they give you, ask what input breaks it, and don’t ship what you can’t explain. If it all goes wrong, you can restore the last checkpoint. I did. Twice.' })))),
-    el('div', { className: 'arrive-badge' }, el('div', { className: 'lanyard', 'aria-hidden': 'true' }), badge,
-      el('p', { className: 'arrive-back' }, 'Badged in before? ', el('a', { href: '#/login', textContent: 'Log in' }))));
+function build() {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pause = ms => new Promise(go => setTimeout(go, still ? 0 : ms));
+
+  const feed = el('div', { className: 'ai-feed', role: 'log', 'aria-live': 'polite' });
+  const foot = el('div', { className: 'ai-compose' });
+  const title = el('h1', { className: 'gaudy', textContent: 'Morning standup' });
+  const status = text('span', 'ai-model', '✨ Hindsight 1.0 ULTRA PRO MAX · never early');
+  const show = node => { feed.append(node); node.scrollIntoView({ block: 'end', behavior: still ? 'auto' : 'smooth' }); };
+  const mine = words => show(el('div', { className: 'ai-you' }, el('p', { textContent: words })));
+
+  // One message from Perfect AI, after a moment of looking busy.
+  const say = async (...body) => {
+    const bubble = el('div', { className: 'ai-body' }, el('span', { className: 'boot-dots', 'aria-hidden': 'true' }, el('i'), el('i'), el('i')));
+    show(el('div', { className: 'ai-them' }, orb(), bubble));
+    await pause(550);
+    bubble.replaceChildren(...body.map(b => (typeof b === 'string' ? el('p', { className: 'ai-open', textContent: b }) : b)));
+    bubble.scrollIntoView({ block: 'end' });
+  };
+
+  // What you can answer with: a row of replies, or one line to type.
+  const chips = (...options) => {
+    const row = el('div', { className: 'ai-chips' }, options);
+    foot.replaceChildren(row);
+    feed.scrollTop = feed.scrollHeight;
+    return row;
+  };
+  const reply = (words, act) => el('button', { type: 'button', textContent: words, onclick: act });
+  const type = (label, value, attrs, onReach) => new Promise(done => {
+    const input = el('input', { type: 'text', value, 'aria-label': label, placeholder: label, autocomplete: 'off', ...attrs });
+    foot.replaceChildren(el('form', { onsubmit: e => {
+      e.preventDefault();
+      const words = input.value.trim();
+      if (!words) return input.focus();
+      foot.replaceChildren();
+      mine(words);
+      done(words);
+    } }, input, el('button', { type: 'submit', textContent: '↑', 'aria-label': 'Send' })));
+    feed.scrollTop = feed.scrollHeight;
+    if (!onReach) { input.focus({ preventScroll: true }); input.select(); return; }
+    // Left alone on purpose: reaching for it is what brings up the small print.
+    let reached = false;
+    const reach = () => { if (!reached) { reached = true; onReach(); } };
+    setTimeout(() => { for (const event of ['pointerenter', 'pointermove', 'focus', 'input']) input.addEventListener(event, reach); }, 350);
+  });
+
+  // What the new role gets you, side by side with the old one.
+  const offer = () => {
+    const bar = (share, label) => el('td', {}, el('i', { style: `--share:${share}` }), text('span', '', label));
+    const row = (what, was, now) => el('tr', {}, el('th', { scope: 'row', textContent: what }), was, now);
+    return el('table', { className: 'boot-offer' },
+      el('caption', { textContent: 'Your new role, compared' }),
+      el('thead', {}, el('tr', {}, el('td'), el('th', { scope: 'col', textContent: 'Intern' }), el('th', { scope: 'col', textContent: 'Senior' }))),
+      el('tbody', {},
+        row('Gets a name', el('td', { className: 'no', textContent: '✕' }), el('td', { className: 'yes', textContent: '✓' })),
+        row('Responsibility', bar(.06, 'snacks'), bar(1, 'air, water')),
+        row('Pay', bar(.3, 'a little'), bar(.3, 'no raise'))));
+  };
+
+  const badge = name => {
+    const change = (was, now) => el('dd', {}, el('s', { textContent: was }), el('span', { textContent: now }));
+    return el('div', { className: 'boot-badge' }, el('div', { className: 'boot-face' }, face('you'), text('span', 'stamp', 'PROMOTED')),
+      el('dl', {}, el('dt', { textContent: 'Name' }), el('dd', { textContent: name }),
+        el('dt', { textContent: 'Role' }), change('Intern', 'Senior Reviewer (acting)'),
+        el('dt', { textContent: 'Can approve' }), change('Lunch', 'Everything')));
+  };
+
+  let interrupted = false;
+  const urgent = async () => {
+    if (interrupted) return;
+    interrupted = true;                          // you never do get to say yes
+    foot.replaceChildren();
+    box.classList.add('urgent');
+    title.textContent = 'URGENT';
+    status.textContent = '● HAB is interrupting';
+    await say('Hold that thought.', el('div', { className: 'term' },
+      el('div', { className: 'term-bar' }, face('hab'), text('span', '', 'HAB · station kernel')),
+      el('ol', {}, NEWS.map(([at, line], i) => el('li', { style: `--i:${i}` }, text('time', '', at), text('span', '', line))))));
+    await pause(1600);
+    await say('Small change to your role. Name, for the paperwork?');
+    const name = await type('Your name', myName(), { maxLength: 24, id: 'arrive-name' },
+      () => say('Before you type it, the fine print. There is a little.', offer()));
+    await say('And this station?');
+    const station = await type('Station name', stationName(), { maxLength: 32, id: 'arrive-station' });
+    box.classList.remove('urgent');
+    title.textContent = station;
+    status.textContent = '✨ Hindsight 1.0 ULTRA PRO MAX · never early';
+    await say(badge(name), 'Congratulations. Nothing ships without you now.');
+    await pause(1200);
+    const answer = await new Promise(done => chips(...COMEBACKS.map(([words, back]) => reply(words, () => { foot.replaceChildren(); mine(words); done(back); }))));
+    await say(answer);
+    await say('The job, briefly. You’re senior now; I won’t labour it.');
+    for (const [icon, words] of JOB) {
+      await say(el('p', { className: 'boot-job' }, el('span', { 'aria-hidden': 'true', textContent: icon }), text('span', '', words)));
+      await pause(900);
+    }
+    chips(reply('Clock in', () => {
+      saveName(name); saveStationName(station); markMet(); begin();
+      onDone();
+    }));
+  };
+
+  const box = el('div', { className: 'ai' },
+    el('aside', { className: 'ai-side' },
+      el('div', { className: 'ai-hero' }, orb('large'), el('strong', { className: 'gaudy', textContent: 'Perfect AI' }), text('span', '', 'powered by Hindsight™'),
+        text('span', 'ai-award', '🏆 #1 AI on Mars*'), text('small', '', '*also last')),
+      el('dl', { className: 'ai-stats' },
+        el('div', {}, text('dt', '', 'Mistakes corrected'), text('dd', '', 0)),
+        el('div', {}, text('dt', '', 'Mistakes prevented'), text('dd', '', 0))),
+      el('p', { className: 'ai-seat' }, 'Badged in before? ', el('a', { href: '#/login', textContent: 'Log in' }))),
+    el('section', { className: 'ai-chat', 'aria-label': 'Conversation with Perfect AI' },
+      el('div', { className: 'ai-head' }, title, status), feed, foot));
+
+  (async () => {
+    await pause(400);
+    await say('GREETINGS, INTERN.');
+    await say('Ready for work?');
+    const yes = reply('Yes', urgent);
+    chips(yes);
+    // Reaching for it is enough. The short wait stops a pointer already resting there from setting it off.
+    await pause(350);
+    for (const event of ['pointerenter', 'pointermove', 'focus']) yes.addEventListener(event, urgent);
+  })();
+
+  const outside = el('figure', { className: 'boot-window' },
+    el('img', { src: 'img/mars-view.jpg', alt: 'Out of the window: Mars at dawn, the station domes, and Earth very far away.', width: 2400, height: 800 }),
+    el('figcaption', {}, text('span', '', 'Mars · Sol 1 · 06:00'), text('span', '', '−63 °C'), text('span', '', 'Earth: the small dot')));
+  return el('div', { className: 'cold boot' }, outside, box);
 }

@@ -65,5 +65,28 @@ export function me({ evals, store, rerender }) {
         el('div', {}, el('a', { href: h.href, textContent: h.title }), text('p', '', h.did), h.note && text('p', 'muted', h.note),
           text('time', 'muted', when(h.at))),
         el('span', { className: 'me-result' }, chip(h.tag, h.tone), h.delta ? text('span', `mono ${h.delta < 0 ? 'bad' : 'good'}`, `${h.delta > 0 ? '+' : '−'}${Math.abs(h.delta)}`) : null))))
-        : text('p', 'muted', 'Nothing signed yet. Your first call will show up here.')));
+        : text('p', 'muted', 'Nothing signed yet. Your first call will show up here.')),
+    startOver(store));
+}
+
+// Everything goes: answers (in the account too, if signed in), name, badge and what you have read.
+async function wipe(store) {
+  await store.sync();
+  await store.erase();
+  Object.keys(localStorage).filter(key => key.startsWith('wcib.') && key !== 'wcib.v1').forEach(key => localStorage.removeItem(key));
+  location.hash = '#/';
+  location.reload();
+}
+
+// Asked twice, because there is no way back.
+function startOver(store) {
+  const account = store.user() ? ' It also deletes the answers saved in your account.' : '';
+  const note = text('p', 'muted', `Go back to day one: your story, finds, portraits, drill answers and name are all erased.${account}`);
+  const row = el('div', { className: 'row' });
+  const offer = () => row.replaceChildren(button('Start over…', confirm));
+  const confirm = () => row.replaceChildren(el('strong', { textContent: 'Erase everything? This cannot be undone.' }),
+    button('Yes, erase it all', () => wipe(store).catch(() => { note.textContent = 'Could not reach your account, so nothing was erased. Try again when you are online.'; offer(); }), 'primary'),
+    button('Keep my progress', offer));
+  offer();
+  return el('section', { className: 'panel stack tight' }, el('h2', { textContent: 'Start over' }), note, row);
 }
