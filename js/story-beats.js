@@ -101,7 +101,7 @@ export const BONUS = 4;
 export const HANDOFFS = [
   { talk: 501,
     yes: [['marcus', 'before you ask: i tried my midday stuff with NOTHING in it before sending it. an empty list. it felt illegal.'], ['okafor', 'Marcus is testing things. The crew have noticed.']],
-    no: [['marcus', 'i tried my midday stuff before sending it. full load, all good 🙂'], ['jo', 'oh no. the smiley.']] },
+    no: [['marcus', 'i tried my midday stuff before sending it. full load, all good'], ['jo', 'oh no. the smiley.']] },
   { talk: 515,
     yes: [['jo', 'update: I read one of Marcus’s changes alone, asked “what happens when it is empty?” and he WENT AWAY AND FIXED IT.'], ['okafor', 'So there are one and a half reviewers on Mars. I will take it.']],
     no: [['jo', 'Marcus asked me to check something while you were busy and I said “looks good??” and now I cannot stop thinking about it.']] },

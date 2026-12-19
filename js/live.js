@@ -7,6 +7,7 @@ import { slotOf } from './activity.js';
 import { ROOM_SPOTS } from './room-spots.js';
 import { stage } from './fx.js';
 import { sfx } from './sfx.js';
+import { stageFor, has3d, mount as mountStage, bind as bindStage } from './stage/bridge.js';
 
 const KEY = 'wcib.room';
 const mem = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -44,7 +45,7 @@ const pick = (list, n) => list[n % list.length];
 const mix = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n ^ (n >>> 16)) >>> 0; };
 const salt = s => [...String(s)].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
 
-let queued = null, lastPos = new Map();
+let queued = null, lastPos = new Map(), slugNow = '';
 export const queueFx = (slug, key, kind = 'press') => { queued = { slug, key, kind }; };
 
 // Floor spots, in percent of the picture: crew stand low, where the room is open.
@@ -73,7 +74,8 @@ export function playFx(view, slug, key, kind, ctx) {
   if (def.shake) { view.classList.remove('shake'); void view.offsetWidth; view.classList.add('shake'); setTimeout(() => view.classList.remove('shake'), 600); }
   // Whoever is closest looks round.
   const near = [...reg.nodes].map(([k, n]) => ({ k, n, at: posOf(n, view) })).filter(o => o.n.dataset.who).sort((p, q) => Math.abs(p.at[0] - cx) - Math.abs(q.at[0] - cx))[0];
-  if (near) setTimeout(() => bubble(layer, near.at[0], near.at[1] - 14, pick(SAY[near.n.dataset.who] || ['Hm.'], mix(Date.now() >> 8)), 'crew'), 700);
+  if (near) setTimeout(() => { const line = pick(SAY[near.n.dataset.who] || ['Hm.'], mix(Date.now() >> 8)); bubble(layer, near.at[0], near.at[1] - 14, line, 'crew'); near.n._actor?.say(line); }, 700);
+  if (def.shake || def.flash >= 3) for (const [, n] of reg.nodes) n._actor?.react('startle');
 }
 
 // The people. One node per person, kept for as long as the room is on screen: when the clock moves on they walk to where they
@@ -84,11 +86,13 @@ const posOf = (node, view) => { const v = (view.querySelector('.rv-stage') || vi
 const scaleAt = y => (.72 + Math.max(0, Math.min(1, (y - 62) / 34)) * .5).toFixed(3);
 
 function place(node, [x, y], instant) {
+  if (node._actor) { node._at = [x, y]; return; }
   node.style.left = `${x}%`; node.style.top = `${y}%`; node.style.zIndex = String(Math.round(y * 10));
   node.querySelector('.fig').style.transform = `scale(${scaleAt(y)})`;
   if (instant) { node.style.transitionDuration = '0s'; node.querySelector('.fig').style.transitionDuration = '0s'; }
 }
 function walkTo(node, to, then) {
+  if (node._actor) { node._at = to; node._actor.walkTo(node._actor.room.floorAt(to), then); return; }
   const from = node._at || to, dx = to[0] - from[0], dy = to[1] - from[1], dist = Math.hypot(dx, dy * 1.6);
   if (dist < .8) { node._at = to; return then?.(); }
   const ms = Math.max(1600, Math.min(7000, dist * 120));
@@ -100,22 +104,23 @@ function walkTo(node, to, then) {
   node._t = setTimeout(() => { node.classList.remove('walking'); node._img?.setAttribute('src', node._idle); then?.(); }, ms);
 }
 function sprite(a, view) {
-  const small = a.who === 'biscuit';
-  const node = el('button', { type: 'button', className: `lsprite k-${a.kind}${small ? ' small' : ''}`, title: a.who ? NAMES[a.who] : 'The rover', 'aria-label': a.who ? `${NAMES[a.who]}, ${a.doing || ''}` : 'The rover' });
+  const small = a.who === 'biscuit', body3d = stageFor(slugNow) && has3d(a.who);
+  const node = el('button', { type: 'button', className: `lsprite k-${a.kind}${small ? ' small' : ''}${body3d ? ' stage-wait' : ''}`, title: a.who ? NAMES[a.who] : 'The rover', 'aria-label': a.who ? `${NAMES[a.who]}, ${a.doing || ''}` : 'The rover' });
   node.dataset.who = a.who || ''; node.dataset.key = a.key;
   node._idle = `img/crew/${a.who}-idle.png`; node._walk = `img/crew/${a.who}-walk.png`;
-  const img = a.who ? el('img', { className: 'body', src: node._idle, alt: '', width: 320, height: 384, onerror: ev => { ev.target.onerror = null; ev.target.className = ''; ev.target.src = faceOf(a.who); } }) : text('span', 'rv', '🚙');
+  const img = a.who ? el('img', { className: 'body', src: node._idle, alt: '', width: 320, height: 384, onerror: ev => { ev.target.onerror = null; ev.target.className = ''; ev.target.src = faceOf(a.who); } }) : el('img', { className: 'rv', src: 'img/rover/r6.png', alt: '', width: 160, height: 160, draggable: false });
   node._img = a.who ? img : null;
   node.append(el('span', { className: 'fig' }, el('i', { className: 'lshadow', 'aria-hidden': 'true' }), el('span', { className: 'bob' }, img),
     a.who && text('b', 'ltag', NAMES[a.who]), a.bubble && text('em', 'lping', a.bubble)));
-  node.onclick = e => { e.stopPropagation(); const layer = view.querySelector('.live-fx'), at = posOf(node, view), gone = takenIn(view.dataset.slug || '').length;
+  node.onclick = e => { e.stopPropagation(); if (a.kind === 'rover') { sfx('beep'); node.classList.add('honk'); setTimeout(() => node.classList.remove('honk'), 700); } const layer = view.querySelector('.live-fx'), at = posOf(node, view), gone = takenIn(view.dataset.slug || '').length;
     const line = a.errand ? a.errand.ask : gone && a.who !== 'biscuit' ? `Has anyone seen the thing that was here? It was here a minute ago.` : a.doing ? `${NAMES[a.who] || ''} is ${a.doing}.` : '…';
-    bubble(layer, at[0], at[1] - 15, line, 'crew'); };
+    bubble(layer, at[0], at[1] - 15, line, 'crew'); node._actor?.say(line); };
   return node;
 }
 
 // The layers that go inside .room-view: light, gaps where things were taken, the people, and the effects.
 export function layers({ system, slug, state, mood }) {
+  slugNow = slug;
   // Remember where everyone is right now, even half-way across the floor, so a redraw carries on from there.
   if (reg.view?.isConnected) for (const [k, n] of reg.nodes) if (n.isConnected) lastPos.set(k, posOf(n, reg.view));
   const actors = actorsNow(state).filter(a => a.area === system);
@@ -149,6 +154,7 @@ export function keepLive(view, ctx) {
   for (const [, n] of reg.nodes) { const a = n._a, fresh = sprite(a, view); n.onclick = fresh.onclick; }
   const amb = () => { if (!view.isConnected) return; const fx = view._fx ||= stage(view.querySelector('.live-canvas')); fx.motes(8 + Math.random() * 84, 25 + Math.random() * 55, 1, 'rgba(255,236,214,1)', .014); setTimeout(amb, 900 + Math.random() * 1800); };
   setTimeout(amb, 900);
+  mountStage(view, reg, ctx);
   let last = slotOf();
   const id = setInterval(() => {
     if (!view.isConnected) return clearInterval(id);
@@ -158,9 +164,9 @@ export function keepLive(view, ctx) {
       const to = a.kind === 'rover' ? [78, 80] : floorOf(a.key, last), have = reg.nodes.get(a.key);
       if (have) { have._to = to; walkTo(have, to); continue; }
       const n = sprite(a, view); n._a = a; n._to = to; reg.nodes.set(a.key, n);
-      (view.querySelector('.rv-stage') || view).insertBefore(n, view.querySelector('.live-fx')); n._at = [DOORS[mix(salt(a.key) + last) % 2], to[1]]; place(n, n._at, true); void n.offsetWidth; walkTo(n, to);
+      (view.querySelector('.rv-stage') || view).insertBefore(n, view.querySelector('.live-fx')); n._at = [DOORS[mix(salt(a.key) + last) % 2], to[1]]; place(n, n._at, true); void n.offsetWidth; walkTo(n, to); bindStage(view, n, ctx);
     }
-    for (const [k, n] of [...reg.nodes]) if (!keep.has(k)) { reg.nodes.delete(k); walkTo(n, [DOORS[mix(salt(k) + last) % 2], n._at?.[1] ?? 80], () => n.remove()); }
+    for (const [k, n] of [...reg.nodes]) if (!keep.has(k)) { reg.nodes.delete(k); walkTo(n, [DOORS[mix(salt(k) + last) % 2], n._at?.[1] ?? 80], () => { if (n._actor) n._actor.dead = true; n.remove(); }); }
   }, 1500);
 }
 export function flushFx(view, ctx) {

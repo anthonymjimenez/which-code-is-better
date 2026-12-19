@@ -37,7 +37,7 @@ export function station(context) {
   if (location.hash.split('/')[2] === 'site') return site(context);
   const system = bySlug.get(location.hash.split('/')[2]);
   const there = system && areasIn(state.act.id).some(([key]) => key === system);
-  return there ? room(system, state, store, rerender) : overview(state);
+  return there ? room(system, state, store, rerender) : world(context);      // the main map is all of Mars, with the station on it
 }
 
 const tally = (found, spots) => `${spots.filter(s => found.has(s.id)).length}/${spots.length}`;
@@ -51,7 +51,7 @@ const tour = () => el('section', { className: 'tour panel', 'aria-label': 'Okafo
     el('ol', {}, [
       ['The map', 'Each building is a work area. A pin on it means someone needs something there: ! is broken, ? is a favour, the number is how many.'],
       ['Go inside', 'Choose a building, then “Go inside”. Every room is a picture you can look around.'],
-      ['Look around', 'Click on things. Not everything is marked. 📡 Scan room lights up what you would have missed.'],
+      ['Look around', 'Click on things. Not everything is marked. Scan room lights up what you would have missed.'],
       ['Your errand', 'Biscuits keep vanishing from the Kitchen. Find out where they go. A finished errand pays a Perfect Testing token.']].map(([h, t]) => el('li', {}, el('b', { textContent: `${h}. ` }), t)))));
 
 // The map is the page: the whole station, edge to edge. Pins say who needs what; a building opens its card, and the card opens the room.
@@ -87,7 +87,7 @@ function room(system, state, store, rerender) {
   };
 
   // Things that are their own picture glow in their real outline when you point at them.
-  const lit = (e, key, on) => e.currentTarget.closest('.rv-stage')?.querySelector(`.rlayer[data-key="${key}"]`)?.classList.toggle('hot', on);
+  const lit = (e, key, on) => { const st = e.currentTarget.closest('.rv-stage'); st?.querySelector(`.rlayer[data-key="${key}"]`)?.classList.toggle('hot', on); e.currentTarget.closest('.room-view')?._stage?.hot(key, on); };
   const gone = new Set(takenIn(area.slug)), made = ROOM_LAYERS[area.slug];
   const props = (made || []).filter(k => !gone.has(k)).map(k => { const [cx, cy] = ROOM_SPOTS[area.slug][k];
     return el('img', { className: `rlayer${open === k ? ' lit' : ''}`, 'data-key': k, src: `img/rooms/${area.slug}/${k}.png`, alt: '', draggable: false, width: 1600, height: 900, style: `transform-origin:${cx}% ${cy}%` }); });
@@ -101,13 +101,13 @@ function room(system, state, store, rerender) {
   });
 
   return el('div', { className: 'stack explore' },
-    el('div', { className: 'row between' }, el('a', { href: '#/station', textContent: '← Station map' }),
+    el('div', { className: 'row between' }, el('a', { href: '#/station', textContent: '← Map' }),
       el('div', { className: 'row tight' }, el('a', { className: 'button', href: roomHref(step(-1)), textContent: `‹ ${ROOMS[step(-1)].name}` }),
         el('a', { className: 'button', href: roomHref(step(1)), textContent: `${ROOMS[step(1)].name} ›` }))),
     el('div', { className: 'chat-head' },
       el('div', {}, el('h1', { textContent: name }), text('div', 'muted', area.blurb)),
       el('div', { className: 'row tight' }, chip(`${tally(state.found, Object.values(area.spots))} found`),
-        button(scanning ? 'Scanning…' : 'Scan room', () => { scanning = true; rerender(); setTimeout(() => { scanning = false; rerender(); }, 1800); }))),
+        !lock && button(scanning ? 'Scanning…' : 'Scan room', () => { scanning = true; rerender(); setTimeout(() => { scanning = false; rerender(); }, 1800); }))),
     el('div', { className: 'room-now', 'aria-label': 'On the camera now' }, text('span', 'live-dot', '● LIVE'),
       ...(lock ? [text('span', 'muted', 'No signal')] : actorsNow(state).filter(p => p.area === system && p.who).map(p => el('span', { className: 'live-chip' }, el('img', { src: faceOf(p.who), alt: '', width: 24, height: 24 }), text('b', '', NAMES[p.who]), ` ${p.errand ? 'is waiting for you' : p.doing}`))),
       !lock && !actorsNow(state).some(p => p.area === system && p.who) && text('span', 'muted', 'Nobody in here right now')),
@@ -135,7 +135,7 @@ function room(system, state, store, rerender) {
         wireClose(view, () => !!open, close);
         flushFx(view, live);
         if (pending) { const k = pending; pending = null; requestAnimationFrame(() => moveProp(view, k)); }
-        keepLive(view, { system, slug: area.slug, state });
+        keepLive(view, { system, slug: area.slug, state, mood: moodNow(state), alarm: work.some(w => w.incident), gone: [...gone] });
         return view;
       })(),
     !lock && pocket(area.slug).length > 0 && el('div', { className: 'pocket' }, text('span', 'muted', 'In your pockets'), ...pocket(area.slug).map(p => el('button', { type: 'button', className: 'pocket-item', title: p.home ? 'Put it back' : `Belongs in ${p.slug}`, disabled: !p.home,

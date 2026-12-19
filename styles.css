@@ -66,7 +66,7 @@ textarea{width:100%;font:inherit;line-height:1.5;padding:12px;background:var(--b
 code,pre{font-variant-ligatures:none}
 h1,h2,h3,.brand{font-family:var(--head);font-weight:900}
 button,.button{border:2px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 4px 0 #ddcdbd;font-family:var(--head);font-weight:800;margin-bottom:4px}
-button:active:not(:disabled),a.button:active{transform:translateY(3px);box-shadow:0 1px 0 #ddcdbd}
+button:active:not(:disabled),a.button:active{translate:0 3px;box-shadow:0 1px 0 #ddcdbd}   /* `translate`, not `transform`: it stacks with a button's own transform. Overriding transform made every hotspot jump away from the cursor on mousedown, so the click never landed */
 .primary{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 0 var(--accd)}a.primary,a.primary:hover{color:#fff}
 .dark{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 4px 0 #000}
 .sun{background:var(--sun);border-color:var(--sun);color:var(--ink);box-shadow:0 4px 0 #c98f0a}
@@ -1845,11 +1845,285 @@ button[hidden], .button[hidden] { display: none !important; }
 .room-view[data-side="left"] .rv-sound { right: 12px; }
 .room-view[data-side="right"] .rv-sound { right: auto; left: 12px; }
 .rv-note { position: absolute; }
-.rv-note .rv-actions { position: sticky; top: 0; float: right; margin: -6px -8px 0 8px; z-index: 2; }
-.rv-note .rv-actions button { min-height: 0; padding: 4px 12px; font-size: 12px; border-radius: 99px; }
+.rv-note .rv-actions { position: sticky; bottom: -12px; display: flex; justify-content: flex-end; margin: 6px -18px -12px; padding: 8px 18px 12px; background: linear-gradient(#120c0a00,#120c0af2 40%); z-index: 2; }
+.rv-note .rv-actions button { min-height: 34px; padding: 6px 16px; font-size: 12px; border-radius: 99px; }
 
 /* v4: things that are their own picture (render/rooms.py --layers) sit exactly on the room and glow in their own outline */
 .rlayer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; transition: filter .25s ease; z-index: 1; will-change: transform; }
 .rlayer.hot { filter: brightness(1.1) drop-shadow(0 0 1px #fff) drop-shadow(0 0 7px #ffd98aee); }
 .rlayer.lit { filter: brightness(1.14) drop-shadow(0 0 2px #fff) drop-shadow(0 0 12px #ffc97a); }
 .room-view.zoomed .rlayer:not(.lit) { filter: brightness(.8) saturate(.85); }
+
+/* The Stage (js/stage): one canvas draws the room and the crew; the old picture, prop layers and flat sprites stay underneath as the fallback. */
+.rv-stage.stage-on > img { visibility: hidden; }
+.rv-stage.stage-on .live-tint { display: none; }
+.stage-canvas { pointer-events: none; }
+.lsprite.stage-wait img.body, .lsprite.stage-3d img.body, .lsprite.stage-wait .lshadow, .lsprite.stage-3d .lshadow { visibility: hidden; }
+.lsprite.stage-3d { transition: none !important; width: var(--sw, 60px) !important; height: var(--sh, 120px); transform: translate(-50%, -100%) !important; }
+.lsprite.stage-3d .fig { transform: none !important; }
+.lsprite.stage-3d .ltag { top: 100%; }
+.lsprite.stage-3d:hover .ltag, .lsprite.stage-3d:focus-visible .ltag { background: #ffc53d; color: #241a16; }
+
+/* The deck, live (home) and the control rooms (controls): small live Stage rooms */
+.ct-tabs{display:flex;flex-wrap:wrap;gap:8px}.ct-tab{border-radius:12px;padding:7px 12px}.ct-tab .st{width:9px;height:9px;border-radius:50%;background:#ff5a4a}.ct-tab.ok .st{background:#46b37b}
+.ct-tab .gate{font:800 10px var(--mono);padding:1px 6px;border-radius:99px;background:#ffc53d;color:#2a1a05}
+.ct-room{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start;padding:14px;border-radius:16px;background:#0e1822;color:#eaf3ff}
+@media(max-width:900px){.ct-room{grid-template-columns:1fr}}
+.ct-stage .hs{position:absolute;border:0;background:none;cursor:pointer;border-radius:10px}.ct-stage .hs:hover,.ct-stage .hs:focus-visible{outline:2px solid #ffd47a;background:#ffd47a22}
+.ct-stage .ct-state{position:absolute;left:10px;top:10px;padding:2px 9px;border-radius:6px;background:#000a;color:#ff8c7d;font:800 12px var(--mono)}.ct-stage.live .ct-state{color:#6dffae}
+.ct-stage .ct-crew{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap}
+.ct-stage .ct-crew button{padding:3px 10px;border-radius:99px;border:0;background:#000b;color:#fff;font:700 12px var(--head);cursor:pointer}
+.ct-ed{display:flex;flex-direction:column;gap:10px}.ct-ed h2{color:#fff;margin:0}.ct-ed .goal{color:#cfe6ff;margin:0}
+.ct-file{margin:0;padding:12px 14px;border-radius:10px;background:#091019;font:500 14px/1.8 var(--mono);color:#d7e8fa;overflow-x:auto}
+.ct-file .gap{display:inline-block;min-width:4ch;padding:0 6px;border:0;border-bottom:2px solid #ffd47a;border-radius:4px 4px 0 0;background:#1a2b40;color:#fff;font:700 14px var(--mono);text-align:center}
+.ct-file .gap:focus{outline:2px solid #5ec8ff}.ct-file .gap.ok{border-color:#46b37b;color:#6dffae}.ct-snips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#7fb0dd}
+.ct-snips button{padding:3px 10px;border-radius:7px;border:0;background:#12263a;color:#cfe6ff;font:600 13px var(--mono);cursor:pointer}
+.ct-room>*{min-width:0}.ct-ed .tag{white-space:normal}.ct-file{max-width:100%}
+
+/* the hub's window: the real outside render, drifting slowly (render/home.py) */
+.rm-mars{animation:rmmars 140s ease-in-out infinite alternate}
+@keyframes rmmars{from{transform:translateX(0)}to{transform:translateX(-210px)}}
+@media(prefers-reduced-motion:reduce){.rm-mars{animation:none}}
+
+/* hub camera switcher: Mars window by default, a true 16:9 live monitor of a room on request */
+.home-scene{--cam-w:min(50%,440px)}
+@keyframes hubwin{from{opacity:0;filter:brightness(2.2) saturate(.2)}}
+
+/* Hotspots: a forgiving target (never smaller than a fingertip), a soft glow instead of a white box, and nothing left behind after a click */
+.room-view .spot{min-width:44px;min-height:44px;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;cursor:pointer}
+.room-view .spot:hover,.room-view .spot:focus-visible,.room-view .spot.open{background:radial-gradient(closest-side,#ffffff38,#ffffff00);box-shadow:none;outline:none}
+.room-view .spot:focus-visible{box-shadow:0 0 0 2px #ffd47acc}
+.room-view .spot.open{background:none}
+.room-view .spot:focus:not(:focus-visible){outline:none;box-shadow:none}
+.room-view.scanning .spot{box-shadow:none;background:radial-gradient(closest-side,#ffe2a0aa,#ffe2a000)}
+.room-view .spot:active{background:radial-gradient(closest-side,#ffffff50,#ffffff00)}
+
+/* audit: the map's top-left chips were dark-on-dark; the pill is dark, so its chips are light */
+.map-hud{flex-wrap:wrap;max-width:calc(100% - 28px);padding:7px 14px;background:#1d1512ee;box-shadow:0 4px 14px #0006}
+.map-hud .chip,.map-hud .tag{background:#ffffff1c;color:#fff4e8;border:1px solid #ffffff33;border-radius:99px;padding:3px 11px;font:700 12.5px var(--mono);text-decoration:none;min-height:0}
+.map-hud a.tag:hover{background:#ffffff38;color:#fff}
+.map-hud .world-link{background:#e2a83b;color:#1d1512;border-color:#e2a83b}
+.map-page .station-art .pin>g{transform:scale(1.25);transform-box:fill-box;transform-origin:center bottom}
+
+/* rover v5: supply caches, scan pulse, boost, range ring */
+.w-cache{pointer-events:none}
+.w-cache-glow{fill:#ffd24a;opacity:.16;animation:pulse 2s ease-in-out infinite}
+.w-cache-box{fill:#2a1a0c;stroke:#ffd24a;stroke-width:5}
+.w-cache-bolt{fill:#ffd24a}
+.w-scan{fill:none;stroke:#7dd3fc;stroke-width:8;opacity:.9;transform-box:fill-box;transform-origin:center;animation:w-scan 1.3s ease-out forwards;pointer-events:none}
+@keyframes w-scan{to{transform:scale(22);opacity:0;stroke-width:1}}
+.w-range{fill:#46b37b10;stroke:#46b37b;stroke-width:5;stroke-dasharray:22 18;opacity:.75;pointer-events:none}
+.w-range.low{stroke:#ff6a4a;fill:#ff6a4a10;animation:pulse 1s ease-in-out infinite}
+.dr-act{display:flex;flex-direction:column;gap:6px}
+.dr-act button{min-height:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 12px;border-radius:12px;background:#ffffff14;color:#fff;border:1px solid var(--line,#ffffff24);box-shadow:none;font:700 13px var(--body,sans-serif);touch-action:none}
+.dr-act kbd{font:700 10px var(--mono,monospace);padding:1px 6px;border-radius:5px;background:#ffffff22;color:#ffd98a}
+.dr-act button:active{background:#ffffff33}
+.w-stage.boosting .w-rover{filter:drop-shadow(0 0 14px #ffb43a)}
+.w-hit:hover,.w-hit:focus-visible{fill:#ffe2a030;stroke:#ffe2a0;stroke-opacity:.55;stroke-width:3;stroke-linejoin:round}
+/* audit: the drive bar must fit the stage at any width (it used to push the stage sideways) */
+.world-page .w-drive{left:14px;right:14px;bottom:14px;transform:none;max-width:none;flex-wrap:wrap;justify-content:center;gap:8px 14px;width:auto}
+.world-page .w-drive .dr-nav{min-width:0;flex:1 1 180px}
+.world-page .w-drive .dr-speed{width:96px;height:56px}
+.world-page .w-drive .dr-btns{flex-direction:row}
+.w-stage{overflow:clip}
+.world-page .w-card{bottom:150px}
+.world-page .w-toast{bottom:200px}
+.dr-bat i.lock{background:repeating-linear-gradient(135deg,#ffffff0d 0 3px,#ffffff22 3px 6px);outline:1px dashed #ffffff33}
+.dr-bat .lim{font:700 10px var(--mono,monospace);color:#ffd98a;white-space:nowrap}
+
+/* field notes: code that belongs to a thing */
+.probe{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:#0b1118d9;border:1px solid #ffffff1f;text-align:left}
+.probe.solved{border-color:#46b37b88}
+.pr-eyebrow{display:flex;justify-content:space-between;gap:8px;font:800 10.5px var(--head,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#7dd3fc}
+.pr-eyebrow em{font-style:normal;letter-spacing:.04em;color:#ffd98a;text-transform:none;font-weight:700}
+.pr-code{margin:8px 0;padding:8px 10px;border-radius:10px;background:#05090e;color:#e6edf3;font:12.5px/1.45 var(--mono,monospace);overflow:auto;white-space:pre}
+.pr-ask{margin:6px 0!important;font-weight:700;color:#fff!important;font-size:13.5px!important}
+.pr-opts{display:flex;flex-direction:column;gap:6px}
+.pr-opt{min-height:0;text-align:left;padding:7px 11px;border-radius:10px;background:#ffffff12;color:#f1e6dd;border:1px solid #ffffff22;box-shadow:none;font:600 12.5px var(--body,sans-serif);cursor:pointer}
+.pr-opt:hover:not(:disabled){background:#ffffff26;border-color:#ffd98a}
+.pr-opt.wrong{background:#ff6a4a22;border-color:#ff6a4a88;color:#ffb8a8;text-decoration:line-through}
+.pr-opt.right{background:#46b37b2e;border-color:#46b37b;color:#c7f3d9}
+.pr-opt:disabled:not(.wrong):not(.right){opacity:.5}
+.pr-why{margin:8px 0 0!important;font-size:12.5px!important;color:#cfe6d9!important}
+.pr-pay{color:#ffd98a;font-weight:800}
+.pr-miss{margin:6px 0 0!important;font-size:12px!important;color:#ffb8a8!important}
+.verdict-rover{position:absolute;right:12px;bottom:10px;font:800 11px var(--mono,monospace);color:#ffd98a;background:#000a;padding:2px 9px;border-radius:99px}
+.fieldnote{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+/* note cards with a field note are wider; only the last action row (Back) is pinned */
+.rv-note:has(.probe){width:min(62%,540px)}
+.rv-note .rv-actions{position:static;background:none;margin:6px 0 0;padding:0}
+.rv-note>.rv-actions:last-child{position:sticky;bottom:-12px;margin:6px -18px -12px;padding:8px 18px 12px;background:linear-gradient(#120c0a00,#120c0af2 40%)}
+.probe .pr-code{white-space:pre-wrap;word-break:break-word}
+.pr-eyebrow{flex-wrap:wrap}
+.rv-note:has(.probe){width:auto}
+.probe-dock{margin-top:12px}
+.probe-dock .probe{padding:14px 16px;max-width:760px}
+.probe-dock .pr-code{font-size:13.5px}
+.probe-dock .pr-ask{font-size:15px!important}
+.probe-dock .pr-opt{font-size:14px;padding:9px 13px}
+.pr-opt.right:disabled{opacity:1;color:#d5f7e3}
+.pr-opt:disabled:not(.right):not(.wrong){opacity:.45}
+/* field notes on the map: the rover radios them in, so they read like part of the drive */
+.world-page .w-radio{position:absolute;z-index:8;left:14px;bottom:176px;width:min(540px,calc(100% - 28px));max-height:calc(100% - 260px);overflow:auto;padding:10px 12px;border-radius:18px;background:#0e151cf0;border:1px solid #7dd3fc55;box-shadow:0 14px 40px #000a;backdrop-filter:blur(10px);animation:rd-in .35s ease-out}
+.world-page .w-radio[hidden]{display:none}
+@keyframes rd-in{from{transform:translateY(14px);opacity:0}}
+.rd-head{display:flex;align-items:center;gap:10px;margin-bottom:2px;font:800 10.5px var(--head,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#7dd3fc}
+.rd-head em{font-style:normal;letter-spacing:.03em;color:#ffd98a;text-transform:none;font-weight:700;flex:1}
+.rd-head::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff5a4a;animation:pulse 1.4s ease-in-out infinite}
+.rd-x{min-height:0;padding:3px 10px;border-radius:99px;background:#ffffff14;color:#fff;border:1px solid #ffffff26;box-shadow:none;font:700 11px var(--body,sans-serif)}
+.w-radio .probe{margin:0;padding:6px 2px 2px;background:none;border:0}
+.w-radio .pr-eyebrow{display:none}
+.w-radio .pr-code{font-size:12.5px}
+.world-page .w-card{bottom:176px}
+.w-radio .pr-opts{flex-direction:row;flex-wrap:wrap;gap:6px}
+.w-radio .pr-opt{padding:6px 10px;font-size:12px;flex:1 1 auto;text-align:center}
+.w-radio .pr-code{margin:6px 0;padding:6px 9px;font-size:12px}
+.w-radio .pr-ask{font-size:13px!important;margin:4px 0!important}
+.w-radio .pr-why{font-size:12px!important}
+.world-page .w-radio{bottom:168px;max-height:46%}
+/* All hands: small talk folds into one line */
+.feed details.chatter{margin:6px 0;border-radius:12px;background:#00000008;border:1px dashed #00000022}
+.feed details.chatter>summary{cursor:pointer;display:flex;gap:10px;align-items:center;padding:7px 12px;font-size:13px;color:var(--muted,#7a6a60);list-style:none}
+.feed details.chatter>summary::-webkit-details-marker{display:none}
+.feed details.chatter>summary::before{content:"▸";color:var(--muted,#7a6a60)}
+.feed details.chatter[open]>summary::before{content:"▾"}
+.feed details.chatter>summary b{color:var(--ink,#2a1a14)}
+.feed details.chatter[open]{padding-bottom:4px}
+
+/* polish: no emoji, the rover is the real render, icons are line art */
+.lsprite .rv{display:block;width:clamp(84px,11vw,150px);height:auto;filter:drop-shadow(0 10px 7px #0008);transition:transform .25s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+.lsprite.k-rover{cursor:pointer}
+.lsprite.k-rover:hover .rv,.lsprite.k-rover:focus-visible .rv{transform:translateY(-3px) scale(1.06)}
+.lsprite.k-rover.honk .rv{animation:rv-honk .6s ease}
+@keyframes rv-honk{25%{transform:translateY(-8px) rotate(-3deg) scale(1.08)}60%{transform:translateY(-2px) rotate(2deg) scale(1.04)}}
+.station-art .rover-art{pointer-events:none;filter:drop-shadow(0 4px 3px #0007);transition:transform .2s}
+.station-art .actor.k-rover:hover .rover-art{transform:scale(1.12)}
+.react{display:inline-flex;align-items:center;gap:3px}
+.react .ico{opacity:.85}
+.boot-ico{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border-radius:9px;background:#ffffff14;color:#7dffc0;vertical-align:middle}
+.ai-model .ico,.ai-award .ico{vertical-align:-2px;margin-right:2px}
+.hc-icon{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffffff14;color:#ffd98a}
+.hc .ico,.hc span.ico{display:inline-grid;place-items:center;color:#7dd3fc}
+.ct-tab .ico,.ctl .ico,button .ico{flex:none;vertical-align:-3px}
+.favour .ico,.hint .ico{vertical-align:-2px}
+.rd-seal{margin:4px 0 0!important;font-size:12px!important;color:#ffd98a!important}
+.pr-miss .ico{vertical-align:-2px;color:#7dd3fc}
+/* controls stage: keep the 3D canvas inside its box */
+.ct-stage{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:16/9;background:#0b1118}
+.ct-stage .stage-canvas{position:absolute;inset:0;width:100%;height:100%}
+/* hotspots are invisible hit areas: no button chrome (the global button shadow drew white arcs) */
+.ct-stage .hs{box-shadow:none;margin:0;padding:0;min-width:0;min-height:0;translate:none;-webkit-tap-highlight-color:transparent}
+.ct-stage .hs:hover,.ct-stage .hs:focus-visible{outline:0;background:radial-gradient(closest-side,#ffd47a40,#ffd47a00);box-shadow:none}
+.ct-stage .hs:focus-visible{box-shadow:0 0 0 2px #ffd47acc}
+.ct-stage .hs:active{translate:none;background:radial-gradient(closest-side,#ffd47a66,#ffd47a00)}
+.ct-stage .ct-crew button,.ct-snips button,.hab-all{box-shadow:none;margin:0}
+.ct-stage .ct-crew button:hover{background:#000d;outline:1px solid #ffffff55}
+.ct-snips button{box-shadow:0 2px 0 #060d15;margin:0}.ct-snips button:active{box-shadow:0 0 0 #060d15}
+.world-page .w-radio{max-height:calc(100% - 168px - 210px)}
+main{padding-bottom:84px}body.map-full main,body.opening main{padding-bottom:0}
+.tk-title .tag,.sheet.tk .tk-title .tag{background:#ffffff26;color:#fbf3ea;border:1px solid #ffffff44}
+.sheet.tk .scene figcaption{z-index:2}.tk-title{z-index:1}.sheet.tk .scene figcaption{bottom:auto;top:0;border-radius:0 0 0 10px}
+.verdict-rover{z-index:3;right:auto;left:12px;bottom:auto;top:12px;display:flex;align-items:center;gap:6px}
+.buddy-note{margin:2px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff0d;border-left:3px solid #ff9d5c;font-size:13.5px;line-height:1.5;color:#e9dcf5}
+/* notes to yourself */
+.self-compose{display:flex;gap:8px;padding:12px 18px 14px;border-top:1px solid var(--line);background:var(--panel);position:sticky;bottom:0}
+.self-compose input{flex:1;min-width:0;padding:10px 14px;border-radius:12px;border:2px solid var(--line);font:inherit;background:#fff}
+.self-compose input:focus{outline:0;border-color:var(--acc)}
+.self-compose button{margin:0;padding:8px 14px;display:grid;place-items:center}
+/* the testing helper sits quietly with the answers */
+.easy-btn{margin:0;padding:6px 12px;border-radius:99px;border:1px dashed var(--line);background:transparent;box-shadow:none;color:var(--muted);font:700 12px var(--head);align-self:center}
+.easy-btn:hover{border-color:var(--acc);color:var(--acc)}
+/* the place card must never swallow the map or hide the rover: short, wide, and picture-less while driving */
+.world-page .w-card{width:min(600px,calc(100% - 28px));max-height:190px;overflow:auto;flex-direction:row}
+.world-page .w-card .w-crop{width:120px;min-height:0;align-self:stretch}
+.world-page .w-card .body{padding:12px 14px;gap:4px;min-width:0}
+.world-page .w-card h3{font-size:17px}.world-page .w-card p{font-size:13px;line-height:1.4}
+.world-page .w-stage.driving .w-card .w-crop{display:none}
+@media(max-height:820px){.world-page .w-card .w-crop{display:none}.world-page .w-card{max-height:150px}}
+/* scan results */
+.world-page .w-scanres{position:absolute;z-index:6;left:14px;top:150px;width:min(300px,calc(100% - 100px));display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px var(--line),0 10px 30px #0008;color:#fff}
+.world-page .w-scanres[hidden]{display:none}
+.w-scanres .sr-head{display:flex;align-items:center;justify-content:space-between;font:800 11px var(--head);letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc}
+.w-scanres .sr-head .x{min-height:0;width:24px;height:24px;padding:0;border-radius:50%;background:#ffffff14;color:#fff;border:0;box-shadow:none;margin:0}
+.w-scanres .sr-row{display:flex;align-items:center;gap:10px}
+.w-scanres .ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#ffffff14;color:#ffd98a;flex:none}
+.w-scanres .tx{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.25}.w-scanres .tx b{font-size:13px}.w-scanres .tx small{font-size:11.5px;color:#cdbfb2}
+.w-scanres .sr-row>button{margin:0;min-height:0;padding:6px 12px;border-radius:10px;font:800 12px var(--head);background:var(--accent,#ffd98a);color:#2a1a0c;border:0;box-shadow:none}
+.w-scanres .sr-row>button:disabled{background:#ffffff14;color:#9d9186}
+/* a note or a place card takes the bottom of the map; the drive bar steps aside so the rover stays in the clear band above it */
+.world-page .w-stage.has-radio .w-drive,.world-page .w-stage.has-card .w-drive{display:none}
+.world-page .w-radio{bottom:14px;max-height:min(340px,64%)}
+.world-page .w-card{bottom:14px}
+.world-page .w-scanres{width:min(250px,calc(100% - 100px))}
+.world-page .w-stage.has-radio .w-scanres,.world-page .w-stage.has-card .w-scanres{display:none}
+/* the main map: pins on buildings, people with bubbles, and cards for both */
+.w-svg .w-rpin{pointer-events:none}
+.w-svg .w-rpin circle{fill:none}.w-svg .w-rpin path{fill:#2a1a14;stroke:#fff;stroke-width:2.5}
+.w-svg .w-rpin text{fill:#fff;font:900 20px var(--head,sans-serif)}
+.w-svg .w-rpin.alarm path{fill:#c0271b}.w-svg .w-rpin.urgent path{fill:#c98a00}.w-svg .w-rpin.ask path{fill:#2b6cb0}.w-svg .w-rpin.errand path{fill:#6c47ff}.w-svg .w-rpin.ok path{fill:var(--good,#2f8d5d)}.w-svg .w-rpin.smoke path{fill:#5b524d}
+.w-svg .w-rpin{animation:rpin 2.4s ease-in-out infinite;transform-box:fill-box}
+@keyframes rpin{50%{translate:0 -6px}}
+.w-svg .w-crew{cursor:pointer;pointer-events:all}.w-svg .w-crew:hover{filter:drop-shadow(0 0 8px #ffd47a)}
+.w-svg .w-bubble{pointer-events:none}.w-svg .w-bubble circle{fill:#6c47ff;stroke:#fff;stroke-width:2.5}.w-svg .w-bubble text{fill:#fff;font:900 15px var(--head,sans-serif)}
+@media(prefers-reduced-motion:reduce){.w-svg .w-rpin{animation:none}}
+.world-page .w-card .body .actions{margin-top:6px}
+.world-page .w-card .body p a{color:var(--accent,#ffd98a);font-weight:700}
+.w-hud .stats{gap:12px;flex-wrap:nowrap;white-space:nowrap;letter-spacing:.04em;font-size:10px}
+.w-hud .stats span,.w-hud .stats a{display:flex;align-items:baseline;gap:4px;color:inherit;text-decoration:none}
+.w-hud .stats b{font-size:15px}.w-hud .stats a:hover{color:#fff}
+/* station controls: clear selected tab, readable tags, visible hotspots, tighter stacked layout */
+.ct-tab{transition:border-color .15s,background .15s}
+.ct-tab[aria-pressed="true"]{border-color:var(--acc);background:#c4522b14;box-shadow:0 4px 0 var(--acc)}
+.ct-tab[aria-pressed="true"] .st{box-shadow:0 0 0 3px #c4522b33}
+.ct-ed .tag,.ct-room .tag{background:#173250;color:#9cc4ea;border:1px solid #2b6cb0;white-space:nowrap}
+.ct-room .tag.good{background:#12362a;color:#6dffae;border-color:#46b37b}
+.ct-stage .hs::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;background:#ffffff33;box-shadow:0 0 0 0 #ffffff88;animation:hs-ping 2.4s ease-out infinite;pointer-events:none;opacity:.85}
+.ct-stage .hs:hover::after,.ct-stage .hs:focus-visible::after{background:#ffd47a;border-color:#ffd47a}
+@keyframes hs-ping{0%{box-shadow:0 0 0 0 #ffffff88}70%,100%{box-shadow:0 0 0 14px #ffffff00}}
+@media(prefers-reduced-motion:reduce){.ct-stage .hs::after{animation:none}}
+.ct-stage .ct-crew{max-width:calc(100% - 16px)}
+@media(max-width:900px){.ct-stage{aspect-ratio:16/8;max-height:300px}}
+.term-log{min-height:110px;max-height:230px}
+@media(max-width:560px){.ct-tabs{display:grid;grid-template-columns:1fr 1fr}.ct-tab{justify-content:flex-start;font-size:13px;padding:6px 9px}.ct-room{padding:10px}}
+
+/* ---- Rover mode is its own state: the station map is for looking, the rover is for finding. ---- */
+.w-svg .w-hint{cursor:pointer;pointer-events:all}
+.w-hint-zone{fill:#7dd3fc12;stroke:#7dd3fc;stroke-opacity:.5;stroke-width:3;stroke-dasharray:10 14;animation:hint-spin 40s linear infinite;transform-box:fill-box;transform-origin:center}
+.w-hint-core{fill:#0b1a24d9;stroke:#7dd3fc;stroke-width:3}
+.w-hint-q{fill:#bfe6ff;font:900 30px var(--head,sans-serif)}
+.w-hint:hover .w-hint-core,.w-hint:focus-visible .w-hint-core{fill:#1c4f73;outline:none}
+@keyframes hint-spin{to{transform:rotate(360deg)}}
+.w-svg .w-rtag{pointer-events:none}.w-rtag rect{fill:#0b1a24e6;stroke:#7dd3fc;stroke-width:2}.w-rtag text{fill:#bfe6ff;font:800 14px var(--head,sans-serif);letter-spacing:.06em}
+.w-stage:not(.driving) .w-over image.w-rover{pointer-events:auto;cursor:pointer;transition:filter .2s}
+.w-stage:not(.driving) .w-over image.w-rover:hover{filter:drop-shadow(0 0 12px #7dd3fc)}
+/* in the rover: the station is out of reach, the cockpit frames the view */
+.w-stage.driving .w-hit,.w-stage.driving .w-crew,.w-stage.driving .w-bubble{pointer-events:none}
+.w-stage.driving #w-station,.w-stage.driving #w-crew,.w-stage.driving #w-pipes{opacity:.82;transition:opacity .4s}
+.w-stage.driving .w-hud .back,.w-stage.driving .w-hud .seg{display:none}
+.w-stage.driving .w-hud{border-color:#7dd3fc88;box-shadow:0 0 0 1px #7dd3fc33,0 10px 30px #0008}
+.w-stage.driving .w-hud .title strong{color:#bfe6ff;letter-spacing:.04em}
+.w-stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 140px 30px #02101acc,inset 0 0 0 2px #7dd3fc40}
+.w-stage.driving::after{opacity:1}
+.w-stage.boarding .w-pan{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.w-stage.boarding::before{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:#02101a;animation:board .9s ease-out forwards}
+@keyframes board{0%{opacity:.85}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.w-hint-zone{animation:none}.w-stage.boarding::before{animation:none;opacity:0}}
+
+/* ---- All hands banter: a small snippet someone is arguing about ---- */
+.msg .ban-code{margin:6px 0 4px;padding:9px 12px;border-radius:10px;background:#1b2330;color:#e6eef8;font:600 13px/1.5 var(--mono,ui-monospace,monospace);overflow:auto;max-width:100%}
+.msg .ban-code code{font:inherit;white-space:pre}
+.msg .ban-ans{margin:2px 0 0;font-size:13px}.msg .ban-ans summary{cursor:pointer;color:var(--accent-ink,#9a4a1f);font-weight:700}
+.msg .ban-ans p{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fff6e6;border:1px solid var(--line)}
+
+/* ---- map pins and labels, a little more finished ---- */
+.w-pin .w-drop{filter:drop-shadow(0 8px 6px #0009) drop-shadow(0 0 1px #000)}
+.w-pin:not(.known) .w-drop{fill:#ffc04a;stroke:#fff6dc}
+.w-pin.known .w-drop{fill:#1b1410;stroke:#ffd58a;stroke-width:3.5}
+.w-pin.known:hover .w-drop,.w-pin.known:focus-visible .w-drop{fill:#2a1d16}
+.w-pin .w-ground{fill:#0008;filter:blur(2px)}
+.w-tag rect{fill:#120c09f2;stroke:#ffd58a66;stroke-width:1.5}.w-tag text{font:800 12.5px var(--body,sans-serif);letter-spacing:.01em}
+.w-pin.known:not(:hover):not(.target) .w-tag{opacity:.92}
+.w-rpin path{filter:drop-shadow(0 4px 3px #0008)}
+
+/* the map fills wide screens instead of sitting in the 1180px reading column */
+body.world-full main{max-width:none}

@@ -9,6 +9,7 @@ const MOTIONS = {
   nudge: [[{ transform: 'translateY(0)' }, { transform: 'translateY(-2%)' }, { transform: 'translateY(0)' }], { duration: 520, easing: EASE }],
 };
 export function moveProp(view, key) {
+  if (view._stage) { view._stage.moveProp(key); return; }
   const layer = view.querySelector(`.rlayer[data-key="${key}"]`);
   if (!layer || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const [frames, timing] = MOTIONS[key] || MOTIONS.nudge;

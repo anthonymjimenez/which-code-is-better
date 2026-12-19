@@ -177,7 +177,7 @@ export function outcome(r, source, args) {
   const mine = copy(args);
   let result, crash = null;
   try { result = new Function(`'use strict';\n${source}\nreturn ${r.fn};`)()(...mine); }
-  catch (err) { crash = `💥 crash: ${err.name}`; }
+  catch (err) { crash = `crash: ${err.name}`; }
   const returned = crash ?? show(result), after = show(mine);
   return { returned, after, watched: crash ?? canon(r.watch === 'first' ? mine[0] : r.look ? r.look(result) : result) };
 }

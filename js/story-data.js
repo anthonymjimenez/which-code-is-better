@@ -68,7 +68,7 @@ export const TICKETS = [
     options: ['0, so the pump stops as asked', '10, the pump keeps running', 'undefined, so the pump errors out'], answer: 1,
     right: 'Ten. So zero counts as “not set”. I would have had my arm in a running pump.', wrong: 'I trusted that and opened the housing. The pump was running ten cycles. Everyone still has all their fingers, barely.',
     hint: 'Which values does || treat as missing?' },
-  { id: 103, photo: 'cabinet', system: 'Medical', ping: 'cabinet lock check is up for review. it worked when I tried it, so this should be quick 🙂', chime: ['okafor', 'Marcus. “It worked when I tried it” is not a test.'], eval: 106, kind: 'approve', show: 'bad', from: 'marcus', title: 'Medicine cabinet access check',
+  { id: 103, photo: 'cabinet', system: 'Medical', ping: 'cabinet lock check is up for review. it worked when I tried it, so this should be quick', chime: ['okafor', 'Marcus. “It worked when I tried it” is not a test.'], eval: 106, kind: 'approve', show: 'bad', from: 'marcus', title: 'Medicine cabinet access check',
     brief: 'The cabinet calls this to decide if you are a medic. I tried it with a medic and it worked. OK to ship?',
     right: 'So everyone without the role would have got in. Thank you.', wrong: 'The cabinet just opened for someone with no roles at all. The first-listed medic is locked out.',
     hint: 'What does indexOf return when the role is first? When it is missing?' },

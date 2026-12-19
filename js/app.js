@@ -61,6 +61,7 @@ function render() {
     choose: 'handbook', round: 'handbook', review: 'log', progress: 'log', about: 'log' }[name] ?? name;
   document.body.classList.toggle('pai', tab === 'handbook');
   document.body.classList.toggle('map-full', !!main.querySelector('.map-page'));
+  document.body.classList.toggle('world-full', !!main.querySelector('.world-page'));
   document.body.classList.toggle('opening', !!main.querySelector('.cold'));
   for (const a of document.querySelectorAll('nav a')) {
     if (a.getAttribute('href') === (tab === 'messages' ? '#/' : `#/${tab}`)) a.setAttribute('aria-current', 'page');

@@ -26,11 +26,15 @@ export function sidebar(state, started) {
     return el('a', { className: `side-item${incident ? ' hot' : ''}`, href, ...current(href) },
       text('span', `side-prio${incident ? ' p0' : t === state.urgent ? ' p1' : ''}`, ''), text('span', 'side-label', t.title));
   }));
+  // Day one is the ticket, the crew and the map. The rest shows up once you have made a call.
+  const played = started && state.log.length > 0;
+  document.getElementById('handbook-link').hidden = !played;
+  document.getElementById('log-link').hidden = !played;
   document.getElementById('manual-link').hidden = state.act.id < 2 && !state.manual.size;
-  document.getElementById('side-channels').replaceChildren(...(started ? SIDE_CHANNELS : []).map(([id, name]) => el('a', { className: 'side-item', href: `#/channel/${id}`, ...current(`#/channel/${id}`) },
+  document.getElementById('side-channels').replaceChildren(...(played ? SIDE_CHANNELS : []).map(([id, name]) => el('a', { className: 'side-item', href: `#/channel/${id}`, ...current(`#/channel/${id}`) },
     text('span', 'side-hash', '#'), text('span', 'side-label', name))));
   const calling = started ? callingYou(state) : null;
-  document.getElementById('side-dms').replaceChildren(...[...crewIn(state.act.id), ...(started && wickHere(state) ? [WICK] : [])].map(who => {
+  document.getElementById('side-dms').replaceChildren(...(started ? [el('a', { className: 'side-item', href: '#/crew/you', ...current('#/crew/you') }, el('span', { className: 'side-face' }, face('you', 'tiny'), el('i', { className: 'presence on' })), text('span', 'side-label', `${myName() || 'You'} (you)`))] : []), ...[...crewIn(state.act.id), ...(started && wickHere(state) ? [WICK] : [])].map(who => {
     const waiting = who === calling;
     return el('a', { className: `side-item${waiting ? ' unread' : ''}`, href: `#/crew/${who}`, ...current(`#/crew/${who}`) },
       el('span', { className: 'side-face' }, face(who, 'tiny'), el('i', { className: `presence ${PRESENCE[who]}` })),

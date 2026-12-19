@@ -31,7 +31,7 @@ export function foldEarlier(feed, fresh) {
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Long lines take a little longer to type. Dividers and your own words need no typing.
-const delay = n => (!n.dataset.from || n.dataset.from === 'you' ? 220 : Math.min(1500, 500 + (n.querySelector('.msg-body p')?.textContent.length ?? 0) * 9));
+const delay = n => (!n.dataset.from || n.dataset.from === 'you' ? 220 : Math.min(900, 350 + (n.querySelector('.msg-body p')?.textContent.length ?? 0) * 5));
 
 const typing = who => el('div', { className: 'typing', role: 'status' }, face(who),
   el('span', { className: 'dots', 'aria-hidden': 'true' }, el('i'), el('i'), el('i')), text('span', 'muted', `${PEOPLE[who][0]} is typing`));

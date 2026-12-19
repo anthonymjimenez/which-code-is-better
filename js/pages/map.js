@@ -12,7 +12,7 @@ import { slotOf } from '../activity.js';
 export const ROOMS = BUILDINGS;
 export const NEWEST = 2;
 
-const STATE = {
+export const STATE = {
   alarm: ['!', 'broken now'], urgent: ['!', 'urgent ticket'], errand: ['?', 'someone wants something here'], open: ['•', 'ticket waiting'],
   ask: ['…', 'someone is asking about it'], smoke: ['~', 'something is starting to smoke'], ok: ['✓', 'sorted this shift'], idle: ['', 'all quiet'],
 };
@@ -89,7 +89,7 @@ export function stationMap(state, { enter } = {}) {
       if (!s) {
         const node = svg('g', { class: `actor k-${a.kind}`, role: 'button', tabindex: 0, 'aria-label': a.kind === 'rover' ? 'The rover' : `${NAMES[a.who]}${a.bubble ? ', wants something' : ''}` },
           svg('g', { class: 'bob' }, svg('ellipse', { class: 'foot', cy: 23, rx: 17, ry: 5 }),
-            a.kind === 'rover' ? svg('g', { class: 'rover-art' }, svg('rect', { x: -17, y: -7, width: 34, height: 15, rx: 5 }), svg('rect', { class: 'cab', x: -3, y: -15, width: 18, height: 10, rx: 3 }), svg('circle', { cx: -10, cy: 10, r: 5 }), svg('circle', { cx: 10, cy: 10, r: 5 }))
+            a.kind === 'rover' ? svg('image', { class: 'rover-art', href: 'img/rover/r7.png', x: -30, y: -34, width: 60, height: 60 })
               : [svg('clipPath', { id: `ac-${a.key.replace('.', '-')}` }, svg('circle', { r: 20 })), svg('circle', { class: 'ring', r: 23 }),
                 svg('image', { href: faceOf(a.who), x: -20, y: -20, width: 40, height: 40, 'clip-path': `url(#ac-${a.key.replace('.', '-')})` })],
             a.bubble && svg('g', { class: 'bubble', transform: 'translate(17 -28)' }, svg('circle', { r: 10 }), Object.assign(svg('text', { y: 5 }), { textContent: a.bubble }))));

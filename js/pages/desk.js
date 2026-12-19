@@ -1,3 +1,5 @@
+import { icon } from '../icons.js';
+import { PROBES, solvedCount } from '../probes.js';
 // The desk: the work. A queue of tickets, and one ticket at a time.
 import { el, text, button } from '../ui.js';
 import { CODE, SHIFTS, TICKETS, storyEvals } from '../acts.js';
@@ -16,6 +18,7 @@ import { objective, stormNow } from './hud.js';
 import { chip, ticketHref, begun, profile, face, code, answerText, trustMeter, authorOf, sidesOf } from './shared.js';
 
 const KIND = { merge: 'Two fixes', approve: 'Review', hunt: 'Bug' };
+import { helper as easy, rightChoice } from '../cheats.js';
 let pick = null, on = null, landed = null, played = null;
 export const leaveTicket = () => { pick = null; on = null; landed = null; played = null; };
 
@@ -28,7 +31,8 @@ function payoff(figure, trustBox, t, entry, incident, settled) {
   if (settled) figure.classList.add('settled');
   figure.append(...(settled ? [] : [el('img', { className: 'before', src: `img/scenes/${t.id}-${incident ? 'bad' : 'wait'}.jpg`, alt: '' })]),
     el('span', { className: 'verdict-stamp', textContent: word }),
-    el('span', { className: 'verdict-delta', textContent: `${entry.after >= entry.before ? '▲ +' : '▼ −'}${Math.abs(entry.after - entry.before)} trust` }));
+    el('span', { className: 'verdict-delta', textContent: `${entry.after >= entry.before ? '▲ +' : '▼ −'}${Math.abs(entry.after - entry.before)} trust` }),
+    el('span', { className: 'verdict-rover', textContent: 'Rover charge limit +7%' }));
   // The meter starts where it was and moves to where it is.
   const fill = trustBox.querySelector('.bar span');
   if (fill && !settled) { fill.style.width = `${entry.before}%`; setTimeout(() => { fill.style.width = `${entry.after}%`; }, 900); }
@@ -71,7 +75,8 @@ export function queue(state) {
   const closed = state.cleared ? state.log.filter(l => !isChoice(l.ticket.kind)).slice(-10) : done;
   return el('div', { className: 'stack desk' },
     el('section', { className: 'queue' }, el('h2', { textContent: state.cleared ? state.act.finale.title : `Your desk · ${SHIFTS[state.shift].name} shift · ${open.length} open` }),
-      open.length ? open : el('div', { className: 'qrow' }, text('span', 'qmain muted', state.cleared ? 'Nothing left for today.' : state.writing ? 'The last job arrives once the review is written.' : 'Nothing open. Walk the station, or read the manual.'))),
+      open.length ? open : el('div', { className: 'qrow' }, text('span', 'qmain muted', state.cleared ? 'Nothing left for today.' : state.writing ? 'The last job arrives once the review is written.' : 'Nothing open. Walk the station, or read the manual.')),
+      !open.length && !state.cleared && !state.writing && fieldNotes()),
     state.reviews.length > 0 && el('section', { className: 'queue reviews' }, el('h2', { textContent: 'Written reviews' }),
       state.reviews.map(({ review, required, after }) => el('div', { className: `qrow${`#/pr/${review.id}` === start ? ' start' : ''}` },
         el('a', { className: 'qlink', href: `#/pr/${review.id}` },
@@ -98,7 +103,7 @@ function stationDown(t, lines) {
 function note(t, state, low) {
   const people = [t.from, ...(t.authors ?? [])];
   const helper = people.find(who => state.helpers.has(who));
-  if (helper) return el('p', { className: 'hint' }, el('strong', { textContent: `📎 ${PEOPLE[helper][0]}, who owes you one: ` }), t.hint);
+  if (helper) return el('p', { className: 'hint' }, el('strong', {}, icon('clip', 14), ` ${PEOPLE[helper][0]}, who owes you one: `), t.hint);
   if (stormNow(state)) return text('p', 'hint storm-note', 'Storm rules: nobody has time to leave notes. Read it yourself.');
   if (low) return el('p', { className: 'hint' }, el('strong', { textContent: 'Note from Marcus: ' }), t.hint);
   const waiting = people.find(who => state.crew[who]?.waiting);
@@ -149,7 +154,7 @@ export function ticket({ evals, store, rerender }) {
           ? ['Which one do you merge?', '', sidesOf(e).map(s => button(`Merge ${name(s)}’s`, () => choose(s), 'dark')).concat(button('I don’t know', () => send('u')))]
           : [`Merging ${name(pick)}’s. Which line decided it?`, 'Tap a line in either fix.', [button('Change my mind', () => choose(null))]];
     const test = CODE[t.id].runs && !tapping ? [button('Run a test first', () => document.querySelector('.pide .bench')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))] : [];
-    foot = el('div', { className: `composer${tapping ? ' tapping' : ''}` }, el('div', {}, el('strong', { textContent: ask[0] }), ask[1] && text('div', 'muted', ask[1])), el('div', { className: 'row' }, test, ask[2]));
+    foot = el('div', { className: `composer${tapping ? ' tapping' : ''}` }, el('div', {}, el('strong', { textContent: ask[0] }), ask[1] && text('div', 'muted', ask[1])), el('div', { className: 'row' }, test, ask[2], easy('Use the answer ▸', () => send(rightChoice(t, e, incident)))));
   } else {
     const good = entry.quality !== 'wrong';
     const delta = entry.after - entry.before;
@@ -212,4 +217,12 @@ export function ticket({ evals, store, rerender }) {
     !openNow && foot,
     ide(t, incident, code(e, t, incident, { tap, reveal, choice: entry?.choice }), openNow && sides.length > 0 && bench(t, tries, sides.map(([name, side]) => [name, localSource(e, t, side)]), state, rerender), { tapping, openNow, plug: openNow ? el('div', { className: 'pide-plug' },
         el('div', { className: 'plug-next solo' }, text('small', '', 'Your move'), foot)) : afterwards }));
+}
+
+// When the queue is empty the next thing to do is a field note: a bit of code waiting in a room or out on Mars.
+function fieldNotes() {
+  const total = Object.keys(PROBES).length;
+  return el('div', { className: 'qrow fieldnote' },
+    el('span', { className: 'qmain' }, text('strong', '', 'Field notes'), text('span', 'muted', ` ${solvedCount()} of ${total} read. Out on Mars, the rover radios in a bit of code for every place and thing you pass.`)),
+    el('a', { className: 'button primary', href: '#/station/world', textContent: 'Get in the rover →' }));
 }

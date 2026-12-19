@@ -65,3 +65,40 @@ still open.
 - Room close-ups zoom only 1.2x to 1.42x (`framing` in `js/inspect.js`); the note card scrolls inside the picture.
 - `el()` in `js/ui.js` now sets `data-*` props as attributes.
 - **Pick up here:** `design/NEXT-STEPS.md` lists everything still open (layering the other rooms, crew v2, smaller items) with commands. Crew v2 prototype: `render/crew2.py`, preview at `design/crew-proto/preview.html`.
+
+## The Stage (real-time rooms and crew)
+
+- Plan and status: `design/STAGE-PLAN.md`. Code in `js/stage/` (`stage.js` core, `bridge.js` hooks into `js/live.js`, `nav.js`, `speech.js`, `motions.js`); the lists of what is on are in `js/stage/rooms.js` (`STAGE_ROOMS`, `STAGE_CREW`). Anything not listed keeps the old picture and sprites. No WebGL2, reduced motion, a load failure or sustained slow frames also fall back to the sprites.
+- three.js is vendored in `js/vendor/three.js` (0.187.0, one bundled file, hash checked by `test/stage.test.mjs`). No build step for the game.
+- Room: `blender -b -P render/rooms.py -- <room> --stage --width 1600 --samples 48`, then `python3 render/stage_pack.py img/rooms/<room>`; writes `img/rooms/<room>/stage/` (light-group passes, `proxy.glb`, `stage.json`). Add the slug to `STAGE_ROOMS`.
+- Crew: `blender -b -P render/crew3.py -- <who>` (add `--preview <dir>` for contact shots) writes `img/crew3/<who>.glb`. All bodies share bone names and clips. Add the id to `STAGE_CREW`.
+- Run `node tools/stamp.mjs` after editing `js/stage/rooms.js` (importmap cache).
+
+## Field notes (code on every thing out on Mars)
+
+- `js/probes.js` holds `PROBES`: one question about a few lines of code, keyed `sight:<index>` (the 18 things you drive past) or `place:<id>` (the Mars places). They exist on the map only, not in station rooms. `js/pages/probe.js` draws one. In `world.js` the rover "radio" (`.w-radio`) offers a note as you pass a sight or reach a place, so it reads while the rover drives itself; notes you skip wait in the Leads panel under Field notes. Answers live in `wcib.probes` (browser only). `test/probes.test.mjs` checks keys and that the claimed answers are what JavaScript really does: add a line there for each new note.
+- Payoff: a right answer lifts the rover's charge limit by `PROBE_BOOST`; the rest of the limit comes from tickets decided and reviews or manual sections merged (`capNow` in `world.js`). The desk points at the map when its queue is empty (`fieldNotes` in `desk.js`). Plan and what is still open: `design/CONTENT-ALIGNMENT.md`.
+
+## Perfect AI and All hands
+
+- Perfect AI's corner panel (`js/pages/buddy.js`) no longer carries HAB. Off code it says where you are (`ROOM_LINES`, `WORLD_LINES`, `PAGE_MORE`, `CREW_LINES` in `js/perfect-lines.js`), how you have been slipping (`TAG_ADVICE`, from tickets, drills and the manual), and one next step. The typed chat (`reply()` in `js/perfect.js`) answers about rooms, habits, people and "what should I work on".
+- All hands (`js/pages/chat.js`): small talk is flagged `data-kind="chatter"`, is not typed in, and folds into one "N crew lines" row. Questions, alarms, errands, reviews and results stay in the open.
+
+## Notes to yourself and the testing helper
+
+- `#/crew/you` (sidebar: "<name> (you)", top of the direct messages) is a plain Slack-style thread with yourself (`self()` in `js/pages/crew.js`, storage in `js/cheats.js`, `wcib.self`). Typing `EASY1` anywhere in a note quietly turns on a helper (`wcib.cheats`); nothing in the chat says so. Add codes to `CODES` in `js/cheats.js`.
+- While it is on, a dashed "Use the answer ▸" button (`helper()`) sits with the answers on: tickets (`rightChoice()` encodes the accepted answer, hunts and incidents included), All hands questions, crew DM questions, station controls and field notes. Not covered: manual sections and written reviews.
+
+## Mars map: zoom, scan, view
+
+- Zoom buttons and the wheel (`ZMIN`..`ZMAX` in `js/pages/world.js`, default `ZOOM`). `focus()` keeps the rover in the clear band between the top bar and whatever is stacked at the bottom (`anchorY`/`anchorX`). A radio note or place card hides the drive bar (`.has-radio`, `.has-card`); the scan list hides too.
+- Scan (Space) lists up to 3 finds (`.w-scanres`) with a Drive button: caches go to `goTo`, places set `target`. It is disabled with "Too far" when the charge cannot reach it, and says "one way" when it cannot get you back.
+
+## Main map = all of Mars
+
+- `#/station` (and any unknown station path) renders `world()` in `js/pages/world.js`: the station, its rooms and everything on Mars in one map. Unfound places stay fogged until the rover reveals them; found ones can be entered from their card without driving. `overview()`/`stationMap()` in `js/pages/map.js`/`explore.js` are no longer routed; `roomStates` and `STATE` are still used.
+- Station buildings have hit polygons: a quiet one opens its room directly, one with something going on opens a card (`chooseRoom`, `showCard`); crew sprites open `peopleCard`.
+- Rover is its own mode on the map (`driving` in `js/pages/world.js`, `startDrive`/`stopDrive`, `mode()`): out of it you see the station, found places and vague "?" hints (`drawHints`, rumours in the fog) but can only read cards; "Get in rover" (or the parked rover, a place card, a lead) switches to the cockpit (`.w-stage.driving`: rover HUD, drive bar, scan, fog clearing, radio notes, entering places). "Get out" returns to the station view and leaves the rover parked.
+- Crew sprites on the map and in non-Stage rooms (`img/crew/<who>-idle|walk.png`) now come from the v3 models: `blender -b -P render/crew_sprites.py -- [--only jo]` (the old `render/crew.py` chibi set is retired). Feet sit near the bottom of the frame; Biscuit and HAB are special-cased in the script.
+- All hands banter (`js/banter.js`): `OPEN[shift]` and `AFTER[ticketId]` lines, some with a snippet and a folded "What prints?" answer; not folded away. Chatter (`say`) only folds in runs of 5+. `#galley` and `#code-corner` in `js/channels.js` now have a post per most tickets; add a snippet there only after running it in node.
+- Mars art pass: `render/world.py` has `better_ground()` (rust/ochre fields, dust drifts, dark sand, wind ripples, in world units). Render at `--width 6400 --samples 24` (~15 min), then re-save the JPEG with Pillow (quality 80, progressive) to keep it near 5 MB. The fog canvas in `js/pages/world.js` is drawn with survey contours, a grid and grain. `tracks()` in `render/world.py` joins every place to the bay with wheel lines (a spanning tree) and adds scuffed pads. The landmark models in `render/world_poi.py` were already detailed and are unchanged. Pins and labels got a CSS finish. The next audit's brief, status and project assessment are in `design/COHESION-AUDIT-2.md`.

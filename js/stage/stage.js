@@ -1,0 +1,285 @@
+// The Stage: a room drawn by one WebGL canvas. The picture of the room is the sum of light-group passes rendered in Blender (so lights can be turned
+// down, flicker or change colour), props are their own layers lit by the same sums, and the crew are real skinned characters that walk the room's
+// floor and stand behind its props (depth-only proxies). See design/STAGE-PLAN.md. Loaded lazily: nothing here runs until a room asks for it.
+import { Director } from './director.js';
+import * as T from '../vendor/three.js';
+import { ROOM_SPOTS } from '../room-spots.js';
+import { ROOM_LAYERS } from '../room-layers.js';
+import { makeNav, pathLength } from './nav.js';
+import { visemes, mouthAt, faceFor } from './speech.js';
+import { MOTIONS, motionAt } from './motions.js';
+
+const HUMAN = 1.0;                        // room units per metre of character: the station is built a little under half scale
+const WALK = 1.5 * HUMAN;                  // units a second at the walk clip's natural pace
+const ROOT = new URL('../../', import.meta.url).href.replace(/\?.*$/, '');       // the site root, wherever the page that asked is
+const asset = (slug, f) => `${ROOT}img/rooms/${slug}/${f}`;
+const norm = n => n.replace(/[.\s]/g, '');
+const jget = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+const tex = (u, srgb) => new Promise((ok, no) => new T.TextureLoader().load(u, t => { t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.minFilter = T.LinearFilter; t.generateMipmaps = false; ok(t); }, undefined, no));
+const loader = new T.GLTFLoader(); loader.setMeshoptDecoder(T.MeshoptDecoder);
+const gltf = u => loader.loadAsync(u);
+const crewCache = new Map(); const crewGlb = who => (crewCache.has(who) || crewCache.set(who, gltf(`${ROOT}img/crew3/${who}.glb`)), crewCache.get(who));
+
+// ---------------------------------------------------------------- shaders
+const TONE_FN = `
+vec3 tone(vec3 v){ vec3 x = clamp((log2(max(v, vec3(1e-4))) - uLR.x) / (uLR.y - uLR.x), 0., 1.); vec3 u = (x * 63. + .5) / 64.;
+  return vec3(texture2D(uLut, vec2(u.r, .5)).r, texture2D(uLut, vec2(u.g, .5)).g, texture2D(uLut, vec2(u.b, .5)).b); }`;
+const TONE = `uniform sampler2D uLut; uniform vec2 uLR;${TONE_FN}`;
+const PASSES = `
+uniform sampler2D uP0, uP1, uP2, uP3, uP4, uP5, uP6, uP7; uniform vec3 uW[8]; uniform float uOn[8];
+vec3 sumPasses(vec2 uv, bool lit){
+  vec3 s = vec3(0.);
+  s += texture2D(uP0, uv).rgb * (lit ? uW[0] : vec3(uOn[0])); s += texture2D(uP1, uv).rgb * (lit ? uW[1] : vec3(uOn[1]));
+  s += texture2D(uP2, uv).rgb * (lit ? uW[2] : vec3(uOn[2])); s += texture2D(uP3, uv).rgb * (lit ? uW[3] : vec3(uOn[3]));
+  s += texture2D(uP4, uv).rgb * (lit ? uW[4] : vec3(uOn[4])); s += texture2D(uP5, uv).rgb * (lit ? uW[5] : vec3(uOn[5]));
+  s += texture2D(uP6, uv).rgb * (lit ? uW[6] : vec3(uOn[6])); s += texture2D(uP7, uv).rgb * (lit ? uW[7] : vec3(uOn[7]));
+  return s * 8.; }`;
+const BG_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
+const BG_F = `precision highp float; varying vec2 vUv; ${PASSES} ${TONE}
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){ vec3 c = tone(sumPasses(vUv, true)); c += (hash(gl_FragCoord.xy) - .5) / 255.; gl_FragColor = vec4(c, 1.); }`;
+const PROP_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
+const PROP_F = `precision highp float; varying vec2 vUv; uniform sampler2D uMap; uniform vec2 uRes; ${PASSES} ${TONE}
+void main(){ vec4 c = texture2D(uMap, vUv); vec2 s = gl_FragCoord.xy / uRes; vec3 r = clamp(tone(sumPasses(s, true)) / max(tone(sumPasses(s, false)), vec3(.03)), 0., 3.);
+  gl_FragColor = vec4(c.rgb * r, c.a); }`;
+const GLOW_F = `precision highp float; varying vec2 vUv; uniform sampler2D uMap; uniform vec2 uPx; uniform float uHot;
+void main(){ float a = texture2D(uMap, vUv).a, m = 0.;
+  for (int i = 0; i < 12; i++){ float t = float(i) * .5236; m = max(m, texture2D(uMap, vUv + vec2(cos(t), sin(t)) * uPx * 3.5).a); m = max(m, texture2D(uMap, vUv + vec2(cos(t), sin(t)) * uPx * 7.).a * .6); }
+  gl_FragColor = vec4(1., .93, .7, clamp(m - a, 0., 1.) * uHot * .95); }`;
+
+// ---------------------------------------------------------------- one room
+class Room {
+  constructor(slug, cfg, passes, props, proxy) {
+    this.slug = slug; this.director = new Director(this); this.cfg = cfg; this.actors = new Map(); this.nodes = new Map(); this.gone = new Set(); this.hotKey = null; this.hotLevel = 0; this.motion = new Map();
+    this.weights = {}; this.target = {}; this.tint = {}; this.t = 0; this.alarm = 0; this.flicker = 0; this.mood = 'day';
+    const [w, h] = cfg.size; this.aspect = w / h;
+    const r = this.renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    r.autoClear = false; r.outputColorSpace = T.LinearSRGBColorSpace; r.toneMapping = T.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    this.canvas = r.domElement; this.canvas.className = 'stage-canvas'; this.canvas.setAttribute('aria-hidden', 'true');
+    // the lookup that turns summed light into the same look as the Cycles render
+    const n = 64, data = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) data[i * 4 + c] = Math.round(cfg.lut.rgb[c][i] * 255), data[i * 4 + 3] = 255;
+    this.lut = new T.DataTexture(data, n, 1, T.RGBAFormat); this.lut.needsUpdate = true; this.lut.minFilter = this.lut.magFilter = T.LinearFilter; this.lut.colorSpace = T.NoColorSpace;
+    // pass textures and weights
+    const black = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true;
+    this.groups = cfg.groups; this.shared = { uLut: { value: this.lut }, uLR: { value: new T.Vector2(cfg.lut.lo, cfg.lut.hi) }, uW: { value: Array.from({ length: 8 }, () => new T.Vector3(1, 1, 1)) }, uOn: { value: Array.from({ length: 8 }, (_, i) => i < passes.length ? 1 : 0) } };
+    for (let i = 0; i < 8; i++) this.shared[`uP${i}`] = { value: passes[i] || black };
+    this.groups.forEach(g => { this.weights[g] = new T.Vector3(1, 1, 1); this.target[g] = new T.Vector3(1, 1, 1); });
+    // backdrop: the room and its props, flat
+    this.back = new T.Scene(); this.ortho = new T.OrthographicCamera(-this.aspect, this.aspect, 1, -1, -1, 1);
+    const bg = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: BG_V, fragmentShader: BG_F, uniforms: this.shared, depthTest: false, depthWrite: false })); bg.frustumCulled = false; this.back.add(bg);
+    this.props = new Map(); this.uRes = { value: new T.Vector2(1, 1) };
+    for (const [key, map] of props) {
+      const [cx, cy] = ROOM_SPOTS[slug][key], px = (cx / 100 * 2 - 1) * this.aspect, py = 1 - cy / 100 * 2;
+      const g = new T.PlaneGeometry(2 * this.aspect, 2).translate(-px, -py, 0);
+      const m = new T.Mesh(g, new T.ShaderMaterial({ vertexShader: PROP_V, fragmentShader: PROP_F, uniforms: { ...this.shared, uMap: { value: map }, uRes: this.uRes }, transparent: true, depthTest: false, depthWrite: false }));
+      const glow = new T.ShaderMaterial({ vertexShader: PROP_V, fragmentShader: GLOW_F, uniforms: { uMap: { value: map }, uPx: { value: new T.Vector2(1 / 1600, 1 / 900) }, uHot: { value: 0 } }, transparent: true, depthTest: false, depthWrite: false });
+      const gm = new T.Mesh(g, glow); gm.visible = false; m.position.set(px, py, 0); gm.position.copy(m.position); m.renderOrder = 1; gm.renderOrder = 2; m.frustumCulled = gm.frustumCulled = false;
+      this.back.add(m, gm); this.props.set(key, { m, gm, glow, px, py });
+    }
+    // the room in 3D: depth-only proxies, a floor that catches shadows, lights
+    const c = cfg.cam; this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(c.fov, this.aspect, .1, 120); this.cam.position.fromArray(c.pos); this.cam.up.fromArray(c.up); this.cam.lookAt(...c.target); this.cam.updateMatrixWorld(true); this.cam.updateProjectionMatrix();
+    this.proxies = new Map(); const depthMat = new T.MeshBasicMaterial({ colorWrite: false });
+    proxy.scene.traverse(o => { if (!o.isMesh) return;
+      if (o.name === 'floor') { o.material = new T.ShadowMaterial({ opacity: .42, depthWrite: false }); o.receiveShadow = true; o.renderOrder = 1; this.floor = o; }
+      else { o.material = depthMat; o.renderOrder = -2; const m = /^prop_(.+)_\d+$/.exec(o.name); if (m) (this.proxies.get(m[1]) || this.proxies.set(m[1], []).get(m[1])).push(o); } });
+    this.scene.add(proxy.scene);
+    this.nav = makeNav({ floor: cfg.floor, foot: cfg.foot });
+    const L = cfg.lights, key = L.find(l => l.group === 'key') || L[0], pos = p => new T.Vector3(...p);
+    this.hemi = new T.HemisphereLight(0xffffff, 0x887766, 1); this.scene.add(this.hemi);
+    this.sun = new T.DirectionalLight(0xffffff, 1); this.sun.position.copy(pos(key.pos)); this.sun.target.position.set(0, 0, 0); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(this.sun.shadow.camera, { left: -14, right: 14, top: 10, bottom: -10, near: 1, far: 60 }); this.sun.shadow.bias = -.0004; this.sun.shadow.normalBias = .03; this.sun.shadow.radius = 5;
+    this.scene.add(this.sun, this.sun.target);
+    this.fills = L.filter(l => l !== key).map(l => { const p = new T.PointLight(new T.Color(...l.color), 1, 0, 0); p.position.copy(pos(l.pos)); p.userData.group = l.group; this.scene.add(p); return p; });
+    this.setTaken([]);
+    this.last = performance.now(); this.running = false; this.visible = true;
+  }
+  // ---- sizing and mounting
+  mount(host, gone = []) {
+    this.host = host; this.setTaken(gone); host.classList.add('stage-on'); host.prepend(this.canvas); this.size(); if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame(t => this.tick(t)); }
+  }
+  // let go of a host (a mini stage on the hub or controls page): take the canvas away and retire anyone who was only there for display
+  unmount() { this.host?.classList.remove('stage-on'); this.canvas.remove(); this.host = null; for (const [k, a] of this.actors) if (k.startsWith('deck.')) { a.dead = true; this.scene.remove(a.root); this.actors.delete(k); } }
+  size() {
+    const w = this.host.clientWidth || 800, h = Math.round(w / this.aspect), dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+    this.uRes.value.set(w * dpr, h * dpr);
+    for (const p of this.props.values()) p.glow.uniforms.uPx.value.set(1 / (w * dpr) * 1.4, 1 / (h * dpr) * 1.4);
+  }
+  setTaken(keys) {
+    this.gone = new Set(keys);
+    for (const [k, p] of this.props) { p.m.visible = !this.gone.has(k); }
+    for (const [k, list] of this.proxies) for (const o of list) o.visible = !this.gone.has(k);
+    for (const k of this.proxies.keys()) this.nav.setOpen(k, this.gone.has(k));
+  }
+  setPointer(x, y) { if (x == null) { this.pointerWorld = null; return; } const d = new T.Vector3(x / 50 - 1, 1 - y / 50, .5).unproject(this.cam).sub(this.cam.position).normalize(); this.pointerWorld = this.cam.position.clone().add(d.multiplyScalar(9)); }
+  hot(key, on) { this.hotKey = on ? key : (this.hotKey === key ? null : this.hotKey); }
+  moveProp(key) { if (this.props.has(key)) this.motion.set(key, { t0: this.t, spec: MOTIONS[key] || MOTIONS.nudge }); }
+  // lights: mood word from the game and whether something in the room is wrong
+  setLights({ mood = 'day', alarm = false, power = 1 } = {}) { this.mood = mood; this.alarm = alarm ? 1 : 0; this.power = power; this.director.setMood(mood, alarm); }
+  // ---- coordinates. The game places people in percent of the picture; the stage works on the floor.
+  floorAt([px, py]) {
+    const ndc = new T.Vector3(px / 50 - 1, 1 - py / 50, .5).unproject(this.cam), dir = ndc.sub(this.cam.position).normalize();
+    const t = -this.cam.position.y / dir.y; return t > 0 ? [this.cam.position.x + dir.x * t, this.cam.position.z + dir.z * t] : [0, 0];      // [x, z] in three space
+  }
+  screenOf(p) { const v = p.clone().project(this.cam); return [(v.x + 1) * 50, (1 - v.y) * 50]; }
+  // ---- crew
+  async addActor(key, who, from, to, node) {
+    if (this.actors.has(key)) return this.actors.get(key);
+    const g = await crewGlb(who); if (this.actors.has(key)) return this.actors.get(key);
+    const a = new Actor(this, key, who, g); this.actors.set(key, a);
+    const f = this.floorAt(from); a.place(f[0], f[1]); a.node = node; if (to) a.walkTo(this.floorAt(to)); return a;
+  }
+  tick(now) {
+    if (!this.host?.isConnected) { this.running = false; return; }
+    requestAnimationFrame(t => this.tick(t));
+    if (document.hidden) { this.last = now; return; }
+    const raw = (now - this.last) / 1000, dt = Math.min(.05, raw); this.last = now; this.t += dt;
+    this.slow = raw > .055 ? (this.slow || 0) + 1 : Math.max(0, (this.slow || 0) - 2); if (this.slow > 120 && this.onSlow) { const f = this.onSlow; this.onSlow = null; f(); return; }
+    if (this.canvas.clientWidth && Math.abs(this.canvas.width / this.renderer.getPixelRatio() - this.canvas.clientWidth) > 2) this.size();
+    this.light(dt);
+    for (const [k, mo] of this.motion) { const p = this.props.get(k), s = motionAt(mo.spec, (this.t - mo.t0) * 1000);
+      if (!s) { this.motion.delete(k); p.m.position.set(p.px, p.py, 0); p.m.rotation.z = 0; p.m.scale.set(1, 1, 1); p.gm.position.copy(p.m.position); p.gm.rotation.z = 0; p.gm.scale.set(1, 1, 1); continue; }
+      p.m.position.set(p.px + s.x / 100 * 2 * this.aspect, p.py + s.y / 100 * 2, 0); p.m.rotation.z = -s.r * Math.PI / 180; p.m.scale.set(s.sx, s.sy, 1); p.gm.position.copy(p.m.position); p.gm.rotation.z = p.m.rotation.z; p.gm.scale.copy(p.m.scale); }
+    this.hotLevel += ((this.hotKey ? 1 : 0) - this.hotLevel) * Math.min(1, dt * 14);
+    for (const [k, p] of this.props) { const on = this.hotKey === k; p.gm.visible = on && !this.gone.has(k) || (p.glow.uniforms.uHot.value > .02 && !on && false); p.glow.uniforms.uHot.value = on ? this.hotLevel : 0; }
+    this.director.update(dt);
+    for (const a of this.actors.values()) a.update(dt);
+    for (const [k, a] of [...this.actors]) if (a.dead) { this.scene.remove(a.root); this.actors.delete(k); }
+    this.draw();
+    for (const a of this.actors.values()) a.syncNode();
+  }
+  // weights from the game state: flicker in a storm, red pulse in an alarm, warm and dim at dusk
+  light(dt) {
+    const m = this.mood, t = this.t, set = (g, r, gr, b) => this.target[g]?.set(r, gr, b);
+    for (const g of this.groups) set(g, 1, 1, 1);
+    if (m === 'dawn') set('window', 1.3, 1.05, .8); if (m === 'dusk') set('window', .6, .38, .25); if (m === 'storm') set('window', .55, .3, .22);
+    if (m === 'dawn') { set('key', 1.05, .95, .85); set('warm', 1.1, 1, .85); }
+    if (m === 'dusk') { set('key', .55, .42, .35); set('fill', .9, .95, 1.25); set('warm', 1.2, .9, .6); set('ceiling', .8, .7, .55); }
+    if (m === 'storm') { const f = .55 + .45 * (Math.sin(t * 23) * Math.sin(t * 7.3) > .55 ? .25 : 1); set('key', .5 * f, .5 * f, .55 * f); set('ceiling', f, f, f); }
+    if (this.alarm) { const p = .5 + .5 * Math.sin(t * 5.5); set('ceiling', .35 + .25 * p, .08, .06); set('warm', 1.1, .25 + .15 * p, .2); set('key', .5, .35, .35); }
+    if (this.power !== undefined && this.power < 1) for (const g of ['ceiling', 'key', 'warm', 'fill', 'screens']) this.target[g]?.multiplyScalar(this.power);
+    const k = Math.min(1, dt * 9); let sumL = 0;
+    for (const g of this.groups) this.weights[g].lerp(this.target[g], k);
+    this.groups.forEach((g, i) => this.shared.uW.value[i].copy(this.weights[g]));
+    // the characters stand in the same light
+    const means = this.cfg.means, E = g => { const w = this.weights[g], m = means[g] || [0, 0, 0]; return new T.Color(m[0] * w.x, m[1] * w.y, m[2] * w.z); };
+    const amb = ['world', 'ceiling', 'screens', 'lamps'].filter(g => this.weights[g]).reduce((c, g) => c.add(E(g)), new T.Color(0, 0, 0));
+    this.hemi.color.copy(amb).multiplyScalar(1); this.hemi.groundColor.copy(amb).multiplyScalar(.45); this.hemi.intensity = CHAR_LIGHT * 1.0;
+    const kk = E('key'); this.sun.color.setRGB(Math.max(kk.r, .001), Math.max(kk.g, .001), Math.max(kk.b, .001)); const kl = Math.max(kk.r, kk.g, kk.b) || .001; this.sun.color.multiplyScalar(1 / kl); this.sun.intensity = kl * CHAR_LIGHT * 1.3;
+    for (const p of this.fills) { const e = E(p.userData.group); const l = Math.max(e.r, e.g, e.b) || .001; p.color.copy(e).multiplyScalar(1 / l); p.intensity = l * CHAR_LIGHT * 60; }
+    const kShadow = Math.max(0, Math.min(1, kl / Math.max(.001, Math.max(...(means.key || [.1]))))); if (this.floor) this.floor.material.opacity = .42 * Math.min(1, kShadow);
+  }
+  draw() {
+    const r = this.renderer; r.clear(); r.render(this.back, this.ortho); r.clearDepth(); r.render(this.scene, this.cam);
+  }
+}
+const CHAR_LIGHT = 6;
+let BLOB = null;                           // the soft dark spot under every pair of feet, so nobody floats
+const blob = () => { if (!BLOB) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 3, 32, 32, 32);
+  r.addColorStop(0, 'rgba(0,0,0,.6)'); r.addColorStop(.55, 'rgba(0,0,0,.28)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); BLOB = new T.CanvasTexture(c); }
+  const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: BLOB, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .015; m.scale.set(HUMAN * .8, HUMAN * .55, 1); m.renderOrder = 0; return m; };
+
+// ---------------------------------------------------------------- one person
+const Q = new T.Quaternion(), Q2 = new T.Quaternion(), V = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
+class Actor {
+  constructor(room, key, who, g) {
+    this.room = room; this.key = key; this.who = who; this.root = new T.Group(); this.model = T.cloneSkinned(g.scene); this.model.scale.setScalar(HUMAN); this.root.add(this.model); this.root.add(blob()); room.scene.add(this.root);
+    this.bones = {}; this.model.traverse(o => { if (o.isBone) this.bones[norm(o.name)] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.name === 'mouth') this.mouth = o; this.skin(o); } });
+    this.model.updateMatrixWorld(true); this.rest = {}; for (const [n, b] of Object.entries(this.bones)) { this.rest[n] = { q: b.getWorldQuaternion(new T.Quaternion()), p: b.position.clone() }; }
+    this.mixer = new T.AnimationMixer(this.model); this.clips = {}; for (const c of g.animations) this.clips[c.name] = this.mixer.clipAction(c);
+    this.clips.startle && (this.clips.startle.setLoop(T.LoopOnce, 1), this.clips.startle.clampWhenFinished = true);
+    this.touched = new Map(); this.yaw = 0; this.goalYaw = 0; this.path = null; this.state = null; this.play('idle');
+    this.look = new T.Vector3(); this.lookAmt = { yaw: 0, pitch: 0 }; this.eyeJit = { x: 0, y: 0, t: 0 }; this.blink = { next: 1 + Math.random() * 3, t: -1 }; this.face = 'neutral'; this.faceNow = { smile: 0, frown: 0, brow: 0, tilt: 0, lid: .08 };
+    this.talk = null; this.hat = 0; this.seed = Math.random() * 100;
+  }
+  skin(o) {
+    if (o.name === 'screen') { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const t = new T.CanvasTexture(c); t.flipY = false; t.colorSpace = T.SRGBColorSpace; this.scr = { c, t, last: '' }; o.material = new T.MeshBasicMaterial({ map: t }); o.castShadow = false; this.drawScreen('neutral'); return; }
+    const gloss = /eye|mouth/.test(o.name), m = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: gloss ? .2 : .55, clearcoat: gloss ? .8 : .25, clearcoatRoughness: .3, sheen: 0 });
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uLut: this.room.shared.uLut, uLR: this.room.shared.uLR });
+      sh.uniforms.uExposure = { value: 1 }; sh.fragmentShader = `uniform sampler2D uLut; uniform vec2 uLR; uniform float uExposure;${TONE_FN}\n` + sh.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = tone(gl_FragColor.rgb * uExposure);'); };
+    o.material = m;
+  }
+  drawScreen(face) {
+    const s = this.scr; if (!s || s.last === face) return; s.last = face; const g = s.c.getContext('2d'); g.fillStyle = '#06161c'; g.fillRect(0, 0, 128, 64); g.strokeStyle = g.fillStyle = '#5ff0d2'; g.lineWidth = 5; g.lineCap = 'round';
+    const bad = /worried|angry|sad/.test(face), eye = x => { g.beginPath(); g.arc(x, 26, face === 'surprised' ? 12 : 9, 0, 7); g.fill(); };
+    eye(40); eye(88); g.beginPath(); if (face === 'happy') g.arc(64, 40, 14, .15, Math.PI - .15); else if (bad) g.arc(64, 56, 14, Math.PI + .3, -.3); else { g.moveTo(52, 48); g.lineTo(76, 48); } g.stroke(); s.t.needsUpdate = true;
+  }
+  place(x, z) { this.root.position.set(x, 0, z); this.path = null; this.play('idle'); }
+  walkTo(to, then) {
+    const from = [this.root.position.x, this.root.position.z]; if (Math.hypot(to[0] - from[0], to[1] - from[1]) < .2) { then?.(); return; }
+    const pts = this.room.nav.find([from[0], -from[1]], [to[0], -to[1]]).slice(1).map(p => [p[0], -p[1]]);
+    this.path = pts.length ? pts : [to]; this.then = then; this.play('walk');
+  }
+  play(name, fade = .3) {
+    const a = this.clips[name]; if (!a || this.clip === name) return; const old = this.clips[this.clip]; this.clip = name; a.reset().fadeIn(fade).play(); old && old.fadeOut(fade);
+  }
+  say(text) { this.talk = { track: visemes(text), t: 0 }; if (!this.path) this.play('talk'); }
+  react(kind = 'startle') { if (this.clips[kind]) { const c = this.clips[kind]; c.reset().play(); this.reacting = kind; setTimeout(() => { this.reacting = null; c.fadeOut(.3); }, 700); } }
+  update(dt) {
+    // walking
+    if (this.path) {
+      const p = this.root.position, tgt = this.path[0], dx = tgt[0] - p.x, dz = tgt[1] - p.z, d = Math.hypot(dx, dz), step = WALK * dt;
+      this.goalYaw = Math.atan2(dx, dz);
+      if (d <= step) { p.x = tgt[0]; p.z = tgt[1]; this.path.shift(); if (!this.path.length) { this.path = null; this.goalYaw = this.faceYaw ?? 0; this.play(this.talk ? 'talk' : 'idle'); const t = this.then; this.then = null; t?.(); } }
+      else { const turn = Math.abs(((this.goalYaw - this.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI); const k = Math.max(.15, 1 - turn / 1.6); p.x += dx / d * step * k; p.z += dz / d * step * k; }
+    }
+    let dy = ((this.goalYaw - this.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; this.yaw += dy * Math.min(1, dt * 7); this.root.rotation.y = this.yaw;
+    // the mixer only writes a bone when its animated value changes, so give back what we bent last frame first
+    for (const [n, o] of this.touched) { this.bones[n].quaternion.copy(o.q); this.bones[n].position.copy(o.p); } this.touched.clear();
+    this.mixer.update(dt);
+    if (this.talk) { this.talk.t += dt; if (this.talk.t > this.talk.track.length + .3) { this.talk = null; if (!this.path) this.play('idle'); } }
+    this.root.updateMatrixWorld(true); this.procedural(dt);
+  }
+  // rotate a bone by a rotation given in world space, about its own origin
+  hold(n, b) { if (!this.touched.has(n)) this.touched.set(n, { q: b.quaternion.clone(), p: b.position.clone() }); }
+  rot(name, qw) { const b = this.bones[name]; if (!b) return; this.hold(name, b); b.getWorldQuaternion(Q); b.parent.getWorldQuaternion(Q2).invert(); b.quaternion.copy(Q2.multiply(qw.clone().multiply(Q))); b.updateMatrixWorld(true); }
+  move(name, v) { const b = this.bones[name]; if (!b) return; this.hold(name, b); b.parent.getWorldQuaternion(Q).invert(); b.position.add(V2.copy(v).applyQuaternion(Q).divideScalar(HUMAN)); b.updateMatrixWorld(true); }
+  fromRest(name) { const b = this.bones[name]; return b.getWorldQuaternion(new T.Quaternion()).multiply(this.rest[name].q.clone().invert()); }
+  procedural(dt) {
+    const room = this.room, head = this.bones.head; if (!head) return;
+    // where to look: at the pointer if it is over the room, else at the player (the camera) with a slow wander
+    const target = room.pointerWorld || room.cam.position, hp = head.getWorldPosition(V.clone());
+    const inv = new T.Quaternion().copy(this.root.getWorldQuaternion(Q)).invert(), d = target.clone().sub(hp).applyQuaternion(inv);
+    let yaw = Math.atan2(d.x, d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); const lim = (v, m) => Math.max(-m, Math.min(m, v));
+    const want = { yaw: lim(yaw, .95) * (this.talk || room.pointerWorld ? 1 : .55), pitch: lim(pitch, .4) * .8 };
+    this.lookAmt.yaw += (want.yaw - this.lookAmt.yaw) * Math.min(1, dt * 5); this.lookAmt.pitch += (want.pitch - this.lookAmt.pitch) * Math.min(1, dt * 5);
+    const right = V2.set(1, 0, 0).applyQuaternion(this.root.getWorldQuaternion(Q2));
+    const qy = new T.Quaternion().setFromAxisAngle(UP, this.lookAmt.yaw), qp = new T.Quaternion().setFromAxisAngle(right, -this.lookAmt.pitch);
+    this.rot('head', qy.clone().multiply(qp).slerp(new T.Quaternion(), .35)); this.rot('neck', new T.Quaternion().slerp(qy, .3));
+    // eyes: aim at the target inside the head, with small darts
+    const jit = this.eyeJit; jit.t -= dt; if (jit.t < 0) { jit.t = .4 + Math.random() * 1.6; jit.x = (Math.random() - .5) * .08; jit.y = (Math.random() - .5) * .05; }
+    for (const n of ['eyeL', 'eyeR']) { const b = this.bones[n]; if (!b) continue; const ep = b.getWorldPosition(V.clone()), want = target.clone().sub(ep).normalize();
+      const fw = new T.Vector3(0, 0, 1).applyQuaternion(this.fromRest('head')), q = new T.Quaternion().setFromUnitVectors(fw, want), ang = 2 * Math.acos(Math.min(1, Math.abs(q.w)));
+      if (ang > .45) q.slerp(new T.Quaternion(), 1 - .45 / ang); q.multiply(new T.Quaternion().setFromEuler(new T.Euler(jit.y, jit.x, 0))); this.rot(n, q); }
+    // face
+    const f = faceFor(this.face), fn = this.faceNow, k = Math.min(1, dt * 8); for (const key of ['smile', 'frown', 'brow', 'tilt', 'lid']) fn[key] += (f[key] - fn[key]) * k; this.drawScreen?.(this.face);
+    const bl = this.blink; bl.next -= dt; if (bl.next < 0 && bl.t < 0) { bl.t = 0; bl.next = 2 + Math.random() * 4; } let closed = 0; if (bl.t >= 0) { bl.t += dt; closed = Math.sin(Math.min(1, bl.t / .16) * Math.PI); if (bl.t > .16) bl.t = -1; }
+    const lid = Math.min(1, Math.max(fn.lid, closed)), axisX = new T.Vector3(1, 0, 0).applyQuaternion(this.fromRest('head')), axisZ = new T.Vector3(0, 0, 1).applyQuaternion(this.fromRest('head')), upW = new T.Vector3(0, 1, 0).applyQuaternion(this.fromRest('head'));
+    for (const n of ['lidL', 'lidR']) this.rot(n, new T.Quaternion().setFromAxisAngle(axisX, lid * 1.72));
+    for (const [n, s] of [['browL', 1], ['browR', -1]]) { this.move(n, upW.clone().multiplyScalar((fn.brow * .028) * 1)); this.rot(n, new T.Quaternion().setFromAxisAngle(axisZ, fn.tilt * .5 * s)); }
+    if (this.mouth?.morphTargetInfluences) { const dict = this.mouth.morphTargetDictionary, inf = this.mouth.morphTargetInfluences, m = this.talk ? mouthAt(this.talk.track, this.talk.t) : { open: 0, oh: 0, wide: 0 };
+      const set = (n, v) => { if (dict[n] !== undefined) inf[dict[n]] += (v - inf[dict[n]]) * Math.min(1, dt * 26); };
+      set('open', Math.max(m.open, f.open || 0)); set('oh', m.oh); set('wide', m.wide); set('smile', fn.smile * (1 - m.oh * .6)); set('frown', fn.frown); }
+    // a little life when standing still: weight on one hip now and then (the idle clip breathes; this is the lean)
+  }
+  // the DOM button that sits over the person follows them
+  syncNode() {
+    const n = this.node; if (!n || !n.isConnected) return; const room = this.room, host = room.host; if (!host) return;
+    const feet = this.root.position.clone(), top = feet.clone().setY(1.95 * HUMAN), a = room.screenOf(feet), b = room.screenOf(top), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
+    n.style.left = `${a[0]}%`; n.style.top = `${a[1]}%`; n.style.zIndex = String(Math.round(a[1] * 10)); n.style.setProperty('--sh', `${hpx.toFixed(0)}px`); n.style.setProperty('--sw', `${(hpx * .42).toFixed(0)}px`); n._at = a;
+  }
+}
+
+// ---------------------------------------------------------------- loading
+const rooms = new Map();
+export async function acquire(slug) {
+  if (!rooms.has(slug)) rooms.set(slug, (async () => {
+    const cfg = await jget(asset(slug, 'stage/stage.json'));
+    const [passes, proxy] = await Promise.all([Promise.all(cfg.groups.map(g => tex(asset(slug, `stage/pass-${g}.webp`), true))), gltf(asset(slug, 'stage/proxy.glb'))]);
+    const keys = (ROOM_LAYERS[slug] || []), maps = await Promise.all(keys.map(k => tex(asset(slug, `${k}.png`), false)));
+    const room = new Room(slug, cfg, passes, keys.map((k, i) => [k, maps[i]]), proxy);
+    window.__stage = room; return room;
+  })());
+  return rooms.get(slug);
+}
+export { Room, HUMAN };
