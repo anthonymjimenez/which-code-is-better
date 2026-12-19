@@ -5,6 +5,7 @@ import { goodSide, badSide, isChoice } from './story.js';
 import { acceptedLines } from './path.js';
 import { storyEvals } from './acts.js';
 import { TICKET_LESSONS, HABITS, opener } from './teach.js';
+import { TAG_ADVICE, ROOM_LINES, CREW_LINES, adviceFor } from './perfect-lines.js';
 
 export const isMistake = l => l.quality !== 'full' || !!l.skipped;
 
@@ -143,7 +144,16 @@ export const REMARKS = [
 // Replies to anything typed. It is a joke with a memory of the last mistake, and now of the map: it knows everything about places once you have been.
 // `world` is { places: [found place names], sights: n, battery word, controls: Set of fixed control ids }.
 const pick = (list, n) => list[n % list.length];
+const ROOM_WORDS = { kitchen: /kitchen|toast|lamp|mug/, quarters: /quarters|habitat|bunk|locker|trunk/, water: /water|pump|tank|valve|duck/, medical: /medical|vital|pulse|clinic|sick/, 'life-support': /life support|filter|fan/, oxygen: /oxygen|algae|canister/, pressure: /pressure|gauge|chamber/, 'cold-store': /cold|freez|vaccine|probe/, airlock: /airlock|suit|lock/, power: /power room|breaker|reactor|load/, fabrication: /fabric|print|seal|vise/, ship: /ship|pim|nest|helm/, 'rover-bay': /rover bay|bay|route|tyre|tire/ };
+const TAG_WORDS = { 'empty-input': /empty|nothing in|no items|none/, 'falsy-valid': /zero|falsy|\|\|/, 'builtin-collections': /find|filter|indexof|map\b|array method/, mutation: /mutat|push|splice|in place|change the original/, identity: /identity|same object|equal|===/, coercion: /coerc|type|string|number|convert/, 'shared-state': /shared|global|state|twice/, 'this-binding': /\bthis\b|bind/, boundary: /boundary|off.by.one|edge|<=|limit/, 'builtin-values': /nan|null|undefined|typeof/, precision: /decimal|float|precision|round|0\.1/ };
 const TOPICS = [
+  [/advice|tip|improve|work on|weak|better|pattern|how am i|what should/, (w, n) => w.mine?.length
+    ? `${adviceFor(w.mine[0][0], w.mine[0][1])} ${w.mine[1] ? `After that, ${w.mine[1][0].replace(/-/g, ' ')} (${w.mine[1][1]}).` : ''} That is not a prediction. It is what I have watched you do.`
+    : 'You have not slipped yet, so there is nothing to advise. I am as surprised as you are. Try the field notes on the map: they are made of other people’s slips.'],
+  [/field note|notes/, (w, n) => pick(['Field notes are code that belongs to the thing you found: a sight on the road, a place at the end of it. Read the code, answer the question, and the rover goes further.', 'Each field note is a mistake somebody already made. I filed them. Afterwards, naturally.'], n)],
+  ...Object.entries(ROOM_WORDS).map(([slug, re]) => [re, (w, n) => `${ROOM_LINES[slug].lines[n % 3]}`]),
+  ...Object.entries(TAG_WORDS).map(([tag, re]) => [re, w => TAG_ADVICE[tag] ? (w.mine?.find(([t]) => t === tag) ? adviceFor(tag, w.mine.find(([t]) => t === tag)[1]) : TAG_ADVICE[tag][0]) : '']),
+  [/okafor|marcus|\bjo\b|priya|sana|pim|wick|hab\b|biscuit/, (w, n, q) => CREW_LINES[Object.keys(CREW_LINES).find(k => new RegExp(k === 'jo' ? '\\bjo\\b' : k).test(q))] ?? ''],
   [/rover|drive|driv|battery|charge|tow/, (w, n) => w.places.length
     ? pick([`The rover has been to ${w.places.length} place${w.places.length === 1 ? '' : 's'}. I could have told you the battery would last. I could have told you it would not. Both are now correct.`,
       'Battery is a number that goes down. I found this out by watching it go down.', 'I would have recommended the rover for the journey. After the journey. In writing.'], n)
@@ -169,8 +179,9 @@ const TOPICS = [
 ];
 export function reply(question, last, n, world = { places: [], sights: 0, has: () => false }) {
   const q = question.toLowerCase();
-  if (/before|next|will|predict|should i|hint|help me|warn/.test(q)) return 'I do not do “before”. Before is where you live. Come back when it has gone wrong.';
-  for (const [re, say] of TOPICS) if (re.test(q)) return typeof say === 'function' ? say(world, n) : say;
+  world = { mine: [], ...world };
+  if (/before|next|will|predict|should i|hint|help me|warn/.test(q) && !/work on|improve|focus|practi[sc]e|weak|get better|slipping/.test(q)) return 'I do not do “before”. Before is where you live. Come back when it has gone wrong.';
+  for (const [re, say] of TOPICS) if (re.test(q)) { const out = typeof say === 'function' ? say(world, n, q) : say; if (out) return out; }
   if (/line|why|explain|again|what|how/.test(q)) return last ? `${last.verdict} ${last.teach.steps.join(' ')}` : 'Nothing has gone wrong yet, so I know nothing. It is very peaceful.';
   if (/thank/.test(q)) return 'You’re welcome. Retroactively.';
   if (/wrong|mistake|sure|really/.test(q)) return 'I have never been wrong about the past. I have simply never tried anything else.';

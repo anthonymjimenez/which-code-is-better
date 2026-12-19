@@ -1,10 +1,12 @@
 // Private chats with the crew. You read their reasoning or take their question, and pick your reply.
+import { icon } from '../icons.js';
+import { helper, notes, post } from '../cheats.js';
 import { el, text, button } from '../ui.js';
 import { rich } from '../rich.js';
 import { PEOPLE, STATUS } from '../story-data.js';
 import { optionOrder, storyState, tierOf, byId } from '../story.js';
 import { crewIn } from '../talks.js';
-import { face, message, begun, ticketHref, chip } from './shared.js';
+import { face, message, begun, ticketHref, chip, myName } from './shared.js';
 import { orb } from './ai.js';
 import { unseen, deliver } from '../deliver.js';
 import { WICK, wickHere, visitorsNow } from '../secrets.js';
@@ -16,10 +18,11 @@ export const PRESENCE = { okafor: 'on', marcus: 'on', jo: 'on', priya: 'away', h
 const portrait = (who, c, size = '') => el('span', { className: `who-ring ${size}`, style: `--done:${c.learned / c.total}` }, face(who), el('i', { className: `presence ${PRESENCE[who]}` }));
 const doing = (who, state) => STATUS[who]?.[tierOf(state.trust)] ?? 'On the ship home, slow signal';
 
-export function crew({ evals, store }) {
+export function crew({ evals, store, rerender }) {
   const state = storyState(evals, store.storyAttempts());
   if (!state.started && !begun()) { location.replace('#/'); return el('div'); }
   const who = location.hash.split('/')[2];
+  if (who === 'you') return self(rerender);
   if (who === WICK && wickHere(state)) return wick(state);
   if (crewIn(state.act.id).includes(who)) return chat(state, who, store);
   location.replace('#/');      // the sidebar is the list of chats
@@ -65,7 +68,7 @@ function chat(state, who, store) {
         : el('div', { className: 'ai-aside' }, orb(), el('p', {}, el('strong', { textContent: 'Perfect AI, only visible to you: ' }), 'That one did not land. Have another go; I will know how it went.')));
       if (right && !owes) {
         owes = true;
-        add(el('p', { className: 'favour', textContent: `📎 ${name} owes you one, and will leave notes on their tickets.` }));
+        add(el('p', { className: 'favour' }, icon('clip', 14), ` ${name} owes you one, and will leave notes on their tickets.`));
       }
     }
   }
@@ -73,7 +76,8 @@ function chat(state, who, store) {
   const tried = state.talks.get(current?.id)?.choices ?? [];
   const foot = current
     ? el('div', { className: 'reply' }, text('span', 'reply-label', `Reply to ${name}`),
-      optionOrder(current.id).map(i => !tried.includes(i) && button(current.options[i], () => { replied = current.id; store.recordStory(current.id, String(i), i === current.answer); }, 'reply-option')))
+      [...optionOrder(current.id).map(i => !tried.includes(i) && button(current.options[i], () => { replied = current.id; store.recordStory(current.id, String(i), i === current.answer); }, 'reply-option')),
+        helper('Use the answer ▸', () => { replied = current.id; store.recordStory(current.id, String(current.answer), true); })])
     : el('p', { className: 'reply-idle', textContent: c.learned === c.total ? `${name} has nothing more to ask.` : `${name} will message when something comes up.` });
 
   // What they sent is already there. Their answer to you is the one thing still being typed.
@@ -113,4 +117,22 @@ function wick(state) {
     el('div', { className: 'dm-bar' }, el('span', { className: 'who-ring' }, face(WICK), el('i', { className: 'presence on' })), el('div', { className: 'dm-main' }, el('h1', { textContent: 'Wick' }),
       text('span', 'muted', PEOPLE[WICK][1]))),
     el('div', { className: 'feed' }, el('p', { className: 'dm-start', textContent: 'This is the start of your direct messages with Wick.' }), lines.map(say))));
+}
+
+// Notes to yourself, the way a chat app gives you a thread with your own name on it.
+const clock = at => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+function self(rerender) {
+  const name = myName() || 'You';
+  const input = el('input', { type: 'text', placeholder: 'Jot something down', autocomplete: 'off', 'aria-label': 'Message to yourself', maxLength: 500 });
+  const form = el('form', { className: 'self-compose', onsubmit: ev => { ev.preventDefault(); if (!input.value.trim()) return; post(input.value); rerender(); requestAnimationFrame(() => document.querySelector('.self-compose input')?.focus()); } },
+    input, el('button', { type: 'submit', className: 'primary', 'aria-label': 'Send' }, icon('send', 16)));
+  const list = notes();
+  requestAnimationFrame(() => scrollTo(0, document.documentElement.scrollHeight));
+  return el('div', { className: 'dms' }, el('div', { className: 'dm-window' },
+    el('div', { className: 'dm-bar' }, el('span', { className: 'who-ring' }, face('you'), el('i', { className: 'presence on' })), el('div', { className: 'dm-main' }, el('h1', { textContent: `${name} (you)` }),
+      text('span', 'muted', 'Just for you')), ),
+    el('div', { className: 'feed' },
+      el('p', { className: 'dm-start', textContent: 'This space is yours. Draft messages, keep a list, jot something down. Only you can see it.' }),
+      list.map(n => message('you', clock(n.at), el('p', { textContent: n.text }), 'mine'))),
+    form));
 }

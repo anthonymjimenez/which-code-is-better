@@ -173,5 +173,5 @@ export function show(v) {
 export function run(source, script) {
   const lines = script.split('\n'), last = lines.pop();
   try { return show(new Function(`'use strict';\n${source}\n${lines.join('\n')}\nreturn (${last});`)()); }
-  catch (err) { return `💥 crash: ${err.name}`; }
+  catch (err) { return `crash: ${err.name}`; }
 }

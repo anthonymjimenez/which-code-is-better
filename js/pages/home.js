@@ -1,5 +1,6 @@
 // The station: the screen the game comes back to. The compound as it looks this shift, who needs you,
 // what is wrong, and the way into each part of the work. The desk is the queue; this is the place.
+import { icon } from '../icons.js';
 import { el, text } from '../ui.js';
 import { SHIFTS } from '../acts.js';
 import { storyState } from '../story.js';
@@ -25,10 +26,11 @@ function controlsRow(state) {
   const show = [...faulty, ...all.filter(c => state.found.has(c.id))].slice(0, 4);
   return el('section', { className: 'home-controls', 'aria-label': 'Station controls' },
     el('div', { className: 'row between' }, el('h2', { textContent: 'Station controls' }), el('a', { href: '#/controls', textContent: faulty.length ? `${faulty.length} to fix →` : 'All online →' })),
-    el('div', { className: 'hc-row' }, show.map(c => el('a', { className: `hc${state.found.has(c.id) ? ' ok' : ''}`, href: '#/controls' }, text('span', 'ico', c.icon), el('span', {}, text('strong', '', c.name),
+    el('div', { className: 'hc-row' }, show.map(c => el('a', { className: `hc${state.found.has(c.id) ? ' ok' : ''}`, href: '#/controls' }, el('span', { className: 'ico' }, icon(c.icon, 20)), el('span', {}, text('strong', '', c.name),
       text('small', '', state.found.has(c.id) ? 'Online' : Object.values(GATES).includes(c.id) ? 'Locks a door' : 'Fault'))))),
     el('a', { className: 'muted hc-secrets', href: '#/secrets', textContent: 'Secrets & titles →' }));
 }
+
 
 export function home({ evals, store }) {
   const state = storyState(evals, store.storyAttempts());
@@ -39,7 +41,7 @@ export function home({ evals, store }) {
 
   return el('div', { className: `home mood-${mood}` },
     el('section', { className: 'home-scene', 'aria-label': 'The station right now' },
-      roomArt(),
+      roomArt(mood),
       el('div', { className: 'home-sky' },
         text('span', 'home-sol', `Sol ${solOf(Math.min(state.shift, SHIFTS.length - 1), state.cleared ? SHIFTS[SHIFTS.length - 1].act : SHIFTS[state.shift].act)} · ${state.cleared ? 'Day done' : clockOf(state)}${state.cleared ? '' : ` · ${SHIFTS[state.shift].name} shift`}`),
         el('h1', { textContent: stationName() })),

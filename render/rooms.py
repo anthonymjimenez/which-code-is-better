@@ -590,8 +590,8 @@ def main():
         a = args.pop(0)
         if a in opts: opts[a] = args.pop(0)
         else: wanted.append(a)
-    layers = '--layers' in wanted
-    wanted = [w for w in wanted if w != '--layers']
+    layers = '--layers' in wanted; stage = '--stage' in wanted
+    wanted = [w for w in wanted if w not in ('--layers', '--stage')]
     out = os.path.abspath(opts['--out']); width = int(opts['--width']); samples = int(opts['--samples'])
     os.makedirs(os.path.join(out, 'rooms'), exist_ok=True); os.makedirs(os.path.join(out, 'avatars'), exist_ok=True)
     cache = os.path.join(HERE, 'room-spots.json')
@@ -599,6 +599,8 @@ def main():
     for name, build in ROOMS.items():
         if wanted and name not in wanted: continue
         fresh(); studio(); build()
+        if stage:
+            import stagepass; stagepass.render_stage(name, out, width, samples, PROPS, setup); continue
         if layers:
             if PROPS: render_layers(name, out, width, samples)
             continue

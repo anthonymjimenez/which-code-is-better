@@ -15,7 +15,8 @@ import { reviewById } from '../reviews.js';
 import { wordsIn, ARCHIVE, SECTION_SLIP, PRAISE, manualSlipsFor } from '../buddy-data.js';
 import { orb } from './ai.js';
 import { ticketHref, chip, begun } from './shared.js';
-import { habMini } from './habhub.js';
+import { habits } from '../path.js';
+import { ROOM_LINES, WORLD_LINES, PAGE_MORE, CREW_LINES, tagCounts, adviceFor } from '../perfect-lines.js';
 import { visitorsNow } from '../secrets.js';
 import { controlsIn } from '../controls.js';
 
@@ -51,7 +52,7 @@ function archive(tag, redraw) {
 const go = (href, label) => el('a', { className: 'buddy-go', href, textContent: label });
 
 // Off the code, Perfect AI is a character, not a guide: a stock of jokes, some about where you are looking.
-// HAB owns "what next"; this only keeps you company. The pick is steady per place, so it does not flicker.
+// Perfect AI keeps you company and says why things go wrong where you are. The pick is steady per place, so it does not flicker.
 const hash = str => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 function quip(page, state, here) {
   const idle = {
@@ -66,7 +67,7 @@ function quip(page, state, here) {
     log: ['The log remembers everything you did. It does not judge. I do, a little.'],
     messages: ['Messages. Read first, answer second. The order matters more than people think.', 'If a message says it is urgent, check who sent it. Then panic politely.'],
   };
-  const pool = [...(idle[page] ?? ['I have nothing to say about this page, which is its own kind of review.'])];
+  const pool = [...(idle[page] ?? ['I have nothing to say about this page, which is its own kind of review.']), ...here_lines(page)];
   // Lines that depend on what you are looking at.
   if (page === 'station') { const v = visitorsNow(state)[0]; if (v) pool.unshift(`${PEOPLE[v.who][0]} is out wandering. Wandering is not in anyone’s job description.`); }
   if (page === 'controls') { const n = controlsIn(state.act.id).filter(c => !state.found.has(c.id)).length; pool.unshift(n ? `${n} fault${n === 1 ? '' : 's'} left. Do not look at me, I am not on the rota.` : 'Everything is online. I am suspicious of this.'); }
@@ -75,6 +76,27 @@ function quip(page, state, here) {
   else if (state.trust >= 70) pool.push('They trust you now. Please do not make that my problem.');
   else if (state.trust <= 25) pool.push('Trust is low. Be the change you wish to see in the commit log.');
   return pool[hash(here) % pool.length];
+}
+
+// What to say about where you are: the room, the map, Mars, a person, or the page.
+function here_lines(page) {
+  const [, , a, b] = location.hash.split('/');
+  if (page === 'station') return a === 'world' ? WORLD_LINES.world : ROOM_LINES[a]?.lines ?? WORLD_LINES.map;
+  if (page === 'crew') return CREW_LINES[a] ? [CREW_LINES[a]] : [];
+  if (page === 'profile') return CREW_LINES[a] ? [CREW_LINES[a]] : [];
+  return PAGE_MORE[page] ?? [];
+}
+
+// Off the code the panel is just company: the line above is its remark, and below it, at most one quiet note
+// about you (a habit it has watched). No lists, no headings, no directions: where to go next is HAB's job.
+function around(context, page, state) {
+  const slips = tagCounts(corrections(context.evals, state), context.summary ? habits(context.evals, context.summary) : []);
+  const [, , a] = location.hash.split('/');
+  const room = page === 'station' && ROOM_LINES[a];
+  const mine = room && slips.find(([tag]) => tag === room.tag);
+  const top = mine ?? (hash(location.hash + state.shift) % 3 === 0 ? slips[0] : null);   // not every visit: it should not nag
+  const note = top ? adviceFor(top[0], top[1]) : null;
+  return note ? [text('p', 'buddy-note', note)] : [];
 }
 
 // Before a decision: how to look, the words, and an old story. After it: the debrief.
@@ -138,7 +160,7 @@ function content(context, page, state, redraw) {
   // The one exception is a question waiting in Messages, where the code is on the page and its words are free.
   const ask = state.asks[0];
   const code = page === 'messages' && ask && storyEvals(context.evals).find(x => x.id === ask.eval);
-  return { line: quip(page, state, `${page}${location.hash}.${state.shift}`), body: [habMini(state),
+  return { line: quip(page, state, `${page}${location.hash}.${state.shift}`), body: [...around(context, page, state),
     code && glossary(Object.keys(code.snippets).map(side => localSource(code, ask, side)).join('\n'))] };
 }
 

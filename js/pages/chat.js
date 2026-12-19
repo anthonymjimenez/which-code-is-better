@@ -1,4 +1,5 @@
 // Messages: the people. Tickets are announced and reacted to here; questions are answered here.
+import { icon } from '../icons.js';
 import { el, text, button } from '../ui.js';
 import { PEOPLE, OPENERS, COLLAPSE } from '../story-data.js';
 import { SECTIONS, SHIFTS, TALKS, ERRANDS, BEATS, HANDOFFS, handoffByTalk, storyEvals } from '../acts.js';
@@ -9,6 +10,8 @@ import { scene } from '../scenes.js';
 import { AREAS } from '../explore-data.js';
 import { ROOMS } from './map.js';
 import { optionOrder, storyState, judge, tierOf, isChoice, byId, shiftTickets, shiftReview } from '../story.js';
+import { helper } from '../cheats.js';
+import { OPEN, AFTER } from '../banter.js';
 import { chip, ticketHref, begun, face, message, snapshot, code, why, answerText, trustMeter, toMe } from './shared.js';
 
 const clock = (shift, n) => `${String(SHIFTS[shift].time + Math.floor(n / 6)).padStart(2, '0')}:${String((n % 6) * 9 + 2).padStart(2, '0')}`;
@@ -63,8 +66,13 @@ export function conversation(evals, state, { started }) {
     if (from) node.dataset.from = from;
     feed.push(node);
   };
-  const post = (who, time, body, extra, key) => add(message(who, time, body, extra), who, key);
-  const say = (who, line, extra) => post(who, clock(shift, n), text('p', '', toMe(line)), extra);
+  const post = (who, time, body, extra, key) => { const node = message(who, time, body, extra); add(node, who, key); return node; };
+  // Small talk is marked, so All hands can fold it away and keep what needs you in front.
+  const say = (who, line, extra) => { const node = post(who, clock(shift, n), text('p', '', toMe(line)), extra); if (extra !== 'mine') node.dataset.kind = 'chatter'; return node; };
+  // Between jobs the crew just talk: a joke, a grudge, now and then a bit of code to argue over (js/banter.js).
+  const banter = (key, lines) => (lines ?? []).forEach(([who, line, bit], i) => post(who, clock(shift, n), [text('p', '', toMe(line)),
+    bit && el('pre', { className: 'ban-code' }, el('code', { textContent: bit.code })),
+    bit && el('details', { className: 'ban-ans' }, el('summary', { textContent: 'What prints?' }), text('p', '', bit.answer))], 'banter', `ban.${key}.${falls}.${i}`));
   const tries = new Map();          // incident attempts so far, so a second alarm is a new message
   const alarm = (t, time) => post('hab', time, [text('p', '', `INCIDENT. ${t.wrong}`), snapshot(t, 'hot'), ticketCard(t, true)], 'alarm', `inc${t.id}.${falls}.${tries.get(t.id) ?? 0}`);
 
@@ -73,6 +81,7 @@ export function conversation(evals, state, { started }) {
     add(shiftHead(i), null, `head${i}.${falls}`);
     if (!restored) for (const [who, line] of SHIFTS[i].intro) say(who, line);
     if (i > 0) for (const [who, line] of (SHIFTS[i].act.openers ?? OPENERS)[tierOf(startTrust)]) say(who, line);
+    if (!restored) banter(`o${i}`, OPEN[i]);
     // The manual arrives with its act, and grows a little every shift.
     const { act, index } = SHIFTS[i];
     if (act.sections) {
@@ -139,9 +148,10 @@ export function conversation(evals, state, { started }) {
     post(who, clock(shift, n), [text('p', '', line), 
       el('div', { className: 'reactions' },
         delta !== 0 && text('span', `react ${delta > 0 ? 'up' : 'down'}`, `${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)} trust`),
-        good && text('span', 'react', tierOf(after) === 'high' ? '🚀 3' : '👍 2'),
-        !good && pending && text('span', 'react', '👀 3')),
+        good && el('span', { className: 'react' }, icon(tierOf(after) === 'high' ? 'rocket' : 'thumb', 14), tierOf(after) === 'high' ? ' 3' : ' 2'),
+        !good && pending && el('span', { className: 'react' }, icon('eye', 14), ' 3')),
       isChoice(t.kind) && !incident && why(e, t, false)]);
+    if (!incident && !collapsed) banter(`a${t.id}`, AFTER[t.id]);
     // The crew's chatter after a call lives in #off-shift now, so All hands stays about what you need to know.
     if (!incident && !collapsed) for (const talk of TALKS.filter(x => x.after === t.id && handoffByTalk.has(x.id))) add(dmCard(state, talk, entry.shift), talk.who, `dmcard${talk.id}`);
     // The shift's written review arrives once its urgent job is done.
@@ -216,6 +226,21 @@ function workOrder(state, rerender) {
     el('button', { type: 'button', textContent: '×', 'aria-label': 'Dismiss', onclick: dismiss }));
 }
 
+// Runs of small talk fold into one line. The questions, alarms, errands and results stay out in the open.
+function foldChatter(list) {
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].dataset?.kind !== 'chatter') { out.push(list[i]); continue; }
+    let j = i; while (j < list.length && list[j].dataset?.kind === 'chatter') j++;
+    const run = list.slice(i, j);
+    if (run.length < 5) { out.push(...run); i = j - 1; continue; }
+    const names = [...new Set(run.map(n => PEOPLE[n.dataset.from]?.[0]).filter(Boolean))];
+    out.push(el('details', { className: 'chatter' }, el('summary', {}, text('b', '', `${run.length} crew lines`), text('span', '', names.slice(0, 3).join(', ') + (names.length > 3 ? ' and others' : ''))), ...run));
+    i = j - 1;
+  }
+  return out;
+}
+
 export function chat({ evals, store, rerender }) {
   const state = storyState(evals, store.storyAttempts());
   const started = state.started || begun();
@@ -234,17 +259,17 @@ export function chat({ evals, store, rerender }) {
         const b = button(t.options[i], () => store.recordStory(t.id, String(i), judge(t, storyEvals(evals).find(x => x.id === t.eval), String(i)) === 'full'), 'suggest');
         b.id = `opt-${i}`;
         return b;
-      }));
+      }).concat(helper('Use the answer ▸', () => store.recordStory(t.id, String(t.answer), true))));
     composer.classList.add('answering');
   } else composer = workOrder(state, rerender) ?? (state.writing && !state.tickets.length && !state.due.length
     ? bar(`${PEOPLE[state.writing.from][0]} is waiting for your review`, 'The last job of the shift comes after it.', el('a', { className: 'button primary', href: `#/pr/${state.writing.id}`, textContent: 'Write the review →' })) : null);
 
   const fresh = unseen(feed, state.started);
-  const shown = foldEarlier(feed, fresh);
+  const shown = foldChatter(foldEarlier(feed, fresh));
   // The reply box waits until they have finished talking.
   if (composer && fresh.length) composer.hidden = true;
   const bottom = behavior => scrollTo({ top: document.body.scrollHeight, behavior });
-  const skip = deliver(fresh, { first: fresh.length === feed.length, done: skipped => {
+  const skip = deliver(fresh, { types: n => n.dataset.kind !== 'chatter', first: fresh.length === feed.length, done: skipped => {
     if (!fresh.length) return;
     if (composer?.hidden) { composer.hidden = false; composer.classList.add('arriving'); }
     requestAnimationFrame(() => bottom(skipped ? 'auto' : 'smooth'));

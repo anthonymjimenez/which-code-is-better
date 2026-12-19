@@ -32,9 +32,9 @@ export const km = d => (d * .003).toFixed(1);
 
 // Pipes between the work areas, by layer. Dots run along them in the direction the thing flows.
 export const LAYERS = {
-  power: { name: 'Power', icon: '⚡', colour: '#ffd24a', links: [['Power', 'Fabrication'], ['Power', 'Logistics'], ['Power', 'Airlocks'], ['Fabrication', 'Life support']] },
-  air: { name: 'Air', icon: '💨', colour: '#8fe3ee', links: [['Oxygen', 'Life support'], ['Life support', 'Habitat'], ['Habitat', 'Kitchen'], ['Life support', 'Pressure'], ['Pressure', 'Airlocks']] },
-  water: { name: 'Water', icon: '💧', colour: '#5aa8ff', links: [['Water', 'Kitchen'], ['Water', 'Cold store'], ['Kitchen', 'Medical'], ['Water', 'Oxygen']] },
+  power: { name: 'Power', icon: 'bolt', colour: '#ffd24a', links: [['Power', 'Fabrication'], ['Power', 'Logistics'], ['Power', 'Airlocks'], ['Fabrication', 'Life support']] },
+  air: { name: 'Air', icon: 'wind', colour: '#8fe3ee', links: [['Oxygen', 'Life support'], ['Life support', 'Habitat'], ['Habitat', 'Kitchen'], ['Life support', 'Pressure'], ['Pressure', 'Airlocks']] },
+  water: { name: 'Water', icon: 'drop', colour: '#5aa8ff', links: [['Water', 'Kitchen'], ['Water', 'Cold store'], ['Kitchen', 'Medical'], ['Water', 'Oxygen']] },
 };
 
 const mix = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n ^ (n >>> 16)) >>> 0; };
@@ -94,3 +94,15 @@ export const SIGHTS = [
 export const sightsSeen = () => new Set(mem().sights || []);
 export const markSight = i => { const m = mem(), a = new Set(m.sights || []); a.add(i); m.sights = [...a]; m.sightAt = { ...(m.sightAt || {}), [i]: m.sightAt?.[i] ?? Date.now() }; put(m); };
 export const sightTime = i => mem().sightAt?.[i] ?? 0;
+
+// Supply caches: sealed crates scattered over the plain. Driving over one tops up the rover's battery, so a long trip is
+// something you plan (and the scan pulse is how you find them). Positions come from a fixed hash, the same for everyone.
+export const CACHE_BOOST = 22;
+export const CACHES = Array.from({ length: 16 }, (_, i) => {
+  let x, y, n = 0;
+  do { x = 350 + (mix(i * 11 + 5 + n) % (W - 700)); y = 300 + (mix(i * 17 + 9 + n) % (H - 600)); n += 101; }
+  while (Math.hypot(x - STATION.x - 500, y - STATION.y - 310) < 700 || PLACES.some(p => Math.hypot(p.x - x, p.y - y) < 260) || SIGHTS.some(s => Math.hypot(s.x - x, s.y - y) < 200));
+  return { i, x, y };
+});
+export const cachesTaken = () => new Set(mem().caches || []);
+export const takeCache = i => { const m = mem(), a = new Set(m.caches || []); a.add(i); m.caches = [...a]; put(m); };

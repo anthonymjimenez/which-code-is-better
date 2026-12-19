@@ -1,4 +1,5 @@
 // The Perfect AI page: every mistake is its own chat with a very smug assistant.
+import { icon } from '../icons.js';
 import { el, text } from '../ui.js';
 import { rich } from '../rich.js';
 import { storyState } from '../story.js';
@@ -7,6 +8,8 @@ import { answerText, begun } from './shared.js';
 import { shown } from '../teach.js';
 import { meet } from './intro.js';
 import { placesIn, sightsSeen } from '../world.js';
+import { habits } from '../path.js';
+import { tagCounts } from '../perfect-lines.js';
 
 const asked = [];       // what you typed this visit; kept in memory only
 const played = new Set();       // chats whose reveal you have already watched
@@ -69,7 +72,7 @@ function turn(c, lessons, rerender) {
     text('p', 'ai-closer', c.closer)));
 }
 
-export function perfectAI({ evals, lessons, store, rerender }) {
+export function perfectAI({ evals, lessons, store, rerender, summary }) {
   const state = storyState(evals, store.storyAttempts());
   if (!state.started && !begun()) { location.replace('#/'); return el('div'); }
   const list = corrections(evals, state);
@@ -81,8 +84,8 @@ export function perfectAI({ evals, lessons, store, rerender }) {
     if (!question.trim()) return;
     const n = asked.length;
     const answer = c?.sealed ? 'Not while it is still broken. I am being discreet, for the first time in my life.'
-      : c && !c.answered ? 'You got that one right. I have nothing to add, and it hurts.'
-        : reply(question, c, n, (() => { const names = placesIn(state.act.id).filter(p => state.found.has(p.id)).map(p => p.name); return { places: names, sights: sightsSeen().size, has: nm => names.includes(nm) }; })());
+      : c && !c.answered && /explain|again|warn|wrong|sure|really/i.test(question) ? 'You got that one right. I have nothing to add, and it hurts.'
+        : reply(question, c, n, (() => { const names = placesIn(state.act.id).filter(p => state.found.has(p.id)).map(p => p.name); return { places: names, sights: sightsSeen().size, has: nm => names.includes(nm), mine: tagCounts(corrections(evals, state), summary ? habits(evals, summary) : []) }; })());
     asked.push({ key, question: question.trim(), answer });
     rerender();
     requestAnimationFrame(() => { document.getElementById('ai-end')?.scrollIntoView({ block: 'end' }); document.getElementById('ai-input')?.focus({ preventScroll: true }); });
@@ -90,12 +93,12 @@ export function perfectAI({ evals, lessons, store, rerender }) {
   const input = el('input', { id: 'ai-input', type: 'text', maxLength: 140, placeholder: 'Ask about this one', 'aria-label': 'Message Perfect AI', autocomplete: 'off' });
   const chats = [...list].reverse().map(x => el('li', {}, el('a', { href: `#/ai/${x.entry.at}`, ...(x === c && { 'aria-current': 'true' }) },
     el('span', { textContent: x.ticket.title }),
-    text('small', '', x.sealed ? '🔒 sealed until fixed' : x.entry.incident ? 'Incident' : x.answered ? 'Review' : 'Right, but late'))));
+    el('small', {}, ...(x.sealed ? [icon('lock', 12), ' sealed until fixed'] : [x.entry.incident ? 'Incident' : x.answered ? 'Review' : 'Right, but late'])))));
 
   return el('div', { className: 'ai' },
     el('aside', { className: 'ai-side' },
       el('div', { className: 'ai-hero' }, orb('large'), el('strong', { className: 'gaudy', textContent: 'Perfect AI' }), text('span', '', 'powered by Hindsight™'),
-        text('span', 'ai-award', '🏆 #1 AI on Mars*'), text('small', '', '*also last')),
+        el('span', { className: 'ai-award' }, icon('trophy', 16), ' #1 AI on Mars*'), text('small', '', '*also last')),
       el('dl', { className: 'ai-stats' },
         el('div', {}, text('dt', '', 'Mistakes corrected'), text('dd', '', list.length)),
         el('div', {}, text('dt', '', 'Mistakes prevented'), text('dd', '', 0))),
@@ -104,7 +107,7 @@ export function perfectAI({ evals, lessons, store, rerender }) {
       text('p', 'ai-seat', 'Licensed to the acting senior reviewer. One seat. Nobody else can see this, which you may come to appreciate.'),
       el('button', { type: 'button', className: 'ai-again', textContent: 'Introduce yourself again', onclick: () => meet({ again: true }) })),
     el('section', { className: 'ai-chat', 'aria-label': 'Conversation with Perfect AI' },
-      el('div', { className: 'ai-head' }, el('h1', { className: 'gaudy', textContent: c?.ticket.title ?? 'Perfect AI' }), text('span', 'ai-model', '✨ Hindsight 1.0 ULTRA PRO MAX · never early')),
+      el('div', { className: 'ai-head' }, el('h1', { className: 'gaudy', textContent: c?.ticket.title ?? 'Perfect AI' }), el('span', { className: 'ai-model' }, icon('spark', 14), ' Hindsight 1.0 ULTRA PRO MAX · never early')),
       el('div', { className: 'ai-feed' },
         c ? turn(c, lessons, rerender)
           : theirs(text('p', '', 'Hello, reviewer. You have not made a mistake yet, so I have nothing to say. I assume this is temporary.')),

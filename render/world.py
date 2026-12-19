@@ -210,6 +210,59 @@ def land():
         p = P2(wx, wy); w = K0(rnd.uniform(260, 600)); h = rnd.uniform(.8, 1.7)
         for k in range(3): box(p.x, p.y, h * .5 + k * .6, w * (1 - k * .22), w * .8 * (1 - k * .22), h * .5 + k * 1.1, mat('#a0481f' if k % 2 else '#8a3b1e', .95, noise=.6), r=.25, rot=(0, 0, rnd.random() * 3))
 
+
+def better_ground():
+    """The plain is not one colour: rust and ochre fields, pale dust drifts, dark basalt sand, wind ripples, all laid out in world units so the scale is the map's."""
+    g = bpy.data.objects['ground']; m = bpy.data.materials.new('mars-world'); m.use_nodes = True
+    nt = m.node_tree; nodes, links = nt.nodes, nt.links; p = nodes['Principled BSDF']; p.inputs['Roughness'].default_value = .96
+    pos = nodes.new('ShaderNodeNewGeometry')
+    def noise(scale, detail=8, rough=.6, dist=0.0):
+        n = nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail; n.inputs['Roughness'].default_value = rough; n.inputs['Distortion'].default_value = dist
+        links.new(pos.outputs['Position'], n.inputs['Vector']); return n
+    def ramp(src, stops):
+        r = nodes.new('ShaderNodeValToRGB')
+        for i, (at, col) in enumerate(stops):
+            e = r.color_ramp.elements[i] if i < 2 else r.color_ramp.elements.new(at); e.position = at; e.color = (*s.rgb(col), 1)
+        links.new(src.outputs['Fac'], r.inputs['Fac']); return r
+    big, mid, fine = noise(.07, 6, .55, .3), noise(.32, 8, .6), noise(6, 8, .6)
+    base = ramp(big, [(.28, '#9a3f1d'), (.46, '#c36a30'), (.62, '#dd9249'), (.78, '#ecb978')])
+    # pale dust drifts and dark basalt sand, each a threshold of its own slow noise
+    dust, dark_ = noise(.11, 5, .5, .35), noise(.085, 5, .5, .22)
+    dust_m = ramp(dust, [(.58, '#000000'), (.8, '#b0b0b0')]); dark_m = ramp(dark_, [(.62, '#000000'), (.8, '#9a9a9a')])
+    mix1 = nodes.new('ShaderNodeMix'); mix1.data_type = 'RGBA'; mix1.inputs['B'].default_value = (*s.rgb('#e9c08a'), 1)
+    links.new(dust_m.outputs['Color'], mix1.inputs['Factor']); links.new(base.outputs['Color'], mix1.inputs['A'])
+    mix2 = nodes.new('ShaderNodeMix'); mix2.data_type = 'RGBA'; mix2.inputs['B'].default_value = (*s.rgb('#693522'), 1)
+    links.new(dark_m.outputs['Color'], mix2.inputs['Factor']); links.new(mix1.outputs['Result'], mix2.inputs['A'])
+    # fine speckle, so it reads as sand and not as paint
+    sp = ramp(fine, [(.4, '#d9d9d9'), (.65, '#ffffff')]); mulv = nodes.new('ShaderNodeMix'); mulv.data_type = 'RGBA'; mulv.blend_type = 'MULTIPLY'; mulv.inputs['Factor'].default_value = .55
+    links.new(mix2.outputs['Result'], mulv.inputs['A']); links.new(sp.outputs['Color'], mulv.inputs['B']); links.new(mulv.outputs['Result'], p.inputs['Base Color'])
+    # wind ripples: a wave pattern pushed about by noise, used as bump only
+    wv = nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 3.2; wv.inputs['Distortion'].default_value = 5; wv.inputs['Detail'].default_value = 2; wv.inputs['Detail Scale'].default_value = 3
+    links.new(pos.outputs['Position'], wv.inputs['Vector'])
+    bump = nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .45; bump.inputs['Distance'].default_value = .05
+    mixh = nodes.new('ShaderNodeMath'); mixh.operation = 'ADD'; links.new(wv.outputs['Fac'], mixh.inputs[0]); links.new(fine.outputs['Fac'], mixh.inputs[1])
+    links.new(mixh.outputs['Value'], bump.inputs['Height']); links.new(bump.outputs['Normal'], p.inputs['Normal'])
+    g.data.materials.clear(); g.data.materials.append(m)
+
+def tracks():
+    """Rover tracks: every place is joined to the bay by a pair of faint wheel lines (a minimum spanning tree, so the paths branch like a road network), plus a scuffed pad where each one sits."""
+    import station as st
+    HOME = (st.STATION_X + 790, st.STATION_Y + 470) if hasattr(st, 'STATION_X') else (3490, 2160)
+    pts = [HOME] + [(x, y) for x, y, *_ in POIS]
+    rnd = random.Random(5); m = mat('#5a2814', .98, noise=.6); inn = {0}; edges = []
+    while len(inn) < len(pts):
+        best = min(((i, j) for i in inn for j in range(len(pts)) if j not in inn), key=lambda e: math.hypot(pts[e[0]][0] - pts[e[1]][0], pts[e[0]][1] - pts[e[1]][1]))
+        edges.append(best); inn.add(best[1])
+    for i, j in edges:
+        (x1, y1), (x2, y2) = pts[i], pts[j]; d = math.hypot(x2 - x1, y2 - y1); nx, ny = -(y2 - y1) / d, (x2 - x1) / d; ph = rnd.random() * 6; amp = d * .06
+        for side in (-1, 1):
+            line = []
+            for k in range(0, 21):
+                t = k / 20; w = math.sin(t * math.pi) * math.sin(t * 5 + ph) * amp + side * 9
+                q = P2(x1 + (x2 - x1) * t + nx * w, y1 + (y2 - y1) * t + ny * w); line.append((q.x, q.y, .08))
+            o = tube(line, .018, m); o.scale = (1, 1, .12)
+    for x, y, *_ in POIS: ball(P2(x, y).x, P2(x, y).y, 0, L(40), mat('#a24c26', .97, noise=.9), sz=.02)
+
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     opts = {'--width': '6400', '--samples': '24', '--out': os.path.join(HERE, '..', 'img')}
@@ -226,7 +279,9 @@ def main():
     cam.data.type = 'ORTHO'; cam.data.ortho_scale = SCALE; cam.data.clip_end = 2000; cam.data.sensor_fit = 'HORIZONTAL'
     bpy.context.view_layer.update()
     bpy.data.objects['ground'].scale = (9, 9, 1)
+    better_ground()
     land()
+    tracks()
     for wx, wy, make in POIS: make(P2(wx, wy))
     for wx, wy, make, _ in wp.SIGHTS:
         before = set(bpy.data.objects); pt = P2(wx, wy); make(pt)

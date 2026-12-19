@@ -1,4 +1,5 @@
 // First visit. It looks like any other morning in Perfect AI's workspace, until you reach for "Yes".
+import { icon } from '../icons.js';
 import { el, text } from '../ui.js';
 import { begin, face, myName, saveName } from './shared.js';
 import { stationName, saveStationName } from './sidebar.js';
@@ -12,9 +13,9 @@ const NEWS = [
 ];
 // The job, in three lines.
 const JOB = [
-  ['🗂', 'Changes land on your desk. Each says what it has to do. You decide whether it does.'],
-  ['🧪', 'Don’t take the author’s word for it. Give Perfect Testing an input and watch what comes out.'],
-  ['💥', 'Ship something broken and a piece of the station stops working. Then I explain why. Afterwards.'],
+  ['layers', 'Changes land on your desk. Each says what it has to do. You decide whether it does.'],
+  ['flask', 'Don’t take the author’s word for it. Give Perfect Testing an input and watch what comes out.'],
+  ['burst', 'Ship something broken and a piece of the station stops working. Then I explain why. Afterwards.'],
 ];
 const COMEBACKS = [['No pressure.', 'Some. Mostly the atmospheric kind.'], ['Is there training?', 'You’re in it.'], ['I quit.', 'To where?']];
 
@@ -31,7 +32,7 @@ function build() {
   const feed = el('div', { className: 'ai-feed', role: 'log', 'aria-live': 'polite' });
   const foot = el('div', { className: 'ai-compose' });
   const title = el('h1', { className: 'gaudy', textContent: 'Morning standup' });
-  const status = text('span', 'ai-model', '✨ Hindsight 1.0 ULTRA PRO MAX · never early');
+  const status = el('span', { className: 'ai-model' }, icon('spark', 14), ' Hindsight 1.0 ULTRA PRO MAX · never early');
   const show = node => { feed.append(node); node.scrollIntoView({ block: 'end', behavior: still ? 'auto' : 'smooth' }); };
   const mine = words => show(el('div', { className: 'ai-you' }, el('p', { textContent: words })));
 
@@ -110,14 +111,14 @@ function build() {
     const station = await type('Station name', stationName(), { maxLength: 32, id: 'arrive-station' });
     box.classList.remove('urgent');
     title.textContent = station;
-    status.textContent = '✨ Hindsight 1.0 ULTRA PRO MAX · never early';
+    status.replaceChildren(icon('spark', 14), ' Hindsight 1.0 ULTRA PRO MAX · never early');
     await say(badge(name), 'Congratulations. Nothing ships without you now.');
     await pause(1200);
     const answer = await new Promise(done => chips(...COMEBACKS.map(([words, back]) => reply(words, () => { foot.replaceChildren(); mine(words); done(back); }))));
     await say(answer);
     await say('The job, briefly. You’re senior now; I won’t labour it.');
-    for (const [icon, words] of JOB) {
-      await say(el('p', { className: 'boot-job' }, el('span', { 'aria-hidden': 'true', textContent: icon }), text('span', '', words)));
+    for (const [glyph, words] of JOB) {
+      await say(el('p', { className: 'boot-job' }, el('span', { className: 'boot-ico', 'aria-hidden': 'true' }, icon(glyph, 20)), text('span', '', words)));
       await pause(900);
     }
     chips(reply('Clock in', () => {
@@ -129,7 +130,7 @@ function build() {
   const box = el('div', { className: 'ai' },
     el('aside', { className: 'ai-side' },
       el('div', { className: 'ai-hero' }, orb('large'), el('strong', { className: 'gaudy', textContent: 'Perfect AI' }), text('span', '', 'powered by Hindsight™'),
-        text('span', 'ai-award', '🏆 #1 AI on Mars*'), text('small', '', '*also last')),
+        el('span', { className: 'ai-award' }, icon('trophy', 16), ' #1 AI on Mars*'), text('small', '', '*also last')),
       el('dl', { className: 'ai-stats' },
         el('div', {}, text('dt', '', 'Mistakes corrected'), text('dd', '', 0)),
         el('div', {}, text('dt', '', 'Mistakes prevented'), text('dd', '', 0))),
