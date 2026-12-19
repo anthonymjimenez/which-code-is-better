@@ -2,6 +2,7 @@
 // down, flicker or change colour), props are their own layers lit by the same sums, and the crew are real skinned characters that walk the room's
 // floor and stand behind its props (depth-only proxies). See design/STAGE-PLAN.md. Loaded lazily: nothing here runs until a room asks for it.
 import { Director } from './director.js';
+import { Fridge, foodMesh } from './fridge.js';
 import * as T from '../vendor/three.js';
 import { ROOM_SPOTS } from '../room-spots.js';
 import { ROOM_LAYERS } from '../room-layers.js';
@@ -9,7 +10,7 @@ import { makeNav, pathLength } from './nav.js';
 import { visemes, mouthAt, faceFor } from './speech.js';
 import { MOTIONS, motionAt } from './motions.js';
 
-const HUMAN = 1.0;                        // room units per metre of character: the station is built a little under half scale
+const HUMAN = .8;                        // room units per metre of character: the station is built a little under half scale
 const WALK = 1.5 * HUMAN;                  // units a second at the walk clip's natural pace
 const ROOT = new URL('../../', import.meta.url).href.replace(/\?.*$/, '');       // the site root, wherever the page that asked is
 const asset = (slug, f) => `${ROOT}img/rooms/${slug}/${f}`;
@@ -77,7 +78,9 @@ class Room {
       this.back.add(m, gm); this.props.set(key, { m, gm, glow, px, py });
     }
     // the room in 3D: depth-only proxies, a floor that catches shadows, lights
-    const c = cfg.cam; this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(c.fov, this.aspect, .1, 120); this.cam.position.fromArray(c.pos); this.cam.up.fromArray(c.up); this.cam.lookAt(...c.target); this.cam.updateMatrixWorld(true); this.cam.updateProjectionMatrix();
+    // stage.json holds the angle for a 36 x 24 sensor; the pictures were rendered 36 wide, so the vertical angle is smaller (33.2 degrees, not 38.9). With the old angle every prop sat 18% away from where it is drawn
+    const c = cfg.cam; this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(2 * Math.atan(Math.tan(c.fov * Math.PI / 360) * 1.5 / (c.aspect || 16 / 9)) * 180 / Math.PI, this.aspect, .1, 120); this.cam.position.fromArray(c.pos); this.cam.up.fromArray(c.up); this.cam.lookAt(...c.target); this.cam.updateMatrixWorld(true); this.cam.updateProjectionMatrix();
+    this.fridge = slug === 'kitchen' ? new Fridge(this) : null;
     this.proxies = new Map(); const depthMat = new T.MeshBasicMaterial({ colorWrite: false });
     proxy.scene.traverse(o => { if (!o.isMesh) return;
       if (o.name === 'floor') { o.material = new T.ShadowMaterial({ opacity: .42, depthWrite: false }); o.receiveShadow = true; o.renderOrder = 1; this.floor = o; }
@@ -95,10 +98,10 @@ class Room {
   }
   // ---- sizing and mounting
   mount(host, gone = []) {
-    this.host = host; this.setTaken(gone); host.classList.add('stage-on'); host.prepend(this.canvas); this.size(); if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame(t => this.tick(t)); }
+    this.host = host; this.setTaken(gone); host.classList.add('stage-on'); host.prepend(this.canvas); this.fridge?.attach(host); this.size(); if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame(t => this.tick(t)); }
   }
   // let go of a host (a mini stage on the hub or controls page): take the canvas away and retire anyone who was only there for display
-  unmount() { this.host?.classList.remove('stage-on'); this.canvas.remove(); this.host = null; for (const [k, a] of this.actors) if (k.startsWith('deck.')) { a.dead = true; this.scene.remove(a.root); this.actors.delete(k); } }
+  unmount() { this.host?.classList.remove('stage-on'); this.fridge?.detach(); this.canvas.remove(); this.host = null; for (const [k, a] of this.actors) if (k.startsWith('deck.')) { a.dead = true; this.scene.remove(a.root); this.actors.delete(k); } }
   size() {
     const w = this.host.clientWidth || 800, h = Math.round(w / this.aspect), dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
@@ -129,6 +132,12 @@ class Room {
     const a = new Actor(this, key, who, g); this.actors.set(key, a);
     const f = this.floorAt(from); a.place(f[0], f[1]); a.node = node; if (to) a.walkTo(this.floorAt(to)); return a;
   }
+  // a little machine: a flat picture standing on the floor, in the same scene as the crew so people pass in front of it and behind it
+  async addProp(key, id, url, from, node) {
+    if (this.actors.has(key)) return this.actors.get(key);
+    const tex = await tex2d(url); if (this.actors.has(key)) return this.actors.get(key);
+    const a = new Prop(this, key, id, tex); this.actors.set(key, a); const f = this.floorAt(from); a.place(f[0], f[1]); a.node = node; return a;
+  }
   tick(now) {
     if (!this.host?.isConnected) { this.running = false; return; }
     requestAnimationFrame(t => this.tick(t));
@@ -142,11 +151,23 @@ class Room {
       p.m.position.set(p.px + s.x / 100 * 2 * this.aspect, p.py + s.y / 100 * 2, 0); p.m.rotation.z = -s.r * Math.PI / 180; p.m.scale.set(s.sx, s.sy, 1); p.gm.position.copy(p.m.position); p.gm.rotation.z = p.m.rotation.z; p.gm.scale.copy(p.m.scale); }
     this.hotLevel += ((this.hotKey ? 1 : 0) - this.hotLevel) * Math.min(1, dt * 14);
     for (const [k, p] of this.props) { const on = this.hotKey === k; p.gm.visible = on && !this.gone.has(k) || (p.glow.uniforms.uHot.value > .02 && !on && false); p.glow.uniforms.uHot.value = on ? this.hotLevel : 0; }
-    this.director.update(dt);
+    this.director.update(dt); this.fridge?.update(dt);
     for (const a of this.actors.values()) a.update(dt);
+    this.separate(dt);
     for (const [k, a] of [...this.actors]) if (a.dead) { this.scene.remove(a.root); this.actors.delete(k); }
     this.draw();
     for (const a of this.actors.values()) a.syncNode();
+  }
+  // nobody stands inside anybody else: overlapping people ease apart (never onto a blocked cell, never out of a bed or off a stool)
+  separate(dt) {
+    const A = [...this.actors.values()].filter(a => !a.dead), k = Math.min(1, dt * 13);
+    for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
+      const R = (A[i].prop ? .3 : .39) + (A[j].prop ? .3 : .39), p = A[i].root.position, q = A[j].root.position; let dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d >= R) continue;
+      if (d < 1e-3) { dx = Math.cos(i * 2.4 + j); dz = Math.sin(i * 2.4 + j); d = 1; }
+      const pi = A[i].pose, pj = A[j].pose; if (pi && pj) continue;                                   // someone sitting or lying in a bed does not move: the other goes around
+      const push = (R - d) * (pi || pj ? 1 : .5) * k, ux = dx / d * push, uz = dz / d * push;
+      if (!pi && this.nav.free([p.x - ux, -(p.z - uz)])) { p.x -= ux; p.z -= uz; } if (!pj && this.nav.free([q.x + ux, -(q.z + uz)])) { q.x += ux; q.z += uz; }
+    }
   }
   // weights from the game state: flicker in a storm, red pulse in an alarm, warm and dim at dusk
   light(dt) {
@@ -183,7 +204,7 @@ const blob = () => { if (!BLOB) { const c = document.createElement('canvas'); c.
 const Q = new T.Quaternion(), Q2 = new T.Quaternion(), V = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
 class Actor {
   constructor(room, key, who, g) {
-    this.room = room; this.key = key; this.who = who; this.root = new T.Group(); this.model = T.cloneSkinned(g.scene); this.model.scale.setScalar(HUMAN); this.root.add(this.model); this.root.add(blob()); room.scene.add(this.root);
+    this.room = room; this.key = key; this.who = who; this.root = new T.Group(); this.model = T.cloneSkinned(g.scene); this.sc = HUMAN * (who === 'biscuit' ? 1.3 : 1); this.model.scale.setScalar(this.sc); this.root.add(this.model); this.blobMesh = blob(); this.root.add(this.blobMesh); this.root.rotation.order = 'YXZ'; room.scene.add(this.root);
     this.bones = {}; this.model.traverse(o => { if (o.isBone) this.bones[norm(o.name)] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.name === 'mouth') this.mouth = o; this.skin(o); } });
     this.model.updateMatrixWorld(true); this.rest = {}; for (const [n, b] of Object.entries(this.bones)) { this.rest[n] = { q: b.getWorldQuaternion(new T.Quaternion()), p: b.position.clone() }; }
     this.mixer = new T.AnimationMixer(this.model); this.clips = {}; for (const c of g.animations) this.clips[c.name] = this.mixer.clipAction(c);
@@ -205,16 +226,41 @@ class Actor {
     eye(40); eye(88); g.beginPath(); if (face === 'happy') g.arc(64, 40, 14, .15, Math.PI - .15); else if (bad) g.arc(64, 56, 14, Math.PI + .3, -.3); else { g.moveTo(52, 48); g.lineTo(76, 48); } g.stroke(); s.t.needsUpdate = true;
   }
   place(x, z) { this.root.position.set(x, 0, z); this.path = null; this.play('idle'); }
-  walkTo(to, then) {
+  walkTo(to, then, keep) {
+    if (this.focused && !keep) { this.afterFocus = () => this.walkTo(to, then); return; }          // someone is talking to them: carry on afterwards
+    if (!keep) this.cancelPlan?.();
+    { const s = this.room.nav.snap([to[0], -to[1]]); to = [s[0], -s[1]]; }                  // never end up inside a prop
     const from = [this.root.position.x, this.root.position.z]; if (Math.hypot(to[0] - from[0], to[1] - from[1]) < .2) { then?.(); return; }
     const pts = this.room.nav.find([from[0], -from[1]], [to[0], -to[1]]).slice(1).map(p => [p[0], -p[1]]);
-    this.path = pts.length ? pts : [to]; this.then = then; this.play('walk');
+    this.path = pts.length ? pts : [to]; this.then = then; this.play('walk'); this.heading?.(this.path[0][0] - from[0]);
   }
+  // a body pose that moves the root: sit on a stool, lie on a bunk. p = { kind, to: [x, z], lift, yaw } or null to get up.
+  setPose(p) {
+    if (p) { this.pose = { ...p, from: [this.root.position.x, this.root.position.z], k: 0, on: true }; if (p.yaw !== undefined) this.faceYaw = this.goalYaw = p.yaw; this.play(p.kind === 'sit' ? 'sit' : 'idle'); if (p.kind === 'lie') this.blobMesh.visible = false; }
+    else if (this.pose) { this.pose.on = false; this.play('idle'); }
+  }
+  endPose() { const P = this.pose; if (!P) return; this.model.scale.setScalar(this.sc); this.root.position.set(P.from[0], 0, P.from[1]); this.root.rotation.x = 0; this.blobMesh.visible = true; this.pose = null; }
+  // a mug in the right hand; `sip` (0..1) raises it
+  mug(on) {
+    if (!on) { if (this.cup) this.cup.visible = false; this.sipTo = 0; return; }
+    if (!this.cup) { const g = new T.Group(), body = new T.Mesh(new T.CylinderGeometry(.05, .045, .095, 14), new T.MeshStandardMaterial({ color: '#f4efe6', roughness: .5 })), top = new T.Mesh(new T.CircleGeometry(.042, 14), new T.MeshBasicMaterial({ color: '#3a2316' }));
+      top.rotation.x = -Math.PI / 2; top.position.y = .046; g.add(body, top); g.position.set(0, .03, .02); (this.bones.handR || this.bones.forearmR || this.model).add(g); this.cup = g; }
+    this.cup.visible = true;
+  }
+  // something to eat or hold, in the right hand (a kind from fridge.js `foodMesh`), or nothing
+  carry(kind) {
+    if (this.held) { this.held.visible = false; }
+    if (!kind) { if (!this.cup?.visible) this.sipTo = 0; return; }
+    this.heldKind !== kind && (this.held?.parent?.remove(this.held), this.held = null);
+    if (!this.held) { const g = foodMesh(kind); g.scale.setScalar(.55); g.position.set(0, .05, .03); (this.bones.handR || this.bones.forearmR || this.model).add(g); this.held = g; this.heldKind = kind; }
+    this.held.visible = true;
+  }
+  sip(on) { this.sipTo = on ? 1 : 0; }
   play(name, fade = .3) {
     const a = this.clips[name]; if (!a || this.clip === name) return; const old = this.clips[this.clip]; this.clip = name; a.reset().fadeIn(fade).play(); old && old.fadeOut(fade);
   }
   say(text) { this.talk = { track: visemes(text), t: 0 }; if (!this.path) this.play('talk'); }
-  react(kind = 'startle') { if (this.clips[kind]) { const c = this.clips[kind]; c.reset().play(); this.reacting = kind; setTimeout(() => { this.reacting = null; c.fadeOut(.3); }, 700); } }
+  react(kind = 'startle', ms = 700) { if (this.clips[kind]) { const c = this.clips[kind]; c.reset().play(); this.reacting = kind; setTimeout(() => { this.reacting = null; c.fadeOut(.3); }, ms); } }
   update(dt) {
     // walking
     if (this.path) {
@@ -223,7 +269,11 @@ class Actor {
       if (d <= step) { p.x = tgt[0]; p.z = tgt[1]; this.path.shift(); if (!this.path.length) { this.path = null; this.goalYaw = this.faceYaw ?? 0; this.play(this.talk ? 'talk' : 'idle'); const t = this.then; this.then = null; t?.(); } }
       else { const turn = Math.abs(((this.goalYaw - this.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI); const k = Math.max(.15, 1 - turn / 1.6); p.x += dx / d * step * k; p.z += dz / d * step * k; }
     }
+    if (!this.pose && !this.path && !this.room.nav.free([this.root.position.x, -this.root.position.z])) { const s = this.room.nav.snap([this.root.position.x, -this.root.position.z]), k = Math.min(1, dt * 4); this.root.position.x += (s[0] - this.root.position.x) * k; this.root.position.z += (-s[1] - this.root.position.z) * k; }   // nobody stays inside a prop
     let dy = ((this.goalYaw - this.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; this.yaw += dy * Math.min(1, dt * 7); this.root.rotation.y = this.yaw;
+    const P = this.pose;
+    if (P) { P.k += ((P.on ? 1 : 0) - P.k) * Math.min(1, dt * 3.5); if (!P.on && P.k < .03) this.endPose(); else { const k = P.k; this.root.position.set(P.from[0] + (P.to[0] - P.from[0]) * k, (P.lift || 0) * k, P.from[1] + (P.to[1] - P.from[1]) * k); this.root.rotation.x = P.kind === 'lie' ? -Math.PI / 2 * k : 0; } }
+    if (this.pose && P.kind === 'loaf') { const br = 1 + Math.sin(this.room.t * 2.2) * .012 * P.k; this.model.scale.set(this.sc * (1 + .1 * P.k), this.sc * (1 - .42 * P.k) * br, this.sc * (1 + .06 * P.k)); }
     // the mixer only writes a bone when its animated value changes, so give back what we bent last frame first
     for (const [n, o] of this.touched) { this.bones[n].quaternion.copy(o.q); this.bones[n].position.copy(o.p); } this.touched.clear();
     this.mixer.update(dt);
@@ -241,7 +291,7 @@ class Actor {
     const target = room.pointerWorld || room.cam.position, hp = head.getWorldPosition(V.clone());
     const inv = new T.Quaternion().copy(this.root.getWorldQuaternion(Q)).invert(), d = target.clone().sub(hp).applyQuaternion(inv);
     let yaw = Math.atan2(d.x, d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); const lim = (v, m) => Math.max(-m, Math.min(m, v));
-    const want = { yaw: lim(yaw, .95) * (this.talk || room.pointerWorld ? 1 : .55), pitch: lim(pitch, .4) * .8 };
+    const lying = this.pose?.kind === 'lie' ? 0 : 1, want = { yaw: lim(yaw, .95) * (this.talk || room.pointerWorld ? 1 : .55) * lying, pitch: lim(pitch, .4) * .8 * lying };
     this.lookAmt.yaw += (want.yaw - this.lookAmt.yaw) * Math.min(1, dt * 5); this.lookAmt.pitch += (want.pitch - this.lookAmt.pitch) * Math.min(1, dt * 5);
     const right = V2.set(1, 0, 0).applyQuaternion(this.root.getWorldQuaternion(Q2));
     const qy = new T.Quaternion().setFromAxisAngle(UP, this.lookAmt.yaw), qp = new T.Quaternion().setFromAxisAngle(right, -this.lookAmt.pitch);
@@ -251,6 +301,9 @@ class Actor {
     for (const n of ['eyeL', 'eyeR']) { const b = this.bones[n]; if (!b) continue; const ep = b.getWorldPosition(V.clone()), want = target.clone().sub(ep).normalize();
       const fw = new T.Vector3(0, 0, 1).applyQuaternion(this.fromRest('head')), q = new T.Quaternion().setFromUnitVectors(fw, want), ang = 2 * Math.acos(Math.min(1, Math.abs(q.w)));
       if (ang > .45) q.slerp(new T.Quaternion(), 1 - .45 / ang); q.multiply(new T.Quaternion().setFromEuler(new T.Euler(jit.y, jit.x, 0))); this.rot(n, q); }
+    // a sip: the right forearm comes up
+    this.sipNow = (this.sipNow || 0) + ((this.sipTo || 0) - (this.sipNow || 0)) * Math.min(1, dt * 4);
+    if (this.sipNow > .02) { this.rot('upperarmR', new T.Quaternion().setFromAxisAngle(right, -this.sipNow * .5)); this.rot('forearmR', new T.Quaternion().setFromAxisAngle(right, -this.sipNow * 1.25)); }
     // face
     const f = faceFor(this.face), fn = this.faceNow, k = Math.min(1, dt * 8); for (const key of ['smile', 'frown', 'brow', 'tilt', 'lid']) fn[key] += (f[key] - fn[key]) * k; this.drawScreen?.(this.face);
     const bl = this.blink; bl.next -= dt; if (bl.next < 0 && bl.t < 0) { bl.t = 0; bl.next = 2 + Math.random() * 4; } let closed = 0; if (bl.t >= 0) { bl.t += dt; closed = Math.sin(Math.min(1, bl.t / .16) * Math.PI); if (bl.t > .16) bl.t = -1; }
@@ -267,6 +320,51 @@ class Actor {
     const n = this.node; if (!n || !n.isConnected) return; const room = this.room, host = room.host; if (!host) return;
     const feet = this.root.position.clone(), top = feet.clone().setY(1.95 * HUMAN), a = room.screenOf(feet), b = room.screenOf(top), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
     n.style.left = `${a[0]}%`; n.style.top = `${a[1]}%`; n.style.zIndex = String(Math.round(a[1] * 10)); n.style.setProperty('--sh', `${hpx.toFixed(0)}px`); n.style.setProperty('--sw', `${(hpx * .42).toFixed(0)}px`); n._at = a;
+  }
+}
+
+// ---------------------------------------------------------------- a little machine
+let GLOW = null;
+const glowTex = () => GLOW ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+const tex2d = url => new Promise((ok, no) => new T.TextureLoader().load(url, t => { t.colorSpace = T.SRGBColorSpace; ok(t); }, undefined, no));
+// where each one's lamps are in its picture (fractions of the frame) and how they behave
+const LAMPS = { scrub: [[.37, .77, '#7fffe0', .07, 'on'], [.45, .76, '#7fffe0', .07, 'on'], [.615, .497, '#ffd23a', .08, 'blink']], trundle: [[.375, .725, '#ffe58a', .06, 'on'], [.458, .725, '#ffe58a', .06, 'on']], pip: [[.41, .69, '#8ff0ff', .1, 'pulse']] };
+const PROP_H = 1.25, PROP_SPEED = .35, SPEED = { null: .6, snowman: .2 }, SIZE = { null: .95, snowman: 1.1 };
+// roaming things that are also a find in the room: their clickable spot follows them (ROOM_SPOTS entry and button)
+const FOLLOW = { null: ['power', 'hamster'], snowman: ['cold-store', 'snowman'] };                      // frame height in room units; a slow glide
+class Prop {
+  constructor(room, key, id, tex) {
+    this.room = room; this.key = key; this.who = id; this.prop = true; this.root = new T.Group(); this.bb = new T.Group(); this.root.add(this.bb); this.path = null; this.t = Math.random() * 9;
+    const W = PROP_H * tex.image.width / tex.image.height, m = new T.Mesh(new T.PlaneGeometry(W, PROP_H), new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .03 }));
+    m.scale.setScalar(SIZE[id] || 1); m.position.y = PROP_H * .38 * (SIZE[id] || 1); m.frustumCulled = false; this.bb.add(m); this.mat = m.material;               // the feet are 88% of the way down the frame
+    this.lamps = (LAMPS[id] || []).map(([u, v, col, r, mode]) => { const g = new T.Mesh(new T.PlaneGeometry(r * W * 2, r * W * 2), new T.MeshBasicMaterial({ map: glowTex(), color: col, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+      g.position.set((u - .5) * W, (.5 - v) * PROP_H, .01); m.add(g); return { g, mode, ph: Math.random() * 6 }; });
+    this.facing = this.fx = 1; room.scene.add(this.root); this.clips = {}; this.dir = {}; this.face = 'neutral';
+  }
+  place(x, z) { this.root.position.set(x, 0, z); this.path = null; }
+  play() {} say() {} react() {} endPose() {}
+  // heading is set once when a move starts and kept, so it never flips back and forth
+  heading(dx) { if (Math.abs(dx) > .5) this.facing = dx > 0 ? 1 : -1; }
+  walkTo(to, then, keep) { return Actor.prototype.walkTo.call(this, to, then, keep); }
+  update(dt) {
+    this.t += dt;
+    if (this.path) {
+      const p = this.root.position, tgt = this.path[0], dx = tgt[0] - p.x, dz = tgt[1] - p.z, d = Math.hypot(dx, dz), step = (SPEED[this.who] || PROP_SPEED) * dt;
+      if (d <= step) { p.x = tgt[0]; p.z = tgt[1]; this.path.shift(); if (!this.path.length) { this.path = null; const t = this.then; this.then = null; t?.(); } }
+      else { p.x += dx / d * step; p.z += dz / d * step; }
+    }
+    if (this.who === 'null') { const mv = this.path ? 1 : 0; this.mw = (this.mw || 0) + (mv - (this.mw || 0)) * Math.min(1, dt * 4); this.bb.children[0].rotation.z = Math.sin(this.t * 7) * .09 * this.mw; this.bb.children[0].position.y = PROP_H * .38 * SIZE.null + Math.abs(Math.sin(this.t * 7)) * .03 * this.mw; }
+    this.fx += (this.facing - this.fx) * Math.min(1, dt * 5); this.bb.scale.x = Math.abs(this.fx) < .05 ? .05 : this.fx; this.bb.quaternion.copy(this.room.cam.quaternion);
+    const m = this.room.mood, k = m === 'dusk' ? .66 : m === 'storm' ? .58 : 1, al = this.room.alarm ? .72 : 1; this.mat.color.setRGB(k, k * al, k * al);
+    for (const L of this.lamps) { const s = L.mode === 'blink' ? (Math.sin(this.t * 2.6 + L.ph) > .55 ? 1 : .08) : L.mode === 'pulse' ? .55 + .45 * Math.sin(this.t * 1.7 + L.ph) : .8 + .2 * Math.sin(this.t * .9 + L.ph); L.g.material.opacity = s * (k < 1 ? 1 : .85); }
+  }
+  syncNode() {
+    const n = this.node; if (!n || !n.isConnected) return; const room = this.room, host = room.host; if (!host) return;
+    const feet = this.root.position.clone(), top = feet.clone().setY(PROP_H * .42), a = room.screenOf(feet), b = room.screenOf(top), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
+    n.style.left = `${a[0]}%`; n.style.top = `${a[1]}%`; n.style.zIndex = String(Math.round(a[1] * 10)); n.style.setProperty('--sh', `${hpx.toFixed(0)}px`); n.style.setProperty('--sw', `${(hpx * 1.3).toFixed(0)}px`); n._at = a;
+    const f = FOLLOW[this.who]; if (f && room.slug === f[0]) { const sz = SIZE[this.who] || 1, mid = [a[0], (a[1] + b[1]) / 2 - (a[1] - b[1]) * (.5 - sz * .5) * 0], hh = Math.abs(a[1] - b[1]) * sz * 1.7, ww = hh * (host.clientHeight || 1) / (host.clientWidth || 1) * .95;
+      const rec = ROOM_SPOTS[f[0]]?.[f[1]]; if (rec) { rec[0] = a[0]; rec[1] = a[1] - hh * .42; rec[2] = ww; rec[3] = hh; const btn = host.closest('.room-view')?.querySelector(`#spot-${f[1]}`); if (btn) { btn.style.left = `${rec[0]}%`; btn.style.top = `${rec[1]}%`; btn.style.width = `${ww}%`; btn.style.height = `${hh}%`; } } }
   }
 }
 

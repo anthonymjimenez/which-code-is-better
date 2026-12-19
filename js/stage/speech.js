@@ -24,7 +24,7 @@ export function mouthAt(track, t) {
 export const FACES = {
   neutral: { smile: 0, frown: 0, brow: 0, tilt: 0, lid: .08 }, happy: { smile: 1, frown: 0, brow: .5, tilt: 0, lid: .25 }, worried: { smile: 0, frown: .6, brow: .6, tilt: 1, lid: .05 },
   surprised: { smile: 0, frown: 0, brow: 1, tilt: 0, lid: 0, open: .6 }, angry: { smile: 0, frown: .5, brow: -.8, tilt: -1, lid: .2 }, sad: { smile: 0, frown: 1, brow: .2, tilt: 1, lid: .35 },
-  tired: { smile: 0, frown: .2, brow: -.2, tilt: 0, lid: .55 }, thinking: { smile: 0, frown: 0, brow: .3, tilt: -.3, lid: .15 }
+  tired: { smile: 0, frown: .2, brow: -.2, tilt: 0, lid: .55 }, thinking: { smile: 0, frown: 0, brow: .3, tilt: -.3, lid: .15 }, asleep: { smile: .35, frown: 0, brow: 0, tilt: 0, lid: 1 }
 };
 export const faceFor = (mood = 'neutral') => FACES[mood] || FACES.neutral;
 // A mood from the room's mood word (moodNow) and whether something is wrong in the room.

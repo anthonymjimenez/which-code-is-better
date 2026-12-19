@@ -53,6 +53,7 @@ export function makeNav({ floor, foot = [], cell = .3, margin = .32, wing = 6 })
     while (at < pts.length - 1) { let far = pts.length - 1; while (far > at + 1 && !seen(pts[at], pts[far])) far--; out.push(pts[far]); at = far; }
     return out;
   }
-  return { find, setOpen(id, open) { open ? off.add(id) : off.delete(id); build(); }, bounds: { x: [x0, x1], y: [y0, y1] }, free: p => { const [i, j] = cellOf(p); return free(i, j); } };
+  return { find, setOpen(id, open) { open ? off.add(id) : off.delete(id); build(); }, bounds: { x: [x0, x1], y: [y0, y1] }, free: p => { const [i, j] = cellOf(p); return free(i, j); },
+    snap: p => { const c = cellOf(p); if (free(c[0], c[1])) return p; const [i, j] = nearest(c); return pointOf(i, j); } };   // a point that is not inside a prop
 }
 export const pathLength = path => path.reduce((s, p, i) => s + (i ? Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]) : 0), 0);
