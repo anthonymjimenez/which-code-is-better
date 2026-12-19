@@ -33,7 +33,20 @@ export function actorsNow(state, slot = slotOf()) {
   }
   const storm = !state.cleared && SHIFTS[Math.min(state.shift, SHIFTS.length - 1)].storm;
   const areas = areasIn(state.act.id).map(([k]) => k).filter(k => !lockedBy(state.found, k));
-  if (areas.includes('Logistics')) out.push({ key: 'rover', kind: 'rover', area: storm ? 'Logistics' : areas[mix(slot >> 1) % areas.length], doing: storm ? 'parked until the dust passes' : 'out on a supply run' });
+  // Little things that roam the rooms: sprites in img/roamers (render/roamers.py).
+  for (const [id, name, homes, does] of BOTS) {
+    // each one only turns up where it makes sense: Null stays in the power plant, the snowman in the cold store, the cleaners and carriers in the rooms they work
+    const ok = areas.filter(k => homes.includes(k)); if (!ok.length) continue;
+    const fixed = homes.length === 1, area = fixed ? ok[0] : storm ? (ok.includes('Habitat') ? 'Habitat' : ok[0]) : ok[mix((slot >> 1) * 3 + id.length * 17 + id.charCodeAt(0)) % ok.length];
+    out.push({ key: `bot.${id}`, kind: 'bot', bot: id, name, area, doing: storm && !fixed ? 'docked until the dust passes' : does[mix((slot >> 2) + id.charCodeAt(1)) % does.length] });
+  }
   return out;
 }
+export const BOTS = [
+  ['scrub', 'Scrub', ['Kitchen', 'Habitat', 'Medical', 'Life support', 'Pressure', 'Oxygen', 'Water'], ['mopping a spot that is already clean', 'lost, and being brave about it', 'polishing one tile, again', 'apologising to a wall']],
+  ['trundle', 'Trundle', ['Logistics', 'Fabrication', 'Kitchen', 'Cold store', 'Airlocks', 'Water'], ['delivering a crate to the wrong room', 'carrying something it will not explain', 'queueing behind itself', 'looking worried, as designed']],
+  ['pip', 'Pip', ['Kitchen', 'Habitat', 'Life support', 'Medical', 'Oxygen', 'Fabrication', 'Logistics'], ['hovering with a parcel nobody ordered', 'bumping the ceiling politely', 'looking for a landing spot', 'delivering the same parcel again']],
+  ['null', 'Null', ['Power'], ['rolling about in his ball, thrilled', 'running the backup generator, sort of', 'staring at a cable like a rival', 'putting the lights out of time on purpose']],
+  ['snowman', 'The snowman', ['Cold store'], ['not melting', 'standing very still, on purpose', 'admiring the frost', 'being nobody’s responsibility']],
+];
 export { faceOf, NAMES };

@@ -11,6 +11,8 @@ import scenes as s
 from scenes import box, cyl, ball, ring, cone, tube, words, light, mat, screen, lamp, astronaut, crate, slab, mug, cross, cat, leaf_plant, bolt, FRONT, SIDE, paint, steel, chrome, dark, rubber, white, steam
 
 SPOTS = {}       # key -> (world point, half width, half height)
+import os as _os
+SKIP = set(filter(None, _os.environ.get('SKIP', '').split(',')))      # things that are live models in the Stage now (snowman, hamster): left out of the picture, their spot stays
 def spot(key, x, y, z, w=.35, h=.35):
     SPOTS[key] = (Vector((x, y, z)), w, h)
 
@@ -271,9 +273,10 @@ def cold_store():
         else: ball(fx, 2.9, .03, .1 + size * .2, frost, sx=1.8, sz=.3)
     # a snowman nobody owns up to
     x, y = -.55, 1.1
-    ball(x, y, .34, .36, frost); ball(x, y, .82, .25, frost); ball(x, y, 1.17, .17, frost)
-    cone(x, y - .2, 1.18, .035, .004, .2, paint('#e8702a'), rot=(math.pi / 2, 0, 0))
-    for dx in (-.06, .06): ball(x + dx, y - .15, 1.23, .022, dark())
+    if 'snowman' not in SKIP:
+        ball(x, y, .34, .36, frost); ball(x, y, .82, .25, frost); ball(x, y, 1.17, .17, frost)
+        cone(x, y - .2, 1.18, .035, .004, .2, paint('#e8702a'), rot=(math.pi / 2, 0, 0))
+        for dx in (-.06, .06): ball(x + dx, y - .15, 1.23, .022, dark())
     spot('snowman', x, y, .75, .42, .7)
     box(-2.6, .2, .3, 1.0, .7, .55, paint('#dfe3e6'), r=.1); screen(-2.6, -.17, .32, .6, .24, '0°', '#6fe3ff'); spot('probe', -2.6, -.15, .32, .4, .26)
     for i in range(5): ball(2.6 + (i % 3) * .2, .2 - (i // 3) * .18, .09, .1, mat('#c4442c', .4, coat=.5))
@@ -326,14 +329,15 @@ def power():
     ring(-.7, .3, .65, .55, .045, chrome()); ring(-.7, .55, .65, .55, .045, chrome())
     for i in range(14):
         a = i * math.tau / 14; box(-.7 + math.cos(a) * .55, .42, .65 + math.sin(a) * .55, .03, .25, .03, steel(), r=.005)
-    fur = mat('#d98a3a', .9, noise=.9); cream = mat('#f6e4c4', .9, noise=.8); pink = mat('#e8908a', .6)
-    ball(-.78, .4, .34, .2, fur, sx=1.2); ball(-.74, .3, .29, .14, cream, sx=1.2)
-    ball(-.52, .33, .46, .16, fur); ball(-.47, .22, .42, .09, cream, sx=1.1)
-    for dx in (-.64, -.42):
-        ball(dx, .33, .62, .055, fur, sy=.5); ball(dx, .3, .62, .03, pink, sy=.4)
-    for dx in (-.55, -.42): ball(dx, .18, .49, .027, mat('#100b09', .05, coat=1))
-    ball(-.47, .13, .43, .02, pink)
-    for dx in (-.88, -.62): ball(dx, .3, .16, .055, pink, sx=1.4, sz=.7)
+    if 'hamster' not in SKIP:
+        fur = mat('#d98a3a', .9, noise=.9); cream = mat('#f6e4c4', .9, noise=.8); pink = mat('#e8908a', .6)
+        ball(-.78, .4, .34, .2, fur, sx=1.2); ball(-.74, .3, .29, .14, cream, sx=1.2)
+        ball(-.52, .33, .46, .16, fur); ball(-.47, .22, .42, .09, cream, sx=1.1)
+        for dx in (-.64, -.42):
+            ball(dx, .33, .62, .055, fur, sy=.5); ball(dx, .3, .62, .03, pink, sy=.4)
+        for dx in (-.55, -.42): ball(dx, .18, .49, .027, mat('#100b09', .05, coat=1))
+        ball(-.47, .13, .43, .02, pink)
+        for dx in (-.88, -.62): ball(dx, .3, .16, .055, pink, sx=1.4, sz=.7)
     box(-.7, .42, .07, .9, .5, .1, dark(), r=.02); spot('hamster', -.7, .35, .6, .6, .6)
     screen(3.5, 2.95, 2.3, 1.5, .7, 'DRAW 105 W\nSUPPLY OK', '#63ff9d'); spot('board', 3.5, 2.95, 2.3, .8, .45)
 

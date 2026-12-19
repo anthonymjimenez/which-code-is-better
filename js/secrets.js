@@ -34,7 +34,8 @@ export const missionById = new Map(MISSIONS.map(m => [m.id, m]));
 const mix = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n ^ (n >>> 16)) >>> 0; };
 
 const tourDone = state => state.found.has(TOUR);
-export const wickHere = tourDone;
+// Wick is on the crew from the first minute (he lives in the walls behind the kitchen); the tour only teaches you the map.
+export const wickHere = () => true;
 
 // Who is out on the map right now. Same shift and same work done means the same people in the same places,
 // so a reload never shuffles them, and meeting one only removes that one. Nobody goes outside in a dust storm.

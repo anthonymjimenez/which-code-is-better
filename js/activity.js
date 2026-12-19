@@ -3,7 +3,7 @@
 import { SHIFTS } from './acts.js';
 import { areasIn } from './explore-data.js';
 import { crewIn } from './talks.js';
-import { visitorsNow } from './secrets.js';
+import { visitorsNow, wickHere } from './secrets.js';
 import { lockedBy } from './controls.js';
 import { PEOPLE } from './story-data.js';
 
@@ -19,6 +19,8 @@ const WHO = {
   jo: { homes: ['Kitchen', 'Logistics', 'Oxygen', 'Habitat'], does: ['making toast, carefully', 'counting crates under her breath', 'naming an algae column', 'writing something she hides when you look'] },
   sana: { act: 2, homes: ['Medical', 'Habitat', 'Cold store'], does: ['counting vials', 'taking a pulse that is not there', 'refilling the sweets jar'] },
   pim: { act: 2, homes: ['Ship', 'Fabrication', 'Habitat', 'Kitchen'], does: ['humming in a key nobody has named', 'inspecting a sock', 'asking what a button is for', 'making a name badge'] },
+  hab: { homes: ['Life support', 'Power', 'Pressure', 'Logistics'], does: ['running a diagnostic, loudly', 'announcing the toast count to nobody', 'rolling quietly towards a problem', 'updating a log nobody asked for'] },
+  wick: { wick: true, homes: ['Kitchen', 'Habitat', 'Oxygen', 'Water'], does: ['pretending to be a vent', 'stealing a biscuit, politely', 'waving from a grille', 'hiding, badly'] },
   biscuit: { pet: true, homes: ['Habitat', 'Kitchen', 'Cold store', 'Medical'], does: ['asleep, upside down', 'sitting on something important', 'staring at nothing', 'being weighed, against her wishes'] },
 };
 export const NAMES = { biscuit: 'Biscuit', ...Object.fromEntries(Object.entries(PEOPLE).map(([k, v]) => [k, v[0]])) };
@@ -32,9 +34,11 @@ export function crewAt(state, slot = slotOf()) {
   const out = new Map();
   for (const v of visitorsNow(state)) out.set(v.who, { who: v.who, area: v.area, doing: 'wants a word', wandering: true });
   for (const [who, b] of Object.entries(WHO)) {
-    if (out.has(who) || (b.act ?? 1) > state.act.id || (!b.pet && !crewIn(state.act.id).includes(who))) continue;
+    if (out.has(who) || (b.act ?? 1) > state.act.id || (b.wick ? !wickHere(state) : !b.pet && !crewIn(state.act.id).includes(who))) continue;
     const homes = (storm ? ['Habitat', 'Life support'] : b.homes).filter(a => areas.has(a));
-    const h = mix(slot * 7 + salt(who));
+    // each person moves on their own beat (36 to 72 seconds in a place) so the same faces do not always share a room, and routines have time to play
+    const own = Math.floor((slot + salt(who) % 6) / (3 + salt(who) % 4));
+    const h = mix(own * 7 + salt(who));
     out.set(who, { who, area: homes[h % homes.length], doing: storm ? 'sheltering, doors shut' : b.does[(h >>> 8) % b.does.length] });
   }
   return [...out.values()];

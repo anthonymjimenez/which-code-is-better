@@ -25,11 +25,12 @@ LOOKS = {
 }
 LOOKS['hab'] = dict(kind='robot', skin='#e8e1d3', suit='#d9d2c4', trim='#8f98a3', pants='#c9c2b4', hair='#8f98a3', boot='#d9d2c4', glove='#aeb6c0', iris='#7fe3ff', badge='#ffd23a', collar='#ece6da', style='hab')
 LOOKS['biscuit'] = dict(kind='cat', skin='#e8872a', suit='#e8872a', trim='#a8561a', pants='#e8872a', hair='#a8561a', boot='#f3e6d0', glove='#f3e6d0', iris='#6fd08a', badge='#f3a0a0', collar='#f3e6d0', style='cat', belly=1.0, shoulders=1.0)
-FACES_EXTRA = {'cat': dict(eye=(.05, -.385, .525), er=.03, brow=(.05, -.395, .58), bw=.028, mouth=(.436, .024, .012), iris=.02), 'robot': dict(eye=(.14, -.21, 1.2), er=.04, brow=(.14, -.22, 1.3), bw=.05, mouth=(1.1, .05, .02), iris=.02)}
+FACES_EXTRA = {'cat': dict(eye=(.058, -.385, .525), er=.036, brow=(.058, -.395, .59), bw=.022, mouth=(.436, .024, .012), iris=.024), 'robot': dict(eye=(.14, -.21, 1.2), er=.04, brow=(.14, -.22, 1.3), bw=.05, mouth=(1.1, .05, .02), iris=.02)}
 
 def regions(L):
     """(name, kind, a, b, surface radius, colour group, size scale for ellipsoids). Left side (+X) is mirrored below."""
     if L.get('kind') == 'alien': return alien_regions(L)
+    if L.get('kind') == 'chibi': return chibi_regions(L)
     if L.get('kind') == 'cat': return cat_regions(L)
     P = []
     def add(*a): P.append(a)
@@ -81,10 +82,11 @@ def cat_regions(L):
     def add(*a): P.append(a)
     add('hips', 'E', (0, .2, .33), None, 1, 'suit', (.13, .17, .15)); add('belly', 'E', (0, .02, .34), None, 1, 'suit', (.13, .2, .15)); add('chest', 'E', (0, -.14, .36), None, 1, 'suit', (.14, .14, .16))
     add('neck', 'C', (0, -.2, .4), (0, -.26, .46), .08, 'skin', None); add('collar', 'E', (0, -.19, .34), None, 1, 'collar', (.07, .06, .1))
-    add('head', 'E', (0, -.3, .5), None, 1, 'skin', (.115, .105, .1)); add('chin', 'B', (0, -.37, .45), None, .04, 'collar', None); add('nose', 'B', (0, -.405, .495), None, .018, 'badge', None)
+    add('head', 'E', (0, -.3, .5), None, 1, 'skin', (.135, .108, .108)); add('chin', 'E', (0, -.372, .458), None, 1, 'collar', (.072, .05, .05)); add('nose', 'B', (0, -.41, .49), None, .02, 'badge', None)
+    add('cheekL', 'B', (.075, -.365, .465), None, .035, 'collar', None); add('cheekR', 'B', (-.075, -.365, .465), None, .035, 'collar', None)
     for s_, n in ((1, 'L'), (-1, 'R')):
         x = lambda v: (s_ * v[0], v[1], v[2])
-        add('tuft' + n, 'C', x((.07, -.285, .58)), x((.085, -.285, .655)), .03, 'skin', None); add('ear' + n, 'B', x((.086, -.285, .67)), None, .018, 'trim', None)
+        add('tuft' + n, 'E', x((.09, -.28, .6)), None, 1, 'skin', (.048, .03, .06)); add('ear' + n, 'E', x((.092, -.305, .6)), None, 1, 'badge', (.028, .012, .04))
         add('thigh' + n, 'C', x((.075, .24, .32)), x((.075, .26, .13)), .06, 'pants', None); add('shin' + n, 'C', x((.075, .26, .13)), x((.075, .25, .04)), .042, 'pants', None); add('boot' + n, 'E', x((.075, .22, .02)), None, 1, 'boot', (.045, .07, .03))
         add('uarm' + n, 'C', x((.085, -.15, .32)), x((.085, -.15, .15)), .05, 'suit', None); add('farm' + n, 'C', x((.085, -.15, .15)), x((.085, -.155, .04)), .04, 'suit', None); add('hand' + n, 'E', x((.085, -.18, .02)), None, 1, 'glove', (.045, .065, .03))
     add('tail1', 'C', (0, .32, .4), (0, .5, .48), .035, 'suit', None); add('tail2', 'C', (0, .5, .48), (0, .6, .66), .03, 'suit', None); add('tail3', 'C', (0, .6, .66), (0, .6, .84), .028, 'trim', None)
@@ -102,6 +104,38 @@ def alien_regions(L):
         add('tuft' + n, 'C', x((.1, 0, 1.3)), x((.17, 0, 1.52)), .017, 'hair', None); add('ear' + n, 'B', x((.175, 0, 1.56)), None, .055, 'badge', None)
         add('shoulder' + n, 'B', x((.22, 0, .72)), None, .075, 'suit', None); add('uarm' + n, 'C', x((.23, 0, .72)), x((.31, -.01, .55)), .062, 'suit', None)
         add('farm' + n, 'C', x((.31, -.01, .55)), x((.33, -.04, .4)), .058, 'suit', None); add('hand' + n, 'E', x((.335, -.05, .35)), None, 1, 'glove', (.07, .075, .075))
+        add('thigh' + n, 'C', x((.1, 0, .4)), x((.11, 0, .2)), .095, 'pants', None); add('shin' + n, 'C', x((.11, 0, .2)), x((.11, 0, .1)), .085, 'pants', None)
+        add('boot' + n, 'E', x((.11, -.06, .06)), None, 1, 'boot', (.1, .15, .06))
+    return P
+
+CS = 1.3                                                      # chibi people are built at the alien's proportions, then scaled up to person size
+def chibi_regions(L):
+    """The simple style: a big round head, a soft little suit, stubby limbs and one or two shapes of hair. Same bones as everyone."""
+    P = []
+    def add(name, kind, a, b, rad, grp, size):
+        sc = lambda v: None if v is None else tuple(c * CS for c in v)
+        P.append((name, kind, sc(a), sc(b), rad * CS, grp, None if size is None else tuple(c * CS for c in size)))
+    st = L['style']; sh = L['shoulders']; bl = L['belly']
+    add('hips', 'E', (0, 0, .42), None, 1, 'pants', (.2, .18, .12)); add('belly', 'E', (0, -.01, .56), None, 1, 'suit', (.25 * bl, .22 * bl, .25)); add('chest', 'E', (0, 0, .74), None, 1, 'suit', (.22 * sh, .2, .13))
+    add('neck', 'C', (0, 0, .8), (0, 0, .86), .075, 'skin', None); add('collar', 'E', (0, 0, .835), None, 1, 'collar', (.15, .14, .045))
+    add('head', 'E', (0, 0, 1.06), None, 1, 'skin', (.34, .32, .31)); add('nose', 'B', (0, -.305, 1.0), None, .04, 'skin', None)
+    if st in ('okafor',):
+        add('mous', 'E', (0, -.3, .93), None, 1, 'hair', (.11, .04, .035))
+    if st == 'marcus':
+        add('hairback', 'E', (0, .1, 1.17), None, 1, 'hair', (.385, .35, .285)); add('mous', 'E', (0, -.3, .93), None, 1, 'hair', (.14, .045, .04))
+        add('fringe', 'E', (0, -.19, 1.35), None, 1, 'hair', (.26, .1, .07))
+    if st in ('jo', 'priya', 'sana'):
+        add('hairback', 'E', (0, .1, 1.16), None, 1, 'hair', (.365, .335, .28)); add('fringe', 'E', (0, -.19, 1.33), None, 1, 'hair', (.23, .09, .07))
+    if st == 'sana': add('bun', 'B', (0, .1, 1.5), None, .11, 'hair', None)
+    for s_, n in ((1, 'L'), (-1, 'R')):
+        x = lambda v: (s_ * v[0], v[1], v[2])
+        add('ear' + n, 'B', x((.335, 0, 1.0)), None, .06, 'skin', None)
+        if st == 'okafor': add('tuft' + n, 'E', x((.31, .05, 1.14)), None, 1, 'hair', (.07, .11, .12))
+        if st == 'jo': add('bob' + n, 'C', x((.31, .02, 1.2)), x((.33, .04, .95)), .085, 'hair', None)
+        if st == 'priya': add('long' + n, 'C', x((.3, .1, 1.2)), x((.3, .16, .66)), .085, 'hair', None)
+        if st == 'marcus': add('curl' + n, 'B', x((.33, .0, 1.2)), None, .09, 'hair', None)
+        add('shoulder' + n, 'B', x((.22 * sh, 0, .72)), None, .075, 'suit', None); add('uarm' + n, 'C', x((.23 * sh, 0, .72)), x((.31, -.01, .55)), .062, 'suit', None)
+        add('farm' + n, 'C', x((.31, -.01, .55)), x((.33, -.04, .4)), .058, 'suit', None); add('hand' + n, 'E', x((.335, -.05, .35)), None, 1, 'skin', (.07, .075, .075))
         add('thigh' + n, 'C', x((.1, 0, .4)), x((.11, 0, .2)), .095, 'pants', None); add('shin' + n, 'C', x((.11, 0, .2)), x((.11, 0, .1)), .085, 'pants', None)
         add('boot' + n, 'E', x((.11, -.06, .06)), None, 1, 'boot', (.1, .15, .06))
     return P
@@ -149,11 +183,22 @@ def paint(o, R, L):
     for i, v in enumerate(o.data.vertices):
         p = v.co; ds = [(region_sdf(r, p), r[5]) for r in rs]; dmin = min(d for d, _ in ds); mix = {}
         for d, g in ds:
-            w = math.exp(-((d - dmin) / .014) ** 2)
+            w = math.exp(-((d - dmin) / (.005 if L.get('kind') == 'chibi' else .014)) ** 2)
             if w > .01: mix[g] = mix.get(g, 0) + w
         tot = sum(mix.values()); grp = max(mix, key=mix.get); c = tuple(sum(col[g][k] * w for g, w in mix.items()) / tot for k in range(3))
         if L.get('kind') == 'cat':
             if grp in ('suit', 'skin', 'pants') and math.sin(p.y * 48) > .55 and p.z > .28 and p.x ** 2 < .02: c = tuple(a * .62 for a in c)
+            cl.data[i].color = (*c, 1); continue
+        if L.get('kind') == 'chibi':
+            if grp == 'skin' and p.y < -.12 * CS and p.z > .7 * CS:                                                                    # a little blush and a warmer nose
+                warm = hexlin(L.get('blush', '#e0705f'))
+                for cx_ in (.2 * CS, -.2 * CS):
+                    d_ = math.sqrt((p.x - cx_) ** 2 + ((p.z - .955 * CS) * 1.3) ** 2); k_ = max(0.0, 1 - d_ / (.095 * CS)) ** 1.3 * .5
+                    c = tuple(a * (1 - k_) + b * k_ for a, b in zip(c, warm))
+                dn = math.sqrt(p.x ** 2 + (p.z - 1.0 * CS) ** 2)
+                if dn < .05 * CS and p.y < -.28 * CS: k_ = (1 - dn / (.05 * CS)) * .35; c = tuple(a * (1 - k_) + b * k_ for a, b in zip(c, warm))
+            if grp == 'suit' and abs(p.z - .5 * CS) < .022 * CS and abs(p.y) < .5: c = col['trim']                                          # belt
+            if grp == 'suit' and p.y < -.1 * CS and (p.x - .12 * CS) ** 2 + (p.z - .78 * CS) ** 2 < (.04 * CS) ** 2: c = col['badge']      # badge
             cl.data[i].color = (*c, 1); continue
         if L.get('kind') == 'alien':
             if grp == 'suit' and p.y < -.1 and .38 < p.z < .72 and abs(p.x) < .17: c = hexlin(L['patch'])
@@ -170,10 +215,14 @@ def paint(o, R, L):
 # ---------------------------------------------------------------- rig
 # Where the face sits on the head, per kind of body. eye = centre of the left eye; er = its radius; brow = left brow centre; mouth = (centre z, half width, half height).
 FACES = {'human': dict(eye=(.095, -.225, 1.62), er=.068, brow=(.095, -.245, 1.715), bw=.058, mouth=(1.452, .075, .028), iris=.042),
-         'alien': dict(eye=(.145, -.265, 1.08), er=.115, brow=(.145, -.3, 1.22), bw=.07, mouth=(.9, .06, .028), iris=.07)}
-def face_of(L): return FACES_EXTRA.get(L.get('kind')) or FACES['alien' if L.get('kind') == 'alien' else 'human']
+         'alien': dict(eye=(.145, -.265, 1.08), er=.115, brow=(.145, -.3, 1.22), bw=.07, mouth=(.9, .06, .028), iris=.07),
+         'chibi': dict(eye=(.125 * 1.3, -.262 * 1.3, 1.05 * 1.3), er=.092 * 1.3, brow=(.125 * 1.3, -.285 * 1.3, 1.2 * 1.3), bw=.06 * 1.3, mouth=(.9 * 1.3, .055 * 1.3, .026 * 1.3), iris=.06 * 1.3)}
+def face_of(L): return FACES_EXTRA.get(L.get('kind')) or FACES[L.get('kind') if L.get('kind') in ('alien', 'chibi') else 'human']
 
 def bones_for(L):
+    if L.get('kind') == 'chibi':
+        A = bones_for(dict(L, kind='alien'))
+        return [(n, par, tuple(c * CS for c in h), tuple(c * CS for c in t)) for n, par, h, t in A]
     """name, parent, head, tail. The people are 1.9 m; the critters are squashed into the same names so every clip plays on both."""
     F = face_of(L); ex, ey, ez = F['eye']; bx, by, bz = F['brow']
     if L.get('kind') == 'cat':
@@ -217,7 +266,8 @@ def build_rig(L):
     bpy.ops.object.mode_set(mode='OBJECT'); return a
 
 BONE_OF = {'tail1': 'tail1', 'tail2': 'tail2', 'tail3': 'tail3', 'hips': 'hips', 'belly': 'spine', 'chest': 'chest', 'collar': 'neck', 'neck': 'neck', 'head': 'head', 'chin': 'head', 'nose': 'head', 'brow': 'head', 'hairback': 'head', 'mous': 'head'}
-for _k in ('ear', 'tuft'): BONE_OF.update({_k + 'L': 'head', _k + 'R': 'head'})
+for _k in ('ear', 'tuft', 'bob', 'long', 'curl'): BONE_OF.update({_k + 'L': 'head', _k + 'R': 'head'})
+BONE_OF.update({'fringe': 'head', 'bun': 'head'})
 for _n in 'LR':
     BONE_OF.update({f'shoulder{_n}': f'upper_arm.{_n}', f'uarm{_n}': f'upper_arm.{_n}', f'farm{_n}': f'forearm.{_n}', f'cuff{_n}': f'forearm.{_n}', f'hand{_n}': f'hand.{_n}', f'thumb{_n}': f'hand.{_n}',
                     f'thigh{_n}': f'thigh.{_n}', f'shin{_n}': f'shin.{_n}', f'sock{_n}': f'shin.{_n}', f'boot{_n}': f'foot.{_n}', f'toe{_n}': f'foot.{_n}', f'pouch{_n}': 'hips'})
@@ -238,6 +288,7 @@ def part(name, rig, bone, builder, material_gloss=False):
     bm = bmesh.new(); builder(bm); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
     for p in me.polygons: p.use_smooth = True
+    if 'Col' in me.color_attributes: me.color_attributes.active_color = me.color_attributes['Col']; me.color_attributes.render_color_index = list(me.color_attributes.keys()).index('Col')   # the exporter writes the active one
     return rigid(o, rig, bone)
 
 def rigid(o, rig, bone):
@@ -246,11 +297,11 @@ def rigid(o, rig, bone):
     o.parent = rig; m = o.modifiers.new('arm', 'ARMATURE'); m.object = rig
     return o
 
-def sphere(bm, c, r, sc=(1, 1, 1), col=(1, 1, 1), cap=None):
-    g = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1.0)
+def sphere(bm, c, r, sc=(1, 1, 1), col=(1, 1, 1), cap=None, seg=(24, 14)):
+    g = bmesh.ops.create_uvsphere(bm, u_segments=seg[0], v_segments=seg[1], radius=1.0)
     verts = g['verts']; m = Matrix.Translation(c) @ Matrix.Diagonal((r * sc[0], r * sc[1], r * sc[2], 1))
     bmesh.ops.transform(bm, matrix=m, verts=verts)
-    cl = bm.loops.layers.color.get('Col') or bm.loops.layers.color.new('Col')
+    cl = bm.loops.layers.color.get('Col'); cl = cl if cl is not None else bm.loops.layers.color.new('Col')
     for f in {f for v in verts for f in v.link_faces}:
         for l in f.loops: l[cl] = (*col, 1)
     return verts
@@ -268,16 +319,16 @@ def build_face(L, rig, body):
         out['eye.' + n] = part('eye_' + n, rig, 'eye.' + n, eye)
         def lid(bm, c=c):
             vs = sphere(bm, c, er * 1.09, col=skin_c)
-            bmesh.ops.delete(bm, geom=[v for v in vs if (v.co.z - c.z) < -er * .18], context='VERTS')
+            bmesh.ops.delete(bm, geom=[v for v in vs if (v.co.z - c.z) < er * .7], context='VERTS')       # a cap on top of the eye: it swings down to close
         out['lid.' + n] = part('lid_' + n, rig, 'lid.' + n, lid)
         def brow(bm, s=s):
             g = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=1.0)
-            bmesh.ops.transform(bm, matrix=Matrix.Translation((s * bx, by, bz)) @ Matrix.Rotation(-s * .12, 4, 'Y') @ Matrix.Diagonal((F['bw'], .02, .018, 1)), verts=g['verts'])
+            bmesh.ops.transform(bm, matrix=Matrix.Translation((s * bx, by, bz)) @ Matrix.Rotation(-s * .12, 4, 'Y') @ Matrix.Diagonal((F['bw'], .02 * (1.7 if L.get('kind') == 'chibi' else 1), .018 * (1.9 if L.get('kind') == 'chibi' else 1), 1)), verts=g['verts'])
             cl = bm.loops.layers.color.new('Col')
             for f in bm.faces:
                 for l in f.loops: l[cl] = (*hexlin(L['hair']), 1)
         out['brow.' + n] = part('brow_' + n, rig, 'brow.' + n, brow)
-    if L.get('style') == 'marcus':                                                                                  # goggles pushed up on the forehead
+    if L.get('kind') != 'chibi' and L.get('style') == 'marcus':                                                     # goggles pushed up on the forehead
         def goggles(bm):
             for s in (1, -1):
                 g = bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=10, radius=1.0)
@@ -291,7 +342,7 @@ def build_face(L, rig, body):
             for f in {f for v in g['verts'] for f in v.link_faces}:
                 for l in f.loops: l[cl] = (*hexlin('#6b3a1e'), 1)
         out['goggles'] = part('goggles', rig, 'head', goggles)
-    if L.get('style') == 'priya':                                                                                   # headset: an arc over the head and a mic
+    if L.get('kind') != 'chibi' and L.get('style') == 'priya':                                                      # headset: an arc over the head and a mic
         def headset(bm):
             cl = bm.loops.layers.color.new('Col')
             for i in range(14):
@@ -304,6 +355,49 @@ def build_face(L, rig, body):
                 for f in {f for v in g['verts'] for f in v.link_faces}:
                     for l in f.loops: l[cl] = (*hexlin('#23262c'), 1)
         out['headset'] = part('headset', rig, 'head', headset)
+    if L.get('kind') == 'chibi': out.update(chibi_props(L, rig))
+    return out
+
+def chibi_props(L, rig):
+    """Glasses, a headset, a hair clip: a few flat shapes on the head bone."""
+    out = {}; st = L['style']; K = CS
+    def ring(bm, cx, cy, cz, r, col, n=40, t=.017):
+        for i in range(n):
+            ang = 2 * math.pi * i / n; sphere(bm, Vector((cx + r * math.cos(ang), cy, cz + r * math.sin(ang))), t * K, (1, 1, 1), col, seg=(8, 5))
+    def dot(bm, c, r, col, sc=(1, 1, 1)):
+        sphere(bm, Vector(c) * K, r * K, sc, col, seg=(10, 6))
+    if st == 'marcus':
+        def glasses(bm):
+            dark = hexlin('#3a2a1e')
+            for sx in (1, -1): ring(bm, sx * .125 * K, -.335 * K, 1.07 * K, .105 * K, dark)
+            ring(bm, 0, -.34 * K, 1.1 * K, .02 * K, dark, n=6, t=.016)
+        out['glasses'] = part('glasses', rig, 'head', glasses)
+    if st == 'priya':
+        def headset(bm):
+            dark = hexlin('#23262c')
+            for i in range(31):
+                a = math.radians(-78 + i * 5.2); dot(bm, (.4 * math.sin(a), .02, 1.1 + .38 * math.cos(a)), .028, dark)
+            dot(bm, (.38, 0, 1.0), .07, dark, (.5, 1, 1)); dot(bm, (-.38, 0, 1.0), .07, dark, (.5, 1, 1))
+            for p_ in ((.34, -.12, .97), (.27, -.22, .94), (.18, -.29, .9)): dot(bm, p_, .022, dark)
+            dot(bm, (.15, -.31, .9), .035, dark)
+        out['headset'] = part('headset', rig, 'head', headset)
+    def face_y(x, z): return -.32 * K * math.sqrt(max(0.0, 1 - (x / (.34 * K)) ** 2 - ((z - 1.06 * K) / (.31 * K)) ** 2))
+    if st in ('jo', 'marcus'):
+        def freckles(bm):
+            tone = hexlin('#b86f4a' if st == 'jo' else '#c9825c')
+            for sd in (1, -1):
+                for i, (dx, dz) in enumerate(((.17, .9), (.22, .93), (.19, .965), (.25, .975), (.15, .94), (.24, .9), (.2, .87))):
+                    x, z = sd * dx * K, dz * K; sphere(bm, Vector((x, face_y(x, z) - .002, z)), .0075 * K, (1, .4, 1), tone, seg=(6, 4))
+        out['freckles'] = part('freckles', rig, 'head', freckles)
+    if st in ('jo', 'priya', 'sana'):
+        def lashes(bm):
+            dark = hexlin('#1a1210')
+            for sd in (1, -1):
+                for k, (dx, dz) in enumerate(((.2, 1.135), (.225, 1.105), (.238, 1.07))):
+                    x, z = sd * dx * K, dz * K; sphere(bm, Vector((x, face_y(x, z) - .012 * K, z)), .014 * K, (1.8, .7, .6), dark, seg=(6, 4))
+        out['lashes'] = part('lashes', rig, 'head', lashes)
+    if st == 'jo':
+        out['clip'] = part('clip', rig, 'head', lambda bm: dot(bm, (.2, -.27, 1.29), .045, hexlin(L['badge']), (1, .5, 1)))
     return out
 
 def build_mouth(L, rig, body):
@@ -314,7 +408,7 @@ def build_mouth(L, rig, body):
     for j in range(H):
         for i in range(W):
             u = i / (W - 1) * 2 - 1; v = j / (H - 1) * 2 - 1
-            x = cx + u * hw; z = cz + v * hh * (1 - abs(u) ** 2.2) * .22                  # closed: nearly flat
+            x = cx + u * hw; z = cz + v * hh * (1 - abs(u) ** 2.2) * .22 + (u * u * .022 * CS if L.get('kind') == 'chibi' else 0)     # closed: nearly flat; the chibi ones rest in a small smile
             hit = bvh.ray_cast(Vector((x, -1.0, z)), Vector((0, 1, 0)))
             y = (hit[0].y - .004) if hit[0] else -.25
             verts.append((x, y, z)); base.append((u, v))
@@ -323,7 +417,7 @@ def build_mouth(L, rig, body):
     me.from_pydata(verts, [], faces)
     o = bpy.data.objects.new('mouth', me); bpy.context.collection.objects.link(o)
     cl = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
-    for i in range(len(verts)): cl.data[i].color = (.07, .02, .02, 1)
+    for i in range(len(verts)): cl.data[i].color = (.2, .04, .045, 1) if L.get('kind') == 'chibi' else (.07, .02, .02, 1)
     for p in me.polygons: p.use_smooth = True
     o.shape_key_add(name='Basis')
     def key(name, fn):
@@ -417,12 +511,12 @@ CLIPS = [('idle', 48, idle, True), ('walk', 24, walk_pose, True), ('carry_walk',
 def rbox(bm, c, size, col, r=.04):
     g = bmesh.ops.create_cube(bm, size=1.0); bmesh.ops.transform(bm, matrix=Matrix.Translation(c) @ Matrix.Diagonal((*size, 1)), verts=g['verts'])
     edges = list({e for v in g['verts'] for e in v.link_edges}); bmesh.ops.bevel(bm, geom=edges, offset=r, segments=3, affect='EDGES')
-    cl = bm.loops.layers.color.get('Col') or bm.loops.layers.color.new('Col')
+    cl = bm.loops.layers.color.get('Col'); cl = cl if cl is not None else bm.loops.layers.color.new('Col')
     for f in bm.faces:
         for l in f.loops:
             if (l.vert.co - Vector(c)).length < max(size) * 1.2 and l[cl][3] != 1: l[cl] = (*col, 1)
 def rcyl(bm, c, r, h, col):
-    g = bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=r, radius2=r, depth=h, matrix=Matrix.Translation(c)); cl = bm.loops.layers.color.get('Col') or bm.loops.layers.color.new('Col')
+    g = bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=r, radius2=r, depth=h, matrix=Matrix.Translation(c)); cl = bm.loops.layers.color.get('Col'); cl = cl if cl is not None else bm.loops.layers.color.new('Col')
     for f in {f for v in g['verts'] for f in v.link_faces}:
         for l in f.loops: l[cl] = (*col, 1)
 
@@ -484,6 +578,7 @@ def main():
     if '--out' in args: out = args[args.index('--out') + 1]
     if '--preview' in args: prev = args[args.index('--preview') + 1]
     bpy.ops.wm.read_factory_settings(use_empty=True); L = LOOKS[who]
+    if '--tall' not in args and L.get('kind') is None: L = dict(L, kind='chibi'); LOOKS[who] = L
     if L.get('kind') == 'robot':
         rig = build_rig(L); parts = build_hab(L, rig); body = mouth = None; face = {}
         for o in parts.values(): o.data.materials.append(material('screen', .1, .0) if o.name == 'screen' else material('clay_' + o.name, .45, .3))

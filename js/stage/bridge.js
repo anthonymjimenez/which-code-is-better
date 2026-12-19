@@ -22,16 +22,17 @@ export async function mount(view, reg, ctx) {
   for (const node of reg.nodes.values()) await bind(view, node, ctx).catch(err => { console.warn('No body for', node.dataset.who, err); node.classList.remove('stage-wait'); });
   // anyone who was in this room before and is not now has left
   for (const [k, a] of S.actors) if (!reg.nodes.has(k)) a.dead = true;
+  view._ready = true;
   return fin(S);
 }
 
 // Give one person a body (or find the one they already have, so a redraw never makes anyone jump).
 export async function bind(view, node, ctx) {
-  const S = view._stage, who = node.dataset.who; if (!S || !has3d(who) || node._actor) return;
+  const S = view._stage, who = node.dataset.who, prop = node._a?.kind === 'bot'; if (!S || !(prop || has3d(who)) || node._actor) return;
   const key = node.dataset.key, DOORS = [-9, 109], to = node._to || [50, 80], had = S.actors.get(key);
-  const arrives = [...key].reduce((h, c) => h * 31 + c.charCodeAt(0), 7) % 6 === 0;   // about one in six walks in; the rest are already there
+  const arrives = view._ready || [...key].reduce((h, c) => h * 31 + c.charCodeAt(0), 7) % 6 === 0;   // when you open a room about one in six walks in and the rest are already there; anyone who turns up while you watch always walks in through a door
   const from = had ? null : arrives ? [DOORS[(key.length + (node._at?.[0] > 50 ? 1 : 0)) % 2], to[1]] : to;
-  const a = had || await S.addActor(key, who, from, null, node); if (!a || !node.isConnected && !had) return;
+  const a = had || (prop ? await S.addProp(key, node._a.bot, `img/roamers/${node._a.bot}.png`, from, node) : await S.addActor(key, who, from, null, node)); if (!a || !node.isConnected && !had) return;
   a.node = node; node._actor = a; node.classList.add('stage-3d'); a.syncNode();
   a.home = S.floorAt(to); a.walkTo(a.home);
 }
