@@ -12,7 +12,8 @@ export const AREAS = {
     toaster: face(601, 'The toaster', 'toaster', 'It looks at you. You look at it. You have reached an understanding.'),
     tin: item(602, 'Tin marked “BUTTER?”', 'Empty. The question mark was earned.'),
     fridge: egg(603, 'Fridge note', '“COFFEE IS A PRIVILEGE.” Someone has added: “says who”. Someone else: “SAYS HAB”.'),
-    mug: look(604, 'Marcus’s. It says WORKS ON MY STATION.', 'A blue mug') } },
+    mug: look(604, 'Marcus’s. It says WORKS ON MY STATION.', 'A blue mug'),
+    plant: { face: 'wick', ...egg(605, 'The kitchen plant', 'The leaves part. A small purple face looks out of the pot, holds up a card that says “HI”, and ducks back down. Okafor looks at the ceiling very hard.') } } },
   Habitat: { slug: 'quarters', blurb: 'Bunks, lockers, and one resident who pays no rent.', spots: {
     cat: face(611, 'Biscuit', 'cat', 'Biscuit allows one (1) photograph. Choose it wisely.'),
     locker: look(612, 'Priya’s locker is empty except for a sticker: “Which input?”', 'Priya’s locker'),
@@ -104,10 +105,13 @@ export const areasIn = act => Object.entries(AREAS).filter(([, a]) => (a.act ?? 
 export const CROWN = 'crown';
 
 export const FACES = { cat: 'Biscuit', toaster: 'The toaster', duck: 'Duck hat', leaf: 'Plant crown', orange: 'Orange suit',
-  chef: 'Chef', snowman: 'Snowman', feelers: 'Honorary Martian', crown: 'Station legend' };
+  chef: 'Chef', snowman: 'Snowman', feelers: 'Honorary Martian', wick: 'Wick', crown: 'Station legend' };
 
 // Things the crew send you to find. Asked once the ticket `after` is answered; worth a little trust.
 export const ERRANDS = [
+  // The first errand: asked from the very first shift (no `after`), and the walk that teaches the map.
+  { id: 805, after: null, who: 'okafor', area: 'Kitchen', spot: 'plant', find: 605, tour: true,
+    ask: 'Biscuits keep vanishing from the Kitchen and nobody here will admit to it. Walk the station with me. Pick a building, go inside, scan the room, and look at the plant.', thanks: 'Ah. So that is where the biscuits go. We never speak of this. Wick is on the crew now, and he would like to hear from you.' },
   { id: 801, after: 101, who: 'jo', area: 'Cold store', spot: 'butter', find: 672,
     ask: 'toast news. it is DRY. legend says there is one butter left on this planet. somewhere cold. please.', thanks: 'BUTTER. I am crying on the toast, which frankly improves it.' },
   { id: 802, after: 103, who: 'marcus', area: 'Water', spot: 'glove', find: 622,

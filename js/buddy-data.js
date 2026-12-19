@@ -65,6 +65,12 @@ export const ARCHIVE = {
 // Which kind of slip each manual section guards against.
 export const SECTION_SLIP = { 1301: 'falsy-valid', 1302: 'mutation', 1303: 'builtin-language', 1304: 'coercion', 1305: 'identity', 1306: 'builtin-language' };
 
+// Wrong picks in the manual, by section: every try in a slot that was not the one that finally went in.
+export const slipsIn = (mine, section) => Object.entries(mine?.tried ?? {}).reduce((n, [slot, picks]) => n + picks.length - (mine.done.has(slot) ? 1 : 0), 0);
+// The manual sections where the player slipped on this kind of mistake, worst first.
+export const manualSlipsFor = (manual, sections, tag) => sections
+  .filter(s => SECTION_SLIP[s.id] === tag).map(s => [s, slipsIn(manual.get(s.id), s)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+
 export const PRAISE = [
   'Correct. I would like the record to show I agreed, afterwards.',
   'Right, and early. I do not know how you people do that.',

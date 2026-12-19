@@ -185,4 +185,5 @@ def main():
     for name, shot in SHOTS.items():
         shoot(name, shot, os.path.abspath(opts['--out']), int(opts['--scale']), int(opts['--samples']))
 
-main()
+if __name__ == '__main__':
+    main()

@@ -2,7 +2,7 @@
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
-    if (k.startsWith('aria-') || k === 'role' || k === 'for') node.setAttribute(k, v);
+    if (k.startsWith('aria-') || k.startsWith('data-') || k === 'role' || k === 'for') node.setAttribute(k, v);
     else node[k] = v;
   }
   node.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));

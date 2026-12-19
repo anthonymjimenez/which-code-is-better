@@ -9,6 +9,7 @@ import { face, chip, myFace, saveFace, unlockedFaces, ticketHref, answerText, my
 import { stationName, saveStationName } from './sidebar.js';
 import { grasp } from './crew.js';
 import { facesIn } from '../explore-data.js';
+import { myTitle } from '../eggs.js';
 
 const ROLE = { low: 'Senior Reviewer (under watch)', mid: 'Senior Reviewer (acting)', high: 'Lead Reviewer' };
 const when = at => new Date(at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -44,7 +45,8 @@ export function me({ evals, store, rerender }) {
   return el('div', { className: 'stack me' },
     el('section', { className: 'me-card' }, face('you'),
       el('div', { className: 'me-who' }, el('h1', { textContent: myName() || 'Unnamed reviewer' }),
-        text('div', 'muted', `${ROLE[tierOf(state.trust)]} · ${stationName()}`)),
+        text('div', 'muted', `${myTitle() ? `“${myTitle()}” · ` : ''}${ROLE[tierOf(state.trust)]} · ${stationName()}`),
+        el('a', { href: '#/secrets', textContent: 'Secrets & titles →' })),
       edit),
     el('div', { className: 'grid' }, stat(`${state.trust}`, 'crew trust'), stat(`${right}`, 'calls right'), stat(`${state.log.length - right}`, 'calls missed'),
       stat(`${answeredTalks}/${talksIn(state.act.id).length}`, 'crew questions answered'), stat(`${state.restores}`, 'checkpoint restores'), stat(`${spareCells(state)}`, 'saved testing tokens')),

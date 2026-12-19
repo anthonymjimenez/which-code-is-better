@@ -18,3 +18,13 @@ for (const s of SECTIONS) {
     assert.equal(s.reasons.filter(c => c.right).length, 1);
   });
 }
+
+import { slipsIn, manualSlipsFor } from '../js/buddy-data.js';
+test('manual slips are counted per section and found by kind of mistake', () => {
+  const s = SECTIONS[0];
+  const manual = new Map([[s.id, { tried: { code: [0, 1], e0: [1] }, done: new Set(['code']), merged: false }]]);
+  assert.equal(slipsIn(manual.get(s.id), s), 2);          // code: 1 wrong + 1 right; e0: 1 wrong, not yet done
+  assert.equal(slipsIn(undefined, s), 0);
+  assert.deepEqual(manualSlipsFor(manual, SECTIONS, 'falsy-valid').map(([x, n]) => [x.id, n]), [[1301, 2]]);
+  assert.deepEqual(manualSlipsFor(manual, SECTIONS, 'identity'), []);
+});

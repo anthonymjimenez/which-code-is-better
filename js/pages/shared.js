@@ -34,7 +34,7 @@ export const snapshot = (t, extra = '') => el('figure', { className: `snap ${ext
   el('figcaption', { textContent: `${t.system} cam` }));
 
 // Any portrait or name of a crew member opens your chat with them.
-export const profile = (who, ...children) => el('a', { className: 'profile', ...(who === 'you' ? { href: '#/me', title: 'Your profile' } : { href: `#/crew/${who}`, title: `Message ${PEOPLE[who][0]}` }) }, children);
+export const profile = (who, ...children) => el('a', { className: 'profile', ...(who === 'you' ? { href: '#/me', title: 'Your profile' } : { href: `#/profile/${who}`, title: `${PEOPLE[who][0]}'s profile` }) }, children);
 
 export function message(who, time, body, extra = '') {
   const [name, role] = who === 'you' ? [myName() || 'You', 'Acting senior reviewer'] : PEOPLE[who];
@@ -48,6 +48,22 @@ export const authorOf = (t, side) => t.authors?.[side === 'A' ? 0 : 1];
 export const sidesOf = e => (e.id % 2 ? ['A', 'B'] : ['B', 'A']);        // display order for two fixes
 
 // The code on a ticket or message. `tap` makes lines answerable, `reveal` marks them after.
+// A small highlighter, so the IDE reads like one. The text is unchanged; only the wrapping differs.
+const TOKENS = /(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b\d+(?:\.\d+)?\b)|(\b(?:function|const|let|var|return|if|else|for|while|of|in|new|throw|try|catch|await|async|class|typeof|true|false|null|undefined|NaN|Infinity)\b)|([A-Za-z_$][\w$]*(?=\())|(=>|[=!<>+\-*/%&|?:]+)/g;
+const KINDS = [null, 'c', 's', 'n', 'k', 'f', 'o'];
+export function hl(source) {
+  const out = [];
+  let at = 0;
+  for (const m of source.matchAll(TOKENS)) {
+    if (m.index > at) out.push(source.slice(at, m.index));
+    const kind = KINDS[m.findIndex((v, i) => i > 0 && v !== undefined)];
+    out.push(el('span', { className: `hl-${kind}`, textContent: m[0] }));
+    at = m.index + m[0].length;
+  }
+  if (at < source.length) out.push(source.slice(at));
+  return out;
+}
+
 export function code(e, t, incident, { tap, reveal, choice } = {}) {
   const kind = incident ? 'hunt' : t.kind;
   const file = (side, name, who) => {
@@ -56,7 +72,7 @@ export function code(e, t, incident, { tap, reveal, choice } = {}) {
     const local = localSource(e, t, side);
     const lines = local.split('\n').map((source, i) => {
       const id = side + (i + 1);
-      const parts = [text('span', 'no', i + 1), text('code', '', source)];
+      const parts = [text('span', 'no', i + 1), el('code', {}, hl(source))];
       const tone = marked.has(i + 1) ? (side === goodSide(e) ? ' mark' : ' flag') : mine === id ? ' tapped' : '';
       return tap
         ? el('button', { type: 'button', className: `ln${tone}`, id: `line-${id}`, 'aria-label': `${name}, line ${i + 1}: ${source.trim()}`, onclick: () => tap(id) }, parts)

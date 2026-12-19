@@ -18,7 +18,7 @@ export function writeReview({ evals, store, rerender }) {
   const state = storyState(evals, store.storyAttempts());
   const id = Number(location.hash.split('/')[2]), r = reviewById.get(id);
   const mine = state.written.get(id) ?? { tried: {}, done: new Set(), merged: false };
-  if (!r || (!state.started && !begun()) || (!mine.merged && !state.reviews.some(x => x.review.id === id))) { location.replace('#/desk'); return el('div'); }
+  if (!r || (!state.started && !begun()) || (!mine.merged && !state.reviews.some(x => x.review.id === id))) { location.replace('#/home'); return el('div'); }
 
   const name = PEOPLE[r.from][0];
   const step = stepsOf(r).find(x => !mine.done.has(x));
@@ -93,7 +93,7 @@ export function writeReview({ evals, store, rerender }) {
 
   const done = stepsOf(r).filter(x => mine.done.has(x)).length;
   return el('article', { className: 'sheet stack pr' },
-    el('div', { className: 'row between' }, el('a', { href: '#/desk', textContent: '← Desk' }), el('div', { className: 'mini' }, trustMeter(state.trust))),
+    el('div', { className: 'row between' }, el('a', { href: '#/home', textContent: '← Station' }), el('div', { className: 'mini' }, trustMeter(state.trust))),
     el('div', { className: 'row tight' }, chip(r.comeback ? 'Second look' : 'Written review'), chip(r.system), profile(r.from, face(r.from, 'tiny'), ` ${name}`)),
     el('h1', { textContent: r.title }),
     message(r.from, '', el('p', { textContent: r.ask })),
@@ -101,7 +101,7 @@ export function writeReview({ evals, store, rerender }) {
     code,
     mine.merged
       ? el('section', { className: 'pr-step done', role: 'status' }, el('h2', { textContent: 'Review sent' }), message(r.from, '', el('p', { textContent: r.thanks })), rich('p', '', r.takeaway),
-        el('div', { className: 'row' }, el('a', { className: 'button primary', href: '#/desk', textContent: 'Back to the desk →' })))
+        el('div', { className: 'row' }, el('a', { className: 'button primary', href: '#/home', textContent: 'Back to the station →' })))
       : el('section', { className: 'pr-step' }, el('ol', { className: 'man-steps', 'aria-label': `Step ${done + 1} of ${stepsOf(r).length}` },
           stepsOf(r).map(x => el('li', { className: mine.done.has(x) ? 'done' : x === step ? 'now' : '', textContent: { verdict: 'Verdict', line: 'Line', input: 'Input', expected: 'Expected', fix: 'Fix' }[x] }))),
         ask(), feedback?.id === id && el('p', { className: 'pr-back', role: 'status', textContent: feedback.say })),

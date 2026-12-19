@@ -1,7 +1,7 @@
 // The station monitor for every ticket, in three states: waiting on you, fixed, and broken.
 // The pictures are rendered by render/scenes.py; the caption says what they show.
 const STATES = ['wait', 'good', 'bad'];
-const CAPTIONS = {
+export const CAPTIONS = {
   101: ['Toaster waiting on ration report', 'Report ran · toast authorised', 'Report crashed · toaster refuses bread'],
   102: ['Marcus is about to reach into the pump', 'Cycles 0 · pump stopped', 'Cycles 10 · pump running, arm inside'],
   103: ['Cabinet waiting for its new check', 'Medics in · everyone else out', 'Open to people with no roles'],

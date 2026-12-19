@@ -6,6 +6,7 @@ import { corrections, reply } from '../perfect.js';
 import { answerText, begun } from './shared.js';
 import { shown } from '../teach.js';
 import { meet } from './intro.js';
+import { placesIn, sightsSeen } from '../world.js';
 
 const asked = [];       // what you typed this visit; kept in memory only
 const played = new Set();       // chats whose reveal you have already watched
@@ -81,7 +82,7 @@ export function perfectAI({ evals, lessons, store, rerender }) {
     const n = asked.length;
     const answer = c?.sealed ? 'Not while it is still broken. I am being discreet, for the first time in my life.'
       : c && !c.answered ? 'You got that one right. I have nothing to add, and it hurts.'
-        : reply(question, c, n);
+        : reply(question, c, n, (() => { const names = placesIn(state.act.id).filter(p => state.found.has(p.id)).map(p => p.name); return { places: names, sights: sightsSeen().size, has: nm => names.includes(nm) }; })());
     asked.push({ key, question: question.trim(), answer });
     rerender();
     requestAnimationFrame(() => { document.getElementById('ai-end')?.scrollIntoView({ block: 'end' }); document.getElementById('ai-input')?.focus({ preventScroll: true }); });
