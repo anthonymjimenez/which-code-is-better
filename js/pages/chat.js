@@ -87,6 +87,13 @@ export function conversation(evals, state, { started }) {
       // Only the urgent one comes with a camera still. The rest are a line and a link.
       if (!isChoice(t.kind)) post(t.from, clock(i, n), [text('p', '', t.ping), t.id === SHIFTS[i].urgent && snapshot(t), ticketCard(t)], '', `ping${t.id}.${falls}`);
     }
+    // The first errand is asked in the first shift, before any ticket, so the map is never a surprise.
+    if (i === 0) for (const e of ERRANDS.filter(x => x.after == null)) {
+      const done = state.found.has(e.id);
+      post(e.who, clock(i, n), [text('p', '', e.ask), el('a', { className: 'unfurl', href: '#/station' }, chip('Errand', done ? 'good' : ''), el('strong', { textContent: 'Walk the station' }),
+        text('span', 'muted', done ? 'Done ✓ · ◈ token earned' : 'Open the map · pays ◈ a token →'))], '', `errand${e.id}`);
+      if (done) say(e.who, e.thanks);
+    }
   };
 
   const ask = (t, e, extra, attach) => post(t.from, clock(shift, n), [text('p', '', t.brief),
@@ -129,15 +136,13 @@ export function conversation(evals, state, { started }) {
       : t.kind === 'approve' && t.show === 'bad' && quality === 'partial' ? 'Held it back, good. I am not sure that is the line, though.'
         : good ? t.right : t.wrong;
     const delta = after - before;
-    post(who, clock(shift, n), [text('p', '', line), latest && !isChoice(t.kind) && scene(t.id, good ? 'good' : 'bad'),
+    post(who, clock(shift, n), [text('p', '', line), 
       el('div', { className: 'reactions' },
         delta !== 0 && text('span', `react ${delta > 0 ? 'up' : 'down'}`, `${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)} trust`),
         good && text('span', 'react', tierOf(after) === 'high' ? '🚀 3' : '👍 2'),
         !good && pending && text('span', 'react', '👀 3')),
       isChoice(t.kind) && !incident && why(e, t, false)]);
-    const chimed = good && !incident && t.chime;
-    if (chimed) say(...t.chime);
-    if (!collapsed && !chimed) for (const [p, l] of (good ? incident ? BEATS[t.id]?.fixed : BEATS[t.id]?.good : BEATS[t.id]?.bad)?.slice(0, 1) ?? []) say(p, l);
+    // The crew's chatter after a call lives in #off-shift now, so All hands stays about what you need to know.
     if (!incident && !collapsed) for (const talk of TALKS.filter(x => x.after === t.id && handoffByTalk.has(x.id))) add(dmCard(state, talk, entry.shift), talk.who, `dmcard${talk.id}`);
     // The shift's written review arrives once its urgent job is done.
     const review = shiftReview[entry.shift];
@@ -207,7 +212,7 @@ function workOrder(state, rerender) {
     : `${jobs.length} work order${jobs.length === 1 ? '' : 's'} filed to your desk.`;
   return el('div', { className: `workorder${broken ? ' alarm' : ''}`, role: 'status' }, face('hab'),
     el('div', {}, el('strong', { textContent: line }), text('span', '', `HAB dispatch · ${areas}`)),
-    el('a', { href: '#/desk', textContent: 'Report to desk →', onclick: dismiss }),
+    el('a', { href: '#/home', textContent: 'Report to HAB →', onclick: dismiss }),
     el('button', { type: 'button', textContent: '×', 'aria-label': 'Dismiss', onclick: dismiss }));
 }
 
@@ -250,7 +255,7 @@ export function chat({ evals, store, rerender }) {
   return el('div', { className: 'chat' },
     el('div', { className: 'chat-main' },
       el('div', { className: 'chat-head' },
-        el('div', {}, el('h1', { textContent: '# general' }), text('div', 'muted', state.cleared ? state.act.finale.title : `Act ${state.act.id} · ${SHIFTS[state.shift].name} shift`)),
+        el('div', {}, el('h1', { textContent: 'All hands' }), text('div', 'muted', state.cleared ? state.act.finale.title : `Act ${state.act.id} · ${SHIFTS[state.shift].name} shift`)),
         trustMeter(state.trust)),
       !state.started && store.hasRetiredStory() && el('p', { className: 'rebuilt', role: 'status', textContent: 'The station has been rebuilt, so your first day starts again. Your drill progress is untouched.' }),
       el('div', { className: 'feed' }, shown),

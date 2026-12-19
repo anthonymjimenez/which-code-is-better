@@ -50,6 +50,21 @@ def pim():
         ball(dx * .7, 0, 2.42, .14, glow)
     tube([(.55, -.3, .35), (.82, -.6, .42), (.5, -.82, .62)], .13, skin); ball(.5, -.82, .66, .17, skin)
 
+
+def wick():
+    skin = mat('#9b6cf0', .42, coat=.3, noise=.05)
+    backdrop('#d9c9f7')
+    ball(0, 0, -.1, .7, skin, sx=1.0, sy=.8, sz=.9)
+    ball(0, 0, 1.25, 1.0, skin, sx=1.18, sy=.92, sz=.92)
+    eyes(1.35, .3, .36, -.82, '#1a0f2e')
+    tube([(-.16, -.9, .86), (0, -.95, .8), (.16, -.9, .86)], .03, dark())
+    for dx in (-.62, .62): ball(dx, -.74, .98, .11, mat('#ff9dc0', .7), sy=.3, sz=.7)
+    glow = mat('#7dff9a', .3, emit=3.5)
+    tube([(0, 0, 2.05), (.08, 0, 2.5), (.3, 0, 2.7)], .05, skin); ball(.3, 0, 2.7, .15, glow)
+    leaf = paint('#3f9b4a')
+    for dx, rot in ((-1.0, -.7), (1.0, .7), (-.35, -.25), (.4, .3)):
+        ball(dx, -1.05, -.2, .55, leaf, sx=.45, sy=.2, sz=1.0)
+
 def render(name, build, out, width, samples):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s.MATS.clear(); s.FONT = None
@@ -74,9 +89,10 @@ def render(name, build, out, width, samples):
     bpy.ops.render.render(write_still=True)
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-opts = {'--width': '256', '--samples': '64', '--out': os.path.join(HERE, '..', 'img')}
+opts = {'--only': '', '--width': '256', '--samples': '64', '--out': os.path.join(HERE, '..', 'img')}
 while args:
     a = args.pop(0); opts[a] = args.pop(0)
-for name, build in (('sana', sana), ('pim', pim)):
+for name, build in (('sana', sana), ('pim', pim), ('wick', wick)):
+    if opts.get('--only') and name != opts['--only']: continue
     render(name, build, os.path.abspath(opts['--out']), int(opts['--width']), int(opts['--samples']))
     print('DONE', name, flush=True)

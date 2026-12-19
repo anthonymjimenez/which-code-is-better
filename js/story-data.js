@@ -10,6 +10,7 @@ export const PEOPLE = {
   hab: ['HAB', 'Station system', '#2b6cb0'],
   sana: ['Sana', 'Station medic', '#2f7d4f'],
   pim: ['Pim', 'Martian, newly on file', '#c2410c'],
+  wick: ['Wick', 'Lives in the walls. Crew, unofficially', '#7c3aed'],
 };
 
 // Three jobs everyone gets, plus one that depends on how much the crew trusts you when the shift

@@ -140,10 +140,37 @@ export const REMARKS = [
   'Both work. Pick one and own what you gave up. I never have to.',
 ];
 
-// Replies to anything typed. It is a joke with a memory of exactly one thing: the last mistake.
-export function reply(question, last, n) {
+// Replies to anything typed. It is a joke with a memory of the last mistake, and now of the map: it knows everything about places once you have been.
+// `world` is { places: [found place names], sights: n, battery word, controls: Set of fixed control ids }.
+const pick = (list, n) => list[n % list.length];
+const TOPICS = [
+  [/rover|drive|driv|battery|charge|tow/, (w, n) => w.places.length
+    ? pick([`The rover has been to ${w.places.length} place${w.places.length === 1 ? '' : 's'}. I could have told you the battery would last. I could have told you it would not. Both are now correct.`,
+      'Battery is a number that goes down. I found this out by watching it go down.', 'I would have recommended the rover for the journey. After the journey. In writing.'], n)
+    : pick(['You have not taken the rover out. I have no regrets about this. I have nothing about it at all.', 'The rover has never been anywhere, as far as I know. I am told that is how it feels at the start.'], n)],
+  [/map|where|find|place|lead|fog|explore|mars/, (w, n) => w.places.length
+    ? `You have found ${w.places.join(', ')}. I knew where each one was. I knew it afterwards, with great precision.`
+    : pick(['There is a great deal out there, and I will describe all of it once you have driven to it.', 'The fog is where my predictions go. It is the same fog.'], n)],
+  [/lake|ice|frozen/, w => w.has('The frozen lake') ? 'The lake is a perfectly flat sheet of ice with a ring of frost round it. I would have called it a skating rink, had anyone asked me beforehand.' : 'I do not know of any lake. Mars does not have one. Yet.'],
+  [/lighthouse|light/, w => w.has('The lighthouse') ? 'A lighthouse, with no sea. I have checked: it is working. That is the unsettling part.' : 'There is no lighthouse on my records. Please do not look west.'],
+  [/arch|stone|rock/, w => w.has('The stone arch') ? 'Wind made the arch. Wind has a great deal of patience and no reviews.' : 'Rocks are rocks until you drive up to them. Then they are, I am told, arches.'],
+  [/wind|turbine|power|watt/, w => w.has('The wind farm') ? 'Three turbines, a few watts, and nobody who remembers building them. Power was never the mystery. Who is the mystery.' : 'The power log shows watts from nowhere. I would love to explain. Come back after you have looked.'],
+  [/dish|listen|signal|radio/, w => w.has('The listening dish') ? 'The dish is listening to something. I am not allowed to say what. I do not know what. These are different problems.' : 'A dish that nobody put on the list. Fascinating. Go and be surprised, and I will be surprised after you.'],
+  [/slab|black|monolith/, 'The slab is tall, dark and flat. I have nothing clever to say about it, which has not happened before and is under investigation.'],
+  [/cave/, w => w.has('The ice cave') ? 'There is ice in the cave and light in the ice. I would have warned you about the cold. I will warn you next time. About the next cold.' : 'Caves are where the ice is. I am told.'],
+  [/green|plant|grow|alive|life/, w => w.has('The green patch') ? 'It is alive. I had it down as lichen. I had it down as lichen with great confidence, which is the same as being right.' : 'Nothing grows on Mars. I am 99% sure of this. The 1% is a different department.'],
+  [/sight|see|saw|notice|spot|odd|strange|weird/, (w, n) => w.sights
+    ? pick([`You have noticed ${w.sights} small thing${w.sights === 1 ? '' : 's'} on the way. Noticing is a skill. It is the one I am missing.`, 'A review is noticing. I notice only when it is over.', 'Every odd thing out there has a reason. Most of the reasons are people.'], n)
+    : 'You have not seen anything odd yet. Look at the edges of the road. Things like to be at the edges.'],
+  [/control|console|code|fix|camera|door|station|room/, (w, n) => pick(['Every control on this station is a few lines of code. I admire them. I have never been asked to fix one.', 'A camera shows what happened. A control shows what is about to. I only have the first.', 'The doors are locked by logic. Logic is just a lock that explains itself.'], n)],
+  [/channel|chat|galley|spotted|comms|message|post|photo|crew|everyone|who/, (w, n) => pick(['The crew talk about you in #off-shift. I read it. I am never mentioned, which I find odd.', '#spotted has photos now. Things you found, taken by whoever was there. I was not there. I was after.', 'Everyone on this station has an opinion. Mine are the only ones with a track record of being late.'], n)],
+  [/secret|hidden|egg|easter|wick/, 'There are things on this station that nobody wrote down. I would tell you where they are, but I only learn where things were.'],
+  [/dust|storm|weather|meteor|devil/, 'Weather happens to the rover. I have a full record of every storm it has been in. Each entry was written after it was over.'],
+];
+export function reply(question, last, n, world = { places: [], sights: 0, has: () => false }) {
   const q = question.toLowerCase();
   if (/before|next|will|predict|should i|hint|help me|warn/.test(q)) return 'I do not do “before”. Before is where you live. Come back when it has gone wrong.';
+  for (const [re, say] of TOPICS) if (re.test(q)) return typeof say === 'function' ? say(world, n) : say;
   if (/line|why|explain|again|what|how/.test(q)) return last ? `${last.verdict} ${last.teach.steps.join(' ')}` : 'Nothing has gone wrong yet, so I know nothing. It is very peaceful.';
   if (/thank/.test(q)) return 'You’re welcome. Retroactively.';
   if (/wrong|mistake|sure|really/.test(q)) return 'I have never been wrong about the past. I have simply never tried anything else.';

@@ -1,5 +1,6 @@
 import { el, text } from '../ui.js';
-import { ACTS, SHIFTS, TICKETS, storyEvals } from '../acts.js';
+import { ACTS, SHIFTS, TICKETS, SECTIONS, storyEvals } from '../acts.js';
+import { SECTION_SLIP, slipsIn } from '../buddy-data.js';
 import { storyState } from '../story.js';
 import { habits } from '../path.js';
 import { chip } from './shared.js';
@@ -9,6 +10,7 @@ export function stationLog({ evals, mistakes, store, summary }) {
   const evalOf = new Map(storyEvals(evals).map(e => [e.id, e]));
   const tags = new Map();
   for (const id of state.slipped) { const tag = evalOf.get(TICKETS.find(t => t.id === id).eval).mistake; tags.set(tag, (tags.get(tag) ?? 0) + 1); }
+  for (const sec of SECTIONS) { const n = slipsIn(state.manual.get(sec.id), sec), tag = SECTION_SLIP[sec.id]; if (n && tag) tags.set(tag, (tags.get(tag) ?? 0) + n); }
   for (const h of habits(evals, summary)) tags.set(h.key, (tags.get(h.key) ?? 0) + h.missed);
   const slips = [...tags].sort((a, b) => b[1] - a[1]).slice(0, 3);
 

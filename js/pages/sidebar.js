@@ -3,8 +3,10 @@ import { el, text, button } from '../ui.js';
 import { PEOPLE } from '../story-data.js';
 import { TALKS } from '../acts.js';
 import { crewIn } from '../talks.js';
+import { WICK, wickHere } from '../secrets.js';
 import { face, ticketHref, myName } from './shared.js';
 import { PRESENCE } from './crew.js';
+import { SIDE_CHANNELS } from '../channels.js';
 
 // One red dot at a time: whoever matters to this shift, or else whoever your last job gave a question.
 export function callingYou(state) {
@@ -25,8 +27,10 @@ export function sidebar(state, started) {
       text('span', `side-prio${incident ? ' p0' : t === state.urgent ? ' p1' : ''}`, ''), text('span', 'side-label', t.title));
   }));
   document.getElementById('manual-link').hidden = state.act.id < 2 && !state.manual.size;
+  document.getElementById('side-channels').replaceChildren(...(started ? SIDE_CHANNELS : []).map(([id, name]) => el('a', { className: 'side-item', href: `#/channel/${id}`, ...current(`#/channel/${id}`) },
+    text('span', 'side-hash', '#'), text('span', 'side-label', name))));
   const calling = started ? callingYou(state) : null;
-  document.getElementById('side-dms').replaceChildren(...crewIn(state.act.id).map(who => {
+  document.getElementById('side-dms').replaceChildren(...[...crewIn(state.act.id), ...(started && wickHere(state) ? [WICK] : [])].map(who => {
     const waiting = who === calling;
     return el('a', { className: `side-item${waiting ? ' unread' : ''}`, href: `#/crew/${who}`, ...current(`#/crew/${who}`) },
       el('span', { className: 'side-face' }, face(who, 'tiny'), el('i', { className: `presence ${PRESENCE[who]}` })),

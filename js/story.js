@@ -5,6 +5,7 @@ import { judgeSlot, slotsOf } from './act2.js';
 import { REVIEWS, COMEBACKS, reviewById, comebackId, judgeStep, stepsOf } from './reviews.js';
 import { ERRAND_TRUST } from './explore-data.js';
 import { crewIn } from './talks.js';
+import { MISSIONS, missionById } from './secrets.js';
 import { BONUS } from './story-beats.js';
 import { INCIDENT, isIncidentId, isFindId, isSectionId, isReviewId } from './ids.js';
 
@@ -104,7 +105,7 @@ export function storyState(evals, attempts) {
   for (const a of [...attempts].filter(isStory).sort((x, y) => x.at - y.at || x.id.localeCompare(y.id))) {
     if (isFindId(a.evalId)) {
       const errand = ERRANDS.find(x => x.id === a.evalId);
-      if (errand && !found.has(a.evalId) && log.some(l => l.ticket.id === errand.after)) trust += gain(ERRAND_TRUST, trust, a.at);
+      if ((errand || missionById.get(a.evalId)) && !found.has(a.evalId) && (!(errand ?? missionById.get(a.evalId)).after || log.some(l => l.ticket.id === (errand ?? missionById.get(a.evalId)).after))) trust += gain(ERRAND_TRUST, trust, a.at);
       found.add(a.evalId);
       continue;
     }
@@ -202,11 +203,11 @@ export function storyState(evals, attempts) {
   const key = talkById.get(HANDOFFS[shift]?.talk);
   const waitingOn = key && !talks.get(key.id)?.right && answered.has(key.after) ? key : null;
   // Oldest first, by when each was asked.
-  const askedAt = x => log.findIndex(l => l.ticket.id === x.after);
+  const askedAt = x => (x.after == null ? 0 : log.findIndex(l => l.ticket.id === x.after));
   const errands = ERRANDS.filter(x => !found.has(x.id) && askedAt(x) >= 0).sort((a, b) => askedAt(a) - askedAt(b));
   // What the side of the story has earned you: each errand run is a spare cell for the test bench,
   // and anyone you have answered well leaves notes on their tickets.
-  const cells = ERRANDS.filter(x => found.has(x.id)).length;
+  const cells = ERRANDS.filter(x => found.has(x.id)).length + MISSIONS.filter(x => found.has(x.id)).length;
   const helpers = new Set([...talks].filter(([, x]) => x.right).map(([id]) => talkById.get(id).who));
   const act = SHIFTS[Math.min(shift, SHIFTS.length - 1)].act;
   // Reviews you can write now: this shift's once its urgent job is done, any you went past, and a second

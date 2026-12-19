@@ -13,7 +13,7 @@ export const SHIFTS_2 = [
     intro: [['sana', 'Earth wants a census by noon. Name, kind, bunk, allergies. One of our residents has four stomachs, so take care.'],
       ['pim', 'Five. I did not wish to brag.']],
     done: [['hab', 'Census filed. Earth has replied with one punctuation mark. Checkpoint saved.']] },
-  { name: 'Dust storm', time: 17, urgent: 1121, core: [1121, 1122, 1123], extra: { low: 1124, mid: 1125, high: 1126 },
+  { name: 'Dust storm', storm: true, time: 17, urgent: 1121, core: [1121, 1122, 1123], extra: { low: 1124, mid: 1125, high: 1126 },
     intro: [['okafor', 'Dust storm in forty minutes. Everyone inside, everyone counted, and the doors have to know who is who.']],
     done: [['okafor', 'Storm is over us and every door knows its people. Including the new one.']] },
 ];

@@ -4,6 +4,8 @@ import { summarize } from './stats.js';
 import { chat, conversation } from './pages/chat.js';
 import { unreadCount, stopDelivery } from './deliver.js';
 import { desk, ticket, leaveTicket } from './pages/desk.js';
+import { channel } from './pages/channel.js';
+import { profile } from './pages/profile.js';
 import { begun } from './pages/shared.js';
 import { storyState } from './story.js';
 import { stationLog } from './pages/log.js';
@@ -19,6 +21,11 @@ import { me } from './pages/me.js';
 import { station, leaveStation } from './pages/explore.js';
 import { closeMap, NEWEST } from './pages/map.js';
 import { sidebar, setupRail, callingYou } from './pages/sidebar.js';
+import { hud } from './pages/hud.js';
+import { home } from './pages/home.js';
+import { controls, leaveControls } from './pages/controls.js';
+import { cameras, leaveCameras } from './pages/cameras.js';
+import { collection } from './pages/collection.js';
 import { lessons, lesson } from './pages/lessons.js';
 import { rationales, rationale } from './pages/rationales.js';
 import { practice } from './pages/practice.js';
@@ -28,7 +35,7 @@ import { progress } from './pages/progress.js';
 import { about } from './pages/about.js';
 import { login } from './pages/login.js';
 
-const PAGES = { pr: writeReview, manual, station, me, crew, ai: perfectAI, messages: chat, desk, ticket, log: stationLog, handbook: lessons, choose: practice, round, review, progress, about, login, rationales, rationale, lessons, lesson };
+const PAGES = { channel, profile, home, controls, cameras, secrets: collection, pr: writeReview, manual, station, me, crew, ai: perfectAI, messages: chat, desk, ticket, log: stationLog, handbook: lessons, choose: practice, round, review, progress, about, login, rationales, rationale, lessons, lesson };
 const main = document.getElementById('main');
 const banner = document.getElementById('banner');
 const context = { evals: [], mistakes: {}, remote: null, configured };
@@ -50,9 +57,10 @@ function render() {
   const name = route();
   context.summary = summarize(context.store.attempts(), Date.now(), context.evals, [...context.store.rationaleAttempts(), ...context.store.lessonAttempts(), ...context.store.storyAttempts()].map(a => a.at));
   main.replaceChildren(PAGES[name](context));
-  const tab = { pr: 'desk', ticket: 'desk', lessons: 'handbook', lesson: 'handbook', rationales: 'handbook', rationale: 'handbook',
+  const tab = { pr: 'home', ticket: 'home', desk: 'home', controls: 'home', cameras: 'home', secrets: 'me', lessons: 'handbook', lesson: 'handbook', rationales: 'handbook', rationale: 'handbook',
     choose: 'handbook', round: 'handbook', review: 'log', progress: 'log', about: 'log' }[name] ?? name;
   document.body.classList.toggle('pai', tab === 'handbook');
+  document.body.classList.toggle('map-full', !!main.querySelector('.map-page'));
   document.body.classList.toggle('opening', !!main.querySelector('.cold'));
   for (const a of document.querySelectorAll('nav a')) {
     if (a.getAttribute('href') === (tab === 'messages' ? '#/' : `#/${tab}`)) a.setAttribute('aria-current', 'page');
@@ -61,6 +69,7 @@ function render() {
   badges(name);
   const state = storyState(context.evals, context.store.storyAttempts());
   sidebar(state, state.started || begun());
+  hud(state, state.started || begun());
   hindsight(name);
   buddy(context, name, fresh);
   if (name === 'ai' && main.querySelector('.ai')) meet();
@@ -95,7 +104,7 @@ function badges(page) {
   // On the Messages page they are arriving in front of you, so no count.
   const unread = page === 'messages' || !started ? 0 : unreadCount(conversation(context.evals, state, { started }), state.started);
   const asking = started && callingYou(state) ? 1 : 0;
-  for (const [selector, count] of [['nav a[href="#/"]', unread], ['nav a[href="#/desk"]', started ? state.tickets.length + state.due.length + (state.writing ? 1 : 0) : 0],
+  for (const [selector, count] of [['nav a[href="#/"]', unread], ['nav a[href="#/home"]', started ? state.tickets.length + state.due.length + (state.writing ? 1 : 0) : 0],
     ['nav a[href="#/station"]', started ? Math.min(state.errands.length, NEWEST) : 0],
     ['#msgs-toggle', unread + asking]]) {
     const link = document.querySelector(selector);
@@ -130,10 +139,32 @@ async function init() {
     });
   });
   addEventListener('storage', e => { if (e.key === null || e.key === 'wcib.v1') context.store.reload(); });
-  addEventListener('hashchange', () => { leaveTicket(); stopDelivery(); leaveStation(); closeMap(); render(); main.focus({ preventScroll: true }); scrollTo(0, 0); });
+  addEventListener('hashchange', () => { leaveTicket(); stopDelivery(); leaveStation(); leaveControls(); leaveCameras(); closeMap(); render(); main.focus({ preventScroll: true }); scrollTo(0, 0); });
   addEventListener('online', () => context.store.sync().catch(() => {}));
   setupRail();
+  // A returning player lands on the station, unless something is waiting for them in the feed.
+  if (!location.hash.slice(2)) {
+    const state = storyState(context.evals, context.store.storyAttempts());
+    const started = state.started || begun();
+    const waiting = started && (state.asks.length || state.due.length || state.waitingOn || unreadCount(conversation(context.evals, state, { started }), state.started));
+    if (started && !waiting) location.replace('#/home');
+  }
   render();
 }
 
 init().catch(err => main.replaceChildren(el('p', { textContent: `Could not load the site (${err.message}). Serve this folder over HTTP rather than opening the file.` })));
+
+
+// Click a picture in a message or a ticket to see it large. Click anywhere, or press Escape, to put it away.
+document.addEventListener('click', e => {
+  const img = e.target.closest?.('.scene img:not(.before), img.zoomable-img');
+  if (!img || document.querySelector('.lightbox')) return;
+  const close = () => { box.remove(); removeEventListener('keydown', onKey); };
+  const onKey = k => { if (k.key === 'Escape') close(); };
+  const box = el('div', { className: 'lightbox', role: 'dialog', 'aria-label': 'Picture', onclick: close },
+    el('figure', {}, el('img', { src: img.src, alt: img.alt }), el('figcaption', { textContent: img.alt })),
+    el('button', { type: 'button', 'aria-label': 'Close', textContent: '×' }));
+  document.body.append(box);
+  addEventListener('keydown', onKey);
+});
+new MutationObserver(() => document.querySelectorAll('.scene img:not(.before):not(.zoomable), img.zoomable-img:not(.zoomable)').forEach(i => { i.classList.add('zoomable'); i.title = 'Click to enlarge'; })).observe(document.getElementById('main'), { childList: true, subtree: true });

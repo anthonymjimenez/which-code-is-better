@@ -14,6 +14,13 @@ SPOTS = {}       # key -> (world point, half width, half height)
 def spot(key, x, y, z, w=.35, h=.35):
     SPOTS[key] = (Vector((x, y, z)), w, h)
 
+PROPS = {}       # key -> the objects that make up that thing, so it can be rendered on its own layer (see --layers)
+class prop:
+    """with prop('valve'): ...  everything built inside becomes one movable, highlightable thing in the page."""
+    def __init__(self, key): self.key = key
+    def __enter__(self): self.before = set(bpy.data.objects)
+    def __exit__(self, *a): PROPS[self.key] = [o for o in set(bpy.data.objects) - self.before]
+
 # ---------------------------------------------------------------- the shell of a room
 def shell(wall='#8b6c69', floor='#5d4038', window=None):
     m = mat(wall, .7, noise=.12)
@@ -126,7 +133,7 @@ def kitchen():
     for x in (.5, 2.3): cyl(x, -.9, .28, .24, .56, paint('#c4442c'), r=.08)
     box(3.9, 2.4, 1.3, 1.3, .8, 2.6, paint('#dfe3e6'), r=.14); box(3.5, 1.96, 1.5, .07, .06, .9, chrome(), r=.02)
     note(4.05, 1.97, 1.7, 'COFFEE\nIS A\nPRIVILEGE'); spot('fridge', 4.05, 1.97, 1.7, .34, .28)
-    leaf_plant(-4.1, 1.2, True)
+    leaf_plant(-4.1, 1.2, True); spot('plant', -4.1, 1.2, 1.0, .5, .7)
 
 def quarters():
     shell(wall='#6f6a85', floor='#4a3a42', window=(-.2, 3.0))
@@ -155,13 +162,17 @@ def water():
         screen(x, 1.42, h * .55, .7, .26, 'OK', '#63ff9d')
     tube([(-2.0, 2.2, 3.3), (-1.0, 2.3, 3.9), (1.2, 2.5, 3.6), (1.8, 2.7, 2.4), (1.8, 2.7, .2)], .13, chrome())
     tube([(-3.6, 1.5, .5), (-1.8, .9, .3), (.4, 1.6, .5), (1.8, 2.6, .9)], .1, mat('#a9623f', .3, .9))
-    valve(-.45, 1.25, .75, .34); tube([(-.45, 1.45, .1), (-.45, 1.45, .75)], .08, chrome()); spot('valve', -.45, 1.25, .75, .4, .4)
-    glove(.75, 1.55, .72); spot('glove', .72, 1.55, .72, .36, .34)
+    with prop('valve'): valve(-.45, 1.25, .75, .34); tube([(-.45, 1.45, .1), (-.45, 1.45, .75)], .08, chrome())
+    spot('valve', -.45, 1.25, .75, .4, .4)
+    with prop('glove'): glove(.75, 1.55, .72)
+    spot('glove', .72, 1.55, .72, .36, .34)
     screen(.3, 2.95, 2.1, 1.3, .8, 'PRESSURE\nNOMINAL\ndo not touch', '#6fe3ff')
     box(3.4, 1.5, .25, 2.2, 1.6, .5, mat('#7c8a8f', .5, .6, noise=.2), r=.06); box(3.4, 1.5, .48, 1.95, 1.35, .05, mat('#2f9fe0', .05, coat=1, emit=.25), r=.02)
-    duck(3.7, 1.2, .5, 1.3); spot('duck', 3.75, 1.2, .75, .36, .34)
+    with prop('duck'): duck(3.7, 1.2, .5, 1.3)
+    spot('duck', 3.75, 1.2, .75, .36, .34)
     barrel(4.5, 2.6, '#4a6a8a'); barrel(-4.6, .8, '#4a6a8a', .9)
-    box(-2.9, -.2, .2, .7, .45, .36, paint('#c4442c'), r=.06); tube([(-3.15, -.2, .38), (-2.9, -.2, .55), (-2.65, -.2, .38)], .03, dark()); spot('toolbox', -2.9, -.2, .28, .42, .32)
+    with prop('toolbox'): box(-2.9, -.2, .2, .7, .45, .36, paint('#c4442c'), r=.06); tube([(-3.15, -.2, .38), (-2.9, -.2, .55), (-2.65, -.2, .38)], .03, dark())
+    spot('toolbox', -2.9, -.2, .28, .42, .32)
 
 def medical():
     shell(wall='#9aa9ab', floor='#6a7274', window=(-3.9, 2.9))
@@ -532,7 +543,7 @@ def setup(samples, w, h, path):
 
 def fresh():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    s.MATS.clear(); s.FONT = None; SPOTS.clear()
+    s.MATS.clear(); s.FONT = None; SPOTS.clear(); PROPS.clear()
 
 def project():
     sc = bpy.context.scene; cam = sc.camera
@@ -547,6 +558,30 @@ def project():
         out[key] = [round(c.x * 100, 1), round((1 - c.y) * 100, 1), round((x1 - c.x) * 200, 1), round((y1 - c.y) * 200, 1)]
     return out
 
+def render_layers(name, out, width, samples):
+    """A background with the things taken out, then each thing alone on a transparent layer of the same size, held out by everything else so
+    whatever stands in front of it still hides it. Stacked in the page they look identical to the single picture, but every thing can move."""
+    d = os.path.join(out, 'rooms', name); os.makedirs(d, exist_ok=True); sc = bpy.context.scene
+    every = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVE', 'FONT', 'SURFACE')]
+    mine = {o for objs in PROPS.values() for o in objs}
+    setup(samples, width, width * 9 // 16, os.path.join(d, 'bg.jpg'))
+    for o in mine: o.hide_render = True
+    bpy.ops.render.render(write_still=True)
+    sc.render.film_transparent = True; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.compression = 80
+    for key, objs in PROPS.items():
+        for o in every:
+            o.hide_render = o in mine and o not in objs
+            o.is_holdout = o not in objs and o not in mine
+        sc.render.filepath = os.path.join(d, f'{key}.png')
+        bpy.ops.render.render(write_still=True)
+    spots = json.load(open(os.path.join(HERE, 'room-layers.json'))) if os.path.exists(os.path.join(HERE, 'room-layers.json')) else {}
+    spots[name] = list(PROPS)
+    json.dump(spots, open(os.path.join(HERE, 'room-layers.json'), 'w'), indent=1)
+    with open(os.path.join(HERE, '..', 'js', 'room-layers.js'), 'w') as f:
+        f.write('// Written by render/rooms.py --layers: the things in each room that are their own picture (img/rooms/<room>/<key>.png over bg.jpg).\n')
+        f.write('export const ROOM_LAYERS = ' + json.dumps(spots) + ';\n')
+    print('DONE layers', name, list(PROPS), flush=True)
+
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     opts = {'--width': '1600', '--samples': '48', '--out': os.path.join(HERE, '..', 'img')}
@@ -555,6 +590,8 @@ def main():
         a = args.pop(0)
         if a in opts: opts[a] = args.pop(0)
         else: wanted.append(a)
+    layers = '--layers' in wanted
+    wanted = [w for w in wanted if w != '--layers']
     out = os.path.abspath(opts['--out']); width = int(opts['--width']); samples = int(opts['--samples'])
     os.makedirs(os.path.join(out, 'rooms'), exist_ok=True); os.makedirs(os.path.join(out, 'avatars'), exist_ok=True)
     cache = os.path.join(HERE, 'room-spots.json')
@@ -562,6 +599,9 @@ def main():
     for name, build in ROOMS.items():
         if wanted and name not in wanted: continue
         fresh(); studio(); build()
+        if layers:
+            if PROPS: render_layers(name, out, width, samples)
+            continue
         setup(samples, width, width * 9 // 16, os.path.join(out, 'rooms', f'{name}.jpg'))
         spots[name] = project()
         bpy.ops.render.render(write_still=True)

@@ -4,19 +4,26 @@ import { el, text } from '../ui.js';
 import { rich } from '../rich.js';
 import { PEOPLE } from '../story-data.js';
 import { CODE, SECTIONS, SHIFTS, storyEvals } from '../acts.js';
-import { storyState, isChoice, byId, INCIDENT } from '../story.js';
+import { storyState, isChoice, byId, INCIDENT, tierOf } from '../story.js';
+import { askedAI, askAI, tokensLeft } from '../bench.js';
+import { stormNow } from './hud.js';
 import { isIncidentId } from '../ids.js';
 import { corrections, localSource, rightCall } from '../perfect.js';
 import { HABITS, shown } from '../teach.js';
 import { slotsOf } from '../act2.js';
 import { reviewById } from '../reviews.js';
-import { wordsIn, ARCHIVE, SECTION_SLIP, PRAISE } from '../buddy-data.js';
+import { wordsIn, ARCHIVE, SECTION_SLIP, PRAISE, manualSlipsFor } from '../buddy-data.js';
 import { orb } from './ai.js';
 import { ticketHref, chip, begun } from './shared.js';
+import { habMini } from './habhub.js';
+import { visitorsNow } from '../secrets.js';
+import { controlsIn } from '../controls.js';
 
 const heading = words => text('h3', 'buddy-h', words);
 const tried = new Map();        // puzzles answered this visit
-let dock = null, open = false, place = '', hush = null;
+let dock = null, open = false, place = '', hush = null, again = null;
+// The IDE on a ticket opens Perfect AI's panel from here.
+export const openBuddy = () => { open = true; again?.(); };
 const SPEAKS = 6000;              // how long a remark stays up
 const said = new Map();           // each remark this visit, and when it stops showing
 
@@ -43,14 +50,31 @@ function archive(tag, redraw) {
 
 const go = (href, label) => el('a', { className: 'buddy-go', href, textContent: label });
 
-// The single next thing, so nobody is left wondering.
-function whereNow(state) {
-  if (state.due.length) return ['Something you shipped is on fire. I will explain later. Go.', go(ticketHref(state.due[0], true), `Fix: ${state.due[0].title} →`)];
-  if (state.asks.length) return [`${PEOPLE[state.asks[0].from][0]} asked you something and is still looking at you.`, go('#/', 'Answer in Messages →')];
-  if (state.writing && !state.tickets.length) return ['A review is waiting, and the last job is locked behind it.', go(`#/pr/${state.writing.id}`, `Write: ${state.writing.title} →`)];
-  if (state.urgent) return ['There is an urgent one. I recognise urgency, about a day later.', go(ticketHref(state.urgent), `Do first: ${state.urgent.title} →`)];
-  if (state.tickets.length) return ['Your desk has work on it. This much I can see.', go(ticketHref(state.tickets[0]), `Open: ${state.tickets[0].title} →`)];
-  return [state.cleared ? 'Nothing is broken. I have never been so unemployed.' : 'All quiet. Suspicious, but quiet.', go('#/station', 'Poke around the station →')];
+// Off the code, Perfect AI is a character, not a guide: a stock of jokes, some about where you are looking.
+// HAB owns "what next"; this only keeps you company. The pick is steady per place, so it does not flicker.
+const hash = str => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+function quip(page, state, here) {
+  const idle = {
+    home: ['This is HAB’s room. I am only allowed in the corner.', 'HAB has a pad. I have a gem. We do not talk about who got the better deal.'],
+    station: ['A map. Somebody drew a very small Mars and then built on it.', 'I can see the whole station from here. It is mostly corridors.', 'If something is hidden out here, I have strong opinions and no evidence.'],
+    cameras: ['Surveillance, my second-favourite thing after being right.', 'Everyone is on camera. Nobody is better looking than me.'],
+    controls: ['Every fault in here is a bug with a nicer button.', 'Fix a control and a door opens. Fix a bug and a door opens. Doors are the point.'],
+    secrets: ['I knew about all of these. I was being supportive by saying nothing.', 'Hidden things are my kind of thing. Mostly because I made some of them.'],
+    crew: ['Direct messages. I prefer them to indirect ones. Fewer typos.', 'Be nice. They can see when you are typing. I can see everything.'],
+    manual: ['The manual. It is a long way to say read the rule first.'],
+    me: ['That is you. A bit taller than I pictured.', 'I would call it a flattering profile, if I were not so honest.'],
+    log: ['The log remembers everything you did. It does not judge. I do, a little.'],
+    messages: ['Messages. Read first, answer second. The order matters more than people think.', 'If a message says it is urgent, check who sent it. Then panic politely.'],
+  };
+  const pool = [...(idle[page] ?? ['I have nothing to say about this page, which is its own kind of review.'])];
+  // Lines that depend on what you are looking at.
+  if (page === 'station') { const v = visitorsNow(state)[0]; if (v) pool.unshift(`${PEOPLE[v.who][0]} is out wandering. Wandering is not in anyone’s job description.`); }
+  if (page === 'controls') { const n = controlsIn(state.act.id).filter(c => !state.found.has(c.id)).length; pool.unshift(n ? `${n} fault${n === 1 ? '' : 's'} left. Do not look at me, I am not on the rota.` : 'Everything is online. I am suspicious of this.'); }
+  if (page === 'cameras') { const dead = controlsIn(state.act.id).some(c => !state.found.has(c.id)); if (dead) pool.unshift('Some of these feeds are dead. Somebody should fix that. It is not me.'); }
+  if (stormNow(state)) pool.unshift('Dust storm. I have never been so comfortable indoors.');
+  else if (state.trust >= 70) pool.push('They trust you now. Please do not make that my problem.');
+  else if (state.trust <= 25) pool.push('Trust is low. Be the change you wish to see in the commit log.');
+  return pool[hash(here) % pool.length];
 }
 
 // Before a decision: how to look, the words, and an old story. After it: the debrief.
@@ -63,12 +87,26 @@ function content(context, page, state, redraw) {
       const source = Object.keys(e.snippets).map(side => localSource(e, t, side)).join('\n');
       const waiting = incident ? state.due.includes(t) : state.tickets.includes(t);
       if (!waiting) return { line: 'Decided. Now I know everything.', body: [glossary(source)] };
-      return { line: 'I cannot see how this one ends. I can show you how to look.', body: [
-        el('section', { className: 'buddy-block' }, heading('How to look'), el('ol', { className: 'steps' },
+      const stumbled = manualSlipsFor(state.manual, SECTIONS, e.mistake)[0];
+      const key = `${t.id}${incident ? 'i' : ''}.${state.shift}.${state.restores}`;
+      // In a storm Perfect AI keeps quiet. Lead reviewers are not walked through how to look. The old stories cost a token.
+      if (stormNow(state)) return { line: 'Storm rules. I am keeping quiet. The words in the code are still free.', body: [glossary(source)] };
+      const priced = !!CODE[t.id].runs, told = !priced || askedAI(key);
+      const left = tokensLeft(key, state);
+      const lead = tierOf(state.startTrust) === 'high';
+      return { line: lead ? 'You know how to look. I will not insult you.' : 'I cannot see how this one ends. I can show you how to look.', body: [
+        !lead && el('section', { className: 'buddy-block' }, heading('How to look'), el('ol', { className: 'steps' },
           el('li', {}, 'Read the “Must” line. That is the whole job.'),
           el('li', {}, 'Pick the most awkward input: empty, zero, missing, or the same thing twice.'),
-          el('li', {}, CODE[t.id].runs ? 'Spend a token on Perfect Testing before you decide.' : 'Trace the code with that input, one line at a time.'))),
-        glossary(source), archive(e.mistake, redraw)] };
+          el('li', {}, priced ? 'Spend a token on Perfect Testing before you decide.' : 'Trace the code with that input, one line at a time.'))),
+        glossary(source),
+        !told && el('section', { className: 'buddy-block locked' }, heading('Something that already happened'),
+          text('p', '', 'I know a story about this kind of slip, with a quick check. It costs one of this ticket’s testing tokens, the same one a test run uses.'),
+          el('button', { type: 'button', disabled: left < 1, textContent: left < 1 ? 'No tokens left' : `Tell me · 1 token (${left} left)`, onclick: () => { askAI(key); context.rerender(); } })),
+        told && stumbled && el('section', { className: 'buddy-block' }, heading('You have met this before'),
+          text('p', '', `You stumbled on this kind of slip in the manual, in “${stumbled[0].title}”. Ask yourself what was different about the input that caught you out.`),
+          go('#/manual', 'Reread the manual →')),
+        told && archive(e.mistake, redraw)] };
     }
   }
   if (page === 'pr') {
@@ -96,15 +134,12 @@ function content(context, page, state, redraw) {
         glossary(open.code.map(v => v.src).join('\n')), archive(SECTION_SLIP[open.id], redraw)] };
     }
   }
-  const [line, link] = whereNow(state);
-  const last = corrections(context.evals, state).findLast(c => c.answered && !c.sealed);
+  // Not on code: HAB says what is next (he is the hub, so this is the same answer), and Perfect AI keeps its jokes.
+  // The one exception is a question waiting in Messages, where the code is on the page and its words are free.
   const ask = state.asks[0];
-  const code = ask && storyEvals(context.evals).find(x => x.id === ask.eval);
-  return { line, body: [el('section', { className: 'buddy-block' }, heading('Where you were'), link),
-    code && glossary(Object.keys(code.snippets).map(side => localSource(code, ask, side)).join('\n')),
-    last && el('section', { className: 'buddy-block' }, heading('Last time it went wrong'), text('p', '', last.ticket.title),
-      last.teach && el('p', { className: 'ai-ask' }, el('strong', { textContent: 'Ask yourself: ' }), last.teach.habit.ask),
-      go(`#/ai/${last.entry.at}`, 'Go over it →'))] };
+  const code = page === 'messages' && ask && storyEvals(context.evals).find(x => x.id === ask.eval);
+  return { line: quip(page, state, `${page}${location.hash}.${state.shift}`), body: [habMini(state),
+    code && glossary(Object.keys(code.snippets).map(side => localSource(code, ask, side)).join('\n'))] };
 }
 
 // Called after every draw of the app. `fresh` is a mistake made just now.
@@ -131,9 +166,12 @@ export function buddy(context, page, fresh) {
     const words = fresh && page !== 'ticket' ? 'I know why that happened. Now.' : line;
     const orbit = el('button', { type: 'button', className: 'buddy-orb', 'aria-expanded': String(open), 'aria-label': 'Perfect AI', onclick: () => { open = !open; draw(); } }, orb());
     // Never twice, and not where the page already points the way (the map, the desk, the manual, Perfect Testing).
-    const room = !['manual', 'station', 'desk'].includes(page) && !(page === 'ticket' && document.querySelector('#main .bench'));
-    if (room && !said.has(words)) said.set(words, Date.now() + SPEAKS);
-    const left = room ? said.get(words) - Date.now() : 0;
+    // Not over a verdict that is still playing: it waits for the stamp and the meter, then speaks.
+    const playing = !!document.querySelector('#main .landing');
+    const room = !playing && !['manual', 'station', 'desk', 'home'].includes(page) && !(page === 'ticket' && document.querySelector('#main .bench'));
+    const talky = ['ticket', 'pr', 'manual'].includes(page) || fresh || hash(here) % 3 === 0;
+    if (room && talky && !said.has(words)) said.set(words, Date.now() + SPEAKS);
+    const left = room && talky ? said.get(words) - Date.now() : 0;
     clearTimeout(hush);
     const bubble = !open && left > 0 && el('button', { type: 'button', className: 'buddy-bubble', textContent: words, onclick: () => { open = true; draw(); } });
     const panel = open && el('aside', { className: 'buddy-panel', 'aria-label': 'Perfect AI' },
@@ -146,7 +184,9 @@ export function buddy(context, page, fresh) {
     // It steps up out of the way of whatever is asking you to answer.
     requestAnimationFrame(lift);
     if (bubble) hush = setTimeout(() => bubble.remove(), left);
+    if (playing) hush = setTimeout(() => { document.querySelector('#main .landing')?.classList.remove('landing'); draw(); }, 3000);
   };
+  again = draw;
   draw();
 }
 

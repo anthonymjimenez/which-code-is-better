@@ -1,0 +1,62 @@
+// Small synthesised sounds for the rooms and the rover. Nothing is downloaded: every sound is a few oscillators and some filtered noise.
+// It stays silent until the first click (browsers insist), and the Sound switch in the header turns it off for good.
+const KEY = 'wcib.sound';
+let ctx = null, master = null, noiseBuf = null;
+export const soundOn = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } };
+export const setSound = on => { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* private mode */ } if (master) master.gain.value = on ? .5 : 0; };
+
+function audio() {
+  if (!soundOn()) return null;
+  if (!ctx) {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+    ctx = new A(); master = ctx.createGain(); master.gain.value = .5;
+    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function env(g, t, a, d, peak) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
+function tone({ f = 440, f2 = 0, dur = .3, type = 'sine', gain = .2, at = 0, attack = .005, filter = 0 }) {
+  const c = audio(); if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  env(g, t, attack, dur, gain); let n = o;
+  if (filter) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = filter; o.connect(fl); n = fl; }
+  n.connect(g); g.connect(master); o.start(t); o.stop(t + dur + attack + .05);
+}
+function noise({ dur = .4, f = 2000, q = .7, type = 'bandpass', gain = .2, at = 0, sweep = 0 }) {
+  const c = audio(); if (!c) return; const t = c.currentTime + at, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.frequency.setValueAtTime(f, t); if (sweep) fl.frequency.exponentialRampToValueAtTime(sweep, t + dur); fl.Q.value = q;
+  env(g, t, .01, dur, gain); s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + .05);
+}
+const bell = (f, at = 0, gain = .12) => { tone({ f, dur: 1.6, gain, at, attack: .004 }); tone({ f: f * 2.76, dur: .6, gain: gain * .35, at, attack: .004 }); };
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+
+const SOUNDS = {
+  steam: () => noise({ dur: 1.1, f: 3200, q: .4, type: 'highpass', gain: .09 }),
+  hiss: () => noise({ dur: .9, f: 4800, q: .5, type: 'highpass', gain: .12 }),
+  sparkle: () => { tone({ f: 1760, dur: .35, gain: .06 }); tone({ f: 2349, dur: .4, gain: .05, at: .07 }); },
+  zap: () => { noise({ dur: .35, f: 3000, q: 1.2, gain: .2, sweep: 600 }); tone({ f: 120, dur: .25, type: 'sawtooth', gain: .08, filter: 500 }); },
+  clang: () => { tone({ f: 310, dur: .9, gain: .22 }); tone({ f: 487, dur: .7, gain: .12 }); noise({ dur: .08, f: 5000, gain: .15, type: 'highpass' }); },
+  dust: () => noise({ dur: .45, f: 700, q: .5, gain: .08 }),
+  drip: () => tone({ f: 1100, f2: 380, dur: .18, gain: .16 }),
+  frost: () => { tone({ f: 2400, dur: .5, gain: .04 }); tone({ f: 3100, dur: .6, gain: .03, at: .1 }); },
+  spin: () => { tone({ f: 140, f2: 420, dur: .9, type: 'sawtooth', gain: .05, filter: 900 }); noise({ dur: .9, f: 900, q: .3, gain: .05 }); },
+  pop: () => { tone({ f: 1318, dur: 1.1, gain: .14, type: 'triangle' }); tone({ f: 220, f2: 80, dur: .12, gain: .18 }); },
+  launch: () => { noise({ dur: 1.4, f: 300, f2: 2400, q: .4, gain: .16, sweep: 2600 }); tone({ f: 80, f2: 400, dur: 1.3, type: 'sawtooth', gain: .06, filter: 700 }); },
+  flicker: () => { for (let i = 0; i < 4; i++) noise({ dur: .05, f: 3000, gain: .08, at: i * .09, type: 'highpass' }); tone({ f: 60, dur: .6, gain: .1 }); },
+  glow: () => { tone({ f: 261.6, dur: 1.8, gain: .07, attack: .3 }); tone({ f: 392, dur: 1.8, gain: .06, attack: .4 }); tone({ f: 659, dur: 1.6, gain: .04, attack: .5 }); },
+  beep: () => { tone({ f: 880, dur: .09, type: 'square', gain: .05, filter: 3000 }); tone({ f: 880, dur: .09, type: 'square', gain: .05, at: .16, filter: 3000 }); },
+  notes: () => [0, 2, 4, 3, 5].forEach((n, i) => bell(PENTA[n], i * .22, .08)),
+  hearts: () => { tone({ f: 85, dur: 1.2, gain: .12, attack: .15, filter: 300 }); tone({ f: 90, dur: 1.2, gain: .1, attack: .2, at: .02, filter: 300 }); },
+  sway: () => noise({ dur: .9, f: 1400, q: .3, gain: .05 }),
+  rattle: () => { for (let i = 0; i < 6; i++) tone({ f: 900 + Math.random() * 500, dur: .06, gain: .09, at: i * .055, type: 'square', filter: 2600 }); },
+  bubbles: () => { for (let i = 0; i < 5; i++) tone({ f: 500 + i * 140, f2: 900 + i * 200, dur: .09, gain: .07, at: i * .09 + Math.random() * .04 }); },
+  take: () => { tone({ f: 190, f2: 70, dur: .2, gain: .2 }); tone({ f: 880, dur: .18, gain: .06, at: .06 }); },
+  back: () => { tone({ f: 120, f2: 190, dur: .18, gain: .16 }); },
+  type: () => tone({ f: 1800 + Math.random() * 400, dur: .02, type: 'square', gain: .025, filter: 4000 }),
+  open: () => noise({ dur: .35, f: 400, f2: 1400, q: .5, gain: .06, sweep: 1500 }),
+  engine: () => { tone({ f: 70, dur: .5, type: 'sawtooth', gain: .05, filter: 260 }); },
+  arrive: () => { bell(659.25, 0, .09); bell(987.77, .18, .09); },
+};
+export const sfx = kind => { try { (SOUNDS[kind] || SOUNDS.sparkle)(); } catch { /* audio is a nicety */ } };

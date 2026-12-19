@@ -7,8 +7,8 @@ import { AREAS } from '../explore-data.js';
 const SVG = 'http://www.w3.org/2000/svg';
 export function svg(tag, attrs = {}, ...children) {
   const node = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-  node.append(...children.flat());
+  for (const [k, v] of Object.entries(attrs)) { if (typeof v === 'function') node.addEventListener(k.slice(2), v); else if (v !== false && v != null) node.setAttribute(k, v); }
+  node.append(...children.flat().filter(Boolean));
   return node;
 }
 
