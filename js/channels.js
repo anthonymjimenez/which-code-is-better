@@ -5,7 +5,7 @@
 //   #off-shift    what the crew said after each call you made (see pages/channel.js).
 // `at` is a SHIFTS index. `after` is a ticket id you must have decided first.
 export const CHANNELS = {
-  galley: { name: 'galley', topic: 'Food, toast, and the biscuit situation', posts: [
+  galley: { name: 'galley', topic: 'The biscuit situation is ongoing', posts: [
     { at: 0, who: 'jo', line: 'does anyone know why the toaster has a status light that says READY in a threatening way' },
     { at: 0, who: 'marcus', line: 'it says ready because it is ready. the menace is a feature' },
     { at: 0, who: 'hab', line: 'Toast count this sol: 0. I will update when that changes.' },
@@ -50,7 +50,7 @@ export const CHANNELS = {
     { at: 5, after: 1121, who: 'okafor', line: 'The keypad now knows everyone. It was nice of it. It still does not know me. That is probably fine.' },
     { at: 5, after: 1126, who: 'jo', line: 'we have one cup and 9 people. rules: whoever holds the cup chooses the next person. i am going to choose biscuit. he will not drink' },
   ] },
-  'code-corner': { name: 'code-corner', topic: 'One small piece of code per job, about the slip you just decided. Guess first, then reveal', posts: [
+  'code-corner': { name: 'code-corner', topic: 'Guess what it prints. Peeking is allowed. It is not encouraged', posts: [
     { after: 101, who: 'marcus', line: 'since you were just in my locker code. what does this do?', code: 'console.log([].reduce((sum, n) => sum + n))', answer: 'It throws a TypeError. reduce with no starting value has nothing to start from on an empty list. Add `, 0`.' },
     { after: 102, who: 'priya', line: 'the pump one. what does this print?', code: 'console.log(0 || 10)', answer: '10. `||` treats 0 as “missing”. If 0 is a real answer, use `??` instead.' },
     { after: 103, who: 'jo', line: 'the cabinet one made me look this up. is -1 true or false?', code: 'console.log(Boolean(-1))', answer: 'true! Any non-zero number is truthy, and indexOf returns -1 for “not found”. So “not found” counted as found.' },

@@ -101,13 +101,13 @@ export const ROOM_LINES = {
 // ---- what to say on the map and on Mars, by what the player has done there.
 export const WORLD_LINES = {
   map: [
-    'The map is the station seen from above. From here, every building is a piece of code that is running right now. Pick the one you trust least.',
-    'A pin with a question mark is a ticket or an errand. A green tick is one that has already gone as well as it will.',
-    'Field notes live out on Mars now, at the places and the things you pass. Go and read them: each is a few lines of code that belongs to what you found.'],
+    'Every building on this map is code that is running right now. Pick the one you trust least. I would.',
+    'A question mark means somebody wants something. A green tick means it went as well as it was going to.',
+    'The field notes moved out to Mars. Each one is a few lines of code stuck to something you found. Go and argue with them.'],
   world: [
-    'Every place out there has code. Drive to one, then answer its field note and the rover can go further next time.',
+    'Everything out there has code on it. Answer the field note and the rover goes further next time. Ignore it and the rover remembers.',
     'The rover’s charge limit comes from what you have shipped: tickets decided, reviews merged, field notes read. It is a very honest battery.',
-    'A scan costs 3% and shows what is near. Spend it when you are lost, not when you are curious. Curious is what the rover is for.',
+    'A scan costs 3%. Spend it when you are lost, not when you are curious. Curious is what the rover is for.',
     'Supply caches top the rover up, but never beyond the charge limit. The limit is not the battery; it is the work behind the battery.'],
   worldLow: 'The green ring is how far you can drive and still get home. If the ring is small, drive home. I am not saying this afterwards. I am saying this now, which is new.',
   worldFresh: 'You have not read a single field note. The rover goes further for each one you read, and each is a few lines of code you can argue with.',
@@ -117,39 +117,39 @@ export const WORLD_LINES = {
 // ---- more to say on every other page, in the same voice.
 export const PAGE_MORE = {
   home: [
-    'The station at a glance. HAB tells you what is next. I tell you what you did last time. Between us, one complete adviser.',
-    'Trust goes up when you decide well and down when you do not. It never takes the station down on its own, but it does decide who hands you the harder code.',
-    'If the desk is empty, the best use of your time is a field note on the map. It is a small piece of code with a real mistake in it.'],
+    'HAB tells you what is next. I tell you what you did last time. Between us, one complete adviser.',
+    'Trust goes up when you decide well and down when you do not. It will not break the station. It decides who hands you the hard code.',
+    'Empty desk? Try a field note out on the map. Small piece of code, real mistake, no consequences.'],
   cameras: [
-    'A camera shows what a room is doing. A broken feed is a control with a bug in it. The fix is code, and the code is short.',
+    'A dead feed is a control with a bug in it. The fix is short. Finding the bug is the part you will take personally.',
     'Night vision is two controls away. I have a theory about why they are the first ones. The theory is that it is more fun.'],
   controls: [
-    'Each control is a few lines of real code. Read the goal, then read the options, then say what each one would do. Only then pick.',
-    'A control fails the same way tickets do: at a boundary, with an empty input, or with the wrong kind of equal. If you can name which, you can fix it.',
-    'You are allowed to be wrong in here. Nothing breaks except the thing that was already broken.'],
+    'Read the goal. Read the options. Say what each one does before you pick. I never did, which is why I am so good at explaining.',
+    'Controls break like tickets do: at an edge, on nothing, or with the wrong kind of equal. Name which and you are halfway there.',
+    'You are allowed to be wrong in here. The only thing that breaks is the thing that was already broken.'],
   secrets: [
     'The Secrets page is the list of everything you have found. I knew about all of it. I knew about all of it afterwards.',
-    'Hidden things are where the station’s history is. Most of the people who left things here were reviewing something at the time.'],
+    'The hidden things are the station’s history. Most of whoever left them was in the middle of a review.'],
   manual: [
-    'The manual is what the crew wrote down after the last time. Each section asks for the code, the edge cases, a comment and a reason.',
+    'The manual is what the crew wrote down after the last time. Each section wants the code, the edge cases, a comment and a reason.',
     'A good reason names the input that behaves differently. “It is cleaner” names nothing. “It handles an empty list” names exactly one thing.',
     'The comment must promise only what the code does. If it promises more, someone will rely on it.'],
   me: [
     'This is you. It is a record of what you got right and what you were told afterwards. I find the second half more informative.',
     'Your profile picture is a thing you found. I would recommend the toaster. Nobody has ever regretted the toaster.'],
   log: [
-    'The log is every shift, with what was asked and how it went. Read the slips. They are the part that teaches.',
-    'If the same kind of slip appears more than once, it is not bad luck. It is a habit, and habits have a fix: one question, asked first.'],
+    'The log is every shift and how it went. Read the slips. The slips are the good bit.',
+    'The same slip twice is not bad luck. It is a habit, and a habit has a fix: one question, asked first.'],
   messages: [
-    'All hands is where the work arrives. Answer the one that is asking you something, and skim the rest. You do not have to read it all to run the station.',
-    'A message from someone who needs an answer is a ticket in disguise. A message from someone who is chatting is not. Learn which is which.'],
+    'All hands is where the work arrives. Answer whoever is asking you something. Skim the rest. Nobody runs a station by reading everything.',
+    'Someone who needs an answer is a ticket in disguise. Someone who is chatting is chatting. Learn which is which.'],
   channel: [
-    'Channels are the crew talking. Most of it is flavour, and some of it is a hint wearing a joke.',
+    'Channels are the crew talking. Most of it is flavour. Some of it is a hint wearing a joke.',
     '#code-corner is the one with code in it. If you want a free question, start there.'],
   crew: [
-    'Direct messages are where people tell you how they actually think. Read what they say about their own code before you review it.'],
+    'Direct messages are where people say what they really think. Read what they say about their own code before you review it.'],
   desk: [
-    'The desk is your queue. Pick the most urgent, read the “Must” line, and then pick the most awkward input you can think of.'],
+    'The desk is your queue. Take the urgent one, read the “Must” line, then try the most awkward input you can think of.'],
   handbook: [
     'The handbook is the part of me that was written in advance. It is the only part. Use it.'],
 };

@@ -36,7 +36,7 @@ export function controls({ evals, store, rerender }) {
   return el('div', { className: 'stack controls' },
     el('a', { href: '#/home', textContent: '← Station' }),
     el('div', { className: 'chat-head' },
-      el('div', {}, el('h1', { textContent: 'Station controls' }), text('div', 'muted', 'Pick a control and its room opens. Real code runs this place: type the fix, run it, and watch what the station does.')),
+      el('div', {}, el('h1', { textContent: 'Station controls' }), text('div', 'muted', 'Every door, pump and lamp here runs on a few lines of code. Type the fix. Press Run. Hope.')),
       el('div', { className: 'row tight' }, text('span', 'tag', `${fixed}/${list.length} online`),
         text('span', `tag ${nightVision(state.found) ? 'good' : ''}`, nightVision(state.found) ? 'Night vision on' : `Night vision at ${NIGHT_AT} online`))),
     el('div', { className: 'ct-tabs', role: 'group', 'aria-label': 'Controls' }, list.map(tab)),
