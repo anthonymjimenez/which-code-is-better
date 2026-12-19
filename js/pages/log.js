@@ -16,7 +16,7 @@ export function stationLog({ evals, mistakes, store, summary }) {
 
   return el('div', { className: 'stack' },
     text('h1', '', 'Station log'),
-    text('p', 'muted', 'Each system you are cleared for brings harder code and more at stake.'),
+    text('p', 'muted', 'Every system you are cleared for means harder code and more to lose.'),
     el('ol', { className: 'acts' }, ACTS.map((act, i) => {
       const { name, what, skill } = act;
       const cleared = !!act.shifts && state.shift > SHIFTS.findLastIndex(s => s.act === act);

@@ -29,7 +29,7 @@ export function channel({ evals, store }) {
   const state = storyState(evals, store.storyAttempts());
   if (!state.started && !begun()) { location.replace('#/'); return el('div'); }
   const id = location.hash.split('/')[2];
-  const def = CHANNELS[id] ?? (id === 'off-shift' ? { name: 'off-shift' } : id === 'spotted' ? { name: 'spotted', topic: 'Photos from around the station. Find things on the map and they show up here' } : null);
+  const def = CHANNELS[id] ?? (id === 'off-shift' ? { name: 'off-shift', topic: 'Said after you left. Mostly about you' } : id === 'spotted' ? { name: 'spotted', topic: 'Everything you spotted. Somebody took a picture' } : null);
   if (!def) { location.replace('#/'); return el('div'); }
   const here = new Set(crewIn(state.act.id));
   const decided = n => state.answered.has(n);
