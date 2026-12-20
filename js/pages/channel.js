@@ -7,6 +7,8 @@ import { SHIFTS } from '../acts.js';
 import { storyState } from '../story.js';
 import { message, begun, toMe, hl } from './shared.js';
 import { photos } from '../spotted.js';
+import { meetingChannels } from '../meetings.js';
+import { retro, unsealed } from '../habits.js';
 
 const clock = i => (i === undefined || i > 50 ? '' : `${String(SHIFTS[Math.min(i, SHIFTS.length - 1)].time).padStart(2, '0')}:${['07', '21', '38', '44'][i % 4]}`);
 
@@ -29,14 +31,17 @@ export function channel({ evals, store }) {
   const state = storyState(evals, store.storyAttempts());
   if (!state.started && !begun()) { location.replace('#/'); return el('div'); }
   const id = location.hash.split('/')[2];
-  const def = CHANNELS[id] ?? (id === 'off-shift' ? { name: 'off-shift', topic: 'Said after you left. Mostly about you' } : id === 'spotted' ? { name: 'spotted', topic: 'Everything you spotted. Somebody took a picture' } : null);
+  const met = meetingChannels(state).find(m => m.id === id);
+  const def = met ? { name: met.id, topic: `${met.title}, as it was said` } : CHANNELS[id] ?? (id === 'off-shift' ? { name: 'off-shift', topic: 'Said after you left. Mostly about you' } : id === 'spotted' ? { name: 'spotted', topic: 'Everything you spotted. Somebody took a picture' } : null);
   if (!def) { location.replace('#/'); return el('div'); }
   const here = new Set(crewIn(state.act.id));
   const decided = n => state.answered.has(n);
   const seen = sightsSeen();
-  const all = id === 'off-shift' ? offShift(state) : id === 'spotted' ? photos(state, store.storyAttempts(), here)
+  // a meeting's channel: what was said at the table, then what was added once the work moved on
+  const all = met ? [...[...retro(evals, unsealed(state), met.shift), ...met.lines].map((l, i) => ({ who: l.who, line: l.text, at: met.shift, n: i })), ...met.after.filter(p => decided(p.after)).map(p => ({ ...p, at: met.shift }))]
+    : id === 'off-shift' ? offShift(state) : id === 'spotted' ? photos(state, store.storyAttempts(), here)
     : def.posts.filter(p => here.has(p.who) && (state.cleared || p.at === undefined || p.at <= state.shift) && (p.after === undefined || decided(p.after)) && (p.found === undefined || state.found.has(p.found)) && (p.sight === undefined || seen.has(p.sight)));
-  const shown = all.slice(-14);                     // the latest, never a wall
+  const shown = met ? all : all.slice(-14);                     // the latest, never a wall
 
   const post = p => {
     if (p.src) return message(p.who, '', [text('p', '', toMe(p.line)), el('figure', { className: 'polaroid' },
@@ -48,6 +53,7 @@ export function channel({ evals, store }) {
   };
   return el('div', { className: 'chat chan' }, el('div', { className: 'chat-main' },
     el('div', { className: 'chat-head' }, el('div', {}, el('h1', { textContent: `# ${def.name}` }), def.topic && text('div', 'muted', def.topic))),
+    met && el('p', { className: 'muted' }, el('a', { href: '#/meeting', textContent: 'Back to the meeting room →' })),
     el('div', { className: 'feed' },
       all.length > shown.length && text('p', 'dm-start', `${all.length - shown.length} earlier messages`),
       shown.length ? shown.map(post) : text('p', 'dm-start', id === 'off-shift' ? 'Quiet so far. They talk once you have made a call.' : id === 'spotted' ? 'No photos yet. Look closely at things in the rooms on the map.' : 'Nothing posted yet. Give it a shift.'))));

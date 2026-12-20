@@ -27,7 +27,7 @@ const shiftHead = i => {
 };
 
 // The end of an act: how it went, and how each of them will remember it.
-function finale(state, act, trust) {
+export function finale(state, act, trust) {
   const calls = state.log.filter(l => !l.collapsed && SHIFTS[l.shift].act === act);
   const restores = state.log.filter(l => l.collapsed && SHIFTS[l.shift].act === act).length;
   const errands = act.errands.filter(e => state.found.has(e.id)).length;
@@ -91,7 +91,7 @@ export function conversation(evals, state, { started }) {
     }
     restored = false;
     if (i === 0 && !started) return;
-    for (const id of shiftTickets(i, startTrust, state.ever)) {
+    for (const id of shiftTickets(i, startTrust, state.ever, state.opening)) {
       const t = byId.get(id);
       // Only the urgent one comes with a camera still. The rest are a line and a link.
       if (!isChoice(t.kind)) post(t.from, clock(i, n), [text('p', '', t.ping), t.id === SHIFTS[i].urgent && snapshot(t), ticketCard(t)], '', `ping${t.id}.${falls}`);
@@ -99,8 +99,8 @@ export function conversation(evals, state, { started }) {
     // The first errand is asked in the first shift, before any ticket, so the map is never a surprise.
     if (i === 0) for (const e of ERRANDS.filter(x => x.after == null)) {
       const done = state.found.has(e.id);
-      post(e.who, clock(i, n), [text('p', '', e.ask), el('a', { className: 'unfurl', href: '#/station' }, chip('Errand', done ? 'good' : ''), el('strong', { textContent: 'Walk the station' }),
-        text('span', 'muted', done ? 'Done ✓ · ◈ token earned' : 'Open the map · pays ◈ a token →'))], '', `errand${e.id}`);
+      post(e.who, clock(i, n), [text('p', '', e.ask), el('a', { className: 'unfurl', href: `#/station/${AREAS[e.area].slug}` }, chip('Errand', done ? 'good' : ''), el('strong', { textContent: ROOMS[e.area].name }),
+        text('span', 'muted', done ? 'Done ✓ · ◈ token earned' : 'Walk over · pays ◈ a token →'))], '', `errand${e.id}`);
       if (done) say(e.who, e.thanks);
     }
   };
@@ -205,27 +205,6 @@ export function conversation(evals, state, { started }) {
   return feed;
 }
 
-// HAB announces the desk queue once. Click it and it stays gone until something new is filed.
-const NOTICE = 'wcib.notice2';
-const noticed = () => { try { return new Set(localStorage.getItem(NOTICE)?.split(',')); } catch { return new Set(); } };
-function workOrder(state, rerender) {
-  const jobs = [...state.due.map(t => [`i${t.id}`, t]), ...state.tickets.map(t => [`t${t.id}`, t])];
-  const known = noticed();
-  if (!jobs.some(([key]) => !known.has(key))) return null;
-  const dismiss = () => {
-    try { localStorage.setItem(NOTICE, [...known, ...jobs.map(([key]) => key)].join(',')); } catch {}
-    rerender();
-  };
-  const broken = state.due.length > 0;
-  const areas = [...new Set(jobs.map(([, t]) => t.system))].join(' · ');
-  const line = broken ? 'Something you shipped is failing.'
-    : `${jobs.length} work order${jobs.length === 1 ? '' : 's'} filed to your desk.`;
-  return el('div', { className: `workorder${broken ? ' alarm' : ''}`, role: 'status' }, face('hab'),
-    el('div', {}, el('strong', { textContent: line }), text('span', '', `HAB dispatch · ${areas}`)),
-    el('a', { href: '#/home', textContent: 'Report to HAB →', onclick: dismiss }),
-    el('button', { type: 'button', textContent: '×', 'aria-label': 'Dismiss', onclick: dismiss }));
-}
-
 // Runs of small talk fold into one line. The questions, alarms, errands and results stay out in the open.
 function foldChatter(list) {
   const out = [];
@@ -244,7 +223,7 @@ function foldChatter(list) {
 export function chat({ evals, store, rerender }) {
   const state = storyState(evals, store.storyAttempts());
   const started = state.started || begun();
-  if (!started) return arrive(rerender);
+  if (!started) return arrive(() => { location.hash = '#/meeting'; });
   const feed = conversation(evals, state, { started });
 
   const bar = (title, note, actions) => el('div', { className: 'composer' },
@@ -261,26 +240,27 @@ export function chat({ evals, store, rerender }) {
         return b;
       }).concat(helper('Use the answer ▸', () => store.recordStory(t.id, String(t.answer), true))));
     composer.classList.add('answering');
-  } else composer = workOrder(state, rerender) ?? (state.writing && !state.tickets.length && !state.due.length
-    ? bar(`${PEOPLE[state.writing.from][0]} is waiting for your review`, 'The last job of the shift comes after it.', el('a', { className: 'button primary', href: `#/pr/${state.writing.id}`, textContent: 'Write the review →' })) : null);
+  } else composer = state.writing && !state.tickets.length && !state.due.length
+    ? bar(`${PEOPLE[state.writing.from][0]} is waiting for your review`, 'The last job of the shift comes after it.', el('a', { className: 'button primary', href: `#/pr/${state.writing.id}`, textContent: 'Write the review →' })) : null;
 
   const fresh = unseen(feed, state.started);
   const shown = foldChatter(foldEarlier(feed, fresh));
   // The reply box waits until they have finished talking.
   if (composer && fresh.length) composer.hidden = true;
-  const bottom = behavior => scrollTo({ top: document.body.scrollHeight, behavior });
-  const skip = deliver(fresh, { types: n => n.dataset.kind !== 'chatter', first: fresh.length === feed.length, done: skipped => {
+  // on your monitor the conversation scrolls inside the screen, never the room around it
+  const bottom = behavior => { const glass = document.querySelector('.cb-glass'); if (glass) glass.scrollTo({ top: glass.scrollHeight, behavior }); else scrollTo({ top: document.body.scrollHeight, behavior }); };
+  const skip = deliver(fresh, { types: () => false, first: fresh.length === feed.length, done: skipped => {
     if (!fresh.length) return;
     if (composer?.hidden) { composer.hidden = false; composer.classList.add('arriving'); }
     requestAnimationFrame(() => bottom(skipped ? 'auto' : 'smooth'));
   } });
   // Nothing new: land on the latest.
-  if (!fresh.length && state.started) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+  if (!fresh.length && state.started) requestAnimationFrame(() => bottom('auto'));
 
   return el('div', { className: 'chat' },
     el('div', { className: 'chat-main' },
       el('div', { className: 'chat-head' },
-        el('div', {}, el('h1', { textContent: 'All hands' }), text('div', 'muted', state.cleared ? state.act.finale.title : `Act ${state.act.id} · ${SHIFTS[state.shift].name} shift`)),
+        el('div', {}, el('h1', { textContent: 'All hands' }), text('div', 'muted', state.cleared ? state.act.finale.title : `Act ${state.act.id} · ${SHIFTS[state.shift].name} shift · everything that has been said`)),
         trustMeter(state.trust)),
       !state.started && store.hasRetiredStory() && el('p', { className: 'rebuilt', role: 'status', textContent: 'The station has been rebuilt, so your first day starts again. Your drill progress is untouched.' }),
       el('div', { className: 'feed' }, shown),

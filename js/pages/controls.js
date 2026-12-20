@@ -34,7 +34,7 @@ export function controls({ evals, store, rerender }) {
       el('span', { className: 'st', 'aria-hidden': 'true' }), icon(c.icon, 16), ' ', c.name, Object.values(GATES).includes(c.id) && text('span', 'gate', ok ? 'door open' : 'locks a door')); };
 
   return el('div', { className: 'stack controls' },
-    el('a', { href: '#/home', textContent: '← Station' }),
+    el('a', { href: '#/office', textContent: '← Office' }),
     el('div', { className: 'chat-head' },
       el('div', {}, el('h1', { textContent: 'Station controls' }), text('div', 'muted', 'Every door, pump and lamp here runs on a few lines of code. Type the fix. Press Run. Hope.')),
       el('div', { className: 'row tight' }, text('span', 'tag', `${fixed}/${list.length} online`),

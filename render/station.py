@@ -249,6 +249,39 @@ AREAS = {'Oxygen': ('oxygen', oxygen), 'Habitat': ('habitat', habitat), 'Life su
          'Water': ('water', water), 'Kitchen': ('kitchen', kitchen), 'Medical': ('medical', medical), 'Power': ('power', power),
          'Airlocks': ('airlocks', airlocks), 'Fabrication': ('fabrication', fabrication), 'Cold store': ('cold-store', cold_store), 'Logistics': ('logistics', logistics)}
 
+# ---------------------------------------------------------------- Codebase: the round building everything leads to
+def codebase():
+    p = P(778, 488)
+    pad(p, L(112))
+    wall, gold = mat('#c4553a', .38, coat=.4, noise=.04), mat('#ffb21f', .3, emit=.35)
+    cyl(p.x, p.y, L(22), L(98), L(44), wall, r=.05)                                   # the round office, warm where the rest is white
+    for k in range(34):                                                              # lit windows the whole way round
+        a = k * math.tau / 34
+        box(p.x + math.cos(a) * L(98), p.y + math.sin(a) * L(98), L(23), L(3.5), L(11), L(19), lit(), r=.008, rot=(0, 0, a))
+    for z, r in ((45, 101), (5, 101)): ring(p.x, p.y, L(z), L(r), L(4), gold, rot=(0, 0, 0))
+    cyl(p.x, p.y, L(48), L(86), L(8), shell(), r=.02)                                 # a flat roof you can see is a ring
+    cyl(p.x, p.y, L(62), L(58), L(22), shell(), r=.04)
+    for k in range(20):
+        a = k * math.tau / 20
+        box(p.x + math.cos(a) * L(58), p.y + math.sin(a) * L(58), L(62), L(3), L(10), L(11), lit(), r=.006, rot=(0, 0, a))
+    skin = mat('#ffcf6e', .18, coat=1, emit=.35)                                     # and a glazed crown, lit from inside
+    r = L(52); z0 = L(73)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=(p.x, p.y, z0), segments=64, ring_count=32)
+    o = bpy.context.object; s.smooth(o); s.add(o, skin)
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, 0, 1), clear_inner=True)
+    bm.to_mesh(o.data); bm.free()
+    o.scale.z = .62
+    for i in range(12):
+        a = i * math.tau / 12
+        tube([(p.x + math.cos(a) * r * math.cos(t) * 1.015, p.y + math.sin(a) * r * math.cos(t) * 1.015, z0 + r * math.sin(t) * .64)
+              for t in [k * math.pi / 2 / 6 for k in range(7)]], .018, wall)
+    ring(p.x, p.y, z0 + .01, r * 1.02, .045, gold, rot=(0, 0, 0))
+    cyl(p.x, p.y, z0 + r * .62 + L(14), .02, L(30), steel()); ball(p.x, p.y, z0 + r * .62 + L(31), .07, gold)
+    door = P(778, 488); door.y -= L(98)
+    box(door.x, door.y - L(4), L(18), L(34), L(12), L(34), shell(), r=L(5)); box(door.x, door.y - L(11), L(16), L(22), .015, L(25), lit(), r=.01)
+
 # ---------------------------------------------------------------- the ground and everything that is not an area
 def ground():
     m = bpy.data.materials.new('mars'); m.use_nodes = True
@@ -288,9 +321,6 @@ def pipes():
             ring(m.x, m.y, m.z, L(11), L(2.6), rim(), rot=d.to_track_quat('Z', 'Y').to_euler())
 
 def extras():
-    hub = P(778, 484)
-    dome(hub, L(74), mat('#8ed8e4', .25, coat=.6, noise=.02), ribs=11)
-    cyl(hub.x, hub.y, L(84), .012, L(20), steel()); ball(hub.x, hub.y, L(95), .035, lit())
     pipes()
     d = P(1378, 420)
     cyl(d.x, d.y, L(30), L(5), L(60), rim())
@@ -372,6 +402,8 @@ def main():
     s.MATS.clear(); s.FONT = None
     bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = W, H
     studio(); camera(); ground(); extras()
+    before = set(bpy.data.objects); codebase()
+    ours = [o for o in bpy.data.objects if o not in before]
     parts = {}
     for key, (slug, build) in AREAS.items():
         before = set(bpy.data.objects)
@@ -407,9 +439,18 @@ def main():
         sc.render.filepath = os.path.join(out, f'station-{slug}.png')
         bpy.ops.render.render(write_still=True)
         print('DONE', slug, flush=True)
+    bpy.context.view_layer.update()
+    points = outline(ours); k = 1000 / W
+    edge = ' '.join(f'{round(x * k)},{round(y * k)}' for x, y in hull(points))
+    x0, y0, x1, y1 = min(p[0] for p in points), min(p[1] for p in points), max(p[0] for p in points), max(p[1] for p in points)
+    home = f"export const HOME = {{ x: {x0 * k:.1f}, y: {y0 * k:.1f}, w: {(x1 - x0) * k:.1f}, h: {(y1 - y0) * k:.1f}, hit: '{edge}' }};   // Codebase, in the base picture\n"
+    if base_only:
+        path = os.path.join(HERE, '..', 'js', 'pages', 'spots.js')
+        old = open(path).read().split('export const HOME')[0]
+        open(path, 'w').write(old + home)
     if not base_only:
         with open(os.path.join(HERE, '..', 'js', 'pages', 'spots.js'), 'w') as f:
             f.write('// Written by render/station.py: where each building sits in station.jpg, in a 1000 x 620 space.\n')
-            f.write('export const SPOTS = {\n' + '\n'.join(spots) + '\n};\n')
+            f.write('export const SPOTS = {\n' + '\n'.join(spots) + '\n};\n' + home)
 
 if __name__ == '__main__': main()

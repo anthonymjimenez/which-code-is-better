@@ -55,7 +55,7 @@ export const TICKETS_2 = [
     ping: 'headcount says zero people live here. I am looking at several. desk, first, please',
     chime: ['pim', 'I was counted. I have never been counted. I feel enormous.'],
     brief: 'Air, food and heat are all budgeted per head. The crew record is an object with one key per resident. Two fixes attached. Which goes in?',
-    right: 'Seven residents. Air budget updated.', wrong: 'The station believes nobody lives here and has turned the heating down to match.',
+    right: 'Eight residents. Air budget updated.', wrong: 'The station believes nobody lives here and has turned the heating down to match.',
     hint: 'Does a plain object have a length?' }),
   t(1102, 'Airlocks', 'predict', 'marcus', 'Is that Pim on the file?', {
     chime: ['sana', 'Two identical records are still two records. Ask any clerk.'],

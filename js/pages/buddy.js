@@ -1,6 +1,6 @@
 // Perfect AI as company. It waits in the corner of every page and helps with where you are: what you were
 // doing, what the symbols mean, and a mistake somebody else already made. It never marks your paper early.
-import { el, text } from '../ui.js';
+import { el, text, button } from '../ui.js';
 import { rich } from '../rich.js';
 import { PEOPLE } from '../story-data.js';
 import { CODE, SECTIONS, SHIFTS, storyEvals } from '../acts.js';
@@ -10,6 +10,7 @@ import { stormNow } from './hud.js';
 import { isIncidentId } from '../ids.js';
 import { corrections, localSource, rightCall } from '../perfect.js';
 import { HABITS, shown } from '../teach.js';
+import { habitName } from '../habits.js';
 import { slotsOf } from '../act2.js';
 import { reviewById } from '../reviews.js';
 import { wordsIn, ARCHIVE, SECTION_SLIP, PRAISE, manualSlipsFor } from '../buddy-data.js';
@@ -57,6 +58,12 @@ const hash = str => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 
 function quip(page, state, here) {
   const idle = {
     home: ['This is HAB’s room. I am only allowed in the corner.', 'HAB has a pad. I have a gem. We do not talk about who got the better deal.'],
+    round: ['Three of the same kind of mistake. Take them slowly; the second one is usually the tell.', 'Practice. Nothing here can set anything on fire, which I find restful.'],
+    notebook: ['Every habit that has caught you, in one list. I did not need the list.', 'Pick the one at the top. It is at the top for a reason.'],
+    office: ['Your desk is the one with nothing on it but work. I kept it that way.', 'Everyone here can hear you sigh. I can hear you think about sighing.'],
+    meeting: ['A meeting. Listen for who owns what. The rest is biscuits.', 'Everything said in here is written down. I checked. I wrote some of it.'],
+    lounge: ['A break. Recommended by nobody on this rota and taken by all of them.', 'Talk to whoever is on the sofa. People on sofas tell you about the bug before the ticket does.'],
+    inside: ['The whole station with the roof off. Do not tell the roof.', 'Yellow is waiting on somebody. Check whether the somebody is you.'],
     station: ['A map. Somebody drew a very small Mars and then built on it.', 'I can see the whole station from here. It is mostly corridors.', 'If something is hidden out here, I have strong opinions and no evidence.'],
     cameras: ['Surveillance, my second-favourite thing after being right.', 'Everyone is on camera. Nobody is better looking than me.'],
     controls: ['Every fault in here is a bug with a nicer button.', 'Fix a control and a door opens. Fix a bug and a door opens. Doors are the point.'],
@@ -183,6 +190,8 @@ export function buddy(context, page, fresh) {
   dock?.remove(); dock = null;
   clearTimeout(hush);
   if (page === 'ai' || (!state.started && !begun()) || document.body.classList.contains('opening')) return;
+  // In a room it keeps quiet: it is the assistant on your monitor, not something hanging over the office.
+  if (document.querySelector('#main .cb:not(.cb-desk)')) return;
   const draw = () => {
     const { line, body } = content(context, page, state, draw);
     const words = fresh && page !== 'ticket' ? 'I know why that happened. Now.' : line;
@@ -213,7 +222,7 @@ export function buddy(context, page, fresh) {
 }
 
 // On a ticket you have decided, it is the one who talks you through it.
-export function debrief(evals, state, entry, t, e, reveal) {
+export function debrief(evals, state, entry, t, e, reveal, offer) {
   const c = corrections(evals, state).find(x => x.entry.at === entry.at);
   const sealed = c?.sealed || (!c && !reveal);
   const wrong = c?.answered && !sealed;
@@ -226,5 +235,9 @@ export function debrief(evals, state, entry, t, e, reveal) {
     !sealed && reveal && rich('p', '', e.takeaway),
     !sealed && reveal && el('details', {}, el('summary', { textContent: 'Line by line' }),
       e.notes.map(n => el('p', {}, el('strong', { textContent: `Line ${n.lines.join(' and ')}, ${n.snippet === e.better ? 'sound version' : 'faulty version'}: ` }), n.text))),
-    wrong && el('a', { className: 'buddy-go', href: `#/ai/${entry.at}`, textContent: 'Walk me through it →' }));
+    wrong && el('a', { className: 'buddy-go', href: `#/ai/${entry.at}`, textContent: 'Walk me through it →' }),
+    // the habit by name, and three more like it while it is fresh
+    !sealed && reveal && e.mistake && el('div', { className: 'debrief-habit' },
+      el('p', {}, 'The habit: ', el('strong', { textContent: habitName(e.mistake) })),
+      offer && button(wrong ? 'Practise three like it' : 'Three more like it', offer)));
 }

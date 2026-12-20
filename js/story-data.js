@@ -59,7 +59,7 @@ export const COLLAPSE = [
 
 export const TICKETS = [
   // Morning
-  { id: 101, photo: 'toaster', system: 'Kitchen', ping: 'no toast. NO TOAST. ticket’s on your desk, please do that one first, I am begging on behalf of everyone', chime: ['marcus', 'for the record my fix looked great on a full locker'], rename: { sum: 'totalRations', nums: 'lockers' }, eval: 1, kind: 'merge', from: 'okafor', authors: ['marcus', 'jo'], title: 'No toast until the lockers add up',
+  { id: 101, photo: 'toaster', system: 'Kitchen', ping: 'No toast. The entire crew has now raised this with me. The ticket is on your desk. Do that one first: I am asking on behalf of everyone.', chime: ['marcus', 'for the record my fix looked great on a full locker'], rename: { sum: 'totalRations', nums: 'lockers' }, eval: 1, kind: 'merge', from: 'okafor', authors: ['marcus', 'jo'], title: 'No toast until the lockers add up',
     brief: 'Breakfast waits on the ration report, which adds up every locker. (Yes, the toaster checks.) Locker 9 was emptied last night and the report crashed. Two fixes attached. Which goes in?',
     right: 'Report ran. Locker 9 shows zero. Toast is authorised.', wrong: 'The report died at locker 9 again. The toaster has entered safe mode and is refusing bread.',
     hint: 'Run both with a locker list that has nothing in it.' },
@@ -70,7 +70,7 @@ export const TICKETS = [
     hint: 'Which values does || treat as missing?' },
   { id: 103, photo: 'cabinet', system: 'Medical', ping: 'cabinet lock check is up for review. it worked when I tried it, so this should be quick', chime: ['okafor', 'Marcus. “It worked when I tried it” is not a test.'], eval: 106, kind: 'approve', show: 'bad', from: 'marcus', title: 'Medicine cabinet access check',
     brief: 'The cabinet calls this to decide if you are a medic. I tried it with a medic and it worked. OK to ship?',
-    right: 'So everyone without the role would have got in. Thank you.', wrong: 'The cabinet just opened for someone with no roles at all. The first-listed medic is locked out.',
+    right: 'So everyone without the role would have got in. Thank you.', wrong: 'The cabinet just opened for someone who is not a medic. The first-listed medic is locked out.',
     hint: 'What does indexOf return when the role is first? When it is missing?' },
   { id: 104, photo: 'shower', system: 'Water', ping: 'audit wants the heavy water users listed. I wrote it myself!! can you look before I ship', chime: ['hab', 'Shower tokens remain correctly distributed. I have nothing to announce, which is unusual for me.'], rename: { ranked: 'byWaterUse', scores: 'litres' }, eval: 3, kind: 'approve', show: 'bad', from: 'jo', title: 'Sorting the water use list',
     brief: 'Biggest water users first, for the audit. The same list is used afterwards to hand out shower tokens in bunk order. Can I ship this?',

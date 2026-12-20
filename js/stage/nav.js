@@ -1,6 +1,6 @@
 // Where crew can walk in a room. The floor is a grid (Blender x, y: x across the picture, y into it); the footprints of props are blocked,
 // and a taken prop unblocks its own footprint. Pure functions, so the tests can run them in Node. See design/STAGE-PLAN.md section 2.2.
-export function makeNav({ floor, foot = [], cell = .3, margin = .32, wing = 6 }) {
+export function makeNav({ floor, foot = [], cell = .3, margin = .32, wing = 6, keep = null }) {
   const [x0, x1] = [floor.x[0] - wing, floor.x[1] + wing], [y0, y1] = floor.y;
   const W = Math.ceil((x1 - x0) / cell), H = Math.ceil((y1 - y0) / cell);
   const off = new Set();                                   // prop ids that are gone
@@ -8,6 +8,7 @@ export function makeNav({ floor, foot = [], cell = .3, margin = .32, wing = 6 })
   let grid = null;
   const build = () => {
     grid = new Uint8Array(W * H);
+    if (keep) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (!keep([x0 + (i + .5) * cell, y0 + (j + .5) * cell])) grid[j * W + i] = 1;
     for (const { id, r } of rects) {
       if (id && off.has(id)) continue;
       const a = Math.max(0, Math.floor((r[0] - margin - x0) / cell)), b = Math.min(W - 1, Math.floor((r[1] + margin - x0) / cell));

@@ -64,7 +64,7 @@ still open.
 - Layered rooms: `render/rooms.py --layers <room>` writes `img/rooms/<room>/bg.jpg` + `<key>.png` per prop and `js/room-layers.js`; only `water` is layered so far. `js/room-anim.js` has one motion per prop. A plain `rooms.py` run rewrites `js/room-spots.js` from `render/room-spots.json`, so keep that file complete. Full plan in `design/CREW-AND-INTERIORS.md`.
 - Room close-ups zoom only 1.2x to 1.42x (`framing` in `js/inspect.js`); the note card scrolls inside the picture.
 - `el()` in `js/ui.js` now sets `data-*` props as attributes.
-- **Pick up here:** `design/NEXT-STEPS.md` lists everything still open (layering the other rooms, crew v2, smaller items) with commands. Crew v2 prototype: `render/crew2.py`, preview at `design/crew-proto/preview.html`.
+- **Pick up here:** `design/next-steps/README.md` (latest audit). `design/NEXT-STEPS.md` is the older list for room layering and crew v2.
 
 ## The Stage (real-time rooms and crew)
 
@@ -87,7 +87,7 @@ still open.
 ## Notes to yourself and the testing helper
 
 - `#/crew/you` (sidebar: "<name> (you)", top of the direct messages) is a plain Slack-style thread with yourself (`self()` in `js/pages/crew.js`, storage in `js/cheats.js`, `wcib.self`). Typing `EASY1` anywhere in a note quietly turns on a helper (`wcib.cheats`); nothing in the chat says so. Add codes to `CODES` in `js/cheats.js`.
-- While it is on, a dashed "Use the answer ▸" button (`helper()`) sits with the answers on: tickets (`rightChoice()` encodes the accepted answer, hunts and incidents included), All hands questions, crew DM questions, station controls and field notes. Not covered: manual sections and written reviews.
+- While it is on, a dashed "Use the answer ▸" button (`helper()`) sits with the answers on: tickets (`rightChoice()` encodes the accepted answer, hunts and incidents included), All hands questions, crew DM questions, station controls and field notes. Written reviews too, a step at a time. Not covered: manual sections.
 
 ## Mars map: zoom, scan, view
 
@@ -114,3 +114,52 @@ still open.
 - Fridge (`js/stage/fridge.js`, kitchen only): the player opens it from the fridge spot and takes items (`.fr-item` buttons, `room.onTake`, restocks after 40 s). The crew use it too: a Director routine (`routine()` in `js/stage/director.js`) walks to `stand()`, opens it, takes something (`Actor.carry`), closes it and eats on a stool. Crew now change room on their own beat (`own` in `crewAt`, `js/activity.js`).
 - Null and the snowman are live roamers now (`BOTS` in `js/living.js`, each with the only rooms it can be in: Null in Power, the snowman in Cold store, Scrub/Trundle/Pip in rooms that suit them). Their sprites are `render/roamers.py --only null|snowman`; the rooms are rendered without the baked hamster and snowman (`SKIP=hamster|snowman blender -b -P render/rooms.py -- power|cold-store [--stage]`, then `render/stage_pack.py`). Their clickable find follows them (`FOLLOW` in `js/stage/stage.js` moves the `ROOM_SPOTS` entry and button); clicking one opens the find. The old in-room rover sprite is gone (the Mars map rover is separate).
 - Biscuit: a quadruped model, 1.3x size, `loaf` pose (rug, bunk, stool, else floor; `catRoutine` and `SITES.*.cat` in the Director). Focus on her is `js/cat-talk.js`: tap to pet, scratch, offer a crumb; bond grows, hearts, she settles. Posed people (sitting, lying, loafing) count as obstacles in `Room.separate`, and anyone in front of a focused person steps aside.
+
+## Review 3 changes
+
+- Sidebar: `#/home` is "Desk", `#/station` is "Station map". The top bar is the one "next thing" prompt.
+- A ticket result links to its room (`system`), and the room lists your calls there (`callsIn` in `js/pages/explore.js`). Acts end on `#/ending/<act>` (`js/pages/ending.js`).
+- The first shift's fourth ticket follows how 101 went (`opening` from `storyState`); the job that would close a shift waits for the ticket that opens its handover chat.
+- `design/REVIEW-3.md` is the full review.
+
+## Codebase (the middle of the game)
+
+- **Read `design/REIMAGINING.md` first.** It is the owner's target and the order of work.
+- Routes (`js/pages/codebase.js`): `#/office` (home; `#/home` redirects), `#/meeting`, `#/lounge`, `#/inside` (the station map: every room, Codebase in the middle). `frame()` draws the bar, the arrows and the small map; `body.cb-full` makes it full width.
+- The station is one map. `PLACES` in `render/inside.py` and `PLAN` in `js/codebase-data.js` are the same grid (a test checks); rerun `render/inside.py` after moving a room.
+- Desk work (`ticket`, `pr`, `controls`, `cameras`, `round`, `notebook`) opens in a monitor window (`atDesk`).
+- Habits (`js/habits.js`): the debrief offers three pairs on the habit, training pays one token a shift (story ids 790-799), `#/notebook` lists them, and each standup opens with a retro of the last shift. Do not name the habit of an open incident (`unsealed`).
+- Crew arms are meshed apart from the torso (`build_figure` in `render/crew3.py`); gestures are baked clips (`sit_talk`, `sit_type`, `sit_wave`, `sit_sip`, `sit_startle`, `sip`).
+- Meetings (`js/meetings.js`): one per shift, told as messages; finishing one stores it in `wcib.meetings` and creates `#/channel/<id>` with follow-ups gated by decided tickets.
+- Rooms are `meeting()`, `office()`, `lounge()` in `render/rooms.py`; desk and seat numbers there and in `POSTS` (`js/codebase-data.js`) must match, and the office has its own camera (`CAMS`). After changing them: render plain and `--stage`, then `render/stage_pack.py`.
+- `render/inside.py` builds every room cut down into one picture (`img/inside.jpg`, `js/inside-spots.js`). Rerun it after changing any room.
+- `whereabouts()` decides who is at a desk, out with a job, or on a break. The station rooms still use `js/activity.js`, so the two can disagree.
+- Class names in `styles.css` are global: `home`, `errand` and `cb-screen` have all collided before.
+- Code is never drawn in 3D: monitors, doors and wall screens are HTML over the picture (`ROOM_SPOTS`).
+- An actor with `post` stays there (`atPost` in `js/stage/director.js`). `acting()` in `js/stage/stage.js` picks the clip.
+- The shell (`frame()` in `js/pages/codebase.js`): the room fills the window and there is no side panel. Station rooms (`stationRoom`) and desk work, messages included (`atDesk`), are wrapped in it by `js/app.js`. Arrow keys step to the next room over. Desktop only: the owner does not want effort spent on phones.
+- Models: bone names keep the underscore (`upper_armL`), and a test checks the ones `stage.js` bends. Biscuit has her own `loaf` clip (`render/crew3.py`). Seat and bed heights are `seatLift` / `lift` in `SITES` (`js/stage/director.js`); nav cells outside the picture are blocked (`keep` in `makeNav`).
+- **You are on the map** (first slice of "menus only at your desk"): `js/avatar.js` picks one of four bodies (`render/crew3.py` `LOOKS` you1..you4, `wcib.avatar`); `js/walk.js` walks you (click floor, person, door or thing; `D` sits you down). Outside `#/computer` and the desk windows the page has `.cb-away`: no tabs, drawer or side panel, and ticket links go to the computer. People speak (`talk()`/`brief()` in `js/pages/codebase.js`, `wcib.briefed`), and a `!` marks the thing a job is about (`JOB_SPOTS`, only 103 has its own spot; others sit mid-room).
+- **Layout:** `design/LAYOUT.md`. The Slack sidebar (`#rail`) is moved into the monitor by `js/app.js`; no top tabs or drawer in game. The phone shows only tasks, map, one question (`#/phoneask`) and tickets.
+- **Work phone** (`js/phone.js`, `P`): those pages in a phone over the room (the hash is the screen, `back` the room). `waitingOnYou()` in `js/pages/codebase.js` drives the badge and the buzz. Room edges are doorways you walk through (`WAYS` in `js/walk.js`), and crew look up and wave as you pass.
+- **Room code tasks** (`js/room-tasks.js`, ids 720-779 and 1720-1724): one per newer object, asked by a crew member; added to `AREAS` in `explore-data.js` and to `PROBES` as `room:<slug>:<key>`. `test/room-tasks.test.mjs` runs the snippets. A spot without a position in `room-spots.js` is not shown.
+- **Nothing sits beside the game.** A conversation is a Slack-style window inside the picture: `chat()` / `dm()` in `js/pages/codebase.js` (the standup is game dialogue: `.cb-talk` over the speaker's head, camera leaning in, click or Space to go on, log behind "What was said"; other speech is `.cb-brief`). Do not add side panels.
+- Voices: `js/voices.js` (spoken lines) and `js/coach.js` (Okafor's tips). Write every crew line to the character in `js/profiles.js`.
+- Act endings: `endingDue` in `js/meetings.js` puts "See how the day went" in the bar and has Okafor offer it in the office; it holds the next standup until seen (`wcib.endings`).
+- Station rooms show recent calls (`aftermath` in `js/pages/codebase.js`): a red glow and card for broken; a holding call shows no card (CSS). Station down and act endings are full screen (`.cb-ending`).
+- The computer is a screen on your desk with three apps: Work, Messages, Notes (`atDesk`). The old sidebar is not shown in it. Do not add menu items without a reason.
+- Station controls are physical panels in their rooms (`js/panels.js`); locked doors carry their own console. `#/controls` still exists but nothing leads to it from the sidebar.
+- Whatever you stand beside offers itself and `E` uses it (end of `js/walk.js`).
+- Codebase is warm (plum bar), the station cold (blue bar, "Back to Codebase").
+- **No bars or side panels in game** (`body.cb-full` hides the old header and `#hud` at every desktop width; `.cb-bar` floats as a HUD). Station rooms list nothing over the picture: `inWorld()` in `js/pages/codebase.js` turns Scan into a scanner on the wall (`.cb-scanner`) and errands and visitors into a note over the person (`.cb-note`). Test layouts at the app's own pane size (about 830x680) as well as 1440x900.
+- **The desk is one job:** the ticket is the crewmate's ask in their words, what it should do, the code, one decision. No chips, trust bar or step list. It should still read as a work tool, never a wall of stuff.
+- **Where you are:** Codebase is the warm middle, the station rooms are cold, and both stand on Mars. The corner map (`miniMap`) names the side you are on; `#/inside` shows the station plan on Mars; `boardRover()` (rover bay, `#/inside`) opens the Mars map already driving. The office wall screen opens `#/hub` (HAB's list and the old station map). Your desk screen shows no notifications: news lives on the wall and the phone.
+- **Codebase is round and central on both maps.** Outside: `codebase()` in `render/station.py` (also called by `render/world.py`), `HOME` in `js/pages/spots.js`, `homeMark()` in `js/pages/station.js`. Inside: `render/inside.py` draws a round floor with a way out to every room (`RING` in `js/inside-spots.js`); the picture is 16:9 and no longer follows the walking grid's spacing, only its order.
+- **The loop** (`loopNow` in `js/pages/codebase.js`): stand up, take a job, read and decide, see what changed. The office wall screen, the hub, the desk and the top pill all read it. Visiting a call's room ticks step four (`wcib.looked`; `wcib.seen` belongs to `js/deliver.js`).
+- **The wall screen and hub show the top task's scene** (`topTask` / `taskPicture` in `js/pages/codebase.js`), not the map; the map is `M` and the phone.
+- **The desk shows one thing** (`deskHome`): the next job as a single card, the rest folded under "Also waiting". Conversations on the monitor fold to their last few lines.
+- **Very few indicators** (end of `styles.css`): a thing shows its dot only when you are beside it, point at it or scan; map pins only for what cannot wait.
+- **Messages are spoken** (`js/overheard.js`): unheard crew lines are said in the room you are in (over their head, else over the radio), a few at a time, then count as read. Jobs, questions and alarms are left to the speaker, the phone and HAB. All hands is the record and no longer types lines in.
+- **The work phone is a station handset** (`js/phone.js`, "The work phone" in `styles.css`): `#/phone` is home (next job, "Take me to…", tiles), `#/phonetasks`, `#/phonemsgs`, `#/phonemap`. Its own screens are dim amber (no `paper`); tickets and conversations show on a light page. A new phone route goes in `PAGES`, the `pocket` list and the redirect list in `js/app.js`, and the dim list in `js/phone.js`. It is the only menu out in the world: the top bar is just the room's name (`M` opens the map), and there is no corner map.
+- Conversations are one box, `js/converse.js`, used in the room, on the phone and on the monitor.
+- The meeting room is empty until a standup is called there ("Call it"); only the first day starts by itself. There is no Scan room button.

@@ -18,6 +18,8 @@ import { pushIn, pullOut, note, wireClose } from '../inspect.js';
 import { setSound, soundOn, sfx } from '../sfx.js';
 import { moodNow, actorsNow } from '../living.js';
 import { stationMap, roomStates, ROOMS, NEWEST } from './map.js';
+import { probeNode } from './probe.js';
+import { probeState, askedYet } from '../probes.js';
 import { begun, face, chip, myFace, saveFace, unlockedFaces, ticketHref } from './shared.js';
 
 const bySlug = new Map(Object.entries(AREAS).map(([system, a]) => [a.slug, system]));
@@ -26,8 +28,8 @@ const spotted = act => areasIn(act).flatMap(([, a]) => Object.values(a.spots));
 
 let zoomed = null;
 let pending = null;        // the thing just clicked, so its layer can move once the room has redrawn
-let open = null, inside = null, scanning = false, met = null;
-export const leaveStation = () => { open = null; scanning = false; met = null; if (!location.hash.startsWith('#/station/')) inside = null; };
+let open = null, inside = null, met = null;
+export const leaveStation = () => { open = null; met = null; if (!location.hash.startsWith('#/station/')) inside = null; };
 
 export function station(context) {
   const { evals, store, rerender } = context;
@@ -51,7 +53,7 @@ const tour = () => el('section', { className: 'tour panel', 'aria-label': 'Okafo
     el('ol', {}, [
       ['The map', 'Each building is a work area. A pin on it means someone needs something there: ! is broken, ? is a favour, the number is how many.'],
       ['Go inside', 'Choose a building, then “Go inside”. Every room is a picture you can look around.'],
-      ['Look around', 'Click on things. Not everything is marked. Scan room lights up what you would have missed.'],
+      ['Look around', 'Click on things. Not everything is marked.'],
       ['Your errand', 'Biscuits keep vanishing from the Kitchen. Find out where they go. A finished errand pays a Perfect Testing token.']].map(([h, t]) => el('li', {}, el('b', { textContent: `${h}. ` }), t)))));
 
 // The map is the page: the whole station, edge to edge. Pins say who needs what; a building opens its card, and the card opens the room.
@@ -91,40 +93,41 @@ function room(system, state, store, rerender) {
   const gone = new Set(takenIn(area.slug)), made = ROOM_LAYERS[area.slug];
   const props = (made || []).filter(k => !gone.has(k)).map(k => { const [cx, cy] = ROOM_SPOTS[area.slug][k];
     return el('img', { className: `rlayer${open === k ? ' lit' : ''}`, 'data-key': k, src: `img/rooms/${area.slug}/${k}.png`, alt: '', draggable: false, width: 1600, height: 900, style: `transform-origin:${cx}% ${cy}%` }); });
-  const spots = Object.entries(area.spots).map(([key, spot]) => {
+  const spots = Object.entries(area.spots).filter(([key]) => ROOM_SPOTS[area.slug][key]).map(([key, spot]) => {
     const [x, y, w, h] = ROOM_SPOTS[area.slug][key];
     const found = state.found.has(spot.id);
-    return el('button', { type: 'button', id: `spot-${key}`, className: `spot ${spot.type}${found ? ' found' : ''}${open === key ? ' open' : ''}`, 'data-name': found || spot.type !== 'egg' ? spot.name : '',
+    return el('button', { type: 'button', id: `spot-${key}`, className: `spot ${spot.task && askedYet(spot.task, state.shift) && !probeState(spot.task).right ? 'has-code ' : ''}${spot.type}${found ? ' found' : ''}${open === key ? ' open' : ''}`, 'data-name': found || spot.type !== 'egg' ? spot.name : '',
       style: `left:${x}%;top:${y}%;width:${w}%;height:${h}%`, 'aria-label': found || spot.type !== 'egg' ? spot.name : 'Something here', title: found ? spot.name : '',
       onmouseenter: e => lit(e, key, true), onmouseleave: e => lit(e, key, false), onfocus: e => lit(e, key, true), onblur: e => lit(e, key, false),
       onclick: () => { pending = key; queueFx(area.slug, key); look(key, spot); } }, el('i', { 'aria-hidden': 'true' }));
   });
 
   return el('div', { className: 'stack explore' },
-    el('div', { className: 'row between' }, el('a', { href: '#/station', textContent: '← Map' }),
-      el('div', { className: 'row tight' }, el('a', { className: 'button', href: roomHref(step(-1)), textContent: `‹ ${ROOMS[step(-1)].name}` }),
+    el('div', { className: 'row between' }, el('a', { href: '#/inside', textContent: '← Station' }),
+      el('div', { className: 'row tight room-step' }, el('a', { className: 'button', href: roomHref(step(-1)), textContent: `‹ ${ROOMS[step(-1)].name}` }),
         el('a', { className: 'button', href: roomHref(step(1)), textContent: `${ROOMS[step(1)].name} ›` }))),
     el('div', { className: 'chat-head' },
       el('div', {}, el('h1', { textContent: name }), text('div', 'muted', area.blurb)),
       el('div', { className: 'row tight' }, chip(`${tally(state.found, Object.values(area.spots))} found`),
-        !lock && button(scanning ? 'Scanning…' : 'Scan room', () => { scanning = true; rerender(); setTimeout(() => { scanning = false; rerender(); }, 1800); }))),
+        )),
     el('div', { className: 'room-now', 'aria-label': 'On the camera now' }, text('span', 'live-dot', '● LIVE'),
       ...(lock ? [text('span', 'muted', 'No signal')] : actorsNow(state).filter(p => p.area === system && p.who).map(p => el('span', { className: 'live-chip' }, el('img', { src: faceOf(p.who), alt: '', width: 24, height: 24 }), text('b', '', NAMES[p.who]), ` ${p.errand ? 'is waiting for you' : p.doing}`))),
       !lock && !actorsNow(state).some(p => p.area === system && p.who) && text('span', 'muted', 'Nobody in here right now')),
     work.map(({ ticket: t, incident }) => el('a', { className: `room-work${incident ? ' hot' : ''}`, href: ticketHref(t, incident) },
       el('strong', { textContent: t.title }), text('span', '', incident ? 'Broken now. Fix it →' : 'Open ticket →'))),
+    !lock && callsIn(state, system),
     met && el('div', { className: 'visitor-card met' }, face(met.who, 'small'), el('span', {}, el('strong', { textContent: PEOPLE[met.who][0] }), text('span', '', met.hello),
       el('a', { href: roomHref(met.area), textContent: `Secret mission: ${met.ask} →` }))),
     here.map(v => el('div', { className: 'visitor-card' }, face(v.who, 'small'), el('span', {}, el('strong', { textContent: `${PEOPLE[v.who][0]} is here` }),
       text('span', '', 'Out on the station, away from the feed. They look like they want a word.')),
       button(`Talk to ${PEOPLE[v.who][0]}`, () => { met = v.mission; store.recordStory(v.mission.met, '1', true); }, 'primary'))),
     wanted && el('div', { className: `errand${wanted.secret ? ' secret' : ''}` }, face(wanted.who, 'small'), el('span', {}, el('strong', { textContent: wanted.secret ? `${PEOPLE[wanted.who][0]} · secret mission` : PEOPLE[wanted.who][0] }), text('span', '', wanted.ask), text('span', 'pays', '◈ Pays a Perfect Testing token'))),
-    state.errands.some(e => e.tour) && !wanted?.tour && el('p', { className: 'okafor-tip muted' }, face('okafor', 'tiny'), ' Okafor: Click on things. Not everything is marked. Scan room shows what you missed.'),
-    lock ? el('div', { className: 'room-locked panel' }, el('strong', { textContent: `The ${name} door is locked.` }), text('p', '', `Its control is faulty: “${lock.name}”. Fix the code in Station controls and the door opens.`), el('a', { className: 'button primary', href: '#/controls', textContent: 'Open Station controls →' }))
+    state.errands.some(e => e.tour) && !wanted?.tour && el('p', { className: 'okafor-tip muted' }, face('okafor', 'tiny'), ' Okafor: Click on things. Not everything is marked.'),
+    lock ? el('div', { className: 'room-locked panel' }, el('strong', { textContent: `${name.includes('’s') ? name : `The ${name}`} door is locked.` }), text('p', '', `Its control is faulty: “${lock.name}”. Fix the code in Station controls and the door opens.`), el('a', { className: 'button primary', href: '#/controls', textContent: 'Open Station controls →' }))
       : (() => {
         const live = layers({ system, slug: area.slug, state, mood: moodNow(state) });
         const stageEl = el('div', { className: 'rv-stage' }, el('img', { src: made ? `img/rooms/${area.slug}/bg.jpg` : `img/rooms/${area.slug}.jpg`, alt: `Inside ${name}. ${area.blurb}`, width: 1600, height: 900 }), props, live.nodes, spots);
-        const view = el('div', { className: `room-view${fresh ? ' enter' : ''}${scanning ? ' scanning' : ''}` }, stageEl);
+        const view = el('div', { className: `room-view${fresh ? ' enter' : ''}` }, stageEl);
         const spot = open && area.spots[open];
         const close = () => pullOut(view, () => { open = null; zoomed = null; rerender(); });
         if (spot) {
@@ -142,13 +145,28 @@ function room(system, state, store, rerender) {
       onclick: () => { setTaken(p.slug, p.key, false); queueFx(p.slug, p.key, 'back'); rerender(); } }, thumb(p.slug, p.key), el('span', {}, text('b', '', p.item[1]), text('small', '', p.home ? 'Put back' : 'Carrying'))))));
 }
 
+// The last few things you decided about this room, and whether they are holding.
+function callsIn(state, system) {
+  const latest = new Map();           // ticket -> its most recent call
+  for (const l of state.log) if (l.ticket.system === system && !l.collapsed) latest.set(l.ticket, l);
+  const calls = [...latest.values()].slice(-3);
+  return calls.length > 0 && el('div', { className: 'room-calls', 'aria-label': 'What your calls did here' }, calls.map(l => {
+    const broken = l.quality === 'wrong' || state.incidents.some(i => i.ticket === l.ticket);
+    return el('a', { className: `room-call${broken ? ' broken' : ''}`, href: ticketHref(l.ticket, l.incident) },
+      el('img', { src: `img/scenes/${l.ticket.id}-${broken ? 'bad' : 'good'}.jpg`, alt: '', width: 96, height: 54, loading: 'lazy' }),
+      el('span', {}, el('strong', { textContent: l.ticket.title }), text('small', '', broken ? 'Your call: still broken' : 'Your call: holding')));
+  }));
+}
+
 // What you are looking at: a note beside the close-up.
 function card(system, state, rerender, side, close) {
+  const shift = state.shift;
   const slug = AREAS[system].slug, grab = open && takeOf(slug, open), held = open && takenIn(slug).includes(open);
   const spot = AREAS[system].spots[open];
   const done = [...ERRANDS, ...MISSIONS].find(e => e.area === system && e.spot === open && state.found.has(e.id));
   const kind = spot.type === 'egg' ? 'Hidden thing' : spot.face ? 'Portrait' : spot.type === 'item' ? 'Keepsake' : 'Look closer';
   return note({ eyebrow: kind, title: spot.name, body: spot.text, side, onClose: close, extra: [
+    spot.task && askedYet(spot.task, shift) && probeNode(spot.task, rerender),
     spot.face && el('img', { className: 'rv-face', src: `img/avatars/${spot.face}.jpg`, alt: '', width: 72, height: 72 }),
     done && el('p', { className: 'rv-good' }, el('strong', { textContent: `${PEOPLE[done.who][0]}: ` }), `${done.thanks} Crew trust up, plus a Perfect Testing token.`),
     grab && el('div', { className: 'rv-actions' }, button(held ? `Put ${grab[1].replace(/^The /, 'the ')} back` : `Take ${grab[1].replace(/^The /, 'the ')}`, () => { setTaken(slug, open, !held); queueFx(slug, open, held ? 'back' : 'take'); rerender(); }, 'primary')),

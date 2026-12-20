@@ -93,7 +93,7 @@ export const ROOM_LINES = {
     'Two specimens that look the same are two jars. If code compares them, ask whether it should compare the jar or what is inside.',
     'The family picture is a shared object. Change it in one place and it changes everywhere it hangs.'] },
   'rover-bay': { tag: 'builtin-collections', lines: [
-    'The route map is a list of stops. map gives a new list and only when the function returns something. Curly braces without return give you undefined.',
+    'The route map is a list of stops. map gives back a new list, one item for each it was given. Curly braces without return give you a list of undefined.',
     'A rover’s battery is a number that goes down. Look for anything that can take it below zero, or forget to stop at zero.',
     'The first-aid kit is checked off by count. Check the one case you do not want to meet: the count is already zero.'] },
 };
@@ -170,7 +170,7 @@ export const CREW_LINES = {
 // ---- what to suggest next, by what you have actually not done yet. Kept as a function so it uses real state.
 export function nextStep({ state, notesLeft, notesDone }) {
   if (state.waitingOn) return { text: 'Someone is waiting on a reply.', href: '#/', go: 'Open All hands' };
-  if (state.tickets.length || state.due.length) return { text: 'There is work on your desk.', href: '#/desk', go: 'Open the desk' };
+  if (state.tickets.length || state.due.length) return { text: 'There is work on your desk.', href: '#/computer', go: 'Open your computer' };
   if (notesLeft > 0) return { text: notesDone ? `${notesDone} field notes read, ${notesLeft} to go.` : 'The desk is clear. A field note out on Mars is next.', href: '#/station/world', go: 'Take the rover' };
   return { text: 'Everything is done for now.', href: '#/handbook', go: 'Read the handbook' };
 }

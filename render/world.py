@@ -273,7 +273,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s.MATS.clear(); s.FONT = None
     bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = st.W, st.H
-    st.studio(); cam = st.camera(); st.ground(); st.extras()
+    st.studio(); cam = st.camera(); st.ground(); st.extras(); st.codebase()
     for key, (slug, build) in st.AREAS.items(): build()
     # the station is built under the perspective camera it was designed for; the map itself is drawn square-on from the same angle
     cam.data.type = 'ORTHO'; cam.data.ortho_scale = SCALE; cam.data.clip_end = 2000; cam.data.sensor_fit = 'HORIZONTAL'

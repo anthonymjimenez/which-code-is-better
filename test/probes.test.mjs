@@ -6,7 +6,7 @@ import { PLACES, SIGHTS } from '../js/world.js';
 test('every field note belongs to a real sight or place and is well formed', () => {
   const spots = new Set(SIGHTS.map(q => `sight:${q.i}`));
   const places = new Set(PLACES.map(p => `place:${p.id}`));
-  for (const [key, p] of Object.entries(PROBES)) {
+  for (const [key, p] of Object.entries(PROBES).filter(([k]) => !k.startsWith('room:'))) {
     assert.ok(spots.has(key) || places.has(key), `${key} matches nothing`);
     assert.equal(p.key, key);
     assert.ok(p.code.length >= 1 && p.options.length >= 2 && p.why.length > 20, key);
@@ -15,9 +15,9 @@ test('every field note belongs to a real sight or place and is well formed', () 
   }
 });
 
-test('every sight and every place has a field note, and none are in the station rooms', () => {
+test('every sight and every place has a field note, and room ones are keyed apart', () => {
   for (const q of SIGHTS) assert.ok(PROBES[`sight:${q.i}`], `sight ${q.i} has none`);
-  assert.ok(Object.keys(PROBES).every(k => /^(sight|place):/.test(k)));
+  assert.ok(Object.keys(PROBES).every(k => /^(sight|place|room):/.test(k)));
   for (const p of PLACES) assert.ok(PROBES[`place:${p.id}`], `place ${p.id} has none`);
 });
 

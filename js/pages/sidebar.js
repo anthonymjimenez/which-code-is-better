@@ -7,6 +7,7 @@ import { WICK, wickHere } from '../secrets.js';
 import { face, ticketHref, myName } from './shared.js';
 import { PRESENCE } from './crew.js';
 import { SIDE_CHANNELS } from '../channels.js';
+import { meetingChannels } from '../meetings.js';
 
 // One red dot at a time: whoever matters to this shift, or else whoever your last job gave a question.
 export function callingYou(state) {
@@ -30,8 +31,9 @@ export function sidebar(state, started) {
   const played = started && state.log.length > 0;
   document.getElementById('handbook-link').hidden = !played;
   document.getElementById('log-link').hidden = !played;
+  for (const a of document.querySelectorAll('.side-played')) a.hidden = !played;
   document.getElementById('manual-link').hidden = state.act.id < 2 && !state.manual.size;
-  document.getElementById('side-channels').replaceChildren(...(played ? SIDE_CHANNELS : []).map(([id, name]) => el('a', { className: 'side-item', href: `#/channel/${id}`, ...current(`#/channel/${id}`) },
+  document.getElementById('side-channels').replaceChildren(...[...(started ? meetingChannels(state).map(m => [m.id, m.id]) : []), ...(played ? SIDE_CHANNELS : [])].map(([id, name]) => el('a', { className: 'side-item', href: `#/channel/${id}`, ...current(`#/channel/${id}`) },
     text('span', 'side-hash', '#'), text('span', 'side-label', name))));
   const calling = started ? callingYou(state) : null;
   document.getElementById('side-dms').replaceChildren(...(started ? [el('a', { className: 'side-item', href: '#/crew/you', ...current('#/crew/you') }, el('span', { className: 'side-face' }, face('you', 'tiny'), el('i', { className: 'presence on' })), text('span', 'side-label', `${myName() || 'You'} (you)`))] : []), ...[...crewIn(state.act.id), ...(started && wickHere(state) ? [WICK] : [])].map(who => {

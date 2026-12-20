@@ -13,7 +13,7 @@ const GOSSIP = {
   okafor: ['okafor reads every review twice. the second time is for the commas. she has never told anyone that. i heard it through a wall.', 'okafor writes down that everything is fine. she has a whole notebook of it. it is the least fine notebook on the station.', 'okafor knows i exist. she brings the biscuit crumbs to the grille on thursdays and pretends she is dusting.'],
   marcus: ['marcus can weld anything and read nothing. he hid a snack in a toolbox and then forgot which one. it is his life story.', 'marcus talks to valves. the valves are winning.', 'do not tell marcus about me. he would want to fix me, and i am not broken, i am just shaped like this.'],
   jo: ['jo names the machines. scrub was hers. she says she is not allowed to, so she does it quietly, which is worse.', 'jo has a notebook with a page one she hides. i have read it. it is mostly about toast. it is lovely.', 'jo is the only one who waves at the vent. i wave back. we have never discussed it.'],
-  priya: ['priya says sorry to doors. she means it every time. the doors have started to be nice back.', 'priya keeps a page called inputs that scared me. it is getting long. i think she is the bravest one here, which she would deny.', 'priya writes please above her code. nobody has ever told her it does not help. it helps.'],
+  priya: ['priya said sorry to doors. she meant it every time. the doors had started to be nice back.', 'priya kept a page called inputs that scared me. it got long. i think she was the bravest one here, which she would deny. i hope the ship is warm.', 'priya wrote please above her code. nobody ever told her it did not help. it helped.'],
   sana: ['sana washes her hands the way other people pray. i find it restful.', 'sana counts vials and gets a different number every time. i think the vials are teasing her.'],
   pim: ['pim has three feet and asks what every button is for. so far the buttons have lost.', 'pim keeps specimens in jars. one of them is marcus\u2019s wrapper. it is the best specimen.'],
   hab: ['hab counts the doors every ninety seconds. i count hab counting. we are both thorough.', 'hab says nominal like a little prayer. i think it is scared and does not know it can be.', 'hab promised to log me. then it logged that it had not seen me. i think that is a kindness.'],
@@ -106,7 +106,7 @@ export function wickReply(raw, ctx, mem) {
   }
   if (has(s, /tip|advice|review|code|bug|better|help|learn|stuck|hint/)) {
     topic('tip');
-    return pick(mem, 'tip', TIPS) + (mem.used.tip === 1 ? ' i got that from priya. she says it as if it is nothing. it is not nothing.' : '');
+    return pick(mem, 'tip', TIPS) + (mem.used.tip === 1 ? ' i got that from priya. she said it as if it was nothing. it was not nothing.' : '');
   }
   if (has(s, /map|rover|mars|outside|out there|dust|world|explore/)) {
     topic('map');

@@ -25,9 +25,9 @@ function controlsRow(state) {
   const all = controlsIn(state.act.id), faulty = all.filter(c => !state.found.has(c.id));
   const show = [...faulty, ...all.filter(c => state.found.has(c.id))].slice(0, 4);
   return el('section', { className: 'home-controls', 'aria-label': 'Station controls' },
-    el('div', { className: 'row between' }, el('h2', { textContent: 'Station controls' }), el('a', { href: '#/controls', textContent: faulty.length ? `${faulty.length} to fix →` : 'All online →' })),
+    el('div', { className: 'row between' }, el('h2', { textContent: 'Side repairs' }), el('a', { href: '#/controls', textContent: faulty.length ? `${faulty.length} to fix →` : 'All online →' })),
     el('div', { className: 'hc-row' }, show.map(c => el('a', { className: `hc${state.found.has(c.id) ? ' ok' : ''}`, href: '#/controls' }, el('span', { className: 'ico' }, icon(c.icon, 20)), el('span', {}, text('strong', '', c.name),
-      text('small', '', state.found.has(c.id) ? 'Online' : Object.values(GATES).includes(c.id) ? 'Locks a door' : 'Fault'))))),
+      text('small', '', state.found.has(c.id) ? 'Online' : Object.values(GATES).includes(c.id) ? 'Locks a door' : 'Optional'))))),
     el('a', { className: 'muted hc-secrets', href: '#/secrets', textContent: 'Secrets & titles →' }));
 }
 
