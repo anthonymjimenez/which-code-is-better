@@ -23,6 +23,11 @@ LOOKS = {
     'pim': dict(kind='alien', skin='#4fcf4a', suit='#3fb83c', trim='#2c8f2b', pants='#3fb83c', hair='#2c8f2b', boot='#3fb83c', glove='#3fb83c', iris='#2a1810', badge='#f1f7d0', collar='#9be68f', belly=1.0, shoulders=1.0, style='alien', tip='#fff6a8', patch='#a8f0a0'),
     'wick': dict(kind='alien', skin='#8a4fe0', suit='#7a3fd0', trim='#5a2aa5', pants='#7a3fd0', hair='#5a2aa5', boot='#7a3fd0', glove='#7a3fd0', iris='#2a1810', badge='#ffe0ff', collar='#b78cf0', belly=1.0, shoulders=1.0, style='alien', tip='#ff9be8', patch='#c9a8f5'),
 }
+# the player: four to pick from (js/avatar.js names them)
+LOOKS['you1'] = dict(skin='#e0a77e', suit='#e2a11c', trim='#a9730c', pants='#b98212', hair='#241812', boot='#2b2220', glove='#e4dccd', iris='#3a2216', badge='#5ff0d2', collar='#fdf6e8', belly=.86, shoulders=.98, style='jo')
+LOOKS['you2'] = dict(skin='#f2d0b4', suit='#2f7fd6', trim='#1d568f', pants='#27689f', hair='#2a2028', boot='#2b2220', glove='#e4dccd', iris='#2d4a6a', badge='#5ff0d2', collar='#fdf6e8', belly=.86, shoulders=.98, style='marcus')
+LOOKS['you3'] = dict(skin='#7c4a2e', suit='#d8483a', trim='#96291f', pants='#ab372c', hair='#150f0d', boot='#2b2220', glove='#e4dccd', iris='#2a1810', badge='#5ff0d2', collar='#fdf6e8', belly=.86, shoulders=.98, style='sana')
+LOOKS['you4'] = dict(skin='#f4cdb0', suit='#5b6b7c', trim='#38434f', pants='#46535f', hair='#e0b24a', boot='#2b2220', glove='#e4dccd', iris='#3a6a5a', badge='#5ff0d2', collar='#fdf6e8', belly=.86, shoulders=.98, style='priya')
 LOOKS['hab'] = dict(kind='robot', skin='#e8e1d3', suit='#d9d2c4', trim='#8f98a3', pants='#c9c2b4', hair='#8f98a3', boot='#d9d2c4', glove='#aeb6c0', iris='#7fe3ff', badge='#ffd23a', collar='#ece6da', style='hab')
 LOOKS['biscuit'] = dict(kind='cat', skin='#e8872a', suit='#e8872a', trim='#a8561a', pants='#e8872a', hair='#a8561a', boot='#f3e6d0', glove='#f3e6d0', iris='#6fd08a', badge='#f3a0a0', collar='#f3e6d0', style='cat', belly=1.0, shoulders=1.0)
 FACES_EXTRA = {'cat': dict(eye=(.058, -.385, .525), er=.036, brow=(.058, -.395, .59), bw=.022, mouth=(.436, .024, .012), iris=.024), 'robot': dict(eye=(.14, -.21, 1.2), er=.04, brow=(.14, -.22, 1.3), bw=.05, mouth=(1.1, .05, .02), iris=.02)}
@@ -150,10 +155,10 @@ def region_sdf(r, p):
     q = p - a; sx, sy, sz = size; return (Vector((q.x / sx, q.y / sy, q.z / sz))).length * min(sx, sy, sz) - min(sx, sy, sz)
 
 # ---------------------------------------------------------------- body
-def build_body(L):
+def build_body(L, keep=None):
     mb = bpy.data.metaballs.new('body'); mb.resolution = .02; mb.render_resolution = .02; mb.threshold = .6
     ob = bpy.data.objects.new('body_mb', mb); bpy.context.collection.objects.link(ob)
-    R = regions(L)
+    R = [r for r in regions(L) if keep is None or keep(r[0])]
     for name, kind, a, b, rad, grp, size in R:
         if name == 'patch': continue
         if kind == 'B':
@@ -283,6 +288,23 @@ def skin(body, rig, R, L):
         tot = sum(acc.values()) or 1; acc = acc or {'hips': 1}
         for n, w in acc.items(): body.vertex_groups[n].add([v.index], w / tot, 'REPLACE')
     body.parent = rig; m = body.modifiers.new('arm', 'ARMATURE'); m.object = rig
+
+def arm_side(name):
+    """'L' or 'R' when a region belongs to an arm."""
+    return name[-1] if name[:-1] in ('shoulder', 'uarm', 'farm', 'cuff', 'hand', 'thumb') else None
+
+def build_figure(L, rig):
+    """The torso and each arm are meshed and weighted apart, so a raised arm leaves the body cleanly instead of dragging a web of suit with it."""
+    split = L.get('kind') != 'cat'
+    pieces = []
+    for side in ((None, 'L', 'R') if split else (None,)):
+        body, R = build_body(L, (lambda n, side=side: arm_side(n) == side) if split else None)
+        paint(body, R, L); skin(body, rig, R, L); pieces.append(body)
+    if len(pieces) > 1:
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in pieces: o.select_set(True)
+        bpy.context.view_layer.objects.active = pieces[0]; bpy.ops.object.join()
+    return pieces[0]
 
 def part(name, rig, bone, builder, material_gloss=False):
     bm = bmesh.new(); builder(bm); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
@@ -445,11 +467,14 @@ class Poser:
     def move(self, bone, x=0, y=0, z=0):
         if bone not in self.rig.pose.bones: return
         pb = self.rig.pose.bones[bone]; rest = pb.bone.matrix_local.to_3x3(); pb.location = rest.inverted() @ Vector((x, y, z))
+    def stretch(self, bone, k):
+        """Cartoon stretch: these have big heads and short arms, so a hand only clears the head if the whole arm grows a little."""
+        if bone in self.rig.pose.bones: self.rig.pose.bones[bone].scale = (k, k, k)
     def key(self, frame):
         for pb in self.rig.pose.bones:
-            pb.keyframe_insert('rotation_quaternion', frame=frame); pb.keyframe_insert('location', frame=frame)
+            pb.keyframe_insert('rotation_quaternion', frame=frame); pb.keyframe_insert('location', frame=frame); pb.keyframe_insert('scale', frame=frame)
     def reset(self):
-        for pb in self.rig.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
+        for pb in self.rig.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1)
 
 def clip(P, name, frames, fn, loop=True):
     act = bpy.data.actions.new(name); P.rig.animation_data_create(); P.rig.animation_data.action = act
@@ -486,9 +511,14 @@ def talk(P, t):
     P.rot('upper_arm.L', x=-28 - 14 * math.sin(ph * 2), y=-22); P.rot('forearm.L', x=-70 - 18 * math.sin(ph * 2 + 1), z=-10)
     P.rot('upper_arm.R', x=-14 * (1 + math.sin(ph * 2 + 2)) * .5, y=8); P.rot('head', x=-1 + 3 * math.sin(ph * 2), z=5 * math.sin(ph))
 
+def raised_arm(P, ph):
+    """Her left arm up beside the head, hand going side to side."""
+    P.stretch('upper_arm.L', 1.38); P.move('upper_arm.L', x=.09, z=.05)
+    P.rot('upper_arm.L', y=-112 + 4 * math.sin(ph * 3), x=-22); P.rot('forearm.L', y=-34 + 30 * math.sin(ph * 3), x=-12)
+    P.rot('head', y=9, z=-5); P.rot('chest', y=4)
+
 def wave(P, t):
-    idle(P, t); ph = 2 * math.pi * t
-    P.rot('upper_arm.L', y=-118 + 3 * math.sin(ph)); P.rot('forearm.L', y=-18 + 26 * math.sin(ph * 3), x=-18); P.rot('head', z=-8, y=-3); P.rot('spine', z=-4)
+    idle(P, t); raised_arm(P, 2 * math.pi * t)
 
 def point(P, t):
     idle(P, t); P.rot('upper_arm.R', x=-84, y=6); P.rot('forearm.R', x=-6); P.rot('chest', z=-8); P.rot('head', z=-10)
@@ -499,13 +529,57 @@ def sit(P, t):
     for n in ('L', 'R'): P.rot(f'thigh.{n}', x=-88); P.rot(f'shin.{n}', x=88); P.rot(f'foot.{n}', x=-4)
     P.rot('upper_arm.L', x=-26, y=-5); P.rot('upper_arm.R', x=-26, y=5); P.rot('forearm.L', x=-62); P.rot('forearm.R', x=-62); P.rot('spine', x=4)
 
+def sit_talk(P, t):
+    sit(P, t); ph = 2 * math.pi * t
+    P.stretch('upper_arm.L', 1.18); P.rot('upper_arm.L', x=-52 - 16 * math.sin(ph * 2), y=-30 - 10 * math.sin(ph)); P.rot('forearm.L', x=-78 - 24 * math.sin(ph * 2 + 1), z=-12)
+    P.rot('upper_arm.R', x=-34 - 14 * math.sin(ph * 2 + 2.4), y=14); P.rot('forearm.R', x=-66 - 16 * math.sin(ph * 3))
+    P.rot('head', x=-1 + 4 * math.sin(ph * 2), z=6 * math.sin(ph)); P.rot('chest', x=3, z=4 * math.sin(ph))
+
+def sit_type(P, t):
+    sit(P, t); ph = 2 * math.pi * t
+    for n, off, sd in (('L', 0, 1), ('R', math.pi, -1)):
+        tap = math.sin(ph * 7 + off)
+        P.stretch(f'upper_arm.{n}', 1.12); P.rot(f'upper_arm.{n}', x=-46 + 3 * tap, y=-sd * 8); P.rot(f'forearm.{n}', x=-52 + 13 * tap, z=-sd * 14)
+    P.rot('spine', x=9); P.rot('head', x=7 + 1.5 * math.sin(ph * 2), z=3 * math.sin(ph))
+
+def sit_wave(P, t):
+    sit(P, t); raised_arm(P, 2 * math.pi * t)
+
+def drink(P, t):
+    """The right hand brings a mug to the mouth, holds it, and lowers it."""
+    k = min(1, max(0, min(t, 1 - t) * 4)); k = k * k * (3 - 2 * k)
+    mix = lambda down, up: down + (up - down) * k
+    P.stretch('upper_arm.R', mix(1, 1.15)); P.rot('upper_arm.R', x=mix(-26, -80), y=mix(5, 48), z=36 * k); P.rot('forearm.R', x=mix(-62, -34.5), z=-39 * k); P.rot('head', x=-9 * k)
+
+def sit_sip(P, t):
+    sit(P, t); drink(P, t)
+
+def sip(P, t):
+    idle(P, t); drink(P, t)
+
+def sit_startle(P, t):
+    k = math.sin(math.pi * min(1, t * 2.4)) * (1 - t) ** .4
+    sit(P, 0); P.rot('spine', x=4 - 15 * k); P.rot('chest', x=-9 * k); P.rot('head', x=12 * k)
+    for n, sd in (('L', 1), ('R', -1)):
+        P.stretch(f'upper_arm.{n}', 1 + .25 * k); P.rot(f'upper_arm.{n}', x=-26 - 40 * k, y=-sd * (5 + 72 * k)); P.rot(f'forearm.{n}', x=-62 + 20 * k)
+
+def loaf(P, t):
+    """Biscuit lying down: paws out in front, back legs folded under, tail round her side. Only the cat is exported with a use for it."""
+    s = math.sin(2 * math.pi * t)
+    P.move('root', z=-.18); P.rot('spine', x=.9 * s); P.rot('chest', x=1.4 * s); P.rot('head', x=-6 - 1.2 * s)
+    for n, sd in (('L', 1), ('R', -1)):
+        P.rot(f'upper_arm.{n}', x=-55); P.rot(f'forearm.{n}', x=-35)
+        P.rot(f'thigh.{n}', x=-76, y=-sd * 14); P.rot(f'shin.{n}', x=76); P.rot(f'foot.{n}', x=-8)
+    P.rot('tail1', x=-42, z=28); P.rot('tail2', x=-46, z=62); P.rot('tail3', x=-28, z=66)
+
 def startle(P, t):
     k = math.sin(math.pi * min(1, t * 3)) * (1 - t) ** .5
     stand(P, 0, 0); P.rot('spine', x=-10 * k); P.rot('chest', x=-8 * k); P.rot('head', x=10 * k); P.move('hips', z=.03 * k, y=.04 * k)
     P.rot('upper_arm.L', y=-50 * k); P.rot('upper_arm.R', y=50 * k); P.rot('forearm.L', x=-40 * k); P.rot('forearm.R', x=-40 * k)
 
 CLIPS = [('idle', 48, idle, True), ('walk', 24, walk_pose, True), ('carry_walk', 24, lambda P, t: walk_pose(P, t, True), True), ('talk', 48, talk, True),
-         ('wave', 36, wave, True), ('point', 48, point, True), ('sit', 48, sit, True), ('startle', 18, startle, False)]
+         ('wave', 36, wave, True), ('point', 48, point, True), ('sit', 48, sit, True), ('loaf', 96, loaf, True),
+         ('sit_talk', 72, sit_talk, True), ('sit_type', 48, sit_type, True), ('sit_wave', 36, sit_wave, True), ('sit_sip', 60, sit_sip, True), ('sip', 60, sip, True), ('sit_startle', 24, sit_startle, False), ('startle', 18, startle, False)]
 
 # ---------------------------------------------------------------- HAB: a robot is a few rigid parts on the same kind of skeleton
 def rbox(bm, c, size, col, r=.04):
@@ -565,6 +639,10 @@ def preview(P, rig, outdir, who):
     cam = bpy.data.cameras.new('c'); cam.lens = 70; co = bpy.data.objects.new('c', cam); bpy.context.collection.objects.link(co); sc.camera = co
     os.makedirs(outdir, exist_ok=True)
     shots = [('idle', 1, (0, -7.2, 1.0), 'front'), ('idle', 1, (7.2, 0, 1.0), 'side'), ('walk', 6, (7.2, 0, 1.0), 'walk6'), ('walk', 18, (7.2, 0, 1.0), 'walk18'), ('wave', 9, (0, -7.2, 1.0), 'wave'), ('sit', 1, (7.2, 0, .9), 'sit'), ('idle', 1, (0, -1.9, 1.55), 'face')]
+    if LOOKS[who].get('kind') == 'cat': shots = [('loaf', 1, (7.2, 0, .5), 'loaf-side'), ('loaf', 1, (0, -7.2, .9), 'loaf-front'), ('loaf', 1, (5, -5, 3.0), 'loaf-top')]
+    if '--portrait' in sys.argv: sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; shots = [('idle', 1, (0, -6.2, .95), 'front')]
+    if '--gestures' in sys.argv: shots = [(c, f, (0, -7.2, 1.0), c) for c, f in (('wave', 9), ('sit_wave', 9), ('sit_talk', 12), ('sit_type', 12), ('sit_sip', 30), ('sit_startle', 7))]
+    if '--sip' in sys.argv: shots = [('sit_sip', f, v, f'sip{i}') for i, (f, v) in enumerate(((1, (0, -7.2, 1.0)), (10, (0, -7.2, 1.0)), (30, (0, -7.2, 1.0)), (30, (-5, -5.2, 1.0)), (30, (-7.2, 0, 1.0)), (30, (5, -5.2, 1.0))))]
     for clipn, fr, pos, tag in shots:
         rig.animation_data.action = bpy.data.actions[clipn]; sc.frame_set(fr)
         co.location = pos; tgt = Vector((0, 0, pos[2] if tag != 'face' else face_of(LOOKS[who])['eye'][2])); co.rotation_euler = (tgt - co.location).to_track_quat('-Z', 'Y').to_euler()
@@ -584,7 +662,7 @@ def main():
         for o in parts.values(): o.data.materials.append(material('screen', .1, .0) if o.name == 'screen' else material('clay_' + o.name, .45, .3))
         objs = list(parts.values())
     else:
-        body, R = build_body(L); paint(body, R, L); rig = build_rig(L); skin(body, rig, R, L)
+        rig = build_rig(L); body = build_figure(L, rig)
         body.data.materials.append(material('clay', .5, .25))
         face = build_face(L, rig, body); mouth = build_mouth(L, rig, body)
         for o in list(face.values()) + [mouth]: o.data.materials.append(material('gloss' + o.name, .22, .5) if o.name.startswith(('eye', 'mouth')) else material('clay2' + o.name, .5, .25))

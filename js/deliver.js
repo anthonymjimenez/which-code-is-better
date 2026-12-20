@@ -15,7 +15,10 @@ export function unseen(feed, played) {
   if (!set) { if (!played) return feed; mark(feed); return []; }
   return feed.filter(n => !set.has(n.dataset.key));
 }
-export const unreadCount = (feed, played) => unseen(feed, played).filter(n => n.dataset.from && n.dataset.from !== 'you').length;
+// The badge counts what is addressed to you: small talk and banter can wait without nagging.
+export const unreadCount = (feed, played) => unseen(feed, played).filter(n => n.dataset.from && n.dataset.from !== 'you' && n.dataset.kind !== 'chatter' && !n.classList.contains('banter')).length;
+// Lines you have already read somewhere else (on the ticket itself).
+export const markRead = (matches, feed) => mark(feed.filter(n => matches(n.dataset.key)));
 
 // Everything before the latest shift you have already read folds away.
 export function foldEarlier(feed, fresh) {

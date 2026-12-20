@@ -1,6 +1,7 @@
 // Writing a review: verdict, line, input, expected result, fix. Your review assembles itself as you go,
 // and the author acts on exactly what you said.
 import { el, text, button } from '../ui.js';
+import { helper } from '../cheats.js';
 import { rich } from '../rich.js';
 import { PEOPLE } from '../story-data.js';
 import { storyState, optionOrder } from '../story.js';
@@ -81,6 +82,15 @@ export function writeReview({ evals, store, rerender }) {
       } }, el('code', { textContent: r.fixes[i].trim() }))))];
   };
 
+  // the testing helper answers one step of a review at a time
+  const easy = () => helper('Use the answer ▸', () => {
+    if (step === 'verdict') return save(approving ? 'v0' : 'v1');
+    if (step === 'line') return save(`l${r.line}`);
+    if (step === 'input') { keep(id, { input: r.probes.find(p => tryInput(r, p).ok) }); return save('i1'); }
+    if (step === 'expected') return save('e1');
+    save(`f${r.fix}`);
+  });
+
   const blank = '…';
   const comment = el('section', { className: 'pr-comment', 'aria-label': 'Your review' }, el('h3', { textContent: 'Your review' }),
     el('dl', {},
@@ -93,7 +103,7 @@ export function writeReview({ evals, store, rerender }) {
 
   const done = stepsOf(r).filter(x => mine.done.has(x)).length;
   return el('article', { className: 'sheet stack pr' },
-    el('div', { className: 'row between' }, el('a', { href: '#/home', textContent: '← Station' }), el('div', { className: 'mini' }, trustMeter(state.trust))),
+    el('div', { className: 'row between' }, el('a', { href: '#/office', textContent: '← Office' }), el('div', { className: 'mini' }, trustMeter(state.trust))),
     el('div', { className: 'row tight' }, chip(r.comeback ? 'Second look' : 'Written review'), chip(r.system), profile(r.from, face(r.from, 'tiny'), ` ${name}`)),
     el('h1', { textContent: r.title }),
     message(r.from, '', el('p', { textContent: r.ask })),
@@ -101,9 +111,9 @@ export function writeReview({ evals, store, rerender }) {
     code,
     mine.merged
       ? el('section', { className: 'pr-step done', role: 'status' }, el('h2', { textContent: 'Review sent' }), message(r.from, '', el('p', { textContent: r.thanks })), rich('p', '', r.takeaway),
-        el('div', { className: 'row' }, el('a', { className: 'button primary', href: '#/home', textContent: 'Back to the station →' })))
+        el('div', { className: 'row' }, el('a', { className: 'button primary', href: '#/home', textContent: 'Back to the office →' })))
       : el('section', { className: 'pr-step' }, el('ol', { className: 'man-steps', 'aria-label': `Step ${done + 1} of ${stepsOf(r).length}` },
           stepsOf(r).map(x => el('li', { className: mine.done.has(x) ? 'done' : x === step ? 'now' : '', textContent: { verdict: 'Verdict', line: 'Line', input: 'Input', expected: 'Expected', fix: 'Fix' }[x] }))),
-        ask(), feedback?.id === id && el('p', { className: 'pr-back', role: 'status', textContent: feedback.say })),
+        ask(), step && easy(), feedback?.id === id && el('p', { className: 'pr-back', role: 'status', textContent: feedback.say })),
     comment);
 }

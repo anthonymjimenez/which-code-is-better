@@ -1,6 +1,8 @@
 import { el, text, button } from '../ui.js';
 import { getRound, saveRound } from '../round.js';
 import { isSolid } from '../path.js';
+import { TRAIN, habitName } from '../habits.js';
+import { storyState } from '../story.js';
 
 const other = side => (side === 'A' ? 'B' : 'A');
 
@@ -8,7 +10,7 @@ export function round({ evals, store, rerender }) {
   const state = getRound();
   const byId = new Map(evals.map(e => [e.id, e]));
   if (!state?.ids.every(id => byId.has(id))) { location.replace('#/'); return el('div'); }
-  if (state.pos >= state.ids.length) return finished(state, byId);
+  if (state.pos >= state.ids.length) return finished(state, byId, store, evals);
 
   const e = byId.get(state.ids[state.pos]);
   const picked = state.picks[e.id];
@@ -16,7 +18,7 @@ export function round({ evals, store, rerender }) {
   const go = delta => { state.pos = Math.max(0, state.pos + delta); saveRound(); rerender(); scrollTo(0, 0); };
   const card = question({
     e, swap: state.swap[e.id], picked, line: state.lines[e.id], pending: state.pending[e.id],
-    label: `${state.session ? 'Drill' : 'Practice'} · ${state.pos + 1} of ${state.ids.length}`,
+    label: `${state.habit ? `Training: ${habitName(state.habit)}` : state.session ? 'Drill' : 'Practice'} · ${state.pos + 1} of ${state.ids.length}`,
     choose: side => { state.pending[e.id] = side; saveRound(); rerender(); },
     answer: (pick, line) => {
       state.picks[e.id] = pick;
@@ -31,7 +33,7 @@ export function round({ evals, store, rerender }) {
       button(last ? 'Finish' : picked ? 'Next question' : 'Skip', () => go(1), picked ? 'primary' : '')),
   });
   return el('div', { className: 'stack' },
-    el('a', { href: state.session ? '#/' : '#/choose', textContent: state.session ? 'Back to messages' : 'Change what you practise' }), card);
+    el('a', state.habit ? { href: '#/notebook', textContent: 'Back to your notebook' } : { href: state.session ? '#/' : '#/choose', textContent: state.session ? 'Back to messages' : 'Change what you practise' }), card);
 }
 
 // One question: pick a snippet, then tap the deciding line. Picks and lines use stored letters.
@@ -90,14 +92,23 @@ export function question({ e, swap, picked, line, pending, label, choose, answer
     aside);
 }
 
-function finished(state, byId) {
+function finished(state, byId, store, evals) {
   const answered = state.ids.filter(id => state.picks[id]).map(id => byId.get(id));
+  // a whole set on one habit pays a token, once a shift
+  const story = state.habit && storyState(evals, store.storyAttempts());
+  const paid = story && story.found.has(TRAIN + story.shift);
+  if (story && story.started && !paid && !state.cashed && answered.length === state.ids.length) {
+    state.cashed = true; saveRound();
+    queueMicrotask(() => store.recordStory(TRAIN + story.shift, '1', true));       // redraws the page
+  }
   const missed = answered.filter(e => !isSolid({ correct: state.picks[e.id] === e.better, line: state.lines[e.id] }, e));
   return el('div', { className: 'stack' },
     text('h1', '', `${answered.length - missed.length} of ${answered.length} right, line included`),
     text('p', 'dim', missed.length ? 'These are in your review queue now:' : 'Nothing new to review from this round.'),
     el('ul', { className: 'plain' }, missed.map(e => el('li', {}, el('strong', { textContent: `#${e.id} ${e.title}` }), text('p', 'muted', e.takeaway)))),
+    story && story.started && text('p', 'train-pay', answered.length < state.ids.length ? 'Answer all of them and it pays a testing token.' : state.cashed ? 'Paid: one testing token, for your next ticket.' : 'This shift’s training token is already yours.'),
     el('div', { className: 'row' },
-      el('a', { className: 'button primary', href: '#/', textContent: 'Back to messages' }),
+      state.habit ? el('a', { className: 'button primary', href: '#/office', textContent: 'Back to the office' }) : el('a', { className: 'button primary', href: '#/', textContent: 'Back to messages' }),
+      state.habit && el('a', { className: 'button', href: '#/notebook', textContent: 'Your notebook' }),
       el('a', { className: 'button', href: '#/review', textContent: 'See your review' })));
 }

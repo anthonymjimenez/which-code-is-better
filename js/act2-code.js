@@ -114,7 +114,7 @@ export const CODE_2 = {
   },
   1116: {
     mistake: 'mutation', takeaway: 'Object.freeze locks one level. Objects inside can still change.',
-    goal: 'Seal the air rules so nothing can edit them, at any depth.',
+    goal: 'Seal the air rules so neither they nor the groups of limits inside them can be edited.',
     bad: src('function sealRules(rules) {', '  Object.freeze(rules);', '  return rules;', '}'),
     good: src('function sealRules(rules) {', '  Object.values(rules).forEach(Object.freeze);', '  return Object.freeze(rules);', '}'),
     flaw: [2], fix: [2],
@@ -128,7 +128,7 @@ export const CODE_2 = {
     mistake: 'coercion', takeaway: 'A keypad gives you text. === never matches text to a number.',
     goal: 'Find the resident whose id was typed on the keypad.',
     bad: src('function findById(residents, typed) {', '  const found = residents.find(', '    r => r.id === typed', '  );', '  return found?.name ?? "unknown";', '}'),
-    good: src('function findById(residents, typed) {', '  const found = residents.find(', '    r => r.id === Number(typed)', '  );', '  return found?.name ?? "unknown";', '}'),
+    good: src('function findById(residents, typed) {', '  const found = residents.find(', "    r => typed !== '' && r.id === Number(typed)", '  );', '  return found?.name ?? "unknown";', '}'),
     flaw: [3], fix: [3],
     why: ['The typed id is a string, so it is never === to the stored number.', 'Number(typed) compares like with like.'],
     runs: [['Keypad sends “7”', "findById([{ id: 7, name: 'Pim' }], '7')"], ['Code sends 7', "findById([{ id: 7, name: 'Pim' }], 7)"],

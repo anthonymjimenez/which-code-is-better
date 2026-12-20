@@ -11,11 +11,17 @@ import { PEOPLE, COLLAPSE } from '../story-data.js';
 import { storyState, judge, tierOf, isChoice, byId, shiftTickets, INCIDENT } from '../story.js';
 import { isIncidentId } from '../ids.js';
 import { debrief, openBuddy } from './buddy.js';
+import { train } from '../round.js';
 import { orb } from './ai.js';
-import { bot as habBot, openToYou, habCard } from './habhub.js';
+import { bot as habBot } from './habhub.js';
 import { roomHref } from './explore.js';
+import { conversation } from './chat.js';
+import { markRead } from '../deliver.js';
+import { AREAS } from '../explore-data.js';
+import { ROOMS } from './map.js';
 import { objective, stormNow } from './hud.js';
-import { chip, ticketHref, begun, profile, face, code, answerText, trustMeter, authorOf, sidesOf } from './shared.js';
+import { ticketHref, begun, profile, face, code, answerText, trustMeter, authorOf, sidesOf, toMe } from './shared.js';
+import { spoken } from '../voices.js';
 
 const KIND = { merge: 'Two fixes', approve: 'Review', hunt: 'Bug' };
 import { helper as easy, rightChoice } from '../cheats.js';
@@ -29,10 +35,10 @@ function payoff(figure, trustBox, t, entry, incident, settled) {
   figure.classList.add('payoff', good ? 'won' : 'lost');
   // Played once. Any redraw after that (a hint, a token, a click) shows how it ended and leaves the show alone.
   if (settled) figure.classList.add('settled');
-  figure.append(...(settled ? [] : [el('img', { className: 'before', src: `img/scenes/${t.id}-${incident ? 'bad' : 'wait'}.jpg`, alt: '' })]),
+  figure.append(...[...(settled ? [] : [el('img', { className: 'before', src: `img/scenes/${t.id}-${incident ? 'bad' : 'wait'}.jpg`, alt: '' })]),
     el('span', { className: 'verdict-stamp', textContent: word }),
     el('span', { className: 'verdict-delta', textContent: `${entry.after >= entry.before ? '▲ +' : '▼ −'}${Math.abs(entry.after - entry.before)} trust` }),
-    el('span', { className: 'verdict-rover', textContent: 'Rover charge limit +7%' }));
+    good && localStorage.getItem('wcib.world2') && el('span', { className: 'verdict-rover', textContent: 'Rover charge limit +3%' })].filter(Boolean));
   // The meter starts where it was and moves to where it is.
   const fill = trustBox.querySelector('.bar span');
   if (fill && !settled) { fill.style.width = `${entry.before}%`; setTimeout(() => { fill.style.width = `${entry.after}%`; }, 900); }
@@ -47,9 +53,8 @@ function shiftDone(state, entry) {
   return el('section', { className: 'shift-done', role: 'status' },
     text('p', 'eyebrow', 'Checkpoint saved'),
     el('h2', { textContent: `${name} shift closed` }),
-    el('div', { className: 'shift-stats' }, [[`${right}/${calls.length}`, 'calls right'], [entry.after + (entry.handoff?.bonus ?? 0), 'crew trust'], [`${index + 1}/${act.shifts.length}`, 'checkpoints']]
-      .map(([value, label]) => el('div', {}, el('strong', { textContent: value }), text('span', '', label)))),
-    el('a', { className: 'button primary', href: '#/', textContent: next ? `Hear the handover · ${next.name} shift →` : 'See how the day ends →' }));
+    text('p', 'shift-line', `${right} of ${calls.length} calls right · crew trust ${entry.after + (entry.handoff?.bonus ?? 0)} · checkpoint ${index + 1} of ${act.shifts.length}`),
+    el('a', { className: 'button primary', href: next ? '#/meeting' : `#/ending/${act.id}`, textContent: next ? `Hear the handover · ${next.name} shift →` : 'See how the day ends →' }));
 }
 
 // The queue lives on the station screen now, inside HAB's hub. The old address still works.
@@ -70,7 +75,7 @@ export function queue(state) {
       row(t, { tag: t === state.urgent ? 'P1' : 'P2', tone: t === state.urgent ? 'p1' : '', sub: `ARES-${t.id} · ${KIND[t.kind]} · from ${PEOPLE[t.from][0]}` })),
     ...state.incidents.filter(i => !state.due.includes(i.ticket)).map(i => row(i.ticket, { tag: '…', sub: 'Shipped. Something is starting to smoke.', off: true, extra: 'faded' })),
   ];
-  const current = state.cleared ? [] : shiftTickets(state.shift, state.startTrust, state.ever);
+  const current = state.cleared ? [] : shiftTickets(state.shift, state.startTrust, state.ever, state.opening);
   const done = state.log.filter(l => !l.incident && !isChoice(l.ticket.kind) && l.shift === state.shift && current.includes(l.ticket.id) && state.answered.has(l.ticket.id));
   const closed = state.cleared ? state.log.filter(l => !isChoice(l.ticket.kind)).slice(-10) : done;
   return el('div', { className: 'stack desk' },
@@ -91,11 +96,12 @@ export function queue(state) {
 
 // Losing the station stops everything: the picture, what the crew said, and the way back.
 function stationDown(t, lines) {
-  return el('article', { className: 'sheet station-down', role: 'alert' },
+  // the whole screen: losing the station is not a window you can close
+  return el('section', { className: 'cb cb-ending' }, el('article', { className: 'sheet station-down ending', role: 'alert' },
     el('div', { className: 'down-art' }, el('img', { src: `img/scenes/${t.id}-bad.jpg`, alt: '' }), el('h1', { textContent: 'Station down' })),
     lines.map(([who, line], i) => el('p', { className: 'down-line', style: `--i:${i}` }, face(who, 'small'), el('span', {}, el('strong', { textContent: `${PEOPLE[who][0]}: ` }), line))),
     text('p', 'muted', 'Your last checkpoint is safe. This shift starts again, and your testing tokens are refilled.'),
-    button('Restore the last checkpoint', () => { landed = null; location.hash = '#/home'; }, 'primary'));
+    button('Restore the last checkpoint', () => { landed = null; location.hash = '#/home'; }, 'primary')));
 }
 
 // Someone you have answered leaves you a pointer on their tickets. When trust is low Marcus does
@@ -122,7 +128,7 @@ function ide(t, incident, editor, term, { tapping, openNow, plug }) {
       el('button', { type: 'button', className: 'pide-ai', onclick: openBuddy }, '✦ Ask Perfect AI')));
 }
 
-export function ticket({ evals, store, rerender }) {
+export function ticket({ evals, store, rerender, summary }) {
   const state = storyState(evals, store.storyAttempts());
   const id = Number(location.hash.split('/')[2]);
   const incident = isIncidentId(id);
@@ -168,22 +174,28 @@ export function ticket({ evals, store, rerender }) {
       : !next ? null
       : el('a', { className: 'button primary', href: asking ? '#/' : ticketHref(next.ticket, next.incident),
         textContent: asking ? `${PEOPLE[next.ticket.from][0]} is asking you something →` : next.incident ? 'Go and fix it →' : `Next ticket: ${next.ticket.title} →` });
-    // HAB turns up once the job is done: every way onward, with Perfect AI's debrief under him.
-    const more = openToYou(state).filter(o => o.href !== (next && !asking ? ticketHref(next.ticket, next.incident) : '#/')).slice(0, 4);
+    // HAB turns up once the job is done: the way onward, with Perfect AI's debrief under him.
     foot = el('div', { className: 'stack' },
       el('div', { className: `verdict ${good ? 'good' : 'bad'}`, role: 'status' },
         el('div', {}, el('h2', { textContent: status }), text('p', '', answerText(t, incident, entry.choice))),
         text('span', 'delta', `${delta >= 0 ? '+' : '−'}${Math.abs(delta)} trust`)),
-      entry.checkpoint && shiftDone(state, entry));
+      entry.checkpoint && shiftDone(state, entry),
+      !entry.collapsed && el('a', { className: 'button primary see-room', href: '#/office', textContent: 'Tell the office →' }),
+      // One next step on show; the rest is there for whoever wants it.
+      !entry.collapsed && (AREAS[t.system] || !entry.checkpoint) && el('details', { className: 'see-more' }, el('summary', { textContent: 'More' }),
+        AREAS[t.system] && el('a', { className: 'button see-room', href: roomHref(t.system), textContent: `See it happen: ${ROOMS[t.system].name} →` }),
+        !entry.checkpoint && el('a', { className: 'ns-link', href: '#/', textContent: 'See what the crew said' })));
     afterwards = el('div', { className: 'pide-plug' },
       el('section', { className: 'next-stage', 'aria-label': 'HAB: what next' },
         habBot(),
         el('div', { className: 'ns-bubble' }, text('small', '', 'HAB'),
-          text('strong', '', onward ? (asking ? `${PEOPLE[next.ticket.from][0]} needs an answer` : next.incident ? 'Something you shipped is smoking' : entry.checkpoint ? 'Shift closed. Nice work' : 'Done. On to the next') : 'That is the lot for now'),
-          el('div', { className: 'row' }, onward, !entry.checkpoint && el('a', { className: 'ns-link', href: '#/', textContent: 'See what the crew said' })),
-          more.length > 0 && el('p', { className: 'ns-also' }, 'Also open: ', more.slice(0, 3).map(o => el('a', { href: o.href, textContent: o.label })), more.length > 3 && ` +${more.length - 3}`))),
-      debrief(evals, state, entry, t, e, reveal));
+          text('strong', '', onward ? (asking ? `${PEOPLE[next.ticket.from][0]} needs an answer` : next?.incident ? 'Something you shipped is smoking' : entry.checkpoint ? 'Shift closed. Nice work' : next ? 'Done. On to the next' : 'One review left to write') : 'That is the lot for now'),
+          el('div', { className: 'row' }, onward))),
+      debrief(evals, state, entry, t, e, reveal, () => train(evals, summary, e.mistake, state.shift)));
   }
+
+  // You read the request and the result here, so All hands need not count them as unread.
+  markRead(k => k.startsWith(`ping${t.id}.`) || (entry && k.startsWith(`log${entry.at}.`)), conversation(evals, state, { started: true }));
 
   // What the station is doing now. A wrong call stays broken until its incident is put right.
   const stillOpen = state.incidents.some(i => i.ticket === t);
@@ -203,17 +215,16 @@ export function ticket({ evals, store, rerender }) {
   // Where you are in the job: read, test (when testing is on offer), decide.
   const steps = [['Read the code', 'what does it do?'], ...(runs ? [['Test it', 'spend a token']] : []), ['Decide', tapping ? 'tap the line' : 'make the call']];
   const at = tapping ? steps.length - 1 : 0;
+  // One job in front of you: who is asking and why, in their own words, then the code and the decision.
+  const words = openNow ? (incident ? CODE[t.id].goal : toMe(spoken(t))) : look === 'good' ? t.right : t.wrong;
   return el('article', { className: `sheet stack tk${openNow ? ' working' : ''}${landing ? ' landing' : ''} ${look}` },
-    el('div', { className: 'row between tk-top' }, el('a', { href: '#/home', textContent: '← Station' }), el('div', { className: 'mini' }, meter)),
-    el('div', { className: 'tk-hero' }, view,
-      el('div', { className: 'tk-title' },
-        el('div', { className: 'row tight' }, el('span', { className: `tk-prio ${prio}`, textContent: incident ? 'P0 · incident' : prio === 'p1' ? 'P1 · do first' : 'P2' }), chip(`ARES-${t.id}`), chip(t.system), KIND[kind] && chip(KIND[kind])),
+    el('div', { className: 'tk-card' }, view,
+      el('div', { className: 'tk-ask' },
         el('h1', { textContent: t.title }),
-        el('div', { className: 'tk-from' }, face(reporter, 'tiny'), text('span', '', incident ? 'HAB raised this alarm' : `Raised by ${PEOPLE[reporter][0]}`), profile(reporter, text('span', 'tk-msg', 'Message →'))))),
-    openNow ? el('section', { className: 'tk-mission' }, text('span', 'tk-badge', 'The job'), el('p', { className: 'goal' }, CODE[t.id].goal),
-        !incident && note(t, state, low))
-      : text('p', 'goal', look === 'good' ? t.right : t.wrong),
-    openNow && el('ol', { className: 'tk-steps', 'aria-label': 'How this goes' }, steps.map(([h, sub], i) => el('li', { className: i < at ? 'done' : i === at ? 'now' : '' }, text('b', '', String(i + 1)), el('span', {}, text('strong', '', h), text('small', '', sub))))),
+        el('div', { className: 'tk-say' }, face(reporter, 'small'),
+          el('p', {}, el('b', { textContent: `${PEOPLE[reporter][0]}: ` }), words)),
+        el('small', { className: 'muted' }, `ARES-${t.id} · ${incident ? 'broken right now' : prio === 'p1' ? 'do this one first' : t.system} · `, profile(reporter, text('span', 'tk-msg', 'Message'))))),
+    openNow && el('div', { className: 'tk-want' }, el('p', { className: 'goal' }, el('b', { textContent: 'It should: ' }), CODE[t.id].goal), !incident && note(t, state, low)),
     !openNow && foot,
     ide(t, incident, code(e, t, incident, { tap, reveal, choice: entry?.choice }), openNow && sides.length > 0 && bench(t, tries, sides.map(([name, side]) => [name, localSource(e, t, side)]), state, rerender), { tapping, openNow, plug: openNow ? el('div', { className: 'pide-plug' },
         el('div', { className: 'plug-next solo' }, text('small', '', 'Your move'), foot)) : afterwards }));

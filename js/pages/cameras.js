@@ -17,7 +17,7 @@ const spot = (who, slot) => { let h = 0; for (const c of `${who}${slot}`) h = (h
 // The few jobs the camera roll holds: dead cameras to bring back, and something to catch on night vision.
 function jobsPanel(state) {
   const list = Object.entries(GATES).filter(([area]) => areasIn(state.act.id).some(([k]) => k === area)).map(([area, id]) => ({ done: state.found.has(id), who: 'marcus',
-    text: `The ${ROOMS[area].name} camera has no signal.`, go: state.found.has(id) ? 'Back online' : `Fix “${controlById.get(id).name}” in Station controls →` }));
+    text: `${ROOMS[area].name}: the camera has no signal.`, go: state.found.has(id) ? 'Back online' : `Fix “${controlById.get(id).name}” in Station controls →` }));
   if (state.found.has(605)) list.push({ done: state.found.has(831), who: 'okafor', text: 'Something moves in the Kitchen at night.', go: state.found.has(831) ? 'Caught on camera' : 'Catch it on night vision' });
   const open = list.filter(j => !j.done);
   return list.length > 0 && el('section', { className: 'cam-jobs' }, text('h2', '', 'Camera jobs'),
@@ -77,7 +77,7 @@ export function cameras({ evals, store, rerender }) {
 
   const note = (() => { const f = [...feeds.values()]; return f.some(x => x.lock) ? 'Some cameras are dead. Their doors are locked from Station controls.' : ''; })();
   return el('div', { className: 'stack cameras' },
-    el('a', { href: '#/home', textContent: '← Station' }),
+    el('a', { href: '#/office', textContent: '← Office' }),
     el('div', { className: 'chat-head' },
       el('div', {}, el('h1', { textContent: 'Station cameras' }), text('div', 'muted', `${rooms.length} rooms, live. Click a feed to go there.${note ? ` ${note}` : ''}`)),
       el('div', { className: 'row tight' }, button(night ? '☾ Night vision on' : canNight ? '☾ Night vision' : `☾ Locked · ${NIGHT_AT} controls`, () => { if (canNight) { night = !night; rerender(); } }, night ? 'primary' : ''))),

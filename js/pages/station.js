@@ -1,6 +1,6 @@
 // The station picture: a render of the whole site (render/station.py), with one cut-out per work area.
 // Everything is placed in a 1000x620 space; spots.js is written by the renderer and says where each one sits.
-import { SPOTS } from './spots.js';
+import { SPOTS, HOME } from './spots.js';
 import { SHIP } from './ship-spot.js';
 import { AREAS } from '../explore-data.js';
 
@@ -20,6 +20,13 @@ const NAMES = { Habitat: 'Quarters', Water: 'Water plant', Airlocks: 'Airlock', 
 export const BUILDINGS = Object.fromEntries(Object.entries({ ...SPOTS, Ship: SHIP }).map(([key, spot]) =>
   [key, { ...spot, name: NAMES[key] ?? key, left: spot.x, x: spot.x + (spot.body ?? spot.w) / 2, y: spot.y + spot.h, top: spot.h }]));
 
+// Codebase, the round building in the middle: part of the base picture, and always open. Its name is always up.
+export function homeMark(cls = 'hit') {
+  const x = HOME.x + HOME.w / 2, y = HOME.y + HOME.h + 6;
+  return svg('a', { href: '#/office', class: 'bld codebase', 'aria-label': 'Codebase: the office' }, svg('polygon', { class: 'halo', points: HOME.hit }), svg('polygon', { class: cls, points: HOME.hit }),
+    svg('g', { class: 'codebase-name' }, svg('rect', { x: x - 52, y: y - 14, width: 104, height: 22, rx: 11 }), svg('text', { x, y: y + 2, 'text-anchor': 'middle' }, 'CODEBASE')));
+}
+
 // The base picture, a shade that darkens it on hover, then the areas from back to front so nearer ones win.
 // `wrap` turns each area's picture into its interactive group.
 export function scene(wrap, act) {
@@ -34,5 +41,6 @@ export function scene(wrap, act) {
       picture(b.image, b.left, b.y - b.h, b.w, b.h, AREAS[key].act ? 'cut landed' : 'cut'),
       svg('polygon', { class: 'hit', points: b.hit }),
     ])),
+    homeMark(),
   ];
 }

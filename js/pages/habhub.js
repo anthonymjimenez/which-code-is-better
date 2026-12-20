@@ -23,9 +23,9 @@ export function openToYou(state) {
   if (state.act.id > 1 && merged < SECTIONS.length) add('manual', 'Manual', 'Station manual', `${merged} of ${SECTIONS.length} approved`, '#/manual', { icon: 'book' });
   const faults = controlsIn(state.act.id).filter(c => !state.found.has(c.id));
   const gated = faults.filter(c => Object.values(GATES).includes(c.id));
-  if (gated.length) add('door', 'Locked door', gated[0].name, 'Fix it in Station controls to open the way', '#/controls', { icon: 'lock' });
+  if (gated.length) add('door', 'Locked door', gated[0].name, 'Fix the panel by the door to open the way', '#/controls', { icon: 'lock' });
   const tour = state.errands.find(e => e.tour);
-  if (tour) add('errand', 'First errand', 'Walk the station with Okafor', 'Learn the map. Pays a token', '#/station', { who: 'okafor', token: true });
+  if (tour) add('errand', 'First errand', 'Walk the station with Okafor', 'In the kitchen. Pays a token', '#/station/kitchen', { who: 'okafor', token: true });
   for (const e of state.errands.filter(e => !e.tour)) add('errand', 'Errand', `${PEOPLE[e.who][0]} needs the ${ROOMS[e.area].name}`, e.ask, `#/station/${AREAS[e.area].slug}`, { who: e.who, token: true });
   for (const m of activeMissions(state)) add('secret', 'Secret mission', `${PEOPLE[m.who][0]} has a secret`, m.ask, `#/station/${AREAS[m.area].slug}`, { who: m.who, token: true });
   for (const v of visitorsNow(state)) add('visit', 'Spotted', `${PEOPLE[v.who][0]} is in the ${ROOMS[v.area].name}`, 'Out wandering. Go and say hello', `#/station/${AREAS[v.area].slug}`, { who: v.who });

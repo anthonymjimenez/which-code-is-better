@@ -2,7 +2,7 @@
 // rover has driven through it. To visit a place you pick it from the leads, get in the rover and drive there.
 import { el, text, button } from '../ui.js';
 import { storyState } from '../story.js';
-import { BUILDINGS, svg } from './station.js';
+import { BUILDINGS, svg, homeMark } from './station.js';
 import { roomStates, STATE } from './map.js';
 import { visitorsNow } from '../secrets.js';
 import { PEOPLE } from '../story-data.js';
@@ -21,6 +21,8 @@ import { W, H, CELL, STATION, HOME, placesIn, LAYERS, eventNow, surveyed, survey
 const ZOOM = .6;           // one fixed zoom: close enough to see the rover, wide enough to see where you are going
 let view = null;          // { x, y, k }: kept across redraws
 let openPlace = null, target = null, driving = false, roomOpen = null;
+let boarding = false;
+export const boardRover = () => { boarding = true; };          // you walked to it in the rover bay, so you arrive already in it
 const keys = new Set();
 
 export function world({ evals, store }) {
@@ -33,7 +35,7 @@ export function world({ evals, store }) {
   const places = placesIn(act);
   // The rover runs on the code you have shipped: every ticket decided and every review or manual section merged lifts its charge limit.
   const shipped = state.log.length + [...state.written.values()].filter(r => r.merged).length + [...state.manual.values()].filter(r => r.merged).length;
-  const capNow = () => Math.min(100, 30 + shipped * 7 + solvedCount() * PROBE_BOOST);
+  const capNow = () => Math.min(100, 30 + shipped * 3 + solvedCount() * PROBE_BOOST);
   let cap = capNow();
   const rv = { ...roverAt() }; rv.b = Math.min(cap, rv.b ?? cap); rv.v = 0;
   const hereNow = () => places.find(p => (!state.found.has(p.id) || p.visit) && Math.hypot(p.x - rv.x, p.y - rv.y) < 170);
@@ -62,6 +64,7 @@ export function world({ evals, store }) {
     bld.append(svg('text', { x: b.x, y: b.y + 20, class: 'w-name', 'text-anchor': 'middle' }, b.name));
     if (glyph) bld.append(svg('g', { class: `w-rpin ${rs.state}`, transform: `translate(${b.x} ${b.y - b.top - 14})` }, svg('circle', { r: 17, cy: -8 }), svg('path', { d: 'M0 16C-6 6-18 2-18-8a18 18 0 0 1 36 0C18 2 6 6 0 16z' }), svg('text', { y: -2, 'text-anchor': 'middle' }, live > 1 ? String(live) : glyph)));
   }
+  bld.append(homeMark('w-hit'));                                 // the middle of the station is where you work
   const crew = svg('g', { id: 'w-crew' });
   const drawCrew = () => { crew.replaceChildren(); for (const a of actorsNow(state).filter(a => a.who && BUILDINGS[a.area])) { const [x, y] = at(a.area); crew.append(svg('image', { href: `img/crew/${a.who}-idle.png`, x: x - 6, y: y - 40, width: 60, height: 72, class: 'w-crew', tabindex: 0, role: 'button', 'aria-label': NAMES[a.who] ?? a.who, onclick: e => { e.stopPropagation(); peopleCard(a); } }));
     if (a.bubble) crew.append(svg('g', { class: 'w-bubble', transform: `translate(${x + 44} ${y - 36})` }, svg('circle', { r: 11 }), svg('text', { y: 5, 'text-anchor': 'middle' }, a.bubble))); } };
@@ -286,6 +289,7 @@ export function world({ evals, store }) {
     seenHere = hereNow()?.id ?? null;
     last = performance.now(); raf = requestAnimationFrame(loop);
   }
+  if (boarding) { boarding = false; setTimeout(() => { if (stage.isConnected) startDrive(); }, 250); }
   function stopDrive(keep) { driving = false; drive.hidden = true; scanBox.hidden = true; hideRadio(); mode(); keys.clear(); cancelAnimationFrame(raf); parkRover({ x: rv.x, y: rv.y, h: rv.h, b: rv.b }); goTo = null; refreshBtn(); refresh(); if (!keep) { view.k = ZOOM; focus(STATION.x + 500, STATION.y + 330); sweep(); toast('Back at the station. The rover waits where you left it.'); } }
   function loop(now) {
     if (!stage.isConnected) { if (driving) { parkRover({ x: rv.x, y: rv.y, h: rv.h, b: rv.b }); driving = false; keys.clear(); } return; }
@@ -369,7 +373,7 @@ export function world({ evals, store }) {
     if (!rs.items.some(i => i.kind !== 'ok') && !out.length && !locked) { location.hash = roomHref(key); return; }
     showCard(text('div', 'eyebrow', STATE[rs.state][1]), el('h3', { textContent: b.name }),
       ...out.map(v => text('p', '', `${PEOPLE[v.who][0]} is out here.`)),
-      locked && text('p', '', 'The door is locked. Fix it in Station controls.'),
+      locked && text('p', '', 'The door is locked. Fix the code on its panel.'),
       ...rs.items.filter(i => i.kind !== 'ok').map(i => el('p', {}, el('strong', { textContent: i.ticket.title }), ' ', i.kind === 'ask' ? el('a', { href: '#/', textContent: `${PEOPLE[i.ticket.from][0]} is asking →` }) : el('a', { href: ticketHref(i.ticket, i.incident), textContent: i.incident ? 'Fix it →' : 'Open ticket →' }))),
       el('div', { className: 'actions' }, button('Go inside', () => { location.hash = roomHref(key); }, 'primary'), button('Close', closeCard, 'ghost')));
   };
@@ -401,7 +405,7 @@ export function world({ evals, store }) {
   const chipsFor = () => Object.entries(LAYERS).map(([key, L]) => el('button', { type: 'button', className: `w-chip${layersOn().includes(key) ? ' on' : ''}`, style: `--c:${L.colour}`, 'aria-pressed': String(layersOn().includes(key)),
     onclick: ev => { const on = new Set(layersOn()); on.has(key) ? on.delete(key) : on.add(key); setLayers([...on]); ev.currentTarget.classList.toggle('on'); ev.currentTarget.setAttribute('aria-pressed', String(on.has(key))); drawPipes(); sfx('beep'); } }, el('i'), L.name));
   const found = places.filter(p => state.found.has(p.id)).length;
-  const back = el('a', { className: 'back', href: '#/home', title: 'Back to the station hub' }, icon('home', 16), 'Station');
+  const back = el('a', { className: 'back', href: '#/station/rover-bay', title: 'Back in through the rover bay' }, icon('home', 16), 'Back inside');
   const ttl = text('strong', '', 'Map'), sub = text('small', '', 'Station & Mars');
   const hud0 = el('div', { className: 'w-hud' }, back, el('div', { className: 'title' }, ttl, sub), el('div', { className: 'stats' }, el('span', {}, text('b', '', `${found}/${places.length}`), 'places'), el('span', {}, meter), el('span', { title: 'Supply caches collected' }, cacheMeter, 'caches'), el('a', { href: '#/secrets', title: 'Hidden things found in the station rooms' }, text('b', '', `${areasIn(act).flatMap(([, a]) => Object.values(a.spots)).filter(x => state.found.has(x.id)).length}/${areasIn(act).flatMap(([, a]) => Object.values(a.spots)).length}`), 'found')),
     el('div', { className: 'seg' }, ...chipsFor()), el('div', { className: 'acts' }, button('Leads', () => { leads.hidden = !leads.hidden; drawLeads(); }, 'ghost'), roverBtn, el('button', { type: 'button', className: 'w-sound', title: 'Sound', 'aria-label': soundOn() ? 'Sound on' : 'Sound off', onclick: e => { setSound(!soundOn()); e.currentTarget.classList.toggle('off', !soundOn()); e.currentTarget.setAttribute('aria-label', soundOn() ? 'Sound on' : 'Sound off'); sfx('beep'); } }, icon('signal', 16))), note);

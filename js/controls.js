@@ -63,7 +63,7 @@ export const CONTROLS = [
     goal: 'Build the hatch settings from the defaults and Pim’s changes, without touching the defaults.',
     code: ['const settings = Object.assign(', '  {{}}, defaults, changes', ');'], options: ['{}', 'defaults', 'changes', 'null'], answer: '{}',
     wrong: { 'defaults': 'Object.assign writes into its first argument. That is the shared defaults, so every hatch from now on inherits Pim’s changes.',
-      'changes': 'It writes the defaults into Pim’s changes object, and then returns that. It works once and leaves a mess.',
+      'changes': 'It writes the defaults over Pim’s changes, so every setting Pim asked for is replaced by the default. Then it returns that.',
       'null': 'Object.assign cannot write into null. It stops with an error.' },
     good: 'The hatch uses a fresh object, and the defaults stay clean. The ship’s hatch is open.', learned: 'Object.assign changes its first argument, so pass an empty object and let it fill that.', gate: true },
   { id: 1822, act: 2, name: 'Storm shutters', area: 'Pressure', icon: 'tornado', topic: 'Default values run per call',

@@ -1,3 +1,4 @@
+import { ROOM_TASKS } from './room-tasks.js';
 // Field notes: a small piece of code that belongs to a thing, a room or a place, with one question about it.
 // The object is the joke; the code underneath is real, and the mistake in it is one the tickets teach.
 // Keys: `sight:<index>` for what you drive past, `place:<id>` for Mars places. They live on the map only. Answers are kept in the browser (wcib.probes).
@@ -117,9 +118,15 @@ const put = m => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch {
 export const probeFor = key => PROBES[key] ?? null;
 export const sightKey = i => `sight:${i}`;
 export const placeKey = id => `place:${id}`;
+// the ones on things in station rooms, each from a person
+for (const t of ROOM_TASKS) PROBES[`room:${t.room}:${t.key}`] = { key: `room:${t.room}:${t.key}`, tag: t.tag, code: t.code, ask: t.ask, options: t.options, right: t.right, why: t.why, who: t.who, thanks: t.thanks, nudge: t.nudge };
+
+// People don't all ask at once: one thing per room to begin with, and one more each shift.
+export const askedYet = (key, shift) => { const t = ROOM_TASKS.find(t => `room:${t.room}:${t.key}` === key); return !t || (t.id % 1000 - 720) % 5 <= shift; };
+
 export const probeState = key => mem()[key] ?? { tries: 0, right: false };
 export const solvedCount = () => Object.values(mem()).filter(x => x.right).length;
-export const unsolved = () => Object.keys(PROBES).filter(k => !mem()[k]?.right);
+export const unsolved = () => Object.keys(PROBES).filter(k => !k.startsWith('room:') && !mem()[k]?.right);    // the ones out on Mars
 
 // Returns true when the pick is the right one. A right answer is kept for good; a wrong one just counts.
 export function answerProbe(key, pick) {

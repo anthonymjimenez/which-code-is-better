@@ -44,7 +44,7 @@ export function visitorsNow(state) {
   const pool = MISSIONS.filter(m => (m.act ?? 1) <= state.act.id && crewIn(state.act.id).includes(m.who));
   if (!pool.length || pool.every(m => state.found.has(m.met))) return [];
   const done = state.log.filter(l => l.shift === state.shift).length;
-  const seed = state.shift * 13 + done;
+  const seed = state.shift * 17 + done;
   const roll = mix(seed + 7) % 10;
   const count = roll < 3 ? 0 : roll < 8 ? 1 : 2;
   const areas = areasIn(state.act.id).map(([key]) => key).filter(key => !lockedBy(state.found, key));

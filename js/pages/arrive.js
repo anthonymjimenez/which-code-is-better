@@ -4,6 +4,7 @@ import { el, text } from '../ui.js';
 import { begin, face, myName, saveName } from './shared.js';
 import { stationName, saveStationName } from './sidebar.js';
 import { orb } from './ai.js';
+import { AVATARS, choose } from '../avatar.js';
 import { markMet } from './intro.js';
 
 const NEWS = [
@@ -11,11 +12,12 @@ const NEWS = [
   ['05:52', 'Next transport: 26 months.'],
   ['05:53', 'Air, water and doors: still running on code.'],
 ];
-// The job, in three lines.
+// The job, in four lines.
 const JOB = [
-  ['layers', 'Changes land on your desk. Each says what it has to do. You decide whether it does.'],
+  ['layers', 'The crew bring you code. Each change says what it has to do. You decide whether it does.'],
   ['flask', 'Don’t take the author’s word for it. Give Perfect Testing an input and watch what comes out.'],
-  ['burst', 'Ship something broken and a piece of the station stops working. Then I explain why. Afterwards.'],
+  ['burst', 'Ship something broken and that part of the station stops working. Then I explain why. Afterwards.'],
+  ['help', 'You live here now: click to walk, D for your computer, P for your phone. I explain this once. I’m very good at it.'],
 ];
 const COMEBACKS = [['No pressure.', 'Some. Mostly the atmospheric kind.'], ['Is there training?', 'You’re in it.'], ['I quit.', 'To where?']];
 
@@ -84,9 +86,9 @@ function build() {
         row('Pay', bar(.3, 'a little'), bar(.3, 'no raise'))));
   };
 
-  const badge = name => {
+  const badge = (name, who) => {
     const change = (was, now) => el('dd', {}, el('s', { textContent: was }), el('span', { textContent: now }));
-    return el('div', { className: 'boot-badge' }, el('div', { className: 'boot-face' }, face('you'), text('span', 'stamp', 'PROMOTED')),
+    return el('div', { className: 'boot-badge' }, el('div', { className: 'boot-face' }, el('img', { className: 'face', src: `img/avatar/${who}.png`, alt: 'Your badge photo' }), text('span', 'stamp', 'PROMOTED')),
       el('dl', {}, el('dt', { textContent: 'Name' }), el('dd', { textContent: name }),
         el('dt', { textContent: 'Role' }), change('Intern', 'Senior Reviewer (acting)'),
         el('dt', { textContent: 'Can approve' }), change('Lunch', 'Everything')));
@@ -109,10 +111,15 @@ function build() {
       () => say('Before you type it, the fine print. There is a little.', offer()));
     await say('And this station?');
     const station = await type('Station name', stationName(), { maxLength: 32, id: 'arrive-station' });
+    await say('A photo, for the badge. Which one is you?');
+    const who = await new Promise(done => chips(...AVATARS.map((id, i) => el('button', { type: 'button', className: 'boot-pick', 'aria-label': `Character ${i + 1}`, onclick: () => {
+      foot.replaceChildren(); show(el('div', { className: 'ai-you' }, el('img', { className: 'boot-picked', src: `img/avatar/${id}.png`, alt: `Character ${i + 1}` }))); done(id);
+    } }, el('img', { src: `img/avatar/${id}.png`, alt: '' })))));
+    choose(who);
     box.classList.remove('urgent');
     title.textContent = station;
     status.replaceChildren(icon('spark', 14), ' Hindsight 1.0 ULTRA PRO MAX · never early');
-    await say(badge(name), 'Congratulations. Nothing ships without you now.');
+    await say(badge(name, who), 'Congratulations. Nothing ships without you now.');
     await pause(1200);
     const answer = await new Promise(done => chips(...COMEBACKS.map(([words, back]) => reply(words, () => { foot.replaceChildren(); mine(words); done(back); }))));
     await say(answer);

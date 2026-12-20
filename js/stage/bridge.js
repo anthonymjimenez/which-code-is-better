@@ -21,8 +21,9 @@ export async function mount(view, reg, ctx) {
   view.addEventListener('pointerleave', () => S.setPointer(null));
   for (const node of reg.nodes.values()) await bind(view, node, ctx).catch(err => { console.warn('No body for', node.dataset.who, err); node.classList.remove('stage-wait'); });
   // anyone who was in this room before and is not now has left
-  for (const [k, a] of S.actors) if (!reg.nodes.has(k)) a.dead = true;
+  for (const [k, a] of S.actors) if (!reg.nodes.has(k) && !a.player) a.dead = true;
   view._ready = true;
+  if (view.closest('.explore')) import('../walk.js').then(w => w.walkable(S, view, host));
   return fin(S);
 }
 

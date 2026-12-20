@@ -1,14 +1,12 @@
 // Private chats with the crew. You read their reasoning or take their question, and pick your reply.
 import { icon } from '../icons.js';
-import { helper, notes, post } from '../cheats.js';
+import { notes, post } from '../cheats.js';
 import { el, text, button } from '../ui.js';
-import { rich } from '../rich.js';
 import { PEOPLE, STATUS } from '../story-data.js';
-import { optionOrder, storyState, tierOf, byId } from '../story.js';
+import { storyState, tierOf } from '../story.js';
+import { converse } from '../converse.js';
 import { crewIn } from '../talks.js';
-import { face, message, begun, ticketHref, chip, myName } from './shared.js';
-import { orb } from './ai.js';
-import { unseen, deliver } from '../deliver.js';
+import { face, message, begun, myName } from './shared.js';
 import { WICK, wickHere, visitorsNow } from '../secrets.js';
 import { ROOMS } from './map.js';
 
@@ -24,85 +22,13 @@ export function crew({ evals, store, rerender }) {
   const who = location.hash.split('/')[2];
   if (who === 'you') return self(rerender);
   if (who === WICK && wickHere(state)) return wick(state);
-  if (crewIn(state.act.id).includes(who)) return chat(state, who, store);
+  if (crewIn(state.act.id).includes(who)) return chat(state, who, store, evals);
   location.replace('#/');      // the sidebar is the list of chats
   return el('div');
 }
 
-// The question that affects this shift's handover goes to the front of the queue.
-const currentOf = (state, c) => c.open.find(x => x.id === state.waitingOn?.id) ?? c.open.find(x => !state.talks.get(x.id)?.right);
-
-let replied = null;       // the talk you just answered: only their answer to that is typed in front of you
-
-function chat(state, who, store) {
-  const live = replied;
-  replied = null;
-  const c = state.crew[who];
-  const current = currentOf(state, c);
-  const name = PEOPLE[who][0];
-  const feed = [el('p', { className: 'dm-start', textContent: `This is the start of your direct messages with ${name}.` })];
-  let stem = '', part = 0;
-  const add = (node, from) => {
-    node.dataset.key = `dm.${stem}.${part++}`;
-    if (from) node.dataset.from = from;
-    feed.push(node);
-  };
-  const say = (line, extra) => add(message(who, '', el('p', { textContent: line }), extra), who);
-  // Finished talks first, then the one you are on. Later ones wait their turn.
-  // Oldest answer first, so the thread reads in the order it happened.
-  const answeredAt = [...state.talks.keys()];
-  const shown = c.open.filter(x => x !== current && state.talks.get(x.id)?.right).sort((x, y) => answeredAt.indexOf(x.id) - answeredAt.indexOf(y.id));
-  let owes = false;       // said once, the first time one of your answers lands with them
-  for (const talk of current ? [...shown, current] : shown) {
-    const mine = state.talks.get(talk.id);
-    const about = byId.get(talk.after);
-    stem = talk.id; part = 0;
-    if (about) add(el('a', { className: 'unfurl about', href: ticketHref(about) }, chip(`ARES-${about.id}`), el('strong', { textContent: about.title }), text('span', 'muted', 'View ticket →')));
-    for (const line of talk.say) say(line);
-    if (talk.quote) add(el('blockquote', { className: 'shared-note' }, text('span', '', talk.who === 'okafor' ? 'Forwarded note' : 'Draft comment'), el('p', { textContent: talk.quote })));
-    for (const choice of mine?.choices ?? []) {
-      const right = choice === talk.answer;
-      add(message('you', '', el('p', { textContent: talk.options[choice] }), 'mine'), 'you');
-      say(talk.back[choice]);
-      add(right ? el('p', { className: 'takeaway' }, rich('span', '', talk.why))
-        : el('div', { className: 'ai-aside' }, orb(), el('p', {}, el('strong', { textContent: 'Perfect AI, only visible to you: ' }), 'That one did not land. Have another go; I will know how it went.')));
-      if (right && !owes) {
-        owes = true;
-        add(el('p', { className: 'favour' }, icon('clip', 14), ` ${name} owes you one, and will leave notes on their tickets.`));
-      }
-    }
-  }
-
-  const tried = state.talks.get(current?.id)?.choices ?? [];
-  const foot = current
-    ? el('div', { className: 'reply' }, text('span', 'reply-label', `Reply to ${name}`),
-      [...optionOrder(current.id).map(i => !tried.includes(i) && button(current.options[i], () => { replied = current.id; store.recordStory(current.id, String(i), i === current.answer); }, 'reply-option')),
-        helper('Use the answer ▸', () => { replied = current.id; store.recordStory(current.id, String(current.answer), true); })])
-    : el('p', { className: 'reply-idle', textContent: c.learned === c.total ? `${name} has nothing more to ask.` : `${name} will message when something comes up.` });
-
-  // What they sent is already there. Their answer to you is the one thing still being typed.
-  const thread = feed.filter(n => n.dataset.key?.startsWith(`dm.${live}.`));
-  const answer = thread.slice(thread.findLastIndex(n => n.dataset.from === 'you') + 1).find(n => n.dataset.from === who);
-  if (!answer) requestAnimationFrame(() => scrollTo(0, document.documentElement.scrollHeight));      // open at the latest message
-  const fresh = unseen(feed.slice(1), state.started);      // the opening line is not a message
-  if (fresh.length) foot.hidden = true;
-  const skip = deliver(fresh, { first: fresh[0] === feed[1], types: n => n === answer, done: () => {
-    if (!foot.hidden) return;
-    foot.hidden = false;
-    // Back to what you said, so their answer and whatever follows read downwards from it.
-    requestAnimationFrame(() => answer?.previousElementSibling?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
-  } });
-
-  return el('div', { className: 'dms' },
-    el('div', { className: 'dm-window' },
-      el('div', { className: 'dm-bar' }, el('a', { href: `#/profile/${who}`, title: `${name}'s profile` }, portrait(who, c)), el('div', { className: 'dm-main' }, el('a', { href: `#/profile/${who}` }, el('h1', { textContent: name })),
-        text('span', 'muted', `${PEOPLE[who][1]} · ${doing(who, state)}`)), text('span', 'dm-grasp', grasp(c))),
-      state.tickets.some(t => t.from === who) && el('div', { className: 'dm-tickets' }, text('span', 'muted', `Waiting on you from ${name}:`),
-        state.tickets.filter(t => t.from === who).map(t => el('a', { href: ticketHref(t), textContent: `ARES-${t.id} ${t.title}` }))),
-      el('div', { className: 'feed' }, feed),
-      skip,
-      foot));
-}
+// One person, one conversation: the same box you get when you walk up to them (js/converse.js).
+const chat = (state, who, store, evals) => el('div', { className: 'dms talk' }, converse(state, who, { store, evals, earlier: true }));
 
 // Wick is not on any ticket. He tells you where the crew are out on the map, which is the whole of his job.
 function wick(state) {

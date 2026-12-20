@@ -19,5 +19,11 @@ export const startRound = (evals, summary, choice) => {
   if (ids.length) make(ids);
   return ids.length;
 };
+// Three on one habit, from a debrief or the notebook. Finishing them pays a token, once a shift.
+export const train = (evals, summary, habit, shift) => {
+  const ids = buildRound(evals, summary, { mistake: habit, size: 3 });
+  if (ids.length) make(ids, { habit, shift });
+  return ids.length;
+};
 export const retryOne = id => make([id]);
 export const startSession = ids => make(ids, { session: true });

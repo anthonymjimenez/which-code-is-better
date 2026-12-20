@@ -81,7 +81,7 @@ export function stationMap(state, { enter } = {}) {
     return [b.x + (i - (mates.length - 1) / 2) * 34, b.y + 10];
   };
   const refresh = () => {
-    const all = actorsNow(state, slotOf());
+    const all = actorsNow(state, slotOf()).filter(a => a.kind !== 'bot');      // robots have no portrait to pin
     for (const [key, s] of sprites) if (!all.some(a => a.key === key)) { s.node.remove(); sprites.delete(key); }
     for (const a of all) {
       const [x, y] = spot(a, all);

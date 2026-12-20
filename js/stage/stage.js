@@ -86,7 +86,8 @@ class Room {
       if (o.name === 'floor') { o.material = new T.ShadowMaterial({ opacity: .42, depthWrite: false }); o.receiveShadow = true; o.renderOrder = 1; this.floor = o; }
       else { o.material = depthMat; o.renderOrder = -2; const m = /^prop_(.+)_\d+$/.exec(o.name); if (m) (this.proxies.get(m[1]) || this.proxies.set(m[1], []).get(m[1])).push(o); } });
     this.scene.add(proxy.scene);
-    this.nav = makeNav({ floor: cfg.floor, foot: cfg.foot });
+    const inView = ([x, y]) => { const [sx, sy] = this.screenOf(new T.Vector3(x, 0, -y)); return sx > 6 && sx < 94 && sy < 91; };     // nobody is ever sent where the frame would cut them off
+    this.nav = makeNav({ floor: cfg.floor, foot: cfg.foot, keep: inView, ...NAV[slug] });
     const L = cfg.lights, key = L.find(l => l.group === 'key') || L[0], pos = p => new T.Vector3(...p);
     this.hemi = new T.HemisphereLight(0xffffff, 0x887766, 1); this.scene.add(this.hemi);
     this.sun = new T.DirectionalLight(0xffffff, 1); this.sun.position.copy(pos(key.pos)); this.sun.target.position.set(0, 0, 0); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
@@ -165,8 +166,10 @@ class Room {
       const R = (A[i].prop ? .3 : .39) + (A[j].prop ? .3 : .39), p = A[i].root.position, q = A[j].root.position; let dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d >= R) continue;
       if (d < 1e-3) { dx = Math.cos(i * 2.4 + j); dz = Math.sin(i * 2.4 + j); d = 1; }
       const pi = A[i].pose, pj = A[j].pose; if (pi && pj) continue;                                   // someone sitting or lying in a bed does not move: the other goes around
-      const push = (R - d) * (pi || pj ? 1 : .5) * k, ux = dx / d * push, uz = dz / d * push;
-      if (!pi && this.nav.free([p.x - ux, -(p.z - uz)])) { p.x -= ux; p.z -= uz; } if (!pj && this.nav.free([q.x + ux, -(q.z + uz)])) { q.x += ux; q.z += uz; }
+      // someone on their way somewhere has right of way: whoever is standing about steps aside, so a walker is never held up for good
+      const wi = !!A[i].path, wj = !!A[j].path, one = wi !== wj && !pi && !pj;
+      const push = (R - d) * (pi || pj || one ? 1 : .5) * k, ux = dx / d * push, uz = dz / d * push;
+      if (!pi && !(one && wi) && this.nav.free([p.x - ux, -(p.z - uz)])) { p.x -= ux; p.z -= uz; } if (!pj && !(one && wj) && this.nav.free([q.x + ux, -(q.z + uz)])) { q.x += ux; q.z += uz; }
     }
   }
   // weights from the game state: flicker in a storm, red pulse in an alarm, warm and dim at dusk
@@ -195,6 +198,8 @@ class Room {
   }
 }
 const CHAR_LIGHT = 6;
+// tighter walking rules for the furnished Codebase rooms: narrower gaps, and no detours off the sides of the picture
+const NAV = { meeting: { margin: .2, wing: .3 }, office: { margin: .2, wing: .3 }, lounge: { margin: .2, wing: .3 } };
 let BLOB = null;                           // the soft dark spot under every pair of feet, so nobody floats
 const blob = () => { if (!BLOB) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 3, 32, 32, 32);
   r.addColorStop(0, 'rgba(0,0,0,.6)'); r.addColorStop(.55, 'rgba(0,0,0,.28)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); BLOB = new T.CanvasTexture(c); }
@@ -208,7 +213,7 @@ class Actor {
     this.bones = {}; this.model.traverse(o => { if (o.isBone) this.bones[norm(o.name)] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.name === 'mouth') this.mouth = o; this.skin(o); } });
     this.model.updateMatrixWorld(true); this.rest = {}; for (const [n, b] of Object.entries(this.bones)) { this.rest[n] = { q: b.getWorldQuaternion(new T.Quaternion()), p: b.position.clone() }; }
     this.mixer = new T.AnimationMixer(this.model); this.clips = {}; for (const c of g.animations) this.clips[c.name] = this.mixer.clipAction(c);
-    this.clips.startle && (this.clips.startle.setLoop(T.LoopOnce, 1), this.clips.startle.clampWhenFinished = true);
+    for (const n of ['startle', 'sit_startle']) this.clips[n] && (this.clips[n].setLoop(T.LoopOnce, 1), this.clips[n].clampWhenFinished = true);
     this.touched = new Map(); this.yaw = 0; this.goalYaw = 0; this.path = null; this.state = null; this.play('idle');
     this.look = new T.Vector3(); this.lookAmt = { yaw: 0, pitch: 0 }; this.eyeJit = { x: 0, y: 0, t: 0 }; this.blink = { next: 1 + Math.random() * 3, t: -1 }; this.face = 'neutral'; this.faceNow = { smile: 0, frown: 0, brow: 0, tilt: 0, lid: .08 };
     this.talk = null; this.hat = 0; this.seed = Math.random() * 100;
@@ -226,7 +231,16 @@ class Actor {
     eye(40); eye(88); g.beginPath(); if (face === 'happy') g.arc(64, 40, 14, .15, Math.PI - .15); else if (bad) g.arc(64, 56, 14, Math.PI + .3, -.3); else { g.moveTo(52, 48); g.lineTo(76, 48); } g.stroke(); s.t.needsUpdate = true;
   }
   place(x, z) { this.root.position.set(x, 0, z); this.path = null; this.play('idle'); }
+  // sitting at a post (a chair at the table or a desk). Everything they do there is done sitting down.
+  get seated() { return this.pose?.kind === 'sit' && this.pose.on; }
+  // straight into the chair, no walk: `post` is { x, z, yaw, lift, stand: [x, z] }, stand being where they get up to
+  seatNow(post) {
+    this.path = null; this.pose = { kind: 'sit', to: [post.x, post.z], lift: post.lift, yaw: post.yaw, from: [...post.stand], k: 1, on: true };
+    this.faceYaw = this.goalYaw = this.yaw = post.yaw; this.root.position.set(post.x, post.lift, post.z); this.play('sit', 0);
+  }
   walkTo(to, then, keep) {
+    if (this.pose?.kind === 'sit') {                                     // get out of the chair first, then go
+      this.afterPose = () => this.walkTo(to, then, true); this.setPose(null); return; }
     if (this.focused && !keep) { this.afterFocus = () => this.walkTo(to, then); return; }          // someone is talking to them: carry on afterwards
     if (!keep) this.cancelPlan?.();
     { const s = this.room.nav.snap([to[0], -to[1]]); to = [s[0], -s[1]]; }                  // never end up inside a prop
@@ -236,35 +250,48 @@ class Actor {
   }
   // a body pose that moves the root: sit on a stool, lie on a bunk. p = { kind, to: [x, z], lift, yaw } or null to get up.
   setPose(p) {
-    if (p) { this.pose = { ...p, from: [this.root.position.x, this.root.position.z], k: 0, on: true }; if (p.yaw !== undefined) this.faceYaw = this.goalYaw = p.yaw; this.play(p.kind === 'sit' ? 'sit' : 'idle'); if (p.kind === 'lie') this.blobMesh.visible = false; }
+    if (p) { this.pose = { ...p, from: [this.root.position.x, this.root.position.z], k: 0, on: true }; if (p.yaw !== undefined) this.faceYaw = this.goalYaw = p.yaw; this.play(p.kind === 'sit' ? 'sit' : p.kind === 'loaf' && this.clips.loaf ? 'loaf' : 'idle', .5); if (p.kind === 'lie') this.blobMesh.visible = false; }
     else if (this.pose) { this.pose.on = false; this.play('idle'); }
   }
-  endPose() { const P = this.pose; if (!P) return; this.model.scale.setScalar(this.sc); this.root.position.set(P.from[0], 0, P.from[1]); this.root.rotation.x = 0; this.blobMesh.visible = true; this.pose = null; }
-  // a mug in the right hand; `sip` (0..1) raises it
+  endPose() { const P = this.pose; if (!P) return; this.model.scale.setScalar(this.sc); this.root.position.set(P.from[0], 0, P.from[1]); this.root.rotation.x = 0; this.blobMesh.visible = true; this.pose = null; const go = this.afterPose; this.afterPose = null; go?.(); }
+  // a mug in the right hand; `sip` plays the drinking clip once
   mug(on) {
-    if (!on) { if (this.cup) this.cup.visible = false; this.sipTo = 0; return; }
+    if (!on) { if (this.cup) this.cup.visible = false; this.sipT = 0; return; }
     if (!this.cup) { const g = new T.Group(), body = new T.Mesh(new T.CylinderGeometry(.05, .045, .095, 14), new T.MeshStandardMaterial({ color: '#f4efe6', roughness: .5 })), top = new T.Mesh(new T.CircleGeometry(.042, 14), new T.MeshBasicMaterial({ color: '#3a2316' }));
-      top.rotation.x = -Math.PI / 2; top.position.y = .046; g.add(body, top); g.position.set(0, .03, .02); (this.bones.handR || this.bones.forearmR || this.model).add(g); this.cup = g; }
+      top.rotation.x = -Math.PI / 2; top.position.y = .046; g.add(body, top); g.position.set(0, .03, .02); g.scale.setScalar(1.5); (this.bones.handR || this.bones.forearmR || this.model).add(g); this.cup = g; }
     this.cup.visible = true;
   }
   // something to eat or hold, in the right hand (a kind from fridge.js `foodMesh`), or nothing
   carry(kind) {
     if (this.held) { this.held.visible = false; }
-    if (!kind) { if (!this.cup?.visible) this.sipTo = 0; return; }
+    if (!kind) { if (!this.cup?.visible) this.sipT = 0; return; }
     this.heldKind !== kind && (this.held?.parent?.remove(this.held), this.held = null);
     if (!this.held) { const g = foodMesh(kind); g.scale.setScalar(.55); g.position.set(0, .05, .03); (this.bones.handR || this.bones.forearmR || this.model).add(g); this.held = g; this.heldKind = kind; }
     this.held.visible = true;
   }
-  sip(on) { this.sipTo = on ? 1 : 0; }
+  sip(on) { if (on) this.sipT = 2.5; }                       // the clip brings the arm down by itself
   play(name, fade = .3) {
     const a = this.clips[name]; if (!a || this.clip === name) return; const old = this.clips[this.clip]; this.clip = name; a.reset().fadeIn(fade).play(); old && old.fadeOut(fade);
   }
-  say(text) { this.talk = { track: visemes(text), t: 0 }; if (!this.path) this.play('talk'); }
-  react(kind = 'startle', ms = 700) { if (this.clips[kind]) { const c = this.clips[kind]; c.reset().play(); this.reacting = kind; setTimeout(() => { this.reacting = null; c.fadeOut(.3); }, ms); } }
+  say(text) { this.talk = { track: visemes(text), t: 0 }; if (!this.path && !this.pose) this.play('talk'); }
+  react(kind = 'startle', ms = 700) {
+    if (this.pose) { this.gesture = { kind, t: 0, len: ms / 1000 }; return; }                  // in a chair: acting() picks the seated version
+    if (this.clips[kind]) { this.reacting = kind; this.play(kind, .18); setTimeout(() => { this.reacting = null; if (this.clip === kind) this.play(this.talk ? 'talk' : 'idle'); }, ms); } }
+  // which clip the arms are doing: in a chair everything has its own seated version
+  acting(dt) {
+    if (this.typing > 0) this.typing -= dt;
+    if (this.gesture) { this.gesture.t += dt; if (this.gesture.t > this.gesture.len) this.gesture = null; }
+    if (this.sipT > 0) this.sipT -= dt;
+    if (this.path || this.who === 'biscuit') return;
+    if (this.seated) { const k = this.gesture ? `sit_${this.gesture.kind}` : this.sipT > 0 ? 'sit_sip' : this.talk ? 'sit_talk' : this.typing > 0 ? 'sit_type' : 'sit'; this.play(this.clips[k] ? k : 'sit', .25); }
+    else if (!this.pose) { if (this.sipT > 0) this.play('sip', .25); else if (this.clip === 'sip') this.play(this.talk ? 'talk' : 'idle'); }
+  }
   update(dt) {
     // walking
+    this.walked = this.path ? (this.walked || 0) + dt : 0;
+    if (this.walked > 25) { const end = this.path.at(-1); this.root.position.set(end[0], 0, end[1]); this.path = [end]; this.walked = 0; }
     if (this.path) {
-      const p = this.root.position, tgt = this.path[0], dx = tgt[0] - p.x, dz = tgt[1] - p.z, d = Math.hypot(dx, dz), step = WALK * dt;
+      const p = this.root.position, tgt = this.path[0], dx = tgt[0] - p.x, dz = tgt[1] - p.z, d = Math.hypot(dx, dz), step = WALK * (this.player ? 1.9 : 1) * dt;
       this.goalYaw = Math.atan2(dx, dz);
       if (d <= step) { p.x = tgt[0]; p.z = tgt[1]; this.path.shift(); if (!this.path.length) { this.path = null; this.goalYaw = this.faceYaw ?? 0; this.play(this.talk ? 'talk' : 'idle'); const t = this.then; this.then = null; t?.(); } }
       else { const turn = Math.abs(((this.goalYaw - this.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI); const k = Math.max(.15, 1 - turn / 1.6); p.x += dx / d * step * k; p.z += dz / d * step * k; }
@@ -273,11 +300,11 @@ class Actor {
     let dy = ((this.goalYaw - this.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; this.yaw += dy * Math.min(1, dt * 7); this.root.rotation.y = this.yaw;
     const P = this.pose;
     if (P) { P.k += ((P.on ? 1 : 0) - P.k) * Math.min(1, dt * 3.5); if (!P.on && P.k < .03) this.endPose(); else { const k = P.k; this.root.position.set(P.from[0] + (P.to[0] - P.from[0]) * k, (P.lift || 0) * k, P.from[1] + (P.to[1] - P.from[1]) * k); this.root.rotation.x = P.kind === 'lie' ? -Math.PI / 2 * k : 0; } }
-    if (this.pose && P.kind === 'loaf') { const br = 1 + Math.sin(this.room.t * 2.2) * .012 * P.k; this.model.scale.set(this.sc * (1 + .1 * P.k), this.sc * (1 - .42 * P.k) * br, this.sc * (1 + .06 * P.k)); }
+    if (this.pose && P.kind === 'loaf' && !this.clips.loaf) { const br = 1 + Math.sin(this.room.t * 2.2) * .012 * P.k; this.model.scale.set(this.sc * (1 + .1 * P.k), this.sc * (1 - .42 * P.k) * br, this.sc * (1 + .06 * P.k)); }
     // the mixer only writes a bone when its animated value changes, so give back what we bent last frame first
     for (const [n, o] of this.touched) { this.bones[n].quaternion.copy(o.q); this.bones[n].position.copy(o.p); } this.touched.clear();
-    this.mixer.update(dt);
-    if (this.talk) { this.talk.t += dt; if (this.talk.t > this.talk.track.length + .3) { this.talk = null; if (!this.path) this.play('idle'); } }
+    this.acting(dt); this.mixer.update(dt);
+    if (this.talk) { this.talk.t += dt; if (this.talk.t > this.talk.track.length + .3) { this.talk = null; if (!this.path && !this.pose) this.play('idle'); } }
     this.root.updateMatrixWorld(true); this.procedural(dt);
   }
   // rotate a bone by a rotation given in world space, about its own origin
@@ -288,10 +315,10 @@ class Actor {
   procedural(dt) {
     const room = this.room, head = this.bones.head; if (!head) return;
     // where to look: at the pointer if it is over the room, else at the player (the camera) with a slow wander
-    const target = room.pointerWorld || room.cam.position, hp = head.getWorldPosition(V.clone());
+    const target = this.lookAt || room.pointerWorld || room.cam.position, hp = head.getWorldPosition(V.clone());
     const inv = new T.Quaternion().copy(this.root.getWorldQuaternion(Q)).invert(), d = target.clone().sub(hp).applyQuaternion(inv);
     let yaw = Math.atan2(d.x, d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); const lim = (v, m) => Math.max(-m, Math.min(m, v));
-    const lying = this.pose?.kind === 'lie' ? 0 : 1, want = { yaw: lim(yaw, .95) * (this.talk || room.pointerWorld ? 1 : .55) * lying, pitch: lim(pitch, .4) * .8 * lying };
+    const lying = this.pose?.kind === 'lie' ? 0 : 1, want = { yaw: lim(yaw, .95) * (this.talk || this.lookAt || room.pointerWorld ? 1 : .55) * lying, pitch: lim(pitch, .4) * .8 * lying };
     this.lookAmt.yaw += (want.yaw - this.lookAmt.yaw) * Math.min(1, dt * 5); this.lookAmt.pitch += (want.pitch - this.lookAmt.pitch) * Math.min(1, dt * 5);
     const right = V2.set(1, 0, 0).applyQuaternion(this.root.getWorldQuaternion(Q2));
     const qy = new T.Quaternion().setFromAxisAngle(UP, this.lookAmt.yaw), qp = new T.Quaternion().setFromAxisAngle(right, -this.lookAmt.pitch);
@@ -301,9 +328,6 @@ class Actor {
     for (const n of ['eyeL', 'eyeR']) { const b = this.bones[n]; if (!b) continue; const ep = b.getWorldPosition(V.clone()), want = target.clone().sub(ep).normalize();
       const fw = new T.Vector3(0, 0, 1).applyQuaternion(this.fromRest('head')), q = new T.Quaternion().setFromUnitVectors(fw, want), ang = 2 * Math.acos(Math.min(1, Math.abs(q.w)));
       if (ang > .45) q.slerp(new T.Quaternion(), 1 - .45 / ang); q.multiply(new T.Quaternion().setFromEuler(new T.Euler(jit.y, jit.x, 0))); this.rot(n, q); }
-    // a sip: the right forearm comes up
-    this.sipNow = (this.sipNow || 0) + ((this.sipTo || 0) - (this.sipNow || 0)) * Math.min(1, dt * 4);
-    if (this.sipNow > .02) { this.rot('upperarmR', new T.Quaternion().setFromAxisAngle(right, -this.sipNow * .5)); this.rot('forearmR', new T.Quaternion().setFromAxisAngle(right, -this.sipNow * 1.25)); }
     // face
     const f = faceFor(this.face), fn = this.faceNow, k = Math.min(1, dt * 8); for (const key of ['smile', 'frown', 'brow', 'tilt', 'lid']) fn[key] += (f[key] - fn[key]) * k; this.drawScreen?.(this.face);
     const bl = this.blink; bl.next -= dt; if (bl.next < 0 && bl.t < 0) { bl.t = 0; bl.next = 2 + Math.random() * 4; } let closed = 0; if (bl.t >= 0) { bl.t += dt; closed = Math.sin(Math.min(1, bl.t / .16) * Math.PI); if (bl.t > .16) bl.t = -1; }
