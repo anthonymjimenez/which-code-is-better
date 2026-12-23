@@ -20,17 +20,17 @@ function standAt(node, host) {
   return [Math.max(4, Math.min(96, x + aside)), Math.max(70, Math.min(92, y + 4))];
 }
 
-export async function walkable(S, view, host) {
-  const who = await whenAvatar();
+export async function walkable(S, view, host, arrival = null) {
+  const who = arrival?.who || await whenAvatar();
   if (!host.isConnected) return;
   const hash = location.hash, fresh = here?.slug !== S.slug;
   const from = fresh ? here?.hash : null;
   here = { slug: S.slug, hash };
-  if (fresh) { const old = S.actors.get('me'); if (old) { old.dead = true; S.scene.remove(old.root); S.actors.delete('me'); } }
+  if (fresh || arrival || S.actors.get('me')?.who !== who) { const old = S.actors.get('me'); if (old) { old.dead = true; S.scene.remove(old.root); S.actors.delete('me'); } }
   const tag = el('span', { className: 'cb-you' }, text('span', '', 'You'));
   host.querySelector('.cb-you')?.remove(); host.append(tag);
   const door = from && host.querySelector(`a.cb-door[href="${from}"]`);
-  const came = fresh ? entry : null; if (fresh) entry = null;
+  const came = arrival ? [4, 82] : fresh ? entry : null; if (fresh) entry = null;
   const a = await S.addActor('me', who, came || (door ? standAt(door, host) : S.slug === 'meeting' ? [24, 95] : [32, 88]), null, tag);
   if (!a || !host.isConnected) return;
   a.player = true; a.node = tag; me = { a, S, view, host };

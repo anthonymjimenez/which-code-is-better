@@ -33,6 +33,27 @@ const bell = (f, at = 0, gain = .12) => { tone({ f, dur: 1.6, gain, at, attack: 
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
 const SOUNDS = {
+  perfect: () => {
+    [554.37,830.61,1108.73].forEach((f,i)=>tone({f,f2:f*1.012,at:i*.095,dur:.65,gain:.078,attack:.016}));
+    tone({f:138.59,f2:277.18,at:.04,dur:.32,gain:.07});
+  },
+  queue: () => {
+    // A cup put down hard, then the cutlery still moving in it.
+    tone({f:187,f2:123,dur:.14,gain:.12});
+    for (const at of [.04,.28,.38,.58]) {
+      tone({f:at<.1?1150:1780,at,dur:.24,gain:.042});
+      noise({at,f:2100,dur:.095,gain:.05});
+    }
+  },
+  paper: () => {
+    tone({f:195,f2:410,type:'triangle',dur:.15,gain:.15});
+    noise({f:950,sweep:4300,dur:.34,gain:.2,at:.05});
+    bell(990,.18,.05);
+  },
+  printBadge: () => { for (let i = 0; i < 4; i++) noise({ dur: .08, f: 950, sweep: 1500, at: i * .087, gain: .1 }); bell(784, .41, .06); },
+  knock: () => { for (const at of [0, .21]) { tone({ f: 245, f2: 126, at, dur: .11, gain: .16 }); noise({ dur: .06, f: 710, gain: .13, at }); } },
+  sunrise: () => { [146.83, 220, 329.63, 369.99, 554.37].forEach((f, i) => tone({ f, at: i * .38, attack: .1, dur: 5, gain: .055 })); },
+  access: () => { bell(587, 0, .06); bell(880, .125, .06); noise({ at: .29, f: 580, dur: .62, gain: .1, sweep: 1800 }); },
   steam: () => noise({ dur: 1.1, f: 3200, q: .4, type: 'highpass', gain: .09 }),
   hiss: () => noise({ dur: .9, f: 4800, q: .5, type: 'highpass', gain: .12 }),
   sparkle: () => { tone({ f: 1760, dur: .35, gain: .06 }); tone({ f: 2349, dur: .4, gain: .05, at: .07 }); },
@@ -60,3 +81,34 @@ const SOUNDS = {
   arrive: () => { bell(659.25, 0, .09); bell(987.77, .18, .09); },
 };
 export const sfx = kind => { try { (SOUNDS[kind] || SOUNDS.sparkle)(); } catch { /* audio is a nicety */ } };
+
+// Short voiced syllables. A pitch contour and two vowel resonances give each
+// speaker a recognisable register without requiring a speech service.
+const voices = {
+  wick:[286,1.22,.18], okafor:[133,.87,.055], jo:[227,1.06,.13], marcus:[168,.96,.075],
+  sana:[199,.98,.07], hab:[192,1.18,0], pim:[332,1.31,.19],
+};
+const vowels = {a:[760,1190],e:[520,1720],i:[320,2130],o:[490,950],u:[350,800],y:[350,1960]};
+export function syllable(who,vowel,index,end,mood) {
+  try {
+    const c = audio();
+    if (!c || document.hidden) return;
+    const [base,size,range] = voices[who] || voices.jo;
+    const contour = [0,.55,-.25,.95,.25,-.64,.4,-.15][index%8];
+    const inflection=mood==='angry'?1.12:mood==='tired'?.9:mood==='surprised'?1.18:1;
+    const f = base*inflection*(1+range*contour), t = c.currentTime, duration = end ? .116 : .078;
+    const osc = c.createOscillator();
+    osc.type = who === 'hab' ? 'square' : 'sawtooth';
+    osc.frequency.setValueAtTime(f,t);
+    osc.frequency.exponentialRampToValueAtTime(f*(1+range*(end ? -1.2 : index%2 ? -.45 : .76)),t+duration);
+    const out = c.createGain();
+    env(out,t,.012,duration,mood==='aside'?.07:.14); out.connect(master);
+    for (const hz of vowels[vowel] || vowels.e) {
+      const band = c.createBiquadFilter();
+      band.type = 'bandpass'; band.Q.value = 3.5;
+      band.frequency.value = hz*size;
+      osc.connect(band); band.connect(out);
+    }
+    osc.start(t); osc.stop(t+duration+.03);
+  } catch { /* Dialogue remains readable without an audio device. */ }
+}

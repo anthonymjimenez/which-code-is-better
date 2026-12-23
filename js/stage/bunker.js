@@ -1,0 +1,149 @@
+// Block the first conversation. Flat stand-ins keep the same interactions on devices without WebGL.
+import { stageFor } from './bridge.js';
+import { el } from '../ui.js';
+
+export function prop(T, actor, phone) {
+  const group = new T.Group();
+  function slab(w, h, depth, color, y, z) {
+    const mesh = new T.Mesh(new T.BoxGeometry(w, h, depth), new T.MeshBasicMaterial({ color }));
+    mesh.position.set(0, y, z);
+    group.add(mesh);
+  }
+  if (phone) {
+    slab(.17, .29, .044, '#ed7b32', 0, 0);
+    slab(.14, .21, .05, '#183336', .01, 0);
+  } else {
+    slab(.35, .23, .02, '#fff4db', 0, 0);
+    slab(.35, .05, .024, '#de5724', .09, 0);
+    slab(.25, .03, .024, '#2c414d', -.035, 0);
+  }
+  group.position.set(0, .13, .085);
+  group.rotation.x = phone ? Math.PI / 2 : .38;
+  group.scale.setScalar(1.18);
+  (actor.bones.handR || actor.bones.forearmR).add(group);
+  return group;
+}
+
+export function bunkerStage(host, who, initial) {
+  const flat = el('img', { className: 'sol-standin', src: 'img/avatar/' + who + '.png', alt: '' });
+  const guide = el('img', { className: 'sol-guide', src: 'img/crew/wick-idle.png', alt: '' });
+  host.append(flat, guide);
+  let room, me, wick, badge, handset, line, mood, key = initial, walking, pending, open = false;
+  const awake = () => key !== 'wake';
+
+  function direct() {
+    if (!me) return;
+    me.face = awake() ? 'happy' : 'asleep';
+    if (!awake()) {
+      me.setPose({ kind: 'lie', to: [-2.36,-1.88], lift: 1.175, yaw: Math.PI / 2 });
+      me.pose.k = 1;
+      me.yaw = Math.PI / 2;
+    } else if (me.pose) me.setPose(null);
+    me.faceYaw = me.goalYaw = !awake() ? Math.PI / 2 : key === 'free' ? .14 : .96;
+    if (wick) {
+      wick.face = mood;
+      badge.visible = key !== 'leave' && key !== 'free';
+      if (line) wick.say(line,32);
+      if (key === 'leave') {
+        wick.lookAt = me.root.position.clone().set(-2.58, 1.8, -2.6);
+        wick.react('point', 1800);
+      }
+      if (key === 'free') {
+        wick.lookAt = null;
+        wick.react('wave', 600);
+        const leaving = wick;
+        setTimeout(() => {
+          if (host.isConnected && room) leaving.walkTo([3.42,-2.43], () => { leaving.dead = true; });
+        }, 560);
+        wick = null;
+      }
+    }
+  }
+
+  async function mount() {
+    const [{ acquire }, T] = await Promise.all([import('./stage.js'), import('../vendor/three.js')]);
+    const S = await acquire('bunker');
+    if (!host.isConnected || walking) return;
+    S.unmount();
+    const [player, hr] = await Promise.all([
+      S.addActor('deck.player', who, [31,76]),
+      key !== 'free' && S.addActor('deck.hr', 'wick', [44,78]),
+    ]);
+    if (!host.isConnected || walking) return;
+    me = player;
+    me.player = true;
+    handset = prop(T, me, true);
+    handset.visible = open;
+    if (hr) {
+      wick = hr;
+      wick.player = true; // scripted, so the ambient director can't send him on an errand
+      wick.yaw = wick.goalYaw = wick.faceYaw = -.67;
+      badge = prop(T, wick, false);
+    }
+    room = S;
+    S.setLights({ mood: 'dawn' });
+    direct();
+    S.mount(host);
+    S.onSlow = () => {
+      S.unmount();
+      S.running = false;
+      me = room = wick = null;
+      pending?.();
+    };
+  }
+  if (stageFor('bunker')) requestAnimationFrame(() => mount().catch(e => console.warn('Using the still room', e)));
+
+  return {
+    play(k, words, expression) {
+      key = k; line = words; mood = expression;
+      direct();
+    },
+    phone(on) {
+      open = on;
+      if (!me) return;
+      raisePhone(me, handset, on);
+    },
+    walk(x, y, after) {
+      const done = () => {
+        if (pending !== done || !host.isConnected) return;
+        pending = null;
+        after?.();
+      };
+      pending = done;
+      if (me) {
+        me.endPose();
+        // A new destination cancels the old interaction even if the new target is right underfoot.
+        me.path = null; me.then = null; me.play('idle');
+        me.walkTo(room.floorAt([x, y]), done);
+        // Wick can be walking through the same doorway. Match the station’s
+        // timeout so a blocked path never eats the click. Only the latest
+        // destination can fire, even if the animation finishes later.
+        if (after) setTimeout(done, 2800);
+      } else {
+        walking = true;
+        flat.style.left = x + '%';
+        flat.style.top = y + '%';
+        setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 360);
+      }
+    },
+  };
+}
+
+export function raisePhone(me, handset, on) {
+  handset.visible = on;
+  me.face = on ? 'thinking' : 'happy';
+  me.faceYaw = me.goalYaw = .17;
+  // Pause on the raised forearm of the existing pickup gesture.
+  const hand = me.clips.sip;
+  if (!hand) return;
+  hand.paused = false;
+  if (on) {
+    me.sipT = Infinity;
+    me.play('sip', .18);
+    hand.time = hand.getClip().duration * .13;
+    hand.paused = true;
+  } else {
+    me.sipT = 0;
+    me.play('idle', .22);
+  }
+}

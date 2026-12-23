@@ -223,7 +223,7 @@ function foldChatter(list) {
 export function chat({ evals, store, rerender }) {
   const state = storyState(evals, store.storyAttempts());
   const started = state.started || begun();
-  if (!started) return arrive(() => { location.hash = '#/meeting'; });
+  if (!started) return arrive();
   const feed = conversation(evals, state, { started });
 
   const bar = (title, note, actions) => el('div', { className: 'composer' },
