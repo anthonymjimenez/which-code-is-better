@@ -9,14 +9,8 @@ import { tierOf, goodSide, badSide, isChoice, INCIDENT } from '../story.js';
 export const chip = (label, tone = '') => text('span', `tag ${tone}`, label);
 export const ticketHref = (t, incident) => `#/ticket/${incident ? t.id + INCIDENT : t.id}`;
 
-const BEGUN = 'wcib.begun';
-export const begun = () => { try { return localStorage.getItem(BEGUN) === '1'; } catch { return false; } };
-export const begin = () => { try { localStorage.setItem(BEGUN, '1'); } catch {} };
-
-// Your name, as the crew and your badge use it. Kept in this browser.
-const WHO = 'wcib.name';
-export const myName = () => { try { return localStorage.getItem(WHO) ?? ''; } catch { return ''; } };
-export const saveName = name => { try { localStorage.setItem(WHO, name.trim()); } catch {} };
+import { myName } from '../identity.js';
+export { myName, saveName, begin, begun } from '../identity.js';
 export const toMe = line => line.replaceAll('{you}', myName() || 'Reviewer');
 
 // Your profile picture can be swapped for one you found on the station.

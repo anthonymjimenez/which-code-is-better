@@ -4,13 +4,23 @@
 
 # The Last Dev Team on Mars
 
-**A code review game. Somebody has to check it.**
+**Yesterday you were the intern. This morning you’re running a station on Mars.**
 
-[**▶ Play it in your browser**](https://anthonymjimenez.github.io/which-code-is-better/) &nbsp;·&nbsp; no install, no account, about as long as a real shift
+[**▶ Play it in your browser**](https://anthonymjimenez.github.io/which-code-is-better/) &nbsp;·&nbsp; no install, no account
 
 </div>
 
+Wick from HR has a new badge for you. Jo wants bolt cutters. Marcus has locked the bread. You have until the morning briefing to find out why the station keeps ordering breakfast for someone who isn’t on the crew list.
+
+Walk the station, hear people out and decide who gets your backing. Your new phone comes with Perfect AI, which reads everyone’s private messages and would love to tell you how you’re doing.
+
+[Start the opening again](https://anthonymjimenez.github.io/which-code-is-better/#/arrival) for a rehearsal that leaves an existing shift intact.
+
 ---
+
+## Classic campaign
+
+[Play the original code-review game](https://anthonymjimenez.github.io/which-code-is-better/?classic=1). The guide below covers that campaign.
 
 > **Sol 1 · 06:00 · −63 °C**
 > Return ship departed. Aboard: every senior developer.

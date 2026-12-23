@@ -55,7 +55,7 @@ class Room {
     this.weights = {}; this.target = {}; this.tint = {}; this.t = 0; this.alarm = 0; this.flicker = 0; this.mood = 'day';
     const [w, h] = cfg.size; this.aspect = w / h;
     const r = this.renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-    r.autoClear = false; r.outputColorSpace = T.LinearSRGBColorSpace; r.toneMapping = T.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    r.autoClear = false; r.outputColorSpace = T.LinearSRGBColorSpace; r.toneMapping = T.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
     this.canvas = r.domElement; this.canvas.className = 'stage-canvas'; this.canvas.setAttribute('aria-hidden', 'true');
     // the lookup that turns summed light into the same look as the Cycles render
     const n = 64, data = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) data[i * 4 + c] = Math.round(cfg.lut.rgb[c][i] * 255), data[i * 4 + 3] = 255;
@@ -273,7 +273,7 @@ class Actor {
   play(name, fade = .3) {
     const a = this.clips[name]; if (!a || this.clip === name) return; const old = this.clips[this.clip]; this.clip = name; a.reset().fadeIn(fade).play(); old && old.fadeOut(fade);
   }
-  say(text) { this.talk = { track: visemes(text), t: 0 }; if (!this.path && !this.pose) this.play('talk'); }
+  say(text,rate) { this.talk = { track: visemes(text,rate), t: 0 }; if (!this.path && !this.pose) this.play('talk'); }
   react(kind = 'startle', ms = 700) {
     if (this.pose) { this.gesture = { kind, t: 0, len: ms / 1000 }; return; }                  // in a chair: acting() picks the seated version
     if (this.clips[kind]) { this.reacting = kind; this.play(kind, .18); setTimeout(() => { this.reacting = null; if (this.clip === kind) this.play(this.talk ? 'talk' : 'idle'); }, ms); } }
@@ -394,6 +394,18 @@ class Prop {
 
 // ---------------------------------------------------------------- loading
 const rooms = new Map();
+// Retain a few recent rooms for quick backtracking without one GPU context per deck.
+export function trimStages(current) {
+  for (const [id,ready] of rooms) {
+    if (rooms.size <= 4) break;
+    if (id === current) continue;
+    rooms.delete(id);
+    ready.then(r => {
+      if (r.host?.isConnected) return;
+      r.unmount(); r.renderer.dispose(); r.renderer.forceContextLoss();
+    }).catch(() => {});
+  }
+}
 export async function acquire(slug) {
   if (!rooms.has(slug)) rooms.set(slug, (async () => {
     const cfg = await jget(asset(slug, 'stage/stage.json'));

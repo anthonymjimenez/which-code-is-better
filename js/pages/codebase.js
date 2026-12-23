@@ -22,6 +22,7 @@ import { converse, hasSomething, forget } from '../converse.js';
 import { voice, greeting, lower, spoken } from '../voices.js';
 import { PROFILES } from '../profiles.js';
 import { probeState, PROBES, askedYet } from '../probes.js';
+import { arriving, greetCrew } from './arrive.js';
 import { avatar, chooser } from '../avatar.js';
 import { CODE, storyEvals } from '../acts.js';
 import { helper } from '../cheats.js';
@@ -300,7 +301,9 @@ async function up(api, slug) {
     if (p.sit) a.seatNow(post); else { a.place(post.x, post.z); a.faceYaw = a.goalYaw = a.yaw = post.yaw; }
   }
   for (const [k, a] of S.actors) if (!nodes.has(k) && !a.player) a.dead = true;                              // gone since last time
-  walkable(S, view, host);
+  const entry = slug === 'office' && arriving;
+  await walkable(S, view, host, entry);
+  if (entry && host.isConnected) api.actors.get('okafor')?.react('wave', 1800);
   setTimeout(async () => { for (const other of ['office', 'meeting', 'lounge']) if (other !== slug && stageFor(other)) await (await import('../stage/stage.js')).acquire(other).catch(() => {}); }, 2500);
 }
 
@@ -339,6 +342,8 @@ export function office(context) {
   const shift = shiftOf(state), next = objective(state), due = meetingDue(state);
   let R;
   R = room('office', state, who => talk(R, state, who, context));
+
+  if (arriving) return greetCrew(R, context.rerender);
 
   // your own monitor stays quiet: it is just where you sit. What is going on is on the big screen behind you.
   const mine = onSpot('office', 'mine', el('a', { className: 'cb-screen cb-mine', href: '#/computer', 'aria-label': 'Your computer: sit down' },

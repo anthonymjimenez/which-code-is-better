@@ -1750,4 +1750,4 @@ def main():
         bpy.ops.render.render(write_still=True)
         print('DONE', name, flush=True)
 
-main()
+if __name__ == "__main__": main()
