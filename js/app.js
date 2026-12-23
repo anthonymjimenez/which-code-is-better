@@ -1,3 +1,4 @@
+import { openingMix } from './opening-audio.js';
 import { operations } from './pages/operations.js';
 import { newShift, validShift } from './shift.js';
 import { avatar } from './avatar.js';
@@ -10,6 +11,7 @@ const banner = document.getElementById('banner');
 // The operations game has its own save and doesn't wait for legacy lesson data or sign-in.
 // The original campaign is still available with ?classic=1.
 function playShift() {
+  const mix = openingMix();
   const key = 'wcib.operations.1';
   const replay = location.hash === '#/arrival';
   let state;
@@ -38,7 +40,7 @@ function playShift() {
       try { sessionStorage.setItem('wcib.replay',JSON.stringify(next)); } catch {}
     } : save;
     persist(state);
-    main.replaceChildren(operations(state,persist));
+    main.replaceChildren(operations(state,persist,mix));
   }
   document.body.classList.add('opening');
   addEventListener('hashchange',() => { main.firstElementChild?.dispose?.(); location.reload(); });
@@ -49,7 +51,7 @@ function playShift() {
     } catch {}
   }
   if (state && !replay) start();
-  else main.replaceChildren(arrive(replay,enter));
+  else main.replaceChildren(arrive(replay,enter,mix));
 }
 if (!new URLSearchParams(location.search).has('classic')) playShift();
 else import('./classic.js').catch(() => {
