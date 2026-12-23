@@ -1,19 +1,37 @@
-// Small synthesised sounds for the rooms and the rover. Nothing is downloaded: every sound is a few oscillators and some filtered noise.
-// It stays silent until the first click (browsers insist), and the Sound switch in the header turns it off for good.
+// Music, voices and spot effects share one switch and one output compressor.
 const KEY = 'wcib.sound';
-let ctx = null, master = null, noiseBuf = null;
-export const soundOn = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } };
-export const setSound = on => { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* private mode */ } if (master) master.gain.value = on ? .5 : 0; };
+let ctx = null, master = null, compressor = null, noiseBuf = null, enabled;
+export const soundOn = () => {
+  if (enabled !== undefined) return enabled;
+  try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; }
+};
+export function setSound(on, persist = true) {
+  enabled = on;
+  if (persist) try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* private mode */ }
+  if (master) master.gain.setTargetAtTime(on ? .5 : 0, ctx.currentTime, .009);
+}
 
+// Only the opening and the sound director's listening page need the full bus.
+export function soundBus() {
+  try {
+    const context = audio();
+    if (context) return {context, master, compressor, noiseBuf};
+  } catch { /* No output device. */ }
+}
 function audio() {
-  if (!soundOn()) return null;
+  if (!soundOn() || document.hidden) return null;
   if (!ctx) {
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
-    ctx = new A(); master = ctx.createGain(); master.gain.value = .5;
-    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+    ctx = new A();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) ctx.suspend().catch(() => {});
+      else if (soundOn()) ctx.resume().catch(() => {});
+    });
+    master = ctx.createGain(); master.gain.value = .5;
+    compressor = ctx.createDynamicsCompressor(); master.connect(compressor); compressor.connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   return ctx;
 }
 function env(g, t, a, d, peak) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
@@ -33,6 +51,12 @@ const bell = (f, at = 0, gain = .12) => { tone({ f, dur: 1.6, gain, at, attack: 
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
 const SOUNDS = {
+  radio: () => {
+    // Thumb on the transmit key, then a short burst of carrier hiss.
+    tone({f:360,f2:150,dur:.055,gain:.11});
+    noise({at:.019,dur:.19,f:1650,q:.88,sweep:3600,gain:.15});
+    tone({at:.064,f:960,f2:745,dur:.085,gain:.048,type:'triangle'});
+  },
   perfect: () => {
     [554.37,830.61,1108.73].forEach((f,i)=>tone({f,f2:f*1.012,at:i*.095,dur:.65,gain:.078,attack:.016}));
     tone({f:138.59,f2:277.18,at:.04,dur:.32,gain:.07});

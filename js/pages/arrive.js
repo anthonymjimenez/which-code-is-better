@@ -46,7 +46,7 @@ function registration(start,classic) {
   const form = el('form', { className: 'sol-form', onsubmit: e => {
     e.preventDefault();
     if (!name.value.trim()) { name.setCustomValidity('What should Wick call you?'); name.reportValidity(); return; }
-    sfx('printBadge');
+    sfx(classic ? 'printBadge' : 'knock');
     start({ name: name.value.trim(), who, beat: 'wake' });
   } },
     el('div', { className: 'sol-strip' }, mark(), label('Ares Station'), text('span', '', 'HR / 01')),
@@ -91,7 +91,7 @@ export function greetCrew(R, resume) {
   return root;
 }
 
-export function arrive(rehearse = false, onEnter = null) {
+export function arrive(rehearse = false, onEnter = null, mix) {
   if (active?.isConnected) return active;
   const root = el('div', { className: 'cold sol' });
   active = root;
@@ -99,6 +99,17 @@ export function arrive(rehearse = false, onEnter = null) {
   // The explicit rehearsal route can be used without touching an existing save.
   const preview = rehearse && begun();
   const resume = !rehearse && stored();
+  if (mix) {
+    // Click bubbles after the sound switch has updated. Typing a name also
+    // counts as a first gesture. A restored conversation skips the score.
+    const listen = () => mix.start(!resume);
+    root.addEventListener('click',listen);
+    root.addEventListener('input',listen);
+    root.addEventListener('keydown',e => {
+      if (e.target.id === 'arrive-name' && !e.metaKey && !e.ctrlKey) listen();
+    });
+    root.dispose = mix.stop;
+  }
   const start = a => {
     const save = () => { if (!rehearse) try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
     save();
@@ -106,7 +117,6 @@ export function arrive(rehearse = false, onEnter = null) {
       if (!root.isConnected) return;
       if (onEnter) {
         active = null;
-        sfx('sunrise');
         onEnter(a);
         return;
       }
@@ -119,7 +129,7 @@ export function arrive(rehearse = false, onEnter = null) {
       active = null;
       location.replace('#/office');
     };
-    root.replaceChildren(cabin(a, save, go, !!onEnter), sound);
+    root.replaceChildren(cabin(a, save, go, !!onEnter, mix), sound);
   };
   if (resume) start(resume);
   else root.append(registration(start,!onEnter), sound);
@@ -133,7 +143,7 @@ const promotion = {
   badge:'Congratulations. You’re Acting Operations Lead for the next twenty-six months. I got most of the “INTERN” sticker off.',
   leave:'Okafor’s through the orange door. Everyone else is at breakfast. I’ll save you a seat.',
 };
-function cabin(a, save, go, promoted) {
+function cabin(a, save, go, promoted, mix) {
   const room = el('div', { className: 'rv-stage sol-room' },
     el('img', { src: 'img/rooms/bunker.jpg', alt: 'Your bunk under a folded panel, a window onto Mars, and an orange door to Codebase.' }));
   const scene = el('div', { className: 'sol-scene' }, room);
@@ -150,8 +160,9 @@ function cabin(a, save, go, promoted) {
     cards.replaceChildren();
     view.classList.toggle('sol-free', key === 'free');
     view.dataset.beat = key;
+    mix?.room(key === 'free' ? 'bunker' : 'wake');
     if (key === 'free') {
-      sfx('sunrise');
+      if (!promoted) sfx('sunrise');
       stage.play(key);
       view.focus({ preventScroll: true });
       return;
@@ -160,7 +171,12 @@ function cabin(a, save, go, promoted) {
     stage.play(key, line, beat.mood);
     const replies = beat.replies.map(([words, to], i) => {
       if (promoted && key==='job') words='I ticked it once.';
-      const answer = () => { if (key === 'hello') a.greeting = to; sfx(to === 'leave' ? 'access' : 'take'); show(to); };
+      const answer = () => {
+        if (key === 'hello') a.greeting = to;
+        if (promoted && to === 'badge') sfx('printBadge');
+        else sfx(!promoted && to === 'leave' ? 'access' : 'take');
+        show(to);
+      };
       return i ? button(words, answer, 'sol-other') : next(words, answer);
     });
     cards.append(bubble('wick',line,replies,{mood:beat.mood}));
@@ -228,7 +244,7 @@ function cabin(a, save, go, promoted) {
   requestAnimationFrame(() => {
     if (!view.isConnected) return;
     show(a.beat);
-    if (a.beat === 'wake') setTimeout(() => { if (view.isConnected && a.beat === 'wake') sfx('knock'); }, 610);
+    if (!promoted && a.beat === 'wake') setTimeout(() => { if (view.isConnected && a.beat === 'wake') sfx('knock'); }, 610);
   });
   return view;
 }

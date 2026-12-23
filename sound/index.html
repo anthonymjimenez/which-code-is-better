@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First five minutes · Ares Station sound brief</title>
+<link rel="stylesheet" href="brief.css">
+</head>
+<body>
+<main>
+<header><b><i></i> ARES STATION</b><span>Audio department &nbsp; / &nbsp; Sol 01</span>
+<button id="print">Print / PDF</button></header>
+<section class="hero">
+<div class="tag">The Last Dev Team on Mars &nbsp; / &nbsp; Sound brief 01</div>
+<h1>First five minutes</h1>
+<p>You went to sleep an intern. You wake up in charge of a Mars station. Someone has locked the bread.</p>
+<a href="../#/arrival">Play from the badge ↗</a>
+</section>
+<section class="listen">
+<div class="tag">01 &nbsp; / &nbsp; Music direction</div>
+<h2>Let Mars give way to the people.</h2>
+<p>Your low pulse makes the station feel enormous. Keep it serious. The comedy starts when two small knocks cut through it and HR climbs out of a vent.</p>
+<div class="deck">
+<div><strong>MARs Game</strong> <span>Opening edit · 53 s</span></div>
+<audio controls preload="metadata" src="../audio/ares-intro.mp3" aria-label="Opening music edit"></audio>
+<div class="notes">
+<p><b>00–17 s</b>The low swell and tiny metallic ticks leave space for the player to pick a face. Keep that space.</p>
+<p><b>17–44 s</b>Those round, bouncing notes could be station machinery. Try borrowing their shape for the badge reader.</p>
+<p><b>44–53 s</b>The rising ring sounds like an alarm. I faded it here so the player never mistakes it for a new job.</p>
+</div>
+</div>
+<p class="small">The game takes one pass from the 2:40 demo. Music starts on the first badge interaction, drops about 11 dB for Wick, lifts when he leaves and ends by the kitchen. A slow reader hears the air system take over. The edit plays louder in isolation.</p>
+</section>
+<section>
+<div class="tag">02 &nbsp; / &nbsp; Listening bench</div>
+<h2>Try the handoff.</h2>
+<p>Start with the short scene below. It compresses the first few minutes into 19 seconds using the game’s actual sound engine. Then listen to the individual cues in the running order.</p>
+<div class="transport">
+<button data-cue="demo">▶ &nbsp; Play scene</button><button id="stop" disabled>Stop</button>
+<output aria-live="polite">Ready · Start at low volume</output>
+</div>
+<div class="level"><meter aria-label="Scene output level in dBFS" min="-72" max="0" low="-6" high="-3" optimum="-18" value="-72"></meter><span id="peak">Scene peak — dBFS</span></div>
+<p class="small">These are working sketches. Keep the timing and the information each sound carries. Change the textures freely. Auditioning here leaves the game’s sound preference alone.</p>
+</section>
+<section class="sheet">
+<div class="tag">03 &nbsp; / &nbsp; Running order</div>
+<h2>What the player should hear</h2>
+<p>Follow the actions. Times are rough landmarks for a first playthrough. Every line can be skipped.</p>
+<article>
+<div><b>00:00</b><span>Badge</span></div>
+<div><h3>Give the player one clean first note.</h3><p>A soft click on a portrait. Let the score carry the rest. No fanfare when they enter their name.</p>
+<button data-cue="take">Portrait</button></div>
+</article>
+<article>
+<div><b>00:15</b><span>Bunker B-07</span></div>
+<div><h3>Two knocks. Then Wick.</h3><p>“That’s me” cuts to the bunk. Two close taps, about 210 ms apart. Wick is quick, bright and terribly pleased with the paperwork. Let the badge printer stutter when the new title appears.</p>
+<button data-cue="knock">Knock</button><button data-cue="wick">Wick</button><button data-cue="printBadge">Printer</button></div>
+</article>
+<article>
+<div><b>01:00</b><span>Codebase</span></div>
+<div><h3>Make the empty office sound too big.</h3><p>The orange door admits you with a short pair of tones and a seal release. Open up the fan sound. Okafor starts ordering coffee, catches himself, then slows down. Leave the pause intact.</p>
+<button data-cue="access">Door</button><button data-cue="air">Bunk → office → kitchen</button><button data-cue="okafor">Okafor</button></div>
+</article>
+<article>
+<div><b>01:45</b><span>Incoming call</span></div>
+<div><h3>Someone needs you.</h3><p>On “Answer the call”, give Sana a physical radio key and a breath of static. She is tired and trying to stay professional. Get out of her way before “bolt cutters”.</p>
+<button data-cue="radio">Radio</button><button data-cue="sana">Sana</button></div>
+</article>
+<article>
+<div><b>02:15</b><span>Kitchen</span></div>
+<div><h3>Arrive halfway through an argument.</h3><p>A cup hits the counter. The spoon keeps moving. Jo goes straight for the point. Marcus measures every word. Let the player hear either side first without a musical verdict.</p>
+<button data-cue="queue">Cup &amp; spoon</button><button data-cue="jo">Jo</button><button data-cue="marcus">Marcus</button></div>
+</article>
+<article>
+<div><b>03:15</b><span>Work phone</span></div>
+<div><h3>Make surveillance sound helpful.</h3><p>“Check the buzz in my pocket” opens Perfect AI. Three pristine notes, oddly polite for something that reads private messages. Keep the everyday phone beep plain. Leave a quieter space for a private aside with Jo or Marcus.</p>
+<button data-cue="beep">Phone</button><button data-cue="perfect">Perfect AI</button></div>
+</article>
+<article>
+<div><b>04:30</b><span>Order slip</span></div>
+<div><h3>Give the machine one small joke.</h3><p>Lift the lever with Wick. Spring, paper, tiny ding. The jam is fixed and the extra order is still unexplained. Let the crew take over immediately.</p>
+<button data-cue="paper">Lever &amp; slip</button></div>
+</article>
+</section>
+<section class="deliver">
+<div class="tag">04 &nbsp; / &nbsp; First delivery</div>
+<h2>Start with the knock.</h2>
+<p><strong>Send a 15–20 second test mix first.</strong> Put the pulse, two knocks, a few Wick syllables and the badge printer together. Try a hollow vent knock and a padded door knock. Which one makes you turn toward the wall?</p>
+<ol>
+<li><strong>Music</strong> · Export the opening pass from your session with a clean tail and a gentler rise. If possible, split the rise onto its own stem so we can move it. The demo’s decoded true peak reached about +3.8 dBTP. Leave headroom on the new bounce.</li>
+<li><strong>Rooms</strong> · Three seamless 15–30 s stereo loops for bunker, office and kitchen. Give them the same air system. Change the space around it. Keep speech, dishes and events separate.</li>
+<li><strong>Actions</strong> · Eight isolated cues. Knock pair, badge printer, door, radio, cup, phone, Perfect AI and lever. Try two takes each for the knock and cup. Aim for under a second of action, with room for the tail.</li>
+</ol>
+<p><strong>Keep the generated character voices for this pass.</strong> Test Wick against Okafor and Jo against Marcus. If two feel alike, flag the line. Full voice recording, a looping score and later rooms can wait.</p>
+<p class="small">Suggested masters · 48 kHz / 24-bit WAV. Mono for physical hits, stereo for music and air. Leave peaks below −3 dBTP, trim leading silence on hits, keep natural tails and label loop points. Example files <code>sol01_bunker_knock_a_v01.wav</code> and <code>sol01_kitchen_air_loop_v01.wav</code>. Include a short note on what changed.</p>
+<h3>Before you send it</h3>
+<p>Play once on laptop speakers, once on headphones. Skip through Wick, then linger on the badge for a minute. Can you tell a radio call from the phone with your eyes closed? Does the spoon sound impatient? Does the room still feel occupied when the music stops?</p>
+</section>
+<footer>ARES STATION &nbsp; / &nbsp; Audio department <a href="../#/arrival">Replay Sol 01 ↗</a></footer>
+</main>
+<script type="module" src="bench.js"></script>
+</body>
+</html>

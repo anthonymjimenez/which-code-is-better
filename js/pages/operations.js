@@ -34,7 +34,7 @@ function guidance(s,job) {
 const directions = [
   ['ArrowLeft',-1,0,'left'],['ArrowRight',1,0,'right'],['ArrowUp',0,-1,'up'],['ArrowDown',0,1,'down'],
 ];
-export function operations(initial,save) {
+export function operations(initial,save,mix) {
   let pendingCastChange = false;
   let s = recall(initial), stage, mode, target, lastFocus, activeRoom, job, nodes, host;
   const root = el('section',{className:'sol op',tabIndex:-1,'aria-label':'Ares Station'});
@@ -170,7 +170,7 @@ export function operations(initial,save) {
     if (remote) {
       const portrait=face(who);
       card.querySelector('.speech-name').prepend(portrait);
-      sfx('beep');
+      sfx('radio');
     } else stage.speak(who,line,mood,react);
   }
   function inspect(title,...body) {
@@ -306,6 +306,9 @@ export function operations(initial,save) {
   }
   function draw(enter) {
     const slug = s.room, staff = roster(s);
+    if (inQueue(s) || ['brief','recruit'].includes(s.step)) {
+      mix?.room(slug === 'kitchen' ? 'kitchen' : 'office');
+    } else mix?.stop();
     const inRoom = Object.keys(staff).filter(w => staff[w][0] === slug);
     const rebuild = enter || activeRoom !== slug || inRoom.join() !== [...nodes.keys()].join();
     root.classList.toggle('ensemble',atBriefing(s) || (slug==='kitchen' && inQueue(s)));
@@ -417,7 +420,12 @@ export function operations(initial,save) {
     e.preventDefault(); e.stopPropagation();
   }
   addEventListener('keydown',keys,true);
-  root.dispose = () => { stopAmbient(); removeEventListener('keydown',keys,true); stage.dispose(); };
+  if (mix) {
+    // A saved shift can bring back the ventilation without replaying the title.
+    root.addEventListener('click',() => mix.start(false));
+    root.addEventListener('keydown',() => mix.start(false));
+  }
+  root.dispose = () => { mix?.stop(); stopAmbient(); removeEventListener('keydown',keys,true); stage.dispose(); };
   draw(true);
 
   return root;

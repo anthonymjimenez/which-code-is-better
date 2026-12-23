@@ -1,0 +1,70 @@
+*{box-sizing:border-box}
+:root{--ink:#262339;--rule:#dcd5c9;--accent:#a93a19;--teal:#156761}
+body{margin:0;background:#f7f4eb;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(90%,870px);margin:auto}
+header,footer,.transport,header b{display:flex;align-items:center;gap:14px}
+header,footer,.tag,article>div:first-child,.notes b,.deck span{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:.055em;text-transform:uppercase}
+header,footer{padding:22px 0;justify-content:space-between}
+i{width:24px;height:24px;border-radius:50%;background:linear-gradient(150deg,#e36332 48%,transparent 49% 55%,#e36332 56%)}
+button,a{font:700 14px system-ui;letter-spacing:normal;text-transform:none;color:var(--teal)}
+button{border:1px solid #a5b9ae;background:transparent;padding:9px 13px;border-radius:24px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+a{text-underline-offset:4px}
+.hero{color:white;padding:clamp(25px,5vw,55px);border-radius:16px;background:linear-gradient(90deg,#211b30f5,#25133165),url('../img/mars-wide.jpg') center/cover}
+.hero .tag,.hero a{color:#ffe2bf}
+.hero p{max-width:430px;font-size:18px;margin-bottom:24px}
+h1,h2,h3{line-height:1.1;letter-spacing:-.04em;margin:12px 0}
+h1{font-size:clamp(42px,7.3vw,70px)}
+h2{font-size:clamp(28px,4vw,39px)}
+h3{font-size:20px;letter-spacing:-.02em}
+p{margin:10px 0}
+.tag,.sheet b{color:var(--accent)}
+section:not(.hero){padding:32px 0;border-bottom:1px solid var(--rule)}
+.deck{background:var(--ink);padding:23px;border-radius:14px;color:#faf5e8;margin:20px 0}
+.deck span,.notes b{color:#ffb687;margin-left:8px}
+audio{width:100%;display:block;margin:15px 0;color-scheme:dark}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;font-size:14px}
+.notes b{display:block;margin:0 0 4px}
+.notes p{margin:0}
+.small,article span{color:#585669;font-size:14px}
+.transport{flex-wrap:wrap;padding:14px 0}
+.transport button:first-child{background:var(--teal);color:white;padding:12px 20px}
+.level{display:flex;align-items:center;gap:14px;font:12px ui-monospace,monospace}
+meter{flex:1;min-width:0}
+output{font:600 14px ui-monospace,monospace}
+article{display:grid;grid-template-columns:22% 1fr;padding:22px 0;border-top:1px solid var(--rule)}
+article:first-of-type{margin-top:24px}
+article:last-child{padding-bottom:0}
+article b,article span{display:block}
+article span{font-size:12px}
+article h3{margin-top:0}
+article button{margin:3px 6px 0 0}
+article button:before{content:'▶  ';font-size:11px}
+li{padding-left:6px;margin-bottom:12px}
+li::marker{color:var(--accent);font-weight:bold}
+code{overflow-wrap:anywhere}
+.deliver h3{margin-top:26px}
+@media(max-width:650px){
+header span{display:none}
+.notes,article{display:block}
+article>div:first-child{display:flex;gap:12px;margin-bottom:10px}
+.notes p{margin-top:14px}
+.deck span{display:block;margin:4px 0}
+}
+@media print{
+@page{margin:16mm}
+body{font-size:11pt;background:white;color:#111}
+main{width:100%}
+button,audio,.transport,.level,header span{display:none}
+.hero,.deck{background:none;color:inherit;padding:0}
+.hero p{max-width:none}
+.hero .tag,.hero a,.deck span,.notes b{color:inherit}
+.hero a:after{content:'  anthonymjimenez.github.io/which-code-is-better/#/arrival'}
+footer a:after{content:'  ·  Listening guide at anthonymjimenez.github.io/which-code-is-better/sound/'}
+h1{font-size:32pt}h2{font-size:22pt}h3{font-size:13pt}
+section:not(.hero){padding:12px 0}
+.sheet,.deliver{break-before:page}
+article{break-inside:avoid;padding:9px 0}
+article p,article h3{margin:3px 0}
+}
