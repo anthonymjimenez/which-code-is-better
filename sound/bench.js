@@ -9,7 +9,7 @@ const lines = {
   jo:['Twelve hours on nights, Marcus. And you locked the bread.', 'angry'],
   marcus:['Every night. An extra order with nobody’s name on it.', 'angry'],
 };
-const solo = document.querySelector('audio'), status = document.querySelector('output');
+const solos = [...document.querySelectorAll('audio')], status = document.querySelector('output');
 const stop = document.querySelector('#stop');
 const timers = new Set();
 let mix, current, frame, analyser;
@@ -59,7 +59,7 @@ function voice(who) {
   return beats.at(-1).at+350;
 }
 async function listen(button) {
-  solo.pause();
+  for (const solo of solos) solo.pause();
   reset();
   setSound(true,false);
   const bus = soundBus();
@@ -71,8 +71,8 @@ async function listen(button) {
   status.textContent = button.textContent;
   let duration = 1800;
   if (cue === 'demo' || cue === 'air') {
-    const session = mix = openingMix();
     const demo = cue === 'demo';
+    const session = mix = openingMix({airOnly:!demo});
     status.textContent = 'Preparing…';
     const loaded = await session.start(demo);
     if (mix !== session) return;
@@ -82,18 +82,22 @@ async function listen(button) {
     }
     if (demo) {
       duration = 19000;
+      function talk(who) {
+        session.focus(true);
+        later(voice(who),() => session.focus(false));
+      }
       mark(0,'01 / Badge · Mars',() => sfx('take'));
       mark(3800,'02 / Bunker · Wick',() => { session.room('wake'); sfx('knock'); });
       later(4250,() => voice('wick'));
       mark(6200,'03 / Promotion',() => sfx('printBadge'));
       later(7300,() => session.room('bunker'));
       mark(8550,'04 / Codebase · Okafor',() => { session.room('office'); sfx('access'); });
-      later(9650,() => voice('okafor'));
+      later(9650,() => talk('okafor'));
       mark(12000,'05 / Radio · Sana',() => sfx('radio'));
-      later(12200,() => voice('sana'));
+      later(12200,() => talk('sana'));
       mark(14300,'06 / Kitchen · Jo',() => { session.room('kitchen'); sfx('queue'); });
-      later(15150,() => voice('jo'));
-      mark(17300,'07 / Perfect AI',() => sfx('perfect'));
+      later(15150,() => talk('jo'));
+      mark(17300,'07 / Perfect AI',() => { session.focus(true); sfx('perfect'); });
     } else {
       duration = 9000;
       for (const [i,room] of ['bunker','office','kitchen'].entries()) {
@@ -108,10 +112,21 @@ async function listen(button) {
 for (const button of document.querySelectorAll('[data-cue]')) {
   button.onclick = () => current === button ? reset() : listen(button);
 }
-solo.onplay = () => reset('Music only');
-solo.onpause = () => { if (!current) status.textContent = 'Ready'; };
-stop.onclick = () => reset();
+for (const solo of solos) {
+  solo.onplay = () => {
+    for (const other of solos) if (other !== solo) other.pause();
+    reset(solo.getAttribute('aria-label'));
+    stop.disabled = false;
+  };
+  solo.onpause = () => {
+    if (!current && solos.every(track=>track.paused)) reset();
+  };
+}
+stop.onclick = () => {
+  for (const solo of solos) solo.pause();
+  reset();
+};
 document.querySelector('#print').onclick = () => window.print();
 document.addEventListener('visibilitychange',() => {
-  if (document.hidden) { solo.pause(); reset(); }
+  if (document.hidden) { for (const solo of solos) solo.pause(); reset(); }
 });
