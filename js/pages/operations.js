@@ -137,6 +137,7 @@ export function operations(initial,save,mix) {
     if (mode === 'phone' && kind !== 'phone') stage.phone(false);
     if (mode === 'desk' && kind !== 'desk') stage.sit(false);
     if (mode === 'talk') stage.speak(null);
+    mix?.focus(kind === 'talk' || kind === 'phone' || kind === 'desk');
     mode = kind;
     root.dataset.panel = kind;
     world.inert = true;
@@ -150,6 +151,7 @@ export function operations(initial,save,mix) {
     if (mode === 'phone') stage.phone(false);
     if (mode === 'desk') stage.sit(false);
     if (mode === 'talk') stage.speak(null);
+    mix?.focus(false);
     mode = '';
     delete root.dataset.panel;
     layer.removeAttribute('role'); layer.removeAttribute('aria-label'); layer.replaceChildren();
@@ -306,9 +308,7 @@ export function operations(initial,save,mix) {
   }
   function draw(enter) {
     const slug = s.room, staff = roster(s);
-    if (inQueue(s) || ['brief','recruit'].includes(s.step)) {
-      mix?.room(slug === 'kitchen' ? 'kitchen' : 'office');
-    } else mix?.stop();
+    mix?.room(slug);
     const inRoom = Object.keys(staff).filter(w => staff[w][0] === slug);
     const rebuild = enter || activeRoom !== slug || inRoom.join() !== [...nodes.keys()].join();
     root.classList.toggle('ensemble',atBriefing(s) || (slug==='kitchen' && inQueue(s)));
@@ -410,6 +410,7 @@ export function operations(initial,save,mix) {
     if (!root.isConnected || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const k = e.key.toLowerCase();
     const edge = directions.find(([key]) => e.key === key);
+    if (edge || ['p','m','d','e'].includes(k)) mix?.start(false);
     if (k === 'escape' && mode) close();
     else if (k === 'p' && (!mode || mode === 'phone')) mode ? close() : phone();
     else if (k === 'm' && (!mode || mode === 'map' || mode === 'phone')) mode === 'map' ? close() : showMap();
@@ -421,7 +422,7 @@ export function operations(initial,save,mix) {
   }
   addEventListener('keydown',keys,true);
   if (mix) {
-    // A saved shift can bring back the ventilation without replaying the title.
+    // Resume the room after a gesture, without replaying the badge music.
     root.addEventListener('click',() => mix.start(false));
     root.addEventListener('keydown',() => mix.start(false));
   }
