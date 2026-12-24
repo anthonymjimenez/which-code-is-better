@@ -135,3 +135,8 @@ test/             node --test suite
 Written, designed and built by **Anthony Jimenez**, with Claude as a pair programmer along the way.
 
 If you play it and something breaks, or a line of code in it is wrong, **that is the best possible bug report**. Open an issue.
+
+## License
+
+The game software and documentation are available under the [MIT License](LICENSE).
+The separately authored music in `audio/` is excluded. Third-party components retain their own notices, including [Three.js](js/vendor/three.LICENSE).
