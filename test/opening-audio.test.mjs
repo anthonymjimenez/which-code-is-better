@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
-import { openingMix, score, codeRoom, breakRoom } from '../js/opening-audio.js';
+import { openingMix, score, codeRoom, breakRoom, meetingRoom, prepareLoop, cursor } from '../js/opening-audio.js';
 import { soundOn, setSound } from '../js/sfx.js';
 
 // Simulate the Web Audio clock, source lifecycle and asynchronous decode.
@@ -9,7 +9,11 @@ import { soundOn, setSound } from '../js/sfx.js';
 const sources = [], gains = [], events = {};
 const downloads = [];
 let decode;
-const param = () => ({value:0,setTargetAtTime(x){ this.value=x; }});
+const param = () => ({
+  value:0,targets:[],
+  cancelScheduledValues(t){ this.targets=this.targets.filter(e=>e.t<t); },
+  setTargetAtTime(x,t,speed){ this.targets.push({x,t,speed}); this.value=x; },
+});
 class Context {
   currentTime = 1;
   sampleRate = 48000;
@@ -26,7 +30,7 @@ class Context {
     sources.push(s);
     return s;
   }
-  decodeAudioData(){ return decode ? decode() : {duration:38.4}; }
+  decodeAudioData(){ return decode ? decode() : {duration:115.2,sampleRate:48000,numberOfChannels:0}; }
 }
 globalThis.document = {hidden:false, addEventListener:(event,fn)=>{events[event]=fn;}};
 globalThis.window = {AudioContext:Context};
@@ -35,7 +39,7 @@ globalThis.fetch = async url => {
   return {ok:true,arrayBuffer:async()=>new ArrayBuffer(8)};
 };
 test('badge plays once, shares mute, ducks for Wick and gives way to the office',async()=>{
-  for (const asset of [score,codeRoom,breakRoom]) assert.ok(statSync(asset).size > 1000000);
+  for (const asset of [score,codeRoom,breakRoom,meetingRoom]) assert.ok(statSync(asset).size > 1000000);
   const mix=openingMix();
   setSound(false,false);
   await mix.start();
@@ -142,6 +146,51 @@ test('air-only audition and muted room changes never request a track',async()=>{
   mix.stop();
 });
 
+test('the meeting score follows the room, recovers between lines and never swells through a phone call',async()=>{
+  const mix=openingMix(), before=downloads.length;
+  mix.room('meeting');
+  await mix.start(false);
+  const source=sources.at(-1), gain=gains.at(-1), full=gain.value;
+  assert.equal(source.loopStart,7.84);
+  assert.equal(source.loopEnd,113.44);
+  mix.speak(1.2);
+  assert.ok(gain.targets[0].x<full);
+  assert.equal(gain.targets.at(-1).x,full);
+  assert.equal(gain.targets.at(-1).t,2.2);
+  mix.focus(true);
+  assert.ok(gain.targets.every(e=>e.x<full*.5));
+  mix.focus(false);
+  await mix.room('power');
+  assert.equal(gain.targets.at(-1).x,0);
+  assert.equal(gain.targets.length,1);
+  await mix.room('meeting');
+  assert.equal(sources.at(-1).buffer,source.buffer);
+  assert.deepEqual(downloads.slice(before),[meetingRoom]);
+  mix.stop();
+});
+
+test('the loop join preserves both channels and sample alignment at device sample rates',()=>{
+  for (const [track,span] of [[breakRoom,36],[codeRoom,36],[meetingRoom,105.6]]) {
+    for (const sampleRate of [44100,48000]) {
+      const channels=[new Map(),new Map()];
+      const mock = {duration:116,sampleRate,numberOfChannels:2,getChannelData:c=>new Proxy({},{
+        get:(_,k)=>channels[c].get(+k) ?? (+k/sampleRate+c),
+        set:(_,k,v)=>{channels[c].set(+k,v);return true;},
+      })};
+      const {start,end}=prepareLoop(track,mock);
+      assert.ok(Math.abs(end-start-span)<1e-8);
+      channels.forEach((pcm,c)=>{
+        assert.equal(pcm.size,Math.round(.08*sampleRate));
+        assert.ok(Math.abs(pcm.get(Math.round(end*sampleRate)-1)-(start-1/sampleRate+c))<1e-8);
+      });
+      assert.equal(cursor(0,{start,end}),0);
+      assert.equal(cursor(end,{start,end}),start);
+      assert.ok(Math.abs(cursor(end+span*5+.75,{start,end})-start-.75)<1e-8);
+    }
+  }
+  assert.equal(prepareLoop(score,{}),null);
+});
+
 test('a failed download leaves the air running without refetching on every click',async()=>{
   let requests=0;
   globalThis.fetch=async()=>{requests++; throw new Error('offline');};
@@ -151,5 +200,16 @@ test('a failed download leaves the air running without refetching on every click
   assert.equal(requests,1);
   await mix.room('wake');
   assert.ok(gains.at(-1).value>0);
+  mix.stop();
+});
+
+test('sound bench starts six seconds before the same seam the game uses',async()=>{
+  globalThis.fetch=async url => ({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)});
+  const mix=openingMix({previewJoin:true});
+  mix.room('meeting');
+  await mix.start(false);
+  const music=sources.at(-1);
+  assert.equal(music.offset,music.loopEnd-6);
+  assert.ok(music.loopStart>0);
   mix.stop();
 });

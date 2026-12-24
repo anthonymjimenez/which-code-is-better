@@ -138,6 +138,7 @@ function cabin(a, save, go, promoted, mix) {
   }
   const spots = new Map();
   function close() {
+    mix?.focus(false);
     stage.phone(false);
     cards.replaceChildren();
     view.classList.remove('sol-reading');
@@ -158,6 +159,7 @@ function cabin(a, save, go, promoted, mix) {
     view.classList.add('sol-reading');
     const done = next(id === 'phone' ? 'Put away' : 'Back to room', close);
     if (id === 'phone') {
+      mix?.focus(true);
       stage.phone(true);
       sfx('beep');
       cards.replaceChildren(el('aside', { className: 'sol-phone', 'aria-label': 'Perfect AI' },

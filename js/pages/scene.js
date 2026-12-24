@@ -10,7 +10,7 @@ const div = (name,...kids) => el('div',{className:'sc-'+name},...kids);
 const name = id => crew[id][0];
 const duration = line => Math.max(1550,line.split(/\s+/).length*350);
 
-export function conflictScene(c,{root,nodes,stage,getState,setState,now,ended}) {
+export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ended}) {
   const layer = div('scene'), voice = div('bark'), aside = div('whisper'), verbs = div('verbs');
   root.dataset.dispute = c.id;
   layer.setAttribute('role','group');
@@ -45,6 +45,7 @@ export function conflictScene(c,{root,nodes,stage,getState,setState,now,ended}) 
     speaker = who;
     voice.replaceChildren(el('strong',{},name(who)),line);
     stage()?.listen(who,line);
+    mix?.speak(Math.min(1.65,.45+line.length*.028));
     syllable(who,'o',line.length,false,'aside');
   }
   function whisper(line,by='Perfect AI') {
@@ -79,7 +80,7 @@ export function conflictScene(c,{root,nodes,stage,getState,setState,now,ended}) 
     privateLine = true;
     setState(readConflict(getState(),c));
     whisper('“'+i.said+'”','Perfect AI · Private · '+name(i.who)+' to '+name(i.to));
-    sfx('perfect'); draw();
+    mix?.speak(.85); sfx('perfect'); draw();
   }
   function actions() {
     const s = getState(), choices = [], listening = c.parties.some(who => heard(s,c,who));

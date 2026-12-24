@@ -14,7 +14,7 @@
 <div class="tag">The Last Crew on Mars &nbsp; / &nbsp; Sound brief 01</div>
 <h1>First five minutes</h1>
 <p>You went to sleep an intern. You wake up in charge of a Mars station. Someone has locked the bread.</p>
-<a href="../#/arrival">Play from the badge ↗</a>
+<a href="../">Play from the badge ↗</a>
 </section>
 <section class="listen">
 <div class="tag">01 &nbsp; / &nbsp; Music direction</div>
@@ -29,22 +29,31 @@
 <p><b>44–53 s</b>The rising ring sounds like an alarm. I faded it here so the player never mistakes it for a new job.</p>
 </div>
 </div>
-<p class="small">The opening plays once from the first badge interaction. It drops about 11 dB for Wick and lifts when he leaves. If the player takes their time, the ventilation carries the pause until the office door opens.</p>
+<p class="small">The opening plays once from the first badge interaction. It drops about 10 dB for Wick and lifts when he leaves. If the player takes their time, the ventilation carries the pause until the office door opens.</p>
 <div class="deck">
-<div><strong>Code Room</strong> <span>Codebase · 38.4 s loop</span></div>
+<div><strong>Code Room</strong> <span>Codebase · 36 s loop</span></div>
 <audio controls preload="none" src="../audio/code-room.mp3" aria-label="Code Room"></audio>
-<div><strong>Break Room</strong> <span>Kitchen and break room · 38.4 s loop</span></div>
+<div><strong>Break Room</strong> <span>Kitchen and break room · 36 s loop</span></div>
 <audio controls preload="none" src="../audio/break-room.mp3" aria-label="Break Room"></audio>
+<div><strong>Meeting Room</strong> <span>Sana and Wick · 105.6 s loop</span></div>
+<audio controls preload="none" src="../audio/meeting-room.mp3" aria-label="Meeting Room"></audio>
 </div>
-<p class="small">These players give you the recordings at source level. In the game, walk through the office door and listen for Code Room. Head to breakfast for Break Room. The same track carries into the lounge. Conversations, the desk and the work phone lower the music by about 8 dB. Listen for a clean return when you put the phone away.</p>
+<p class="small">The players above use the original recordings at source level. In the game the first pass starts at the beginning. The room loops join matching phrases with an 80 ms blend. Walking back into a room picks up where the music left off.</p>
+<p>The bright, quick notes in Meeting Room make Wick’s party sound like it’s already underway. Leave enough space to hear why Sana wants the door closed. During a spoken line the score eases back about 3.5 dB. Longer conversations and the phone bring it down about 6 dB.</p>
 </section>
 <section>
 <div class="tag">02 &nbsp; / &nbsp; Listening bench</div>
 <h2>Try the handoff.</h2>
-<p>Start with the short scene below. It compresses the first few minutes into 19 seconds using the game’s actual sound engine. Then listen to the individual cues in the running order.</p>
+<p>Start with the short scene below. It follows the badge through to the meeting room in 29 seconds using the game’s mixer. You can also jump straight to the new cue or listen across the last six seconds of each loop.</p>
 <div class="transport">
-<button data-cue="demo">▶ &nbsp; Play scene</button><button id="stop" disabled>Stop</button>
+<button data-cue="demo">▶ &nbsp; Play scene</button><button data-cue="meeting">Meeting Room in game</button>
+<button id="stop" disabled>Stop</button>
 <output aria-live="polite">Ready · Start at low volume</output>
+</div>
+<div class="transport" aria-label="Loop checks">
+<button data-cue="loop-office">Code Room loop</button>
+<button data-cue="loop-kitchen">Break Room loop</button>
+<button data-cue="loop-meeting">Meeting Room loop</button>
 </div>
 <div class="level"><meter aria-label="Scene output level in dBFS" min="-72" max="0" low="-6" high="-3" optimum="-18" value="-72"></meter><span id="peak">Scene peak — dBFS</span></div>
 <p class="small">These are working sketches. Keep the timing and the information each sound carries. Change the textures freely. Auditioning here leaves the game’s sound preference alone.</p>
@@ -69,42 +78,42 @@
 <button data-cue="access">Door</button><button data-cue="air">Bunk → office → kitchen</button><button data-cue="okafor">Okafor</button></div>
 </article>
 <article>
-<div><b>01:45</b><span>Incoming call</span></div>
-<div><h3>Someone needs you.</h3><p>On “Answer the call”, give Sana a physical radio key and a breath of static. She is tired and trying to stay professional. Get out of her way before “bolt cutters”.</p>
-<button data-cue="radio">Radio</button><button data-cue="sana">Sana</button></div>
-</article>
-<article>
-<div><b>02:15</b><span>Kitchen</span></div>
-<div><h3>Arrive halfway through an argument.</h3><p>A cup hits the counter. The spoon keeps moving. Jo goes straight for the point. Marcus measures every word. Let the player hear either side first without a musical verdict.</p>
+<div><b>01:45</b><span>Kitchen</span></div>
+<div><h3>Walk in on an argument.</h3><p>Jo needs to feed night shift. Marcus signed for the bread. The cup should punctuate the entrance, then leave the rhythm to Break Room.</p>
 <button data-cue="queue">Cup &amp; spoon</button><button data-cue="jo">Jo</button><button data-cue="marcus">Marcus</button></div>
 </article>
 <article>
-<div><b>03:15</b><span>Work phone</span></div>
-<div><h3>Make surveillance sound helpful.</h3><p>“Check the buzz in my pocket” opens Perfect AI. Three pristine notes, oddly polite for something that reads private messages. Keep the everyday phone beep plain. Leave a quieter space for a private aside with Jo or Marcus.</p>
+<div><b>02:30</b><span>Perfect AI</span></div>
+<div><h3>Make surveillance sound helpful.</h3><p>Compare opening the phone with asking Perfect AI for a private quote. Keep the difference audible against the score.</p>
 <button data-cue="beep">Phone</button><button data-cue="perfect">Perfect AI</button></div>
 </article>
 <article>
-<div><b>04:30</b><span>Order slip</span></div>
-<div><h3>Give the machine one small joke.</h3><p>Lift the lever with Wick. Spring, paper, tiny ding. The jam is fixed and the extra order is still unexplained. Let the crew take over immediately.</p>
-<button data-cue="paper">Lever &amp; slip</button></div>
+<div><b>03:15</b><span>Crew quarters</span></div>
+<div><h3>Let the locker go quiet.</h3><p>Lose the breakfast bustle. The air stays on, and Pim has just enough room to tell you why a piece of toast matters.</p>
+<button data-cue="pim">Pim</button></div>
+</article>
+<article>
+<div><b>04:30</b><span>Meeting room</span></div>
+<div><h3>One party, one closed door.</h3><p>Listen for the first bright phrase, then Sana’s objection. Leave the room and come back. The tune should keep its place. Wick shouldn’t sound like a second copy of the lead instrument.</p>
+<button data-cue="sana">Sana</button><button data-cue="wick">Wick</button></div>
 </article>
 </section>
 <section class="deliver">
-<div class="tag">04 &nbsp; / &nbsp; First delivery</div>
-<h2>Start with the knock.</h2>
-<p><strong>Send a 15–20 second test mix first.</strong> Put the pulse, two knocks, a few Wick syllables and the badge printer together. Try a hollow vent knock and a padded door knock. Which one makes you turn toward the wall?</p>
+<div class="tag">04 &nbsp; / &nbsp; Next listening pass</div>
+<h2>Check the handoffs first.</h2>
+<p>Try a quick run, then linger in the meeting room. Send a timestamp and the device you used if a line disappears or the pulse seems to catch.</p>
 <ol>
-<li><strong>Music</strong> · Export the opening pass from your session with a clean tail and a gentler rise. If possible, split the rise onto its own stem so we can move it. The demo’s decoded true peak reached about +3.8 dBTP. Leave headroom on the new bounce.</li>
-<li><strong>Rooms</strong> · Three seamless 15–30 s stereo loops for bunker, office and kitchen. Give them the same air system. Change the space around it. Keep speech, dishes and events separate.</li>
-<li><strong>Actions</strong> · Eight isolated cues. Knock pair, badge printer, door, radio, cup, phone, Perfect AI and lever. Try two takes each for the knock and cup. Aim for under a second of action, with room for the tail.</li>
+<li><strong>Music</strong> · The current recordings are in the game. If another export is needed, include clean tails and the intended loop markers.</li>
+<li><strong>Rooms</strong> · Let the same ventilation system connect the quieter rooms. Keep the score, room tone and actions separate.</li>
+<li><strong>Actions</strong> · Start with the knock, badge printer and cup. Listen for how quickly each gives the room back to the music.</li>
 </ol>
-<p><strong>Keep the generated character voices for this pass.</strong> Test Wick against Okafor and Jo against Marcus. If two feel alike, flag the line. Check both room loops across the seam and leave the other rooms quiet for now.</p>
 <p class="small">Suggested masters · 48 kHz / 24-bit WAV. Mono for physical hits, stereo for music and air. Leave peaks below −3 dBTP, trim leading silence on hits, keep natural tails and label loop points. Example files <code>sol01_bunker_knock_a_v01.wav</code> and <code>sol01_kitchen_air_loop_v01.wav</code>. Include a short note on what changed.</p>
 <h3>Before you send it</h3>
-<p>Play once on laptop speakers, once on headphones. Skip through Wick, then linger on the badge for a minute. Can you tell a radio call from the phone with your eyes closed? Does the spoon sound impatient? Does the room still feel occupied when the music stops?</p>
+<p>Play once on laptop speakers, once on headphones. Skip through Wick, then linger on the badge for a minute. Can you tell a private aside from opening the phone with your eyes closed? Does the spoon sound impatient? Does the room still feel occupied when the music stops?</p>
 </section>
-<footer>ARES STATION &nbsp; / &nbsp; Audio department <a href="../#/arrival">Replay Sol 01 ↗</a></footer>
+<footer>ARES STATION &nbsp; / &nbsp; Audio department <a href="../">Replay Sol 01 ↗</a></footer>
 </main>
-<script type="module" src="bench.js"></script>
+<script type="importmap">{"imports":{"../js/opening-audio.js":"../js/opening-audio.js?v=236fd6dd","../js/sfx.js":"../js/sfx.js?v=4a885588","../js/bubble.js":"../js/bubble.js?v=cda933a8","../js/crew.js":"../js/crew.js?v=c93ae560","../js/ui.js":"../js/ui.js?v=73673d7b"}}</script>
+<script type="module" src="bench.js?v=8cc45d1e"></script>
 </body>
 </html>

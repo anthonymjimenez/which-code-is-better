@@ -19,4 +19,19 @@ export function stamped(html = read('index.html')) {
       `<script type="importmap">${JSON.stringify(map)}</script>\n<script type="module" src="${at('js/app.js')}"></script>`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) writeFileSync(new URL('index.html', root), stamped());
+
+export function stampedBench(html = read('sound/index.html')) {
+  const imports = Object.fromEntries(['opening-audio','sfx','bubble','crew','ui'].map(name => {
+    const path = 'js/'+name+'.js';
+    return ['../'+path,'../'+at(path)];
+  }));
+  return html
+    .replace(/<script type="importmap">.*?<\/script>\n/s, '')
+    .replace(/<script type="module" src="bench\.js[^"]*"><\/script>/,
+      '<script type="importmap">'+JSON.stringify({imports})+'</script>\n<script type="module" src="'+at('sound/bench.js').slice(6)+'"></script>');
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  writeFileSync(new URL('index.html',root),stamped());
+  writeFileSync(new URL('sound/index.html',root),stampedBench());
+}

@@ -84,7 +84,10 @@ export function game(initial,saveGame,mix,startOver) {
     if (!allowed(s,room)) return note(rooms[room],icon('lock',30),el('h2',{},'Not yet'),el('p',{},lockedWhy(s)),primary('Show on map',showMap));
     if (mode) close();
     s = travel(s,room); save();
-    sfx('arrive'); draw(true);
+    // Let the new room cue signal the move. The kitchen already has a cup hit.
+    if (room === 'kitchen' && s.step === 'kitchen') sfx('queue');
+    else if (!['office','meeting','kitchen','lounge'].includes(room)) sfx('arrive');
+    draw(true);
   }
 
   // ---------------------------------------------------------------- people
@@ -289,7 +292,7 @@ export function game(initial,saveGame,mix,startOver) {
     root.classList.toggle('in-scene',!!here);
     if (here && !scene) {
       scene = conflictScene(sceneFor(s,c),{
-        root,nodes: () => nodes,stage: () => stage,getState: () => s,now: t,
+        root,mix,nodes: () => nodes,stage: () => stage,getState: () => s,now: t,
         setState(next) { s = next; save(); },
         ended() {
           scene?.dispose(); scene = null; refresh();

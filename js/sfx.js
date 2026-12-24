@@ -7,6 +7,7 @@ export const soundOn = () => {
 };
 export function setSound(on, persist = true) {
   enabled = on;
+  if (on && ctx && !document.hidden && ctx.state !== 'running') ctx.resume().catch(() => {});
   if (persist) try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* private mode */ }
   if (master) master.gain.setTargetAtTime(on ? .5 : 0, ctx.currentTime, .009);
 }
@@ -31,7 +32,7 @@ function audio() {
     compressor = ctx.createDynamicsCompressor(); master.connect(compressor); compressor.connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
   return ctx;
 }
 function env(g, t, a, d, peak) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }

@@ -6,7 +6,7 @@
 
 **Yesterday you were the intern. This morning you’re running a station on Mars.**
 
-**Local gameplay prototype** · [Game design](docs/DIRECTION.md) · [Roadmap](docs/ROADMAP.md) · [Script guide](docs/SCRIPT-REWRITE.md)
+**First-shift prototype** · [Game design](docs/DIRECTION.md) · [Roadmap](docs/ROADMAP.md) · [Script guide](docs/SCRIPT-REWRITE.md)
 
 </div>
 
@@ -24,7 +24,11 @@ Pick a badge, meet Wick and enter Codebase. Follow Okafor to the kitchen. Hear J
 
 For an optional variation, speak to Pim after breakfast while he’s still in the kitchen. Ride with him, sign the repair log, then hear both sides at his locker.
 
-This local copy uses the working title from the recovered files. The [public game](https://anthonymjimenez.github.io/which-code-is-better/) is a separate version.
+[Play the game](https://anthonymjimenez.github.io/which-code-is-better/) · [Audition the score and room transitions](https://anthonymjimenez.github.io/which-code-is-better/sound/)
+
+## The score
+
+The original intro plays once at the badge. Code Room follows Okafor into Codebase, Break Room connects the kitchen and lounge, and Meeting Room plays during Sana and Wick’s disagreement. Crew quarters and Power leave space for the people. The [listening bench](sound/index.html) lets you check the three loops, speech and phone levels with the same mixer the game uses.
 
 ## The crew
 

@@ -3,11 +3,12 @@ import { sfx, syllable, setSound, soundBus } from '../js/sfx.js';
 import { cadence } from '../js/bubble.js';
 
 const lines = {
-  wick:['You’re the human. I’m the resource.', 'happy'],
-  okafor:['Two sugars, no m— Oh. He gave you the badge.', 'surprised'],
-  sana:['Commander? Jo wants the bolt cutters.', 'worried'],
-  jo:['Twelve hours on nights, Marcus. And you locked the bread.', 'angry'],
-  marcus:['Every night. An extra order with nobody’s name on it.', 'angry'],
+  wick:['Morning. Wick, HR. Priya’s replacement missed the ship.', 'happy'],
+  okafor:['Two sugars, Ari— sorry. You’re the boss now.', 'surprised'],
+  pim:['At 03:08, they set me a place.','thinking'],
+  sana:['Night shift needs this room. Alone.', 'worried'],
+  jo:['You locked the bread.', 'angry'],
+  marcus:['You bent the last key.', 'angry'],
 };
 const solos = [...document.querySelectorAll('audio')], status = document.querySelector('output');
 const stop = document.querySelector('#stop');
@@ -70,7 +71,25 @@ async function listen(button) {
   const cue = button.dataset.cue;
   status.textContent = button.textContent;
   let duration = 1800;
-  if (cue === 'demo' || cue === 'air') {
+  if (cue === 'meeting' || cue.startsWith('loop-')) {
+    const seam = cue.startsWith('loop-');
+    const session = mix = openingMix({previewJoin:seam});
+    session.room(seam ? cue.slice(5) : 'meeting');
+    status.textContent = 'Preparing…';
+    const loaded = await session.start(false);
+    if (mix !== session) return;
+    if (!loaded) return reset('Music unavailable · Try again');
+    status.textContent = seam ? 'Six seconds to the join' : 'Meeting Room · In game';
+    if (seam) {
+      duration = 12000;
+      later(6000,() => { status.textContent='Loop joined · Listen for the next phrase'; });
+    } else {
+      duration = 18000;
+      later(4200,() => { session.speak(1.5); voice('sana'); status.textContent='Sana · Quiet room'; });
+      later(8800,() => { session.focus(true); sfx('beep'); status.textContent='Perfect AI · Phone open'; });
+      later(12000,() => { session.focus(false); status.textContent='Back in the room'; });
+    }
+  } else if (cue === 'demo' || cue === 'air') {
     const demo = cue === 'demo';
     const session = mix = openingMix({airOnly:!demo});
     status.textContent = 'Preparing…';
@@ -81,7 +100,7 @@ async function listen(button) {
       later(ms,() => { status.textContent = label; action(); });
     }
     if (demo) {
-      duration = 19000;
+      duration = 29000;
       function talk(who) {
         session.focus(true);
         later(voice(who),() => session.focus(false));
@@ -93,11 +112,14 @@ async function listen(button) {
       later(7300,() => session.room('bunker'));
       mark(8550,'04 / Codebase · Okafor',() => { session.room('office'); sfx('access'); });
       later(9650,() => talk('okafor'));
-      mark(12000,'05 / Radio · Sana',() => sfx('radio'));
-      later(12200,() => talk('sana'));
-      mark(14300,'06 / Kitchen · Jo',() => { session.room('kitchen'); sfx('queue'); });
-      later(15150,() => talk('jo'));
-      mark(17300,'07 / Perfect AI',() => { session.focus(true); sfx('perfect'); });
+      mark(12000,'05 / Kitchen · Break Room',() => { session.room('kitchen'); sfx('queue'); });
+      later(13100,() => { session.speak(.95); voice('jo'); });
+      later(15000,() => { session.speak(1.1); voice('marcus'); });
+      mark(17300,'06 / Perfect AI',() => { session.speak(.85); sfx('perfect'); });
+      mark(19200,'07 / Quarters · Pim',() => session.room('quarters'));
+      later(20100,() => voice('pim'));
+      mark(22400,'08 / Meeting Room',() => session.room('meeting'));
+      later(24900,() => { session.speak(1.5); voice('sana'); });
     } else {
       duration = 9000;
       for (const [i,room] of ['bunker','office','kitchen'].entries()) {
