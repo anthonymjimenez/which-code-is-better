@@ -1,6 +1,6 @@
 import { el, text } from './ui.js';
 import { syllable } from './sfx.js';
-import { crew } from './shift.js';
+import { crew } from './crew.js';
 
 // Segment once so wrapping is stable and a name with accents stays intact.
 const rhythm = {wick:.81,pim:.87,jo:.94,okafor:1.08,marcus:1.05,sana:1.16,hab:.91};

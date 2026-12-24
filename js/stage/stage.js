@@ -1,6 +1,6 @@
 // The Stage: a room drawn by one WebGL canvas. The picture of the room is the sum of light-group passes rendered in Blender (so lights can be turned
 // down, flicker or change colour), props are their own layers lit by the same sums, and the crew are real skinned characters that walk the room's
-// floor and stand behind its props (depth-only proxies). See design/STAGE-PLAN.md. Loaded lazily: nothing here runs until a room asks for it.
+// floor and stand behind its props (depth-only proxies). Loaded lazily: nothing here runs until a room asks for it.
 import { Director } from './director.js';
 import { Fridge, foodMesh } from './fridge.js';
 import * as T from '../vendor/three.js';

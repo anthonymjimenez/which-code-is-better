@@ -1,4 +1,4 @@
-// The Director: small, deterministic life for the crew standing in a room (design/STAGE-PLAN.md section 5).
+// The Director: small, deterministic life for the crew standing in a room.
 // Each person has a seeded stream of choices, so a room never plays the same scene twice in a row but the same person always has the same habits.
 // What people do: drift about their post, wave at a newcomer or at someone passing, walk over to a neighbour to talk, gather in threes,
 // look closely at a thing in the room, and use the room (coffee and the stools in the kitchen, a bunk in quarters).

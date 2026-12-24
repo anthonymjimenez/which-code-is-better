@@ -2,13 +2,13 @@ import { bubble } from '../bubble.js';
 // Sol 1. The badge and the bunker share one cast. Redrawing the shell must never restart a conversation.
 import { el, text, button } from '../ui.js';
 import { icon } from '../icons.js';
-import { begin, begun, myName, saveName } from '../identity.js';
-import { AVATARS, avatar, choose } from '../avatar.js';
+import { myName } from '../identity.js';
+import { AVATARS, avatar } from '../avatar.js';
 import { sfx, soundOn, setSound } from '../sfx.js';
-import { beats, finds, welcome, note } from '../arrival-data.js';
+import { beats, finds, note } from '../arrival-data.js';
 import { bunkerStage } from '../stage/bunker.js';
 
-const KEY = 'wcib.wakeup.1';
+const KEY = 'wcib.companions.wakeup.1';
 const portrait = id => el('img', { src: 'img/avatar/' + id + '.png', alt: '' });
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const label = words => text('span', 'sol-label', words);
@@ -18,6 +18,8 @@ const replaceName = (line, name) => line.replace('{name}', () => name);
 function stored() {
   try {
     const a = JSON.parse(localStorage.getItem(KEY));
+    // Older saves may be partway through Wick’s longer introduction.
+    if (['hello','human','late','job'].includes(a?.beat)) a.beat = 'badge';
     if (AVATARS.includes(a?.who) && typeof a.name === 'string' && a.name.trim() && (a.beat === 'free' || Object.hasOwn(beats, a.beat))) return a;
   } catch {}
   return null;
@@ -33,7 +35,7 @@ function soundSwitch() {
   return b;
 }
 
-function registration(start,classic) {
+function registration(start) {
   let who = avatar() || AVATARS[0];
   const name = el('input', { id: 'arrive-name', type: 'text', value: myName(), required: true, maxLength: 24,
     autocomplete: 'nickname', placeholder: 'Your name', oninput: () => name.setCustomValidity('') });
@@ -46,59 +48,30 @@ function registration(start,classic) {
   const form = el('form', { className: 'sol-form', onsubmit: e => {
     e.preventDefault();
     if (!name.value.trim()) { name.setCustomValidity('What should Wick call you?'); name.reportValidity(); return; }
-    sfx(classic ? 'printBadge' : 'knock');
+    sfx('knock');
     start({ name: name.value.trim(), who, beat: 'wake' });
   } },
     el('div', { className: 'sol-strip' }, mark(), label('Ares Station'), text('span', '', 'HR / 01')),
     el('div', { className: 'sol-paper' },
-      el('h2', { textContent: classic ? 'Crew registration' : 'Update your badge' }),
+      el('h2', { textContent: 'Update your badge' }),
       el('fieldset', {}, el('legend', { textContent: 'Choose your character' }), el('div', { className: 'sol-picks' }, picks)),
       el('label', { for: 'arrive-name', textContent: 'Name on your badge' }), name,
       el('button', { className: 'sol-next', type: 'submit' }, 'That’s me', icon('arrow', 20))),
     el('div', { className: 'sol-stub' }, el('i', { 'aria-hidden': 'true' }), label('BUNKER  /  B-07')));
   return el('section', { className: 'sol-start' },
-    el('div', { className: 'sol-title' }, label('Sol 01   /   05:59'), el('h1', {}, 'First day ', el('br'), classic ? 'on Mars.' : 'in charge.')),
-    !classic && el('div',{className:'sol-plate'},el('i'),el('div',{},
+    el('div', { className: 'sol-title' }, label('Sol 01   /   05:59'), el('h1', {}, 'First day ', el('br'), 'in charge.')),
+    el('div',{className:'sol-plate'},el('i'),el('div',{},
       label('Ares Station   /   Build 01'), el('strong',{},'Built on Earth by Anthony Jimenez')),el('i')),
-    el('div', { className: 'sol-file' }, form, classic && el('a', { href: '#/login', textContent: 'Already have a badge? Log in' })));
+    el('div', { className: 'sol-file' }, form));
 }
 
 let active;
-export let arriving = null;
-export function greetCrew(R, resume) {
-  const { view } = R;
-  const { name } = arriving;
-  view.inert = true;
-  const proceed = next('Look around', () => { arriving = null; resume(); });
-  const line = replaceName(welcome, name);
-  const root = el('div', { className: 'cold sol sol-welcome' },
-    el('section', { className: 'sol-cabin' }, view,
-      el('div', { className: 'sol-location' }, mark(), label('Codebase  /  Open office')),
-      el('div', { className: 'sol-cards' }, el('article', { className: 'sol-talk' },
-        el('div', { className: 'sol-by' }, el('img', { src: 'img/crew-okafor.jpg', alt: '' }), 'Okafor', label('Commander')),
-        text('p', '', line), proceed))), soundSwitch());
-  const cards = root.querySelector('.sol-cards');
-  cards.hidden = true;
-  const speak = () => {
-    if (!root.isConnected || !cards.hidden) return;
-    cards.hidden = false;
-    R.actors.get('okafor')?.say(line);
-    proceed.focus({ preventScroll: true });
-  };
-  R.ready.then(() => setTimeout(speak, still() ? 0 : 800));
-  setTimeout(speak, 3200); // a slow model download must never lock the player in
-
-  return root;
-}
-
-export function arrive(rehearse = false, onEnter = null, mix) {
+export function arrive(_, onEnter, mix) {
   if (active?.isConnected) return active;
   const root = el('div', { className: 'cold sol' });
   active = root;
   const sound = soundSwitch();
-  // The explicit rehearsal route can be used without touching an existing save.
-  const preview = rehearse && begun();
-  const resume = !rehearse && stored();
+  const resume = stored();
   if (mix) {
     // Click bubbles after the sound switch has updated. Typing a name also
     // counts as a first gesture. A restored conversation skips the score.
@@ -111,38 +84,20 @@ export function arrive(rehearse = false, onEnter = null, mix) {
     root.dispose = mix.stop;
   }
   const start = a => {
-    const save = () => { if (!rehearse) try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
     save();
     const go = () => {
       if (!root.isConnected) return;
-      if (onEnter) {
-        active = null;
-        onEnter(a);
-        return;
-      }
-      if (!preview) {
-        choose(a.who); saveName(a.name); begin();
-        try { localStorage.removeItem(KEY); } catch {}
-      }
-      arriving = a;
-      sfx('sunrise');
       active = null;
-      location.replace('#/office');
+      onEnter(a);
     };
-    root.replaceChildren(cabin(a, save, go, !!onEnter, mix), sound);
+    root.replaceChildren(cabin(a, save, go, true, mix), sound);
   };
   if (resume) start(resume);
-  else root.append(registration(start,!onEnter), sound);
+  else root.append(registration(start), sound);
   return root;
 }
 
-const promotion = {
-  hello:'Wick, Human Resources. Yes, it’s been six months. I have to reintroduce myself when your job changes.',
-  late:'No. I got here early. It’s a three-second commute from my vent.',
-  job:'Priya left on the morning ship. Her replacement missed it. You know that box on your internship form? “Happy to help out”?',
-  badge:'Congratulations. You’re Acting Operations Lead for the next twenty-six months. I got most of the “INTERN” sticker off.',
-  leave:'Okafor’s through the orange door. Everyone else is at breakfast. I’ll save you a seat.',
-};
 function cabin(a, save, go, promoted, mix) {
   const room = el('div', { className: 'rv-stage sol-room' },
     el('img', { src: 'img/rooms/bunker.jpg', alt: 'Your bunk under a folded panel, a window onto Mars, and an orange door to Codebase.' }));
@@ -167,12 +122,10 @@ function cabin(a, save, go, promoted, mix) {
       view.focus({ preventScroll: true });
       return;
     }
-    const beat = beats[key], line = replaceName(promoted && promotion[key] || beat.line, a.name);
+    const beat = beats[key], line = replaceName(beat.line, a.name);
     stage.play(key, line, beat.mood);
     const replies = beat.replies.map(([words, to], i) => {
-      if (promoted && key==='job') words='I ticked it once.';
       const answer = () => {
-        if (key === 'hello') a.greeting = to;
         if (promoted && to === 'badge') sfx('printBadge');
         else sfx(!promoted && to === 'leave' ? 'access' : 'take');
         show(to);
@@ -207,9 +160,9 @@ function cabin(a, save, go, promoted, mix) {
     if (id === 'phone') {
       stage.phone(true);
       sfx('beep');
-      cards.replaceChildren(el('aside', { className: 'sol-phone', 'aria-label': 'Work phone' },
-        label('ARES   •   FIELD UNIT 07'), el('div', {}, label('06:00   /   INBOX'),
-          text('strong', '', 'Wick · HR'), note.map(line => text('p', '', line))), done));
+      cards.replaceChildren(el('aside', { className: 'sol-phone', 'aria-label': 'Perfect AI' },
+        label('ARES   •   FIELD UNIT 07'), el('div', {}, label('06:00   /   PRIVATE'),
+          text('strong', '', 'Perfect AI'), note.map(line => text('p', '', line))), done));
     } else {
       sfx(id === 'mars' ? 'sunrise' : id === 'panel' ? 'knock' : 'take');
       const [title, line] = finds[id];
@@ -227,7 +180,7 @@ function cabin(a, save, go, promoted, mix) {
     room.append(node);
   }
   spot('door', 'Enter Codebase', 78, 48, 79, 68);
-  spot('phone', 'Work phone', 47, 56, 39, 74);
+  spot('phone', 'Perfect AI', 47, 56, 39, 74);
   spot('mars', 'Look outside', 55, 28, 53, 68);
   spot('panel', 'Wall panel', 29, 38, 34, 77);
   spot('rocket', 'Model rocket', 24.5, 20, 31, 76);

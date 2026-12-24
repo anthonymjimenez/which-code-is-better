@@ -46,35 +46,6 @@ export function project([x, y, z], room) {
   return [50 + 50 * dot(d, r) / (k * 16 / 9), 50 - 50 * dot(d, u) / k];
 }
 
-// What each person says they are for, shown on their card in the office.
-export const ROLE_LINES = {
-  okafor: 'Operations. If something is about to hurt someone, I am the one asking why.',
-  marcus: 'Systems: pipes, power, pumps. Some of the code is mine. Please be gentle.',
-  jo: 'Kitchen and supplies. The toaster is a colleague.',
-  hab: 'I monitor the station. I report most of it.',
-  wick: 'I know who is where. Ask me.',
-  sana: 'Medical. I count things twice.',
-  pim: 'Hello. I am learning your buttons.',
-  biscuit: 'Mrrp.',
-};
-
-// The first morning. `screen` changes what the wall screen shows; `wave` greets; {you} is the player's name.
-export const OPENING = [
-  { who: 'okafor', text: 'Sit down, sit down. Morning, {you}. Yesterday you were an intern. Today you are the only person here who can approve a change.', screen: 'title', wave: true },
-  { who: 'okafor', text: 'I’m Okafor. I run operations. If something is about to hurt someone, I am the one asking why.' },
-  { who: 'marcus', text: 'Marcus. Systems: pipes, power, pumps. Some of the code you’ll read is mine. Please be gentle.', wave: true },
-  { who: 'jo', text: 'Jo!! Kitchen and supplies. If it’s about food it’s about me. The toaster is also about me.', wave: true },
-  { who: 'hab', text: 'I am HAB, the station kernel. I monitor everything. I report most of it.' },
-  { who: 'wick', text: 'Wick. I’m new as well, sort of. Click me any time and I’ll tell you who is where.', wave: true },
-  { who: 'okafor', text: 'One more. She is already a long way out, so talk fast.' },
-  { who: 'priya', text: 'Hi. I’d have handed over properly, but the ship left early. Read the change. Run it on the input you think will break it. Then decide.', screen: 'priya' },
-  { who: 'priya', text: 'Perfect Testing gives you two tokens a ticket. Spend them on the ugly inputs, not the nice ones. You’ll be fine. Mostly.', screen: 'priya' },
-  { who: 'jo', text: 'Um. Sorry. There’s no toast. The ration report crashed last night and the toaster checks it before it will do anything.', screen: 'ticket' },
-  { who: 'marcus', text: 'There are two fixes on the ticket. One is mine. I’m not saying which, I want a fair hearing.', screen: 'ticket' },
-  { who: 'okafor', text: 'Here is a day. Somebody wants a word: walk over, or check your phone. Read it. Run it. Decide. Then go and look at what it did, because I will.', screen: 'title' },
-  { who: 'okafor', text: 'That one is urgent. Your desk is next door. Go.', screen: 'ticket' },
-];
-
 // Where each room stands on the station, as [column, row] with row 0 at the back. The same as PLACES in render/inside.py
 // (a test checks), so the arrow keys and the small map agree with the picture.
 export const PLAN = {

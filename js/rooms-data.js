@@ -1,0 +1,22 @@
+// What's in each room: things to look at. The words are script, and they have nothing to do with progress.
+export const objects = {
+  office:{board:['Station map'],duck:['Desk duck','The induction booklet says to explain your problems to the duck. Somebody has pencilled in “union rep”.'],
+    coffee:['Coffee','There’s a line on the pot marked “In case of Earth call”.']},
+  kitchen:{toaster:['Toaster','There is bread in it. The little screen insists otherwise.'],fridge:['Fridge','A note on the door reads “Jo, stop putting the butter on the top shelf. — Everyone shorter than Jo”'],
+    tin:['Tin marked “BUTTER?”','It’s empty. The question mark was earned.'],mug:['Marcus’s mug','WORKS ON MY STATION. The handle has been glued on twice.']},
+  quarters:{locker:['Pim’s locker','The old name hasn’t come off yet. A thin cord disappears behind the back panel.'],trunk:['Ration trunk','Two spring latches and a very small, neat repair.'],
+    cat:['Biscuit','You have been granted permission to look at one paw.'],chorechart:['Chore chart','Someone has quietly been doing all the night shifts.']},
+  meeting:{board:['Booking board','The board is booked every Tuesday for a meeting about the board.'],puck:['Conference speaker','A sticker on the bottom says “This side up”.'],notes:['Notes','“Meeting postponed due to previous meeting.”']},
+  lounge:{coffee:['Coffee station','Half the mugs say “World’s best boss”. One says “Best available”.'],table:['Break room table','A ring of coffee stains. Someone has drawn the orbits of the planets around them.'],pingpong:['Table tennis','Jo 11. Marcus 10. Official appeal in progress.'],sofa:['Sofa','A laminated sign limits naps to one per person per meeting.']},
+  medical:{skeleton:['Dr. Bones','Employee of the month, three months running.'],sweets:['Sweet jar','Sana has labelled these “as needed”.']},
+  'cold-store':{snowman:['Snowman','The only person here with a permanent contract.'],butter:['Emergency butter','Jo’s handwriting. “Emergency includes toast.”']},
+  water:{duck:['Yellow duck','The same one as on your desk. Almost. This one outranks you.'],glove:['Oven glove','Property of the kitchen. Several departments are implicated.']},
+  fabrication:{goggles:['Flight goggles','“If found, please return to Wick. If found on my head, please do so discreetly.”'],rejects:['Reject bin','Seven perfectly identical left shoes.']},
+  power:{hamster:['Backup power','An optimistic little wheel.'],meter:['Meter','A tiny jump every time someone makes toast.']},
+  pressure:{rocket:['Rocket','An early prototype. The fins are made from expired employee badges.']},
+  oxygen:{algae:['Algae','A little sign thanks you for breathing out.']},
+  'life-support':{fan:['Filter fan','A clean filter, signed off in Marcus’s meticulous handwriting.'],priyanote:['Priya’s note','“If you find a better place to keep the spare keys, please tell somebody.”']},
+  'rover-bay':{cab:['Rover cab'],rock:['A rock','Labelled “Earth”. Someone brought a rock all the way here.']},
+  airlock:{boots:['Boots','A complete set of left boots. You may have seen this problem before.']},
+  ship:{album:['Flight album','A family portrait. Three green faces. Someone drew a tiny work badge on the smallest one in pencil.'],window:['Window','A bright dot against the black. The label underneath it reads “Home”.']},
+};

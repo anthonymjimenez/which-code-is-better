@@ -1,5 +1,5 @@
 // Run with: node --test
-// The Stage (design/STAGE-PLAN.md): pure pieces, the vendored library, and every asset a listed room or person needs.
+// The Stage: pure pieces, the vendored library, and every asset a listed room or person needs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -63,14 +63,4 @@ test('director: same person, same habits', async () => {
   const { Director } = await import('../js/stage/director.js');
   const mk = () => { const d = new Director({ slug: 'water', actors: new Map(), pointerWorld: null }); d.setMood('storm', false); return d.mood; };
   assert.equal(mk(), 'worried'); assert.equal(mk(), mk());
-});
-
-test('station controls really run what is typed', async () => {
-  const { runControl } = await import('../js/control-run.js'), { CONTROLS } = await import('../js/controls.js');
-  for (const c of CONTROLS) {
-    assert.ok(runControl(c, c.answer).ok, `${c.name}: the answer must pass`);
-    for (const o of c.options.filter(o => o !== c.answer)) { const r = runControl(c, o); if (r.ok) assert.ok(c.wrong[o], `${c.name}: ${o} passes and says nothing`); }
-    assert.ok(!runControl(c, '').ok && !runControl(c, 'process.exit()').ok);
-  }
-  assert.ok(!runControl(CONTROLS.find(c => c.id === 822), 'true').ok, 'a runaway loop is capped, not hung');
 });

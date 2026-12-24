@@ -1,5 +1,5 @@
 // Where crew can walk in a room. The floor is a grid (Blender x, y: x across the picture, y into it); the footprints of props are blocked,
-// and a taken prop unblocks its own footprint. Pure functions, so the tests can run them in Node. See design/STAGE-PLAN.md section 2.2.
+// and a taken prop unblocks its own footprint. Pure functions, so the tests can run them in Node.
 export function makeNav({ floor, foot = [], cell = .3, margin = .32, wing = 6, keep = null }) {
   const [x0, x1] = [floor.x[0] - wing, floor.x[1] + wing], [y0, y1] = floor.y;
   const W = Math.ceil((x1 - x0) / cell), H = Math.ceil((y1 - y0) / cell);

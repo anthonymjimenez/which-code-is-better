@@ -1,6 +1,6 @@
 // The seam between the old room page (live.js, explore.js) and the Stage. The page still builds its people as DOM buttons and still decides where
 // they are from the clock; this gives each one a body in the canvas, keeps the button over it for the keyboard and the tooltip, and passes on
-// what the page knows (taken props, mood, an alarm in the room). If anything fails, the old picture and sprites carry on. See design/STAGE-PLAN.md 4.1.
+// what the page knows (taken props, mood, an alarm in the room). If anything fails, the old picture and sprites carry on.
 import { STAGE_ROOMS, STAGE_CREW } from './rooms.js';
 
 let fallback = false;                                  // set when the machine cannot keep up: every later room uses the old pictures
@@ -23,7 +23,6 @@ export async function mount(view, reg, ctx) {
   // anyone who was in this room before and is not now has left
   for (const [k, a] of S.actors) if (!reg.nodes.has(k) && !a.player) a.dead = true;
   view._ready = true;
-  if (view.closest('.explore')) import('../walk.js').then(w => w.walkable(S, view, host));
   return fin(S);
 }
 

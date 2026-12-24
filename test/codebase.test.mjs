@@ -2,32 +2,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { POSTS, OPENING, ROLE_LINES, project } from '../js/codebase-data.js';
+import { HELLO } from '../js/arrival-data.js';
+import { POSTS, project } from '../js/codebase-data.js';
 import { ROOM_SPOTS } from '../js/room-spots.js';
 import { STAGE_CREW } from '../js/stage/rooms.js';
-import { PEOPLE } from '../js/story-data.js';
-import { crewIn } from '../js/talks.js';
 
 test('everyone with a post has a body, a place in the picture and something to say for themselves', () => {
   for (const [room, posts] of Object.entries(POSTS)) for (const [who, p] of Object.entries(posts)) {
     assert.ok(STAGE_CREW.includes(who), `${who} in ${room} has a 3D body`);
-    assert.ok(ROLE_LINES[who], `${who} has a line`);
+    assert.ok(who === 'biscuit' || HELLO[who], `${who} has a line`);
     const [x, y] = project([p.x, p.y, 1], room);
     assert.ok(x > 2 && x < 98 && y > 2 && y < 98, `${who} is in the ${room} picture (${x.toFixed(0)}, ${y.toFixed(0)})`);
-  }
-});
-
-test('the whole Act 1 and Act 2 crew has a seat in the meeting and a desk', () => {
-  for (const act of [1, 2]) for (const who of crewIn(act).filter(w => w !== 'priya')) {
-    assert.ok(POSTS.meeting[who], `${who} at the table`);
-    assert.ok(POSTS.office[who], `${who} in the office`);
-  }
-});
-
-test('the first meeting is spoken by people who are there, or by Priya on the screen', () => {
-  for (const s of OPENING) {
-    assert.ok(PEOPLE[s.who] || s.who === 'wick', s.who);
-    assert.ok(s.who === 'priya' || POSTS.meeting[s.who], `${s.who} is in the room`);
   }
 });
 
@@ -41,21 +26,12 @@ test('the rooms have their pictures', () => {
   for (const room of ['meeting', 'office', 'lounge']) assert.ok(existsSync(`img/rooms/${room}.jpg`), room);
 });
 
-test('every room with a door leads somewhere that exists, and the station picture has every area', async () => {
+test('every room with a door leads somewhere that exists', async () => {
   const { DOORS } = await import('../js/codebase-data.js');
   const { ROOM_SPOTS } = await import('../js/room-spots.js');
   const { INSIDE } = await import('../js/inside-spots.js');
-  const { AREAS } = await import('../js/explore-data.js');
   for (const [room, doors] of Object.entries(DOORS)) for (const spot of Object.keys(doors)) assert.ok(ROOM_SPOTS[room][spot], `${room} has ${spot}`);
-  for (const a of Object.values(AREAS)) assert.ok(INSIDE[a.slug], `${a.slug} is on the station picture`);
   for (const slug of ['meeting', 'office', 'lounge']) assert.ok(INSIDE[slug], slug);
-});
-
-test('each shift has one meeting, and each meeting one channel name', async () => {
-  const { MEETINGS } = await import('../js/meetings.js');
-  const { SHIFTS } = await import('../js/acts.js');
-  assert.equal(MEETINGS.length, SHIFTS.length);
-  assert.equal(new Set(MEETINGS.map(m => m.id)).size, MEETINGS.length);
 });
 
 test('every bone the stage bends by hand exists in the crew models', () => {

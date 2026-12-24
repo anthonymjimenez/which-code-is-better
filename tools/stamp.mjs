@@ -10,10 +10,11 @@ const at = path => `${path}?v=${createHash('sha256').update(read(path)).digest('
 
 export function stamped(html = read('index.html')) {
   const scripts = readdirSync(new URL('js/', root), { recursive: true }).filter(f => f.endsWith('.js')).map(f => `js/${f}`);
-  const map = { imports: Object.fromEntries([...scripts, 'config.js'].sort().map(f => [`./${f}`, `./${at(f)}`])) };
+  const map = { imports: Object.fromEntries(scripts.sort().map(f => [`./${f}`, `./${at(f)}`])) };
   return html
     .replace(/<script type="importmap">.*?<\/script>\n/s, '')
     .replace(/href="styles\.css[^"]*"/, `href="${at('styles.css')}"`)
+    .replace(/href="scene\.css[^"]*"/, `href="${at('scene.css')}"`)
     .replace(/<script type="module" src="js\/app\.js[^"]*"><\/script>/,
       `<script type="importmap">${JSON.stringify(map)}</script>\n<script type="module" src="${at('js/app.js')}"></script>`);
 }

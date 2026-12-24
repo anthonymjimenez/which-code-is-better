@@ -1,0 +1,83 @@
+/* One live conversation, one private aside. */
+.sc-scene { position:absolute; inset:0; z-index:6; pointer-events:none; color:#2a2030 }
+.op[data-panel] .sc-scene { visibility:hidden }
+.sc-bark { position:fixed; transform:translate(-50%,-100%); background:#fff6df; width:max-content; max-width:min(310px,85vw); padding:12px 18px 15px; border-radius:21px; box-shadow:0 4px #c7ab85,0 8px 24px #27142544; font:900 clamp(16px,1.35vw,21px)/1.24 var(--head); text-wrap:balance }
+.sc-bark:empty { display:none }
+.sc-bark::after { content:''; position:absolute; left:calc(50% + var(--tail,0px)); top:100%; margin-left:-11px; border:11px solid transparent; border-top-color:#fff6df; filter:drop-shadow(0 4px #c7ab85) }
+.sc-bark strong,.sc-hint strong { display:block; color:#a23c20; font:700 11px/1.4 var(--mono); text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px }
+.sc-whisper { position:absolute; left:50%; top:clamp(72px,10vh,125px); transform:translateX(-50%); display:flex; align-items:center; gap:16px; padding:11px 20px; width:max-content; max-width:min(480px,92vw); border-radius:20px; color:#fff6eb; background:linear-gradient(120deg,#271d3afc,#472b50fa); border:1px solid #f7c9ff40; box-shadow:0 8px 28px #180a2533 }
+.sc-hint strong { color:#ffc59c; margin:0 }
+.sc-hint p { font:700 15px/1.35 var(--head); margin:0 }
+.op .sc-whisper .orb,.op .op-hud .orb { --s:22px; margin:0 4px }
+.sc-verbs { position:absolute; left:50%; bottom:max(22px,env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; justify-content:center; flex-wrap:wrap; gap:12px; width:max-content; max-width:96%; pointer-events:auto }
+.sol.op .sc-scene button.sc-verb { border:0; min-height:46px; padding:12px 16px; border-radius:16px; background:#fff5de; color:#332537; cursor:pointer; font:900 16px/1.15 var(--head); box-shadow:0 4px 0 #c9b08e,0 7px 14px #21081855; touch-action:manipulation }
+.sc-verb kbd { color:inherit; opacity:.72; border-color:#75596966 }
+.sol.op .sc-scene button.hear { background:#ffc875; box-shadow:0 4px #bb672d,0 7px 14px #21081855 }
+.sol.op .sc-scene button.together { background:#a2e7d3; box-shadow:0 4px #468673,0 7px 14px #21081855 }
+.sol.op .sc-scene button.ask,.sol.op .sc-scene button.private { color:#fff4ff; background:#49335f; box-shadow:0 4px #271937,0 7px 14px #21081855 }
+.sol.op .sc-scene button.private { background:#933659 }
+.sol.op .sc-scene button.sc-verb:is(:hover,:focus-visible) { transform:translateY(-2px); outline:3px solid #83f4e3 }
+.op .op-room .op-trace { position:absolute; transform:translate(-50%,-115%) rotate(-3deg); z-index:21; color:#45303a; background:#ffe6ad; box-shadow:0 2px 5px #35152855; border-radius:2px; font:700 clamp(9px,.85vw,14px)/1.25 var(--mono); padding:6px 9px; min-height:25px; max-width:28%; text-transform:uppercase; letter-spacing:.04em }
+.op .op-room .op-trace.on-locker { transform:translate(-50%,-50%) rotate(-3deg); top:31%!important }
+.op .op-actor .op-murmur { min-width:0; width:max-content; max-width:min(42vw,220px); text-wrap:balance }
+.op .op-actor:has(.op-murmur) { z-index:1200!important }
+.op .op-room .op-trace::before { content:''; position:absolute; top:-4px; left:35%; width:30%; height:8px; background:#fff5d898 }
+.op .op-room .op-trace.developed::after { content:'✦'; color:#883623; margin-left:5px }
+.op .op-goal .op-copy { max-width:min(54vw,435px); white-space:normal }
+.op .op-goal .op-copy strong { white-space:normal; line-height:1.25; text-wrap:balance }
+.op .op-hud .op-goal { padding:12px 18px }
+.op .op-hud .op-device { gap:10px }
+@media(max-width:760px), (max-height:550px) {
+  .sc-verbs { gap:9px; bottom:14px }
+  .sol.op .sc-scene button.sc-verb { min-height:39px; font-size:14px; padding:8px 11px; border-radius:12px }
+  .sc-verb kbd,.op .op-hud kbd { display:none }
+  .sc-whisper { padding:9px 14px; gap:11px }
+  .sc-hint p { font-size:14px }
+  .op .op-hud .op-device,.op .op-hud .op-where { font-size:13px; padding:0 10px; gap:6px }
+  .op .op-device .orb { --s:14px }
+  .op .op-goal .sol-label { letter-spacing:0; font-size:9px }
+}
+@media(max-height:560px) and (min-width:640px) {
+  .sc-whisper { top:9px; max-width:44vw }
+  .sc-bark { font-size:15px; padding:8px 12px }
+  .op.in-scene [data-dir=up] { left:28%; top:3% }
+}
+@media(prefers-reduced-motion:reduce) { .orb * { animation:none!important } }
+
+
+.sol.op .op-room .op-actor { z-index:20 }
+.sol.op .op-room .op-object { z-index:10 }
+
+/* Pim points out one route in the existing Mars view. */
+.mr-root .mr-guide:not([hidden]) {
+  position:absolute; right:20px; bottom:24px; padding:15px 22px; min-height:48px;
+  font:900 17px var(--head); color:#302035; border-radius:18px;
+  background:#ffd277; box-shadow:0 4px 0 #b45c32,0 7px 22px #160a1c80;
+}
+.mr-root button.mr-pin.shortcut { background:#ffd277; color:#302035; box-shadow:0 0 0 6px #ffdb8238 }
+.mr-root button.mr-pin.shortcut span { opacity:1; top:calc(100% + 8px); bottom:auto }
+@media(max-width:850px) {
+  .mr-root .mr-guide:not([hidden]) { bottom:16px; left:16px; right:16px }
+  .mr-root:has(.mr-guide:not([hidden])) .mr-voice { bottom:83px; max-width:calc(100vw - 36px) }
+  .mr-top { flex-wrap:wrap; gap:6px }
+  .mr-top .mr-signal { order:3 }
+}
+.mr-root { background:radial-gradient(ellipse at center,#583124,#211620 77%) }
+.mr-root .mr-map { box-shadow:0 0 0 2px #ffd49340,0 12px 48px #0a02065c }
+.mr-root .mr-pin.shortcut span { font-weight:800; color:#ffe08f }
+
+/* Stay in the room as the argument settles. */
+.op .op-scene.same-room { animation:none }
+.op .op-actor .op-murmur { translate:var(--nudge,0px) 0 }
+.op .op-actor .op-murmur::after { left:calc(48% - var(--nudge,0px)) }
+@media (max-aspect-ratio: 4/5) {
+  .op.in-scene .op-room { transform:scale(1.52) }
+  .op[data-dispute=breakfast] .op-room { transform-origin:30% center }
+  .op.in-scene .op-room .op-object { width:25px; height:25px }
+  .op.in-scene .op-room .op-object i { width:8px; height:8px }
+  .op.in-scene .op-room .op-trace.on-locker { top:21%!important; font-size:8px }
+  .op .op-actor .op-murmur { bottom:135%; font-size:12px; padding:7px 9px }
+  .op .op-hud .op-goal { bottom:max(7vh,env(safe-area-inset-bottom)); max-width:86vw }
+  .sc-verbs { bottom:max(7vh,env(safe-area-inset-bottom)); max-width:92vw }
+  .sc-whisper { top:12vh }
+}
