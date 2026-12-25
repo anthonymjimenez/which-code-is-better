@@ -1,0 +1,41 @@
+room,object,name,description,sound,area_percent_cx_cy_w_h
+bunker,mars,The morning ship,"A white streak curls over the ridge. By the time you find it again, the ship is gone.",sunrise,
+bunker,panel,Fold-down panel,"You pull. It opens two inches, hits the mattress and shuts. Someone’s pencilled “ample legroom” on the hinge.",knock,
+bunker,rocket,A tiny rocket,"The fins are made of old staff badges. On the bottom, in tiny letters, “Bring this back to Earth for me. — Priya”",take,
+office,board,Station map,,,50.0 27.4 18.9 14.7
+office,duck,Desk duck,The induction booklet says to explain your problems to the duck. Somebody has pencilled in “union rep”.,,57.6 70.1 3.0 5.9
+office,coffee,Coffee,There’s a line on the pot marked “In case of Earth call”.,cup,2.4 53.3 10.7 13.5
+kitchen,toaster,Toaster,There is bread in it. The little screen insists otherwise.,toast,27.0 45.9 7.7 9.7
+kitchen,fridge,Fridge,"A note on the door reads “Jo, stop putting the butter on the top shelf. — Everyone shorter than Jo”",latch,85.7 41.5 6.0 8.8
+kitchen,tin,Tin marked “BUTTER?”,It’s empty. The question mark was earned.,cup,58.5 47.8 5.8 7.2
+kitchen,mug,Marcus’s mug,WORKS ON MY STATION. The handle has been glued on twice.,cup,74.6 58.4 4.2 8.9
+quarters,locker,Pim’s locker,The old name hasn’t come off yet. A very small ladder leads to the top shelf.,tools,53.8 46.3 7.1 26.9
+quarters,trunk,Ration trunk,"Two spring latches and a very small, neat repair.",latch,32.0 74.8 10.6 11.3
+quarters,cat,Biscuit,You have been granted permission to look at one paw.,purr,82.1 50.4 6.1 13.5
+quarters,chorechart,Chore chart,Someone has quietly been doing all the night shifts.,rustle,35.7 15.9 10.0 13.3
+meeting,board,Booking board,The board is booked every Tuesday for a meeting about the board.,,17.7 29.7 17.2 19.8
+meeting,puck,Conference speaker,A sticker on the bottom says “This side up”.,radio,50.0 63.3 5.6 6.4
+meeting,notes,Notes,"Pinned under a bright paper flag, “Meeting postponed due to previous meeting.”",rustle,73.7 30.1 12.2 8.1
+lounge,coffee,Coffee station,Half the mugs say “World’s best boss”. One says “Best available”.,cup,7.8 53.1 13.0 16.5
+lounge,table,Break room table,A ring of coffee stains. Someone has drawn the orbits of the planets around them.,,38.1 66.7 11.9 8.5
+lounge,pingpong,Table tennis,Jo 11. Marcus 10. Official appeal in progress.,rally,76.9 63.3 21.9 14.2
+lounge,sofa,Sofa,A laminated sign limits naps to one per person per meeting.,,39.6 58.4 26.0 15.4
+medical,skeleton,Dr. Bones,"Employee of the month, three months running.",,78.0 41.9 5.8 21.1
+medical,sweets,Sweet jar,Sana has labelled these “as needed”.,rustle,66.5 59.7 4.1 8.8
+cold-store,snowman,Snowman,The only person here with a permanent contract.,,44.8 59.6 7.9 23.4
+cold-store,butter,Emergency butter,Jo’s handwriting. “Emergency includes toast.”,,80.1 36.6 5.8 7.2
+water,duck,Yellow duck,The same one as on your desk. Almost. This one outranks you.,,84.8 59.1 6.7 11.2
+water,glove,Oven glove,Property of the kitchen. Several departments are implicated.,,56.5 58.1 6.5 10.9
+fabrication,goggles,Flight goggles,"“If found, please return to Wick. If found on my head, please do so discreetly.”",tools,88.6 36.4 6.8 8.1
+fabrication,rejects,Reject bin,Seven perfectly identical left shoes.,,19.0 77.5 20.7 11.0
+power,hamster,Backup power,An optimistic little wheel.,,42.9 65.8 12.1 21.5
+power,meter,Meter,A tiny jump every time someone makes toast.,filter,68.1 28.3 6.2 15.2
+pressure,rocket,Rocket,An early prototype. The fins are made from expired employee badges.,,7.6 49.4 5.3 15.1
+oxygen,algae,Algae,Jo has a second garden behind the algae. A little sign thanks you for breathing out.,drips,57.3 40.7 18.8 33.5
+life-support,fan,Filter fan,"A clean filter, signed off in Marcus’s meticulous handwriting.",kettle,53.3 32.4 13.4 23.7
+life-support,priyanote,Priya’s note,"“If you find a better place to keep the spare keys, please tell somebody.”",rustle,73.7 38.6 5.6 8.1
+rover-bay,cab,Rover cab,,,55.0 46.5 7.6 12.2
+rover-bay,rock,A rock,Labelled “Earth”. Someone brought a rock all the way here.,,15.7 62.3 7.9 14.1
+airlock,boots,Boots,A complete set of left boots. You may have seen this problem before.,,88.5 70.1 7.9 11.9
+ship,album,Flight album,A family portrait. Three green faces. Someone drew a tiny work badge on the smallest one in pencil.,rustle,29.7 30.7 10.7 14.7
+ship,window,Window,A bright dot against the black. The label underneath it reads “Home”.,,50.0 26.1 16.5 29.4

@@ -6,7 +6,7 @@
 
 **Yesterday you were the intern. This morning you’re running a station on Mars.**
 
-**First-shift prototype** · [Game design](docs/DIRECTION.md) · [Roadmap](docs/ROADMAP.md) · [Script guide](docs/SCRIPT-REWRITE.md)
+**[Creative library](creative/README.md)** · [Game design](docs/DIRECTION.md) · [Roadmap](docs/ROADMAP.md) · [Script guide](docs/SCRIPT-REWRITE.md)
 
 </div>
 
@@ -26,7 +26,7 @@ If you hear a rattle in Power, inspect the meter. You can call Jo and Marcus ove
 
 ## The score
 
-The original intro plays once at the badge. Code Room follows Okafor into Codebase, Break Room connects the kitchen and lounge, and Meeting Room plays during Sana and Wick’s disagreement. Crew quarters and Power leave space for the people. The [listening bench](sound/index.html) lets you check the three loops, speech and phone levels with the same mixer the game uses.
+The original intro plays once at the badge. Code Room follows Okafor into Codebase, Break Room connects the kitchen and lounge, and Meeting Room accompanies Wick’s attempt to keep a surprise quiet. Crew quarters and Power leave space for the people. The [listening bench](sound/index.html) lets you check the three loops, speech and phone levels with the same mixer the game uses.
 
 ## The crew
 
@@ -72,7 +72,7 @@ See the [direction](docs/DIRECTION.md), [roadmap](docs/ROADMAP.md), [how to rewr
 
 ## Credits
 
-Written, designed and built by **Anthony Jimenez**, with Claude as a pair programmer along the way.
+A game by **Anthony Jimenez**.
 
 ## License
 

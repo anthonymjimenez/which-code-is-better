@@ -1,3 +1,7 @@
+> **Archive · Code review prototype**
+>
+> These notes describe an earlier game. See the [creative library](../../creative/README.md) for the current cast, story, assets and delivery formats.
+
 # The Last Dev Team on Mars
 
 A browser game that teaches code review. Plain ES modules, hash routes (`PAGES` in `js/app.js`), no build
@@ -29,16 +33,6 @@ node tools/stamp.mjs && node --test
 
 - `styles.css` styles the bare `header` element as the sidebar, and hides it on the opening. Use a `div`.
 - `.ai` is the Perfect AI page layout; the opening (`js/pages/arrive.js`, `.cold.boot`) reuses it.
-
-## Publishing
-
-The folder the owner works in may not be a git checkout. If so, clone the repository elsewhere and copy the
-files over with `rsync -a`, excluding `.git`, `design`, `ACT2-NOTES.md`, `.claude`, `__pycache__`,
-`.DS_Store` and `_seed.json`. `rsync` does not delete, so `git rm` anything removed. Then branch, pull
-request, merge, and check the live site.
-
-`design/` and `ACT2-NOTES.md` are story spoilers: never publish them. `ACT2-NOTES.md` also lists what is
-still open.
 
 ## Known gaps
 
