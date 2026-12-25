@@ -81,3 +81,47 @@
   .sc-verbs { bottom:max(7vh,env(safe-area-inset-bottom)); max-width:92vw }
   .sc-whisper { top:12vh }
 }
+
+/* B-07. Paper souvenirs live on the actual fold-down panel. */
+.op .op-hud .op-return { bottom:3.6%; left:3vw; padding:0 14px; font-size:15px }
+.op .op-home { position:absolute; inset:0; display:grid; place-items:center; background:radial-gradient(ellipse,#734535,#211b2b 85%); overflow:hidden }
+.op .op-home .sol-room { transform:none }
+.op-home .op-home-id { position:absolute; display:flex; align-items:center; gap:8px; left:3vw; top:3vh; background:#231929ed; border-radius:30px; padding:12px 19px; font:800 15px var(--head); color:#ffebca }
+.op .op-home :is(.op-wall,.op-home-exit,.op-shelf,.op-home-spot) { position:absolute; transform:translate(-50%,-50%); z-index:4; white-space:nowrap }
+.op .op-home .op-wall { left:29%;top:40%;width:21%;height:13%;min-height:24px;background:#34464e;box-shadow:inset 0 2px 6px #18132580; border-radius:5px;display:flex;justify-content:center;align-content:center;flex-wrap:wrap;padding:0;gap:1% }
+.op-wall img { width:22%;height:46%;object-fit:contain;filter:drop-shadow(0 2px 1px #20142277) }
+.op-wall img:nth-child(odd),.op-gift img { transform:rotate(-9deg) }
+.op-wall img:nth-child(even) { transform:rotate(7deg) }
+.op .op-home .op-home-exit,.op .op-home .op-shelf { top:49%;left:78%;background:#ffcf79;color:#412030;box-shadow:0 3px #89462d;font:900 clamp(12px,1.25vw,16px) var(--head);padding:0 12px }
+.op .op-home .op-shelf { left:14%;top:56%;background:#ffeed2 }
+.op .op-home .op-home-spot { background:none; min-width:36px;min-height:36px }
+.op-home-spot i { width:11px;height:11px;border-radius:50%;background:#ffd580;box-shadow:0 0 0 3px #3b263ba8;border:2px solid white }
+.op .op-pins { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,40%),1fr));gap:9px }
+.op .op-pins button { display:flex; flex-direction:column; padding:10px 5px; background:#e5d5c4;border:2px solid transparent; border-radius:14px; font:800 14px var(--head); gap:4px; color:#563740 }
+.op .op-pins button[aria-pressed=true] { background:#fff2bf;border-color:#d38c34 }
+.op-pins img { height:48px }
+.op .op-gift { display:flex;align-items:center;gap:12px;margin:15px 0;background:#f5ddba;border-radius:17px;padding:14px }
+.op-gift img { width:66px }
+.op .op-gift strong { display:block;font:900 17px var(--head) }
+.op .op-gift small { display:block;margin-top:4px;font:600 14px/1.35 var(--body) }
+.op .op-note .op-sub { margin-left:6px }
+.op-murmur strong { font:800 10px var(--mono);color:#9a462e;display:block;text-transform:uppercase;letter-spacing:.05em }
+@media (max-width:660px) {
+  .op .op-hud .op-return { padding:0 10px; font-size:0;gap:0;min-width:38px }
+  .op .op-home .op-shelf { top:61%; left:15% }
+  .op .op-home :is(.op-shelf,.op-home-exit) { min-height:34px;gap:4px;padding:0 7px }
+  .op .op-home .op-home-exit svg:first-child { display:none }
+}
+@media (max-width:860px) { .op .op-hud .op-return { padding:0 10px; font-size:0;gap:0;min-width:38px } .op .op-hud .op-goal { max-width:65vw } .op .op-return kbd { display:none } }
+.op .op-kept { position:absolute; display:flex; pointer-events:none; align-items:center; bottom:max(4vh,18px); left:50%; transform:translateX(-50%); padding:7px 16px; background:#312238ed; color:#ffe5ad; border-radius:24px; gap:9px; font:800 14px var(--head); width:max-content; max-width:92%; box-shadow:0 3px 14px #120e2033 }
+.op-kept img { height:34px }
+.op[data-panel] .op-kept { visibility:hidden }
+
+.op.in-scene .op-return { display:none }
+@media(max-width:480px) {
+  .op .op-home .op-shelf { left:16%;padding:0 4px;font-size:11px }
+  .op-home .op-shelf svg { display:none }
+  .op .op-hud .op-goal { padding:7px 10px; gap:5px }
+  .op .op-goal img { width:30px; height:30px }
+  .op .op-hud .op-goal .sol-label { font-size:9px }
+}

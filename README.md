@@ -10,19 +10,17 @@
 
 </div>
 
-The station runs itself. The people don’t.
+Wick got most of “INTERN” off your badge. Okafor cleared your morning. There’s a place saved for you at breakfast.
 
-Wick has a new badge for you. Okafor still wants coffee. Jo wants bolt cutters, and Marcus has locked the bread. Hear what each of them is protecting before you decide whose name goes on the order.
+## Spend a morning on the station
 
-## Play the first shift
+Choose your badge, meet Wick and head through the orange door. Take your coffee to the kitchen, go for a walk with Pim or explore on your own. The crew have plans of their own. Listen to a whole exchange or drift away halfway through.
 
-Pick a badge, meet Wick and enter Codebase. Follow Okafor to the kitchen. Hear Jo and Marcus, decide what to do about breakfast and look for the owner of the missing slice. Follow the observation at the bottom of the room or explore on your own. You can play all five scenes indoors.
+Click a person to talk. Some of the things you discover end up on the wall over your bunk. Visit **Bunker** and open **Keepsakes** to put them up or tuck them away. The room and the crew remember separate things.
 
-**Click a person** to hear them. Use the numbered replies to decide. **Ask Perfect AI** reveals a private quote. You choose whether to repeat it. Inspect the notes left in the rooms again when a star appears.
+**P** opens Perfect AI, **M** opens the map, **H** takes you home and **Escape** closes a panel. The arrow keys move between rooms. Progress saves in this browser.
 
-**P** opens Perfect AI, **M** opens the map, **E** follows the current lead and **Escape** closes panels. The arrow keys move between rooms. Progress saves locally.
-
-For an optional variation, speak to Pim after breakfast while he’s still in the kitchen. Ride with him, sign the repair log, then hear both sides at his locker.
+If you hear a rattle in Power, inspect the meter. You can call Jo and Marcus over or leave them to it. Every room and every keepsake is available without settling a dispute.
 
 [Play the game](https://anthonymjimenez.github.io/which-code-is-better/) · [Audition the score and room transitions](https://anthonymjimenez.github.io/which-code-is-better/sound/)
 
@@ -67,8 +65,8 @@ node tools/stamp.mjs && node --test
 - **No framework, no bundler.** One small `el()` helper builds the DOM.
 - **The Stage.** Rooms and crew render in real time with [three.js](https://threejs.org/) (vendored in `js/vendor/`). Anything that cannot run it falls back to pre-rendered pictures and sprites.
 - **Rendered art.** The Mars map, rooms and crew are built in [Blender](https://www.blender.org/) from scripts in `render/`.
-- **The script is separate.** Most dialogue lives in five files including `js/conflicts-data.js`, `js/crew.js`, `js/arrival-data.js`, `js/mars-data.js`, `js/rooms-data.js`.
-- **Saves store decisions.** Trust, room details and crew locations are all worked out from what you chose and the clock.
+- **The script is separate.** The everyday exchanges live in `js/mornings.js`. Other scripts include `js/conflicts-data.js`, `js/crew.js`, `js/arrival-data.js`, `js/mars-data.js`, `js/rooms-data.js`.
+- **Saves store memories.** Shared time, finds and an optional disagreement can change trust. A separate list keeps track of your wall.
 
 See the [direction](docs/DIRECTION.md), [roadmap](docs/ROADMAP.md), [how to rewrite a scene](docs/SCRIPT-REWRITE.md).
 

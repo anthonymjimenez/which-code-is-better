@@ -3,23 +3,37 @@ import { syllable } from './sfx.js';
 import { crew } from './crew.js';
 
 // Segment once so wrapping is stable and a name with accents stays intact.
-const rhythm = {wick:.81,pim:.87,jo:.94,okafor:1.08,marcus:1.05,sana:1.16,hab:.91};
+const rhythm = {wick:.88,pim:.78,jo:.95,okafor:1.03,marcus:1.14,sana:1.21,hab:1.0};
+const spacing = {wick:101,pim:85,jo:99,okafor:151,marcus:146,sana:164,hab:133};
 export function cadence(line,who,mood) {
-  const speed=(rhythm[who] || 1)*(mood==='angry' ? .82 : mood==='tired' ? 1.08 : 1);
+  const speed=(rhythm[who] || 1)*(mood==='angry' ? .82 : mood==='quiet' ? 1.22 : mood==='tired' ? 1.08 : 1);
   const letters = typeof Intl.Segmenter === 'function'
     ? Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(line),part => part.segment)
     : Array.from(line);
-  let at = 0, voiced = -150, n = 0;
+  let at = 0, voiced = -200, n = 0;
   return letters.map((char,i) => {
     const vowel = char.toLowerCase();
-    const voice = /[aeiouy]/.test(vowel) && at-voiced >= 111;
+    const voice = /[aeiouy]/.test(vowel) && at-voiced >= (spacing[who] ?? 111);
     if (voice) { voiced = at; n++; }
-    const beat = {at,char,vowel:voice ? vowel : null,n,end:/[.!?,]/.test(letters.slice(i+1,i+4).join(''))};
+    const beat = {at:who==='hab' ? Math.round(at/44)*44 : at,char,vowel:voice ? vowel : null,n,end:/[.!?,]/.test(letters.slice(i+1,i+4).join(''))};
     const pause = char==='…' ? 315 : /[.!?]/.test(char) ? 142 :
       /[,—]/.test(char) ? (who==='okafor' ? 180 : 85) : char===' ' ? 16 : 27;
     at += pause*speed;
     return beat;
   });
+}
+
+// In-world lines share the text bubble's vowels and timing. No queued voices
+// can bleed into a new room or talk through an opened phone.
+export function roomVoice(who,line,mood,mix) {
+  const beats = cadence(line,who,mood);
+  const quiet = mood === 'quiet';
+  const length = (beats.at(-1)?.at ?? 0)/1000;
+  mix?.speak(length + (quiet ? 1.25 : .34),quiet);
+  const timers = beats.filter(b=>b.vowel).map(b=>setTimeout(()=>{
+    if (!document.hidden) syllable(who,b.vowel,b.n,b.end,mood);
+  },b.at));
+  return () => timers.forEach(clearTimeout);
 }
 
 export function bubble(who,line,actions,{remote=false,onClose,anchor,mood}={}) {

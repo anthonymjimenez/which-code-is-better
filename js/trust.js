@@ -1,11 +1,13 @@
 // Who trusts you. The save only keeps decisions, as memories, and trust is replayed from them. Nothing changes by itself.
 // Each memory counts once, so repeating a conversation can't farm trust.
+import { mornings } from './mornings.js';
 import { reactions } from './reactions.js';
 import { conflictEndings } from './conflicts-data.js';
 import { COMPANIONS, firstImpressions, priorities, pimRoute, openingReactions, rideReaction } from './crew.js';
 
 const clamp = n => Math.max(0,Math.min(100,n));
 const moments = {
+  ...mornings,
   ...openingReactions,
   ...reactions,
 };
@@ -40,6 +42,11 @@ export function person(s,who) {
 // How you have been handling people, read from your decisions. Perfect AI tells you what it has noticed.
 export function yourStyle(s) {
   const mem = s.memories ?? [], endings = conflictEndings().flat().filter(m => mem.includes(m));
+  if (s.resident && !endings.some(m=>m.startsWith('slot:'))) {
+    if (mem.includes('tiny')) return 'Pim put you in his model. You’re the only one with a face. I’ve zoomed in to check.';
+    if (mem.includes('seat')) return 'Wick arrived early to save your seat. He asked me to keep that private. We’re having a very good morning.';
+    if (mem.includes('coffee')) return 'I’m Perfect AI. I know where everyone is and how they feel about you. They think these messages are private.';
+  }
   if (!endings.length) return null;
   const used = endings.filter(m => m.endsWith(':misuse')).length, listened = mem.filter(m => m.includes(':hear:')).length, patient = endings.filter(m => /:(both|split|log)$/.test(m)).length;
   if (used >= 2) return 'You use what I show you. I admire that. Nobody else on this station will.';

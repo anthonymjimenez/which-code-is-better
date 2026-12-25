@@ -1,6 +1,7 @@
 // One speaker at a time. The player can leave, listen again or ask for Perfect AI's version.
 import { el } from '../ui.js';
-import { sfx, syllable } from '../sfx.js';
+import { roomVoice } from '../bubble.js';
+import { sfx } from '../sfx.js';
 import { crew } from '../crew.js';
 import { orb } from '../perfect-ai.js';
 import { available, hear, heard, readConflict } from '../conflicts.js';
@@ -19,7 +20,9 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
   layer.append(voice,aside,verbs);
   root.append(layer);
   let finishing = false, privateLine = false, timer, pending, speaker, frame, paused = false;
-  const stop = () => { clearTimeout(timer); pending = null; };
+  let stopVoice, foley;
+  const hush = () => { stopVoice?.(); clearTimeout(foley); };
+  const stop = () => { hush(); clearTimeout(timer); pending = null; };
   function later(action,ms) {
     stop();
     pending = action;
@@ -45,8 +48,9 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
     speaker = who;
     voice.replaceChildren(el('strong',{},name(who)),line);
     stage()?.listen(who,line);
-    mix?.speak(Math.min(1.65,.45+line.length*.028));
-    syllable(who,'o',line.length,false,'aside');
+    hush();
+    stopVoice = roomVoice(who,line,who==='jo' ? 'angry' : 'thinking',mix);
+    if (line===c.hearings.marcus?.says && c.id==='slot') foley=setTimeout(()=>sfx('filter'),1230);
   }
   function whisper(line,by='Perfect AI') {
     aside.replaceChildren(orb(),div('hint',el('strong',{},by),el('p',{},line)));
@@ -72,7 +76,7 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
     bark(who,h.says);
     stage()?.act(c.parties.find(id => id !== who),{face:'worried'});
     whisper(c.parties.every(id => heard(next,c,id)) ? c.catch : h.leftOut);
-    sfx('take'); draw();
+    draw();
   }
   function consult() {
     stop();
@@ -98,6 +102,7 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
         draw();
       },'ask'],['Quote in public',() => finish(r),'private']);
     } else choices.push(['Ask Perfect AI',consult,'ask']);
+    choices.push(['Step away',ended,'leave']);
     return choices;
   }
   function draw() {
@@ -121,7 +126,8 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
       for (const [id,face] of Object.entries(r.faces)) stage()?.act(id,{face});
     };
     respond(r.speaker,r.reply);
-    whisper(r.ai); sfx('take');
+    whisper(r.ai);
+    if (c.id==='slot' && r.key==='marcus') sfx('steady');
     later(() => {
       respond(...r.then);
       if (r.leaves) stage()?.act(r.leaves,{leave:94});
@@ -135,6 +141,7 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
     hear:hearOut, replay, finishing:() => finishing,
     pause(value) {
       paused = value; layer.inert = paused;
+      if (paused) hush();
       if (!paused && pending) later(pending,500);
     },
     key(e) {

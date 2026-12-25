@@ -6,13 +6,14 @@ export { CONFLICTS };
 export const conflictById = id => CONFLICTS.find(c => c.id === id);
 export const endingOf = (s,c) => c.resolutions.find(r => remembers(s,endingMemory(c,r))) ?? null;
 export const heard = (s,c,who) => remembers(s,hearingMemory(c,who));
-export const upcoming = s => CONFLICTS.find(c => !endingOf(s,c)) ?? null;
+export const upcoming = s => CONFLICTS.find(c => (!s.resident || c.id === 'slot') && !endingOf(s,c)) ?? null;
 export const allResolved = s => !upcoming(s);
 export const lastDecision = s => Math.max(0,...Object.values(s.ended ?? {}));
 
 export function stage(s,c,now) {
   if (endingOf(s,c)) return 'closed';
   if (upcoming(s)?.id !== c.id) return 'waiting';
+  if (s.resident) return s.room === c.room ? 'open' : 'waiting';
   if (c.opening) return s.step === 'kitchen' ? 'open' : 'waiting';
   if (s.step !== 'open') return 'waiting';
   const ready = s.ready === c.id || now-lastDecision(s) >= c.ripens ||

@@ -27,7 +27,8 @@ export function prop(T, actor, phone) {
 export function bunkerStage(host, who, initial) {
   const flat = el('img', { className: 'sol-standin', src: 'img/avatar/' + who + '.png', alt: '' });
   const guide = el('img', { className: 'sol-guide', src: 'img/crew/wick-idle.png', alt: '' });
-  host.append(flat, guide);
+  host.append(flat);
+  if (initial!=='free') host.append(guide);
   let room, me, wick, badge, handset, line, mood, key = initial, walking, pending, open = false;
   const awake = () => key !== 'wake';
 
@@ -94,6 +95,14 @@ export function bunkerStage(host, who, initial) {
   if (stageFor('bunker')) requestAnimationFrame(() => mount().catch(e => console.warn('Using the still room', e)));
 
   return {
+    dispose() {
+      pending=null;
+      if (room?.host===host) { room.onSlow=null; room.unmount(); }
+      for (const item of [handset,badge]) for (const piece of item?.children ?? []) {
+        piece.geometry.dispose(); piece.material.dispose();
+      }
+      room=me=wick=null;
+    },
     play(k, words, expression) {
       key = k; line = words; mood = expression;
       direct();

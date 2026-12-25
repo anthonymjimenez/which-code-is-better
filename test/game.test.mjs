@@ -12,7 +12,8 @@ import { ROOM_SPOTS } from '../js/room-spots.js';
 import { PLACES, SIGHTS, W, H } from '../js/mars-data.js';
 
 const T = 1_000_000_000, MIN = 60000;
-const start = (who = 'you2') => newGame({name:'Ari',who});
+// Pre-move-in fixture for archived decisions and their save compatibility.
+const start = (who = 'you2') => ({v:SAVE_VERSION,who,name:'Ari',step:'okafor',room:'office',memories:[]});
 const kitchen = s => ({...metOkafor(s,'direct'),room:'kitchen'});
 const breakfast = conflictById('breakfast');
 const opened = (key = 'jo',at = T) => settle(kitchen(start()),breakfast,key,at);

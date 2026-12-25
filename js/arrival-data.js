@@ -24,13 +24,13 @@ export const finds = {
 export const okafor = {
   first: name => 'Two sugars, '+name+'— sorry. You’re the boss now.',
   replies: [['What happened?', 'direct'], ['Get your own coffee.', 'joke']],
-  kitchen: 'Marcus padlocked the bread. Jo’s got bolt cutters.',
+  kitchen: 'Wick’s in the kitchen defending a chair with his life.',
   kitchenReply: 'Go to the Kitchen',
 };
 
 // What people say if you walk up to them with nothing going on.
 export const HELLO = {
-  okafor:'I’ll handle the rest of the station. You handle the people on it.', jo:'Have you eaten? That wasn’t small talk.',
+  okafor:'I had a speech. Then I remembered we’ve known each other for six months.', jo:'Have you eaten? That wasn’t small talk.',
   marcus:'Everything’s connected to something. I keep a list.', wick:'I keep a list of everyone on shift. I once spent a morning looking for me.',
   sana:'I’ve been up all night. Please pretend I remembered your name.', hab:'Station systems online. Breakfast classified as a developing situation.',
   pim:'Hello. I’ve fixed something. I won’t say what. You’ll notice, or you won’t. That’s the job.',

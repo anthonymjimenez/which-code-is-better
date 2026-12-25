@@ -7,7 +7,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 
-def play(browser, url, excursion=False):
+def play(browser, url, detour=False):
     page = browser.new_page(viewport={"width": 1280, "height": 720})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -20,22 +20,23 @@ def play(browser, url, excursion=False):
 
     page.get_by_role("textbox").fill("Ari")
     choose("That’s me", "Who’s covering", "Take my badge", "Thanks, Wick",
-           "Enter Codebase", "What happened", "Go to the Kitchen",
-           "Hear Jo", "Hear Marcus", "Both sign")
-    page.get_by_role("button", name=re.compile("Perfect AI · Crew quarters")).wait_for()
-    if excursion:
-        choose("Talk to Pim", "Ride with Pim", "Follow Pim", "Credit Pim", "framed your signature")
+           "Enter Codebase", "Thanks, Okafor")
+    if detour:
+        choose("wander a bit", "Desk duck", "Back to room", "Codebase M", "^Kitchen$", "Go there")
     else:
-        choose("Perfect AI · Crew quarters")
-    choose("Hear Marcus", "Hear Pim")
+        choose("Join them for breakfast")
+    assert page.get_by_role("button", name=re.compile("Hear Jo")).count() == 0
+    choose("Wick · Kitchen", "^Sit with Wick$", "Talk to Pim", "Walk with Pim",
+           "Pim’s locker", "Look inside", "See it at home", "^Keepsakes$", "Wick’s place card", "Done")
     page.reload()
-    choose("Use signed log" if excursion else "Rewire together",
-           "Perfect AI · Meeting room", "Hear Wick", "Hear Sana", "Party in kitchen",
-           "Perfect AI · Power", "Hear Marcus", "Hear Jo", "Toast at 5:30",
-           "Perfect AI · Codebase", "Hear Okafor", "Hear HAB")
-    page.get_by_text(re.compile("who hired Pim" if excursion else "new apprentice")).wait_for()
-    choose("Read together", "still saving", "Sit with Wick")
-    page.get_by_role("button", name="Talk to Wick").wait_for()
+    choose("^Keepsakes$")
+    assert page.get_by_role("button", name="Wick’s place card").get_attribute("aria-pressed") == "false"
+    choose("Done", "^Codebase$")
+    if detour:
+        choose("Codebase M", "^Power$", "Go there", "^Meter$", "Call them over",
+               "Hear Marcus", "Hear Jo", "Step away", "Walk to Oxygen")
+    choose("Perfect AI P")
+    page.get_by_text(re.compile("Pim put you in his model")).wait_for()
     assert not errors, errors
     page.close()
 

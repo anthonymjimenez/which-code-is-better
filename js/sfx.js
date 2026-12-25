@@ -51,7 +51,30 @@ function noise({ dur = .4, f = 2000, q = .7, type = 'bandpass', gain = .2, at = 
 const bell = (f, at = 0, gain = .12) => { tone({ f, dur: 1.6, gain, at, attack: .004 }); tone({ f: f * 2.76, dur: .6, gain: gain * .35, at, attack: .004 }); };
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
+// Short, non-musical room sounds. Leave the score clear between events.
+function knockAt(f,at,gain=.052,dur=.105) {
+  tone({f,f2:f*.72,at,dur,gain,type:'triangle'});
+  noise({at,dur:dur*.7,f:f*3.3,gain:gain*.78});
+}
 const SOUNDS = {
+  cup: () => { knockAt(228,0,.085); tone({f:1370,gain:.023,at:.025,dur:.38}); knockAt(880,.14,.021); },
+  toast: () => { knockAt(172,0); noise({at:.06,f:600,sweep:2900,dur:.22,gain:.09}); knockAt(490,.14); knockAt(310,.27,.027); },
+  latch: () => { knockAt(463,0); knockAt(139,.13,.09,.23); },
+  filter: () => {
+    for (let i=0;i<10;i++) {
+      const at=i*.103+Math.random()*.018;
+      knockAt(i%3===0?353:648,at,i%3===0?.065:.035,.078);
+      noise({at,f:2300,q:2,gain:.047,dur:.074});
+    }
+  },
+  steady: () => { knockAt(160,0); noise({at:.18,dur:1.5,f:730,sweep:230,gain:.055}); },
+  tools: () => { knockAt(610,0,.036); knockAt(890,.16,.044); knockAt(430,.5,.049); },
+  drips: () => { for(const at of [0,.63]) tone({at,f:610,f2:1380,dur:.145,gain:.043}); },
+  keys: () => { for(const at of [0,.1,.24,.31,.58,.66]) knockAt(276+Math.random()*95,at,.029,.063); },
+  kettle: () => noise({dur:1.45,f:1150,sweep:3800,gain:.036,at:0}),
+  rally: () => { for (const at of [0,.37,.78,1.03,1.17]) knockAt(640+at*76,at,.046,.128); },
+  rustle: () => { for (const at of [0,.15,.26]) noise({at,f:1300,sweep:3300,gain:.027,dur:.34}); },
+  purr: () => { for(let i=0;i<28;i++) tone({f:92+9*Math.sin(i*.23),at:i*.044,dur:.125,gain:.045,attack:.018,type:'triangle'}); },
   radio: () => {
     // Thumb on the transmit key, then a short burst of carrier hiss.
     tone({f:360,f2:150,dur:.055,gain:.11});
@@ -92,13 +115,13 @@ const SOUNDS = {
   launch: () => { noise({ dur: 1.4, f: 300, f2: 2400, q: .4, gain: .16, sweep: 2600 }); tone({ f: 80, f2: 400, dur: 1.3, type: 'sawtooth', gain: .06, filter: 700 }); },
   flicker: () => { for (let i = 0; i < 4; i++) noise({ dur: .05, f: 3000, gain: .08, at: i * .09, type: 'highpass' }); tone({ f: 60, dur: .6, gain: .1 }); },
   glow: () => { tone({ f: 261.6, dur: 1.8, gain: .07, attack: .3 }); tone({ f: 392, dur: 1.8, gain: .06, attack: .4 }); tone({ f: 659, dur: 1.6, gain: .04, attack: .5 }); },
-  beep: () => { tone({ f: 880, dur: .09, type: 'square', gain: .05, filter: 3000 }); tone({ f: 880, dur: .09, type: 'square', gain: .05, at: .16, filter: 3000 }); },
+  beep: () => { tone({ f: 880, dur: .09, type: 'triangle', gain: .046, filter: 3000 }); tone({ f: 880, dur: .09, type: 'triangle', gain: .046, at: .16, filter: 3000 }); },
   notes: () => [0, 2, 4, 3, 5].forEach((n, i) => bell(PENTA[n], i * .22, .08)),
   hearts: () => { tone({ f: 85, dur: 1.2, gain: .12, attack: .15, filter: 300 }); tone({ f: 90, dur: 1.2, gain: .1, attack: .2, at: .02, filter: 300 }); },
   sway: () => noise({ dur: .9, f: 1400, q: .3, gain: .05 }),
   rattle: () => { for (let i = 0; i < 6; i++) tone({ f: 900 + Math.random() * 500, dur: .06, gain: .09, at: i * .055, type: 'square', filter: 2600 }); },
   bubbles: () => { for (let i = 0; i < 5; i++) tone({ f: 500 + i * 140, f2: 900 + i * 200, dur: .09, gain: .07, at: i * .09 + Math.random() * .04 }); },
-  take: () => { tone({ f: 190, f2: 70, dur: .2, gain: .2 }); tone({ f: 880, dur: .18, gain: .06, at: .06 }); },
+  take: () => { tone({ f: 190, f2: 70, dur: .2, gain: .092 }); tone({ f: 880, dur: .18, gain: .024, at: .06 }); },
   back: () => { tone({ f: 120, f2: 190, dur: .18, gain: .16 }); },
   type: () => tone({ f: 1800 + Math.random() * 400, dur: .02, type: 'square', gain: .025, filter: 4000 }),
   open: () => noise({ dur: .35, f: 400, f2: 1400, q: .5, gain: .06, sweep: 1500 }),
@@ -110,8 +133,8 @@ export const sfx = kind => { try { (SOUNDS[kind] || SOUNDS.sparkle)(); } catch {
 // Short voiced syllables. A pitch contour and two vowel resonances give each
 // speaker a recognisable register without requiring a speech service.
 const voices = {
-  wick:[286,1.22,.18], okafor:[133,.87,.055], jo:[227,1.06,.13], marcus:[168,.96,.075],
-  sana:[199,.98,.07], hab:[192,1.18,0], pim:[332,1.31,.19],
+  wick:[272,1.17,.21], okafor:[126,.85,.055], jo:[226,1.06,.15], marcus:[158,.94,.055],
+  sana:[192,.96,.08], hab:[181,1.23,0], pim:[348,1.33,.24],
 };
 const vowels = {a:[760,1190],e:[520,1720],i:[320,2130],o:[490,950],u:[350,800],y:[350,1960]};
 export function syllable(who,vowel,index,end,mood) {
@@ -119,15 +142,17 @@ export function syllable(who,vowel,index,end,mood) {
     const c = audio();
     if (!c || document.hidden) return;
     const [base,size,range] = voices[who] || voices.jo;
-    const contour = [0,.55,-.25,.95,.25,-.64,.4,-.15][index%8];
-    const inflection=mood==='angry'?1.12:mood==='tired'?.9:mood==='surprised'?1.18:1;
-    const f = base*inflection*(1+range*contour), t = c.currentTime, duration = end ? .116 : .078;
+    const patterns = {wick:[0,.8,-.25,1,.2,-.6],jo:[.7,.3,-.4,.4,-.6],pim:[-.45,.65,.9,-.65],sana:[.5,.3,0,-.4,-.72],marcus:[.4,0,-.8]};
+    const shape = patterns[who] ?? [0,.55,-.25,.95,.25,-.64,.4,-.15];
+    const contour = shape[index % shape.length];
+    const inflection=mood==='angry'?1.12:mood==='tired'||mood==='quiet'?.9:mood==='surprised'?1.18:1;
+    const f = base*inflection*(1+range*contour), t = c.currentTime, duration = (end ? .131 : .089) * ({pim:.78,jo:.91,sana:1.36,marcus:1.18,hab:.8}[who] ?? 1);
     const osc = c.createOscillator();
     osc.type = who === 'hab' ? 'square' : 'sawtooth';
     osc.frequency.setValueAtTime(f,t);
     osc.frequency.exponentialRampToValueAtTime(f*(1+range*(end ? -1.2 : index%2 ? -.45 : .76)),t+duration);
     const out = c.createGain();
-    env(out,t,.012,duration,mood==='aside'?.07:.14); out.connect(master);
+    env(out,t,.012,duration,(mood==='quiet'?.108:.145)*(who==='hab'?.72:1)); out.connect(master);
     for (const hz of vowels[vowel] || vowels.e) {
       const band = c.createBiquadFilter();
       band.type = 'bandpass'; band.Q.value = 3.5;

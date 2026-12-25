@@ -1,25 +1,17 @@
-# Writing the first shift
+# Writing a morning
 
-Start with [the five scenes](../js/conflicts-data.js). They run in file order. The words can change while the keys stay put.
+Start with one person doing something specific. A second person can misunderstand it. Give the player time to overhear the joke, and keep walking possible.
 
-| To change | Edit |
+| Moment | Source |
 | --- | --- |
-| Wick, the badge, Okafor and ordinary greetings | [arrival-data.js](../js/arrival-data.js) |
-| Arguments, outcomes, the person who hangs back and the object left in a room | [conflicts-data.js](../js/conflicts-data.js) |
-| Alternate lines that depend on a past decision, including the kitchen ending | [shift-lines.js](../js/shift-lines.js) |
-| Private reactions and trust changes | [reactions.js](../js/reactions.js) |
-| First impressions, priorities and Pim’s trip | [crew.js](../js/crew.js) |
+| Wick and the bunker | `js/arrival-data.js` |
+| Coffee, breakfast, Pim and the optional invitation in Power | `js/pages/game.js` |
+| Overheard exchanges, personal messages, keepsake names and sound cues | `js/mornings.js` |
+| Replies on a later visit | `js/shift-lines.js` |
+| First impressions and companions | `js/crew.js` |
+| Object descriptions | `js/rooms-data.js` |
+| Optional Power dispute | The `slot` entry in `js/conflicts-data.js` |
 
-## One scene
+Room exchanges list the speaker, line, optional mood and optional physical sound. A quiet line gets extra space. Keep it short enough to read over the speaker. The other conflicts and their reactions are preserved for old saves. Their keys are part of the save format.
 
-- Give each person one opening line. The player might interrupt, so each hearing should still make sense on its own.
-- Give Perfect AI a short initial observation, a private quote and one cost it can spot after both people speak. The player can ignore the quote.
-- A resolution has a short button, two replies and an AI reaction. The witness can be someone who had no vote. Give them one sentence.
-- The stamp fits on a prop. The echo describes what somebody did later. Use a physical detail a player could find by coming back.
-- Write one callback in the next room. For instance, moving the party into the kitchen changes Jo’s first line at the socket. Rejoin the existing scene immediately.
-
-## Keep saves working
-
-Keep scene IDs, actor IDs and resolution keys. A hearing uses `locker:hear:pim` and a decision uses `locker:both`. Reactions use the same keys. Leave historical entries intact. Names, room IDs, prop IDs, requirements and keys are game data.
-
-Run `node tools/stamp.mjs && node --test` after edits. The dialogue check counts the base argument, AI introduction, intercept, both hearings, choice labels and immediate replies across alternatives. It keeps that core under 100 words per scene. Witness lines, variants and later discoveries get a separate read aloud.
+Run `node tools/stamp.mjs` and `node --test` from the game directory after editing. Play once with sound, then again muted. The story should make sense either way.

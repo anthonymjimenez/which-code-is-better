@@ -17,26 +17,26 @@ const places = {
 };
 export function crewStage(host,s,nodes,entry,{conflict} = {}) {
   const slug = s.room;
-  const supper = slug === 'kitchen' && allResolved(s) && (!s.sat || s.atTable);
+  const supper = slug === 'kitchen' && (s.resident || allResolved(s)) && (!s.sat || s.atTable || s.breakfast);
   let joining = !!s.atTable;
   const stool = (x,yaw) => ({x,z:x > 1 ? 1.02 : .9,yaw,lift:SEAT_LIFT+(x > 1 ? .12 : 0),stand:[x,1.58]});
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const flat = el('img',{className:'op-player',src:'img/avatar/'+s.who+'.png',alt:''});
   host.append(flat);
   let stage, me, handset, pending, phone = false, speaking, three;
-  let at = entry || (supper ? [40,85] : slug === 'kitchen' && s.step === 'kitchen' ? [40,87] : slug === 'office' && s.step === 'okafor' ? [24,88] : [50,88]);
+  let at = entry || (supper ? [41,92] : slug === 'kitchen' && s.step === 'kitchen' ? [40,87] : slug === 'office' && !s.met ? [24,88] : [50,88]);
   const actors = new Map();
   const pair = conflict?.parties ?? [];
   const others = [...nodes.keys()].filter(w => !pair.includes(w));
   // The kitchen table occupies the right half of the floor. Leave the aisle open.
-  const cast = {jo:[27,74],marcus:[50,76],pim:[17,87],wick:[87,82],sana:[9,73],okafor:[91,71]};
+  const cast = {hab:[8,84],jo:[27,74],marcus:[50,76],pim:[17,87],wick:[87,82],sana:[9,73],okafor:[91,71]};
   const point = who => supper && who === 'wick' ? [76,84] :
-    supper && who === 'pim' ? [66,67] : conflict?.opening ? cast[who] : pair.includes(who) ? [[35,77],[65,77]][pair.indexOf(who)] :
+    supper && who === 'pim' ? [66,67] : supper && who === 'jo' ? [17,76] : supper && who==='marcus' ? [32,72] : conflict?.opening ? cast[who] : pair.includes(who) ? [[35,77],[65,77]][pair.indexOf(who)] :
     conflict ? [[14,78],[86,76],[21,90],[79,90],[8,89]][others.indexOf(who)] :
     who === s.companion ? [Math.min(92,at[0]+12),Math.max(70,at[1]-3)] : places[slug]?.[who] ?? [22+others.indexOf(who)*14,78];
   const position = (node,[x,y]) => { node.style.left = x+'%'; node.style.top = y+'%'; };
   function routines() {
-    for (const [id,a] of actors) a.player = !!speaking || !!conflict || (supper && ['wick','pim'].includes(id)) || id === 'hab' || id === s.companion || s.step !== 'open';
+    for (const [id,a] of actors) a.player = !!speaking || !!conflict || supper || id === 'hab' || id === s.companion || s.step !== 'open';
   }
   function update(next) { s = next; if (stage) routines(); }
   position(flat,at);
@@ -48,7 +48,7 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
     for (const [id,a] of actors) {
       a.face = pair.includes(id) && !source ? 'angry' : person(s,id).mood;
       a.lookAt = source && source !== a ? source.root.position.clone().setY(1.2) : null;
-      if (a === source) a.say(line,22);
+      if (a === source) a.say(line,({wick:39,pim:37,sana:25,marcus:29})[id] || 32);
       else if (a.talk) { a.talk = null; if (!a.pose && !a.path) a.play('idle'); }
     }
   }
@@ -88,22 +88,22 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
       a.post = null;
       if (supper && a.who === 'wick') {
         a.seatNow(stool(2.3,-.84)); a.mug(true); a.sip(true);
-      } else if (!conflict && post?.sit && a.who !== s.companion && !(s.step === 'okafor' && a.who === 'okafor')) {
+      } else if (!conflict && post?.sit && a.who !== s.companion && !(!s.met && a.who === 'okafor')) {
         a.seatNow({x:post.x,z:-post.y,yaw:post.face*Math.PI/2,stand:[post.x,-post.y+.72],lift:SEAT_LIFT});
         a.post = {...post,z:-post.y,yaw:post.face*Math.PI/2,lift:SEAT_LIFT,roam:post.roam && s.step === 'open'};
         a.typing = 5;
       } else a.yaw = a.faceYaw = a.goalYaw = point(a.who)[0] > 50 ? -.5 : .5;
     }
-    if (joining) me.seatNow(stool(.5,.84));
+    if (joining) { me.seatNow(stool(.5,.84)); position(flat,[56,84]); }
     stage.setLights({mood:'day'});
     stage.mount(host);
     routines();
-    if (s.step === 'okafor' && slug === 'office') {
+    if (!s.met && slug === 'office') {
       const o = actors.get('okafor');
       o?.mug(true); o?.sip(true);
       o?.walkTo(stage.floorAt([40,83]),() => { if (host.isConnected) o.react('wave',850); });
     }
-    if (s.step === 'kitchen' && slug === 'kitchen') {
+    if (slug === 'kitchen' && !s.sat) {
       actors.get('jo')?.carry('butter'); actors.get('sana')?.mug(true);
     }
     if (phone) raisePhone(me,handset,true);

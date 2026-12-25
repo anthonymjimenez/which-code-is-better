@@ -3,13 +3,19 @@ import { COMPANIONS, crew, homes, pimRoute } from './crew.js';
 import { knownMoment, person, remember, remembers } from './trust.js';
 import { HOME, PLACES, SIGHTS } from './mars-data.js';
 import { PLAN } from './codebase-data.js';
+import { pins } from './mornings.js';
 import { AVATARS } from './avatar.js';
 
 export const SAVE_VERSION = 4;
 export { crew };
 
-// ---------------------------------------------------------------- the opening: three steps, then the station is yours
-export const newGame = ({name,who,greeting}) => remember({v:SAVE_VERSION,name,who,step:'okafor',room:'office',memories:[]},['human','late'].includes(greeting) ? greeting : null);
+// Preserve old endings and trust. Never require a returning player to finish a dispute.
+export function moveIn(s,now) {
+  if (s.resident) return s;
+  const {ready,...old} = s;
+  return {...old,resident:true,step:'open',movedIn:now,wall:[],met:s.step!=='okafor'};
+}
+export const newGame = ({name,who,greeting},now=Date.now()) => moveIn(remember({v:SAVE_VERSION,name,who,step:'okafor',room:'office',memories:[]},['human','late'].includes(greeting) ? greeting : null),now);
 export const rooms = {
   office:'Codebase', meeting:'Meeting room', lounge:'Break room', kitchen:'Kitchen', quarters:'Crew quarters', medical:'Medical', 'cold-store':'Cold store',
   water:'Water', power:'Power', fabrication:'Workshop', 'life-support':'Life support', pressure:'Pressure', oxygen:'Oxygen', 'rover-bay':'Rover bay', airlock:'Airlock', ship:'Ship',
@@ -21,6 +27,12 @@ export function travel(s,room) {
   const next = upcoming(s);
   const moving = {...s,room};
   if (room !== s.room) delete moving.atTable;
+  if (s.resident) {
+    if (room!=='kitchen') delete moving.breakfast;
+    if (room!=='quarters') delete moving.showingModel;
+    if (room!=='power') delete moving.listening;
+    return moving;
+  }
   return next?.room === room ? {...moving,ready:next.id} : moving;
 }
 export const metOkafor = (s,memory) => s.step === 'okafor' ? {...remember(s,memory),step:'kitchen'} : s;
@@ -29,7 +41,7 @@ export function settle(s,c,key,now) {
   const next = resolve(s,c,key,now);
   if (s === next) return s;
   if (c.opening) return {...next,step:'open'};
-  if (!next.companion) return next;
+  if (!next.companion || (s.resident && willCome(next,next.companion))) return next;
   return !willCome(next,next.companion) || allResolved(next) ? dismiss(next) : next;
 }
 
@@ -49,6 +61,48 @@ export function roster(s,now) {
     if (who === s.companion) { on[who] = [s.room,'With you']; continue; }
     const list = homes[who], slot = Math.floor(now/SLOT);
     on[who] = [list[mix(slot*7+salt(who))%list.length],'On shift'];
+  }
+  if (s.resident) {
+    // Familiar faces for the first morning, then the regular rotating shift.
+    const morning = now-s.movedIn < 15*60000;
+    const put = (id,room,doing) => { on[id]=[room,doing]; };
+    if (morning) {
+      put('okafor','office','Making coffee'); put('hab','office','Counting mugs');
+      put('jo','kitchen','Making toast'); put('marcus','power','Checking the filters');
+      put('sana','medical','Finishing night shift'); put('pim','quarters','Making a model');
+    }
+    if (!s.met) put('okafor','office','Keeping the coffee hot');
+    // These locations are independent of which room the player is looking at.
+    // A visit starts a memory that can bring people together elsewhere.
+    const breakfast = !s.sat || s.breakfast;
+    if (breakfast) put('wick','kitchen','Saving your seat');
+    if (morning && breakfast) {
+      put('marcus','kitchen','Levelling the table');
+      put('jo','kitchen','Making toast');
+    }
+    if (breakfast && !remembers(s,'tiny')) put('pim','kitchen','Fixing a chair');
+    if (morning && !breakfast) {
+      put('wick','meeting','Folding a banner');
+      if (!remembers(s,'banner')) put('sana','meeting','Finding somewhere quiet');
+      if (!remembers(s,'tiny')) put('pim','quarters','Making a model');
+      if (remembers(s,'tiny') && !remembers(s,'rally')) {
+        put('jo','lounge','Playing doubles'); put('marcus','lounge','Asking for a replay');
+      }
+      if (remembers(s,'rally') && !remembers(s,'herbs')) {
+        put('jo','oxygen','Watering basil'); put('hab','oxygen','Counting leaves');
+      }
+    }
+    if (s.showingModel && !remembers(s,'tiny')) {
+      put('marcus','quarters','Looking at the model');
+      put('pim','quarters','Lifting the roof');
+    }
+    if (s.listening && s.room==='power' && upcoming(s)) {
+      for (const id of ['jo','marcus']) put(id,'power','Sharing the outlet');
+    }
+    const echo = aftermath(s,now);
+    if (echo?.room===s.room) for (const id of [...echo.staying,echo.who]) put(id,s.room,'Hanging back');
+    if (s.companion) put(s.companion,s.room,'With you');
+    return on;
   }
   const c = active(s,now);
   if (c) {
@@ -108,7 +162,9 @@ const remembersBreakfast = s => conflictById('breakfast').resolutions.some(r => 
 export function validGame(s) {
   return AVATARS.includes(s?.who) && typeof s.name === 'string' && !!s.name.trim() && ['okafor','kitchen','open'].includes(s.step) && Array.isArray(s.memories) &&
     s.memories.every(knownMoment) && allowed(s,s.room) && ['found','sights','fog','readConflicts'].every(k => s[k] === undefined || Array.isArray(s[k])) &&
-    Object.values(s.ended ?? {}).every(Number.isFinite) && (s.step !== 'open' || remembersBreakfast(s)) && (!s.companion || canCompanion(s.companion));
+    Object.values(s.ended ?? {}).every(Number.isFinite) && (s.resident === true
+      ? s.step==='open' && Number.isFinite(s.movedIn) && Array.isArray(s.wall) && new Set(s.wall).size===s.wall.length && s.wall.every(id=>pins(s).includes(id))
+      : !s.resident && (s.step !== 'open' || remembersBreakfast(s))) && (!s.companion || canCompanion(s.companion));
 }
 // Saves from older versions of the game keep the name, the badge and how breakfast ended, and rejoin the new game.
 function migrate(s,now) {

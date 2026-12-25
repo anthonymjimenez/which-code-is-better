@@ -32,6 +32,14 @@ export const savedSeatLine = s => remembers(s,'locker:misuse') ? 'I saved your s
   'Your seat. As promised. Pim’s fixed the wobble. You’re welcome.';
 
 export function greetingFor(s,who) {
+  if (who==='wick' && remembers(s,'banner')) return 'I kept the offcuts. Birthdays sneak up on you here.';
+  if (who==='jo' && remembers(s,'herbs')) return 'That smell on your sleeve? That’s what summer used to smell like.';
+  if (who==='marcus' && remembers(s,'tiny')) return 'I’m in Pim’s kitchen, holding a knife under the table. He works fast.';
+  if (who==='pim' && remembers(s,'tiny')) return 'Next I’m making a little me making a little you.';
+  if (who==='sana' && remembers(s,'quietHour')) return 'I slept through an entire breakfast. Best one I’ve had.';
+  if (who==='hab' && remembers(s,'duck')) return 'The deputy has declined all meetings. By example.';
+  if (who==='okafor' && remembers(s,'coffee')) return 'I was going to show you around. Then I remembered who showed me around.';
+
   if (who === 'pim' && remembers(s,'locker:log')) return 'Jo asked how I like my eggs. I didn’t know I got to pick.';
   if (who === 'pim' && remembers(s,'locker:both')) return 'Marcus gave me the tiny screwdriver. I’m the only one who can turn it.';
   if (who === 'jo' && remembers(s,'quiet:both')) return 'I’m still pulling glitter out of the butter.';

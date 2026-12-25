@@ -1,33 +1,25 @@
-# The Last Crew on Mars
+# A morning on Mars
 
-Yesterday you were the intern. Today you get to decide who counts as crew. The first person to put that question to you is a mechanic whose locker orders breakfast.
+You were the intern yesterday. They promoted you while you slept. The first thing your old boss does is make you coffee. The first thing you learn about Wick is why he saved you a chair.
 
-## One playable morning
+## What the player does
 
-Walk into an argument. Hear someone out. Decide what to do with the other side of the story. Stay for the reaction or run into its consequences later. The station keeps moving at either pace.
+Follow a sound or a familiar face. Linger long enough to catch a joke. Get to know someone, pick up something small, and take it home. On the next walk, a friend remembers, a room has changed or a familiar object makes a little more sense.
 
-| Room | What you see | What carries forward |
-| --- | --- | --- |
-| Kitchen | Jo wants the bread unlocked. Marcus signed for a missing slice. | The missing order leads to Pim. Your decision changes how he approaches you. |
-| Crew quarters | A wire through a sealed wall is the only way Pim gets a plate. | Cut it, accept the risk or teach Pim to make it safe. His place on the crew comes up again in the letter. |
-| Meeting room | Wick wants to welcome you. Sana needs a closed door. | Move the party and Jo has to give up her kitchen. She remembers at the next argument. |
-| Power | The toaster and a filter test need the same socket at six. | Moving breakfast earlier costs night shift sleep. Sana can take it to Earth. |
-| Codebase | Okafor wants to reassure Earth. HAB wants somebody to read page nine. | Their version of the headcount reflects your decision about Pim. Wick still has your seat. |
+A player who spends breakfast in the bunk has missed no deadline. A player who leaves halfway through an exchange gets no backlog. No debate, trip outside or trust threshold stands between the player and a room inside the station.
 
-After the last decision, go back to the kitchen. Take the seat or keep walking. The station remains open.
+## A route worth trying
 
-## What Perfect AI knows
+- Leave the bunk. Let Okafor bring you coffee. Go see the desk duck if it catches your eye.
+- In the kitchen, give Jo and Marcus a few seconds. They have a problem with a table. Pim has opinions on carpentry.
+- Sit with Wick. Let him finish. Check what he wrote to Jo in Perfect AI.
+- Walk with Pim to his locker. Look inside. Take his model home and see what else is on the wall.
+- Check the map again. Who went for a game of doubles? Where did Wick take the banner?
 
-One short observation in the world points to the people involved. Select it to join them. Once there, listen in either order. Hearing both opens another way through and Perfect AI names a cost. Ask it for a private quote if you want leverage. Quoting someone in public is a separate, deliberate choice. Merely reading costs nothing.
+These are invitations. A good test is whether a player chooses to return to someone without being asked.
 
-The phone is optional. It shows where a person is, how they feel, what matters to them and one revealing thing they said. All of this is scripted. Nobody has to clear a notification, review code, open a desk or fill in a form.
+## Sound and character
 
-## Time belongs to the player
+The score locates the room. People have their own rhythm even when speaking to each other. Quiet remarks get a longer pause and a deeper drop in music. Air, tools, dishes and moving water give the station a pulse between lines. In Power, players can actually hear what Marcus hears. The one optional dispute starts by calling the crew over at the meter.
 
-For a few seconds after a decision, someone has something to say. A mark remains on an object. After 18 seconds its detail changes as people act on the decision. A small star marks that change. After 45 seconds the next pair gathers on their own. Walk there any time to bring them together sooner. Leaving for a week still gives you one disagreement and every option. Crew have ordinary places to be between scenes. Only player actions change trust.
-
-## Optional detour
-
-If you talk to Pim in the kitchen before he leaves for quarters, he can show you a repair credited to “Automatic”. Sign it and he tapes the proof to his locker. Hear both people there and you can use the log to get him a staff meal without keeping the wire. Okafor will have to explain the hire. Staying indoors gives Pim a different, equally complete story, including a chance to become Marcus’s apprentice.
-
-Hold the map, rover and economy steady while testing whether people care about the fallout. The next useful improvement should make an existing decision feel different in the room.
+Perfect AI remains a nosy, private observer. Let it interpret a small kindness and occasionally get the point wrong. Never turn it into a queue of jobs.

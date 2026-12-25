@@ -4,11 +4,11 @@ import { cadence } from '../js/bubble.js';
 
 const lines = {
   wick:['Morning. Wick, HR. Priya’s replacement missed the ship.', 'happy'],
-  okafor:['Two sugars, Ari— sorry. You’re the boss now.', 'surprised'],
-  pim:['At 03:08, they set me a place.','thinking'],
-  sana:['Night shift needs this room. Alone.', 'worried'],
-  jo:['You locked the bread.', 'angry'],
-  marcus:['You bent the last key.', 'angry'],
+  okafor:['Two sugars, Ari— sorry. Force of habit. This one’s for you.', 'surprised'],
+  pim:['It’s the whole station. Come look!','thinking'],
+  sana:['Wick. Some of us are sleeping.', 'tired'],
+  jo:['Marcus. That’s my good knife.', 'angry'],
+  marcus:['The table wobbles. I needed a shim.', 'angry'],
 };
 const solos = [...document.querySelectorAll('audio')], status = document.querySelector('output');
 const stop = document.querySelector('#stop');
@@ -112,7 +112,7 @@ async function listen(button) {
       later(7300,() => session.room('bunker'));
       mark(8550,'04 / Codebase · Okafor',() => { session.room('office'); sfx('access'); });
       later(9650,() => talk('okafor'));
-      mark(12000,'05 / Kitchen · Break Room',() => { session.room('kitchen'); sfx('queue'); });
+      mark(12000,'05 / Kitchen · Break Room',() => { session.room('kitchen'); sfx('cup'); });
       later(13100,() => { session.speak(.95); voice('jo'); });
       later(15000,() => { session.speak(1.1); voice('marcus'); });
       mark(17300,'06 / Perfect AI',() => { session.speak(.85); sfx('perfect'); });

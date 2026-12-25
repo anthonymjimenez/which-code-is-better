@@ -1,7 +1,7 @@
 import { openingMix } from './opening-audio.js';
 import { game } from './pages/game.js';
 import { arrive } from './pages/arrive.js';
-import { loadGame, newGame } from './sim.js';
+import { loadGame, newGame, moveIn } from './sim.js';
 import { now } from './clock.js';
 
 const KEY = 'wcib.companions.1';
@@ -29,8 +29,8 @@ try {
   // Starting again would overwrite it, so keep a copy of a save we could not read.
   if (loaded.rejected) localStorage.setItem(KEY+'.rejected',raw);
 } catch {}
-if (saved) play(saved);
+if (saved) play(moveIn(saved,now()));
 else main.replaceChildren(arrive(true,a => {
   try { localStorage.removeItem('wcib.companions.wakeup.1'); } catch {}
-  play(newGame(a));
+  play(newGame(a,now()));
 },mix));

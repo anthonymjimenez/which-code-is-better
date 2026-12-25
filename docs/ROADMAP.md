@@ -1,19 +1,19 @@
-# The first shift
+# Station life
 
-**Playtest question** — When someone asks why Pim is on the crew, can the player tell the story of something they did?
+## Playable now
 
-## Playable locally
+The first morning opens the full indoor map. Seven small keepsakes connect exploration to the wall in B-07. Breakfast, a paper model, a desk duck and other shared moments affect private messages and trust. Power contains one optional disagreement. The rover is a side trip.
 
-Five connected disagreements, 21 endings across them, one optional trip, one invitation to sit down. A player can finish in a few minutes without leaving the station. The clock changes locations and lets decisions settle. It never charges for time away. The map and room art are unchanged.
+The opening uses familiar gathering places for fifteen minutes, then the rotating shift takes over. The first breakfast stays available. This is a prototype of life aboard the station. The collection is finite and the conversations are scripted.
 
-## Next pass, in order
+## Next playtest
 
-1. **Watch a first run with the phone closed.** Let the player get from the badge to the locker with no coaching. Ask whose slice went missing and what Marcus is worried about. If they only remember following an arrow, change Pim’s kitchen entrance.
-2. **Watch the second choice.** Ask what it will cost someone to rewire the locker. If the shared option always feels obviously correct, vary who objects and show the cost earlier. Keep the number of choices small.
-3. **Return to a room.** Try moving the party, then check Jo in Power. Leave for a minute and come back. Ask what changed. If the player only noticed a label, add a physical action to that one room before building more scenes.
-4. **Compare the two endings.** Once the indoor route makes sense, try signing Pim’s log and using it. Check that the banner, page nine and Wick’s invitation each feel earned.
-5. **Rewrite the voices.** Read the five scenes aloud. Cut a line before adding one. Keep the memories stable so players can return to existing decisions.
+Watch five minutes without prompting. Note when the player first stops to listen, which person they seek out twice, and whether they find a reason to go home. On a second visit, ask what they expected to have changed. Record any place the game feels like a list of chores.
 
-## Hold
+## Later
 
-More destinations, another companion trip, a second day, minigames, managing resources and expanding the phone can wait. This prototype has five authored disagreements. Finishing them leaves free exploration, with no generated queue of new work.
+1. Add return visits and room changes for the relationships players remember. Give quiet rooms more specific activities.
+2. Try a single repeatable pastime in a place people already like visiting. Keep only the ones worth replaying for their own sake. Two or three would be plenty.
+3. Expand bunker arrangement when the first seven objects feel worth keeping. Let the crew notice what’s on display.
+
+Keep new regions and mandatory management systems out of the opening. Rewrite the script once the pace feels natural.

@@ -1,5 +1,7 @@
-// The game screen. You walk the station, hear people out, settle what's open, and go out with someone who trusts you.
-import { bubble } from '../bubble.js';
+// A morning at Ares. Room conversations run around the player, never ahead of them.
+import { bubble, roomVoice } from '../bubble.js';
+import { home, sticker } from './home.js';
+import { conversation, discover, findsByRoom, keepsakes, objectTone, roomTone } from '../mornings.js';
 import { el, text } from '../ui.js';
 import { icon } from '../icons.js';
 import { sfx } from '../sfx.js';
@@ -9,20 +11,19 @@ import { objects } from '../rooms-data.js';
 import { crewStage } from '../stage/crew-stage.js';
 import { mars } from './mars.js';
 import { now } from '../clock.js';
-import { HELLO, okafor as okaforScript } from '../arrival-data.js';
 import { conflictScene } from './scene.js';
 import { COMPANIONS, crew, pimRoute } from '../crew.js';
 import { active, aftermath, sceneFor, trace, upcoming } from '../conflicts.js';
-import { greetingFor, leads, savedSeatLine } from '../shift-lines.js';
+import { greetingFor } from '../shift-lines.js';
 import { orb } from '../perfect-ai.js';
-import { person, remembers } from '../trust.js';
-import { allowed, canCompanion, pimOffer, dismiss, invite, lockedWhy, metOkafor, roster, rooms, travel, willCome } from '../sim.js';
+import { person, remember, remembers } from '../trust.js';
+import { allowed, canCompanion, dismiss, invite, lockedWhy, roster, rooms, travel, willCome } from '../sim.js';
 import { btn, closeKey, div, face, img, label, phoneScreen, primary, stationMap } from '../station-ui.js';
 
 const directions = [['ArrowLeft',-1,0,'left'],['ArrowRight',1,0,'right'],['ArrowUp',0,-1,'up'],['ArrowDown',0,1,'down']];
 
 export function game(initial,saveGame,mix,startOver) {
-  let s = initial, stage, mode, lastFocus, activeRoom, nodes, host, staff, staged, talkTimer, seen = '', scene;
+  let s = {...initial,listening:false}, stage, mode, lastFocus, activeRoom, nodes, host, staff, staged, talkTimer, seen = '', scene;
   const root = el('section',{className:'sol op',tabIndex:-1,'aria-label':'Ares Station'});
   const world = div('world'), layer = div('layer');
   root.append(world,layer);
@@ -30,13 +31,15 @@ export function game(initial,saveGame,mix,startOver) {
   const t = () => now();
   const api = {go,close,startOver};
   const spoken = new Set();
-  const current = () => active(s,t());
+  let residence, listening=false, stopVoice, saying=false, walking=false, nextSound=0, audioIndex=0;
+  const record = id => { s=remember(s,id); save(); };
+  const current = () => listening ? active(s,t()) : null;
   const local = () => trace(s,s.room,t());
   const viewKey = () => [s.room,current()?.id,local()?.stamp,local()?.later,s.companion,s.sat,aftermath(s,t())?.id].join('|');
 
   // ---------------------------------------------------------------- panels
   function show(kind,panel) {
-    clearQuiet();
+    clearQuiet(); walking=false; stage?.stop();
     if (!mode) lastFocus = document.activeElement;
     if (mode === 'phone' && kind !== 'phone') stage?.phone(false);
     if (mode === 'talk') stage?.speak(null);
@@ -72,50 +75,68 @@ export function game(initial,saveGame,mix,startOver) {
   }
   const note = (title,...body) => show('note',div('note',div('paperhead',label(title),closeKey(close)),...body));
   function targets() {
-    const next = upcoming(s);
-    return next && allowed(s,next.room) ? [next.room] : [];
+    return !s.sat && s.room!=='kitchen' ? ['kitchen'] : [];
   }
   function showMap() { sfx('open'); show('map',stationMap(s,targets(),go,close)); }
   function phone(tab = 'ai') { sfx('beep'); show('phone',phoneScreen(s,api,tab)); stage?.phone(true); }
 
   function go(room) {
     if (scene?.finishing()) return;
+    if (room !== s.room) { listening=false; walking=false; }
     if (room === s.room) { s = travel(s,room); save(); close(); return; }
     if (!allowed(s,room)) return note(rooms[room],icon('lock',30),el('h2',{},'Not yet'),el('p',{},lockedWhy(s)),primary('Show on map',showMap));
     if (mode) close();
     s = travel(s,room); save();
-    // Let the new room cue signal the move. The kitchen already has a cup hit.
-    if (room === 'kitchen' && s.step === 'kitchen') sfx('queue');
-    else if (!['office','meeting','kitchen','lounge'].includes(room)) sfx('arrive');
+    if (room==='kitchen') sfx('cup');
+    else if (room==='quarters' || room==='airlock') sfx('latch');
+    else if (room==='power') sfx(remembers(s,'slot:marcus')?'steady':'filter');
     draw(true);
   }
 
   // ---------------------------------------------------------------- people
   function okaforTalk() {
-    const {first,replies,kitchen,kitchenReply} = okaforScript;
-    say('okafor',first(s.name),replies.map(([words,memory],i) => (i ? primaryLike : primary)(words,() => {
-      s = metOkafor(s,memory); save();
-      say('okafor',kitchen,primary(kitchenReply,() => go('kitchen')),'worried');
-    })),'surprised');
+    s={...s,met:true,greeted:true}; record('coffee');
+    say('okafor','Two sugars, '+s.name+'— sorry. Force of habit. This one’s for you.',
+      primary('Thanks, Okafor.',()=>{
+        sfx('cup');
+        say('okafor','I cleared your morning. Wick’s in the kitchen defending a chair with his life.',
+          [primary('Join them for breakfast',()=>go('kitchen')),btn('sub',close,'I’ll wander a bit')],'happy');
+      }),'surprised');
   }
-  const primaryLike = (words,act) => btn('sub',act,words);
+  function keep(id) {
+    if (remembers(s,id)) return;
+    s=discover(remember(s,id),id); save();
+  }
+  function souvenir(id,words) {
+    keep(id);
+    const [name,detail]=keepsakes[id];
+    note(rooms[s.room],el('h2',{},name),el('p',{},words),
+      div('gift',sticker(id),el('div',{},el('strong',{},'On your bunker wall'),el('small',{},detail))),
+      primary('Back to room',close),btn('sub',visitHome,'See it at home'));
+  }
   function pimTalk() {
-    const atBreakfast = upcoming(s)?.id === 'locker';
-    const actions = [];
-    if (atBreakfast) actions.push(primary('Show me the locker',() => go('quarters')));
-    if (pimOffer(s)) actions.push(btn('sub',() => {
-      s = invite(s,'pim'); save(); go('rover-bay'); board();
-    },pimRoute.invitation));
-    actions.push(btn('sub',close,'Stay here'));
-    const line = atBreakfast ? 'That slice was mine. My locker orders it. Want to see? I can show you the rover I fixed, too.' : pimRoute.pitch;
-    say('pim',line,actions,'thinking');
+    const follow=()=>{
+      if (willCome(s,'pim')) s=invite(s,'pim');
+      s={...s,showingModel:true}; go('quarters');
+    };
+    if (s.room!=='quarters') return say('pim','I have a kitchen just like this. Mine fits in a locker. Want to see?',
+      [primary('Walk with Pim',follow),btn('sub',close,'See you later')],'happy');
+    say('pim','I made the station out of old menus. Lift the roof. That’s your room, there.',
+      primary('Look inside',model),'happy');
+  }
+  function model() {
+    stage?.motion('locker'); sfx('tools');
+    souvenir('tiny','A tiny bunk, a tiny rocket, and a tiny you. The roof comes off. Pim made a second one for you to keep.');
   }
   function savedSeat() {
-    if (s.room !== 'kitchen') go('kitchen');
     stage?.stop();
-    say('wick',savedSeatLine(s),primary('Sit with Wick',() => {
-      stage?.takeSeat(); s = {...s,sat:true,atTable:true}; save(); close();
-    }),'happy');
+    say('wick','I sat on both chairs until you got here. My legs are asleep.',
+      primary('Sit with Wick',()=>{
+        s={...s,sat:true,atTable:true,breakfast:true}; keep('seat'); save();
+        const receipt=div('kept',sticker('seat'),el('span',{},'Wick’s place card · Bunker B-07'));
+        receipt.setAttribute('role','status'); root.append(receipt); setTimeout(()=>receipt.remove(),3900);
+        stage?.takeSeat(); sfx('cup'); close();
+      }),'happy');
   }
   function smallTalk(who) {
     const witness = aftermath(s,t());
@@ -123,15 +144,21 @@ export function game(initial,saveGame,mix,startOver) {
     return greetingFor(s,who);
   }
   function crewTalk(who) {
-    if (who === 'wick' && !upcoming(s) && !s.sat) return savedSeat();
-    if (who === 'pim' && pimOffer(s) && !s.companion && upcoming(s)?.id === 'locker') return pimTalk();
+    if (who==='wick' && s.room==='kitchen' && !s.sat) return savedSeat();
+    if (who==='pim' && !remembers(s,'tiny') && ['kitchen','quarters'].includes(s.room)) return pimTalk();
+    if (who==='sana' && s.room==='medical' && !remembers(s,'quietHour')) return say(who,
+      'Could you pull the door to? The latch clicks if you lift it a little.',primary('Close it softly',()=>{
+        sfx('rustle'); souvenir('quietHour','The latch slips quietly into place. Sana slides a little moon under the door.');
+      }),'tired');
     const greeting = smallTalk(who);
-    if (s.companion === who) return say(who,who === 'pim' && remembers(s,'trip:pim') ? pimRoute.home : COMPANIONS[who].idle,[primary('Let’s keep going',close),btn('sub',() => {
+    const withMe = who==='pim' && remembers(s,'trip:pim') ? pimRoute.home :
+      who==='pim' && remembers(s,'tiny') ? greeting : COMPANIONS[who]?.idle;
+    if (s.companion === who) return say(who,withMe,[primary('Let’s keep going',close),btn('sub',() => {
       s = dismiss(s); save(); close();
     },'You can head back')]);
     if (s.step !== 'open' || !canCompanion(who)) return say(who,greeting);
-    if (!willCome(s,who)) return say(who,person(s,who).wary ? COMPANIONS[who].refuse : greeting);
-    if (who === 'pim' && pimOffer(s) && greeting === HELLO.pim) return pimTalk();
+    if (!willCome(s,who)) return say(who,greeting);
+
     say(who,greeting,[btn('sub',() => {
       s = invite(s,who); save();
       say(who,COMPANIONS[who].join,primary('Come on, then',close),'happy');
@@ -146,7 +173,7 @@ export function game(initial,saveGame,mix,startOver) {
     world.replaceChildren();
     mix?.room('station');
     const view = mars(s,next => { s = next; save(); },next => {
-      s = next.visitedWithPim && next.companion === 'pim' && upcoming(next)?.id === 'locker' ? dismiss(next) : next;
+      s = next;
       save(); view.remove(); root.classList.remove('on-mars'); draw(true);
     });
     root.classList.add('on-mars');
@@ -157,7 +184,13 @@ export function game(initial,saveGame,mix,startOver) {
   // ---------------------------------------------------------------- rooms
   function interact(key) {
     if (mode || scene?.finishing()) return;
-    if (s.step === 'okafor' && key === 'okafor') return okaforTalk();
+    if (!s.met && key==='okafor') return okaforTalk();
+    if (key==='locker' && !remembers(s,'tiny')) return nodes.has('pim') ? pimTalk() : model();
+    if (key==='meter' && !scene && upcoming(s)) {
+      record('filter'); sfx('filter'); nextSound=t()+19000;
+      return note('Power',el('h2',{},'A loose screw'),el('p',{},'Jo’s left a note for Marcus. “If you test the filter at six, what am I supposed to do with all this bread?”'),
+        primary('Back to room',close),btn('sub',()=>{listening=true; s={...s,listening:true}; close();},'Call them over'));
+    }
     const conflict = current();
     if (scene && conflict?.parties.includes(key)) return scene.hear(key);
     if (scene && conflict?.prop === key) return scene.replay();
@@ -170,59 +203,94 @@ export function game(initial,saveGame,mix,startOver) {
     if (key === 'cab') return board();
     if (s.room === 'office' && key === 'board') return showMap();
     stage?.motion(key);
-    sfx('take');
+    sfx(objectTone[key] ?? 'rustle');
+    const id=findsByRoom[s.room+'/'+key];
+    if (id && !remembers(s,id)) return souvenir(id,objects[s.room][key][1]);
     note(rooms[s.room],el('h2',{},objects[s.room][key][0]),el('p',{},objects[s.room][key][1]),primary('Back to room',close));
   }
   function approach(b,key) {
     clearQuiet();
     const [x,y] = b._at || [parseFloat(b.style.left),parseFloat(b.style.top)];
-    if (scene || key === aftermath(s,t())?.who || key === s.companion || (key === 'wick' && !upcoming(s) && !s.sat)) return interact(key);
-    stage?.walk(x+(x > 50 ? -12 : 12),Math.max(74,y+4),() => interact(key));
+    if (s.atTable && key==='pim') return interact(key);
+    if (s.atTable) { s={...s,atTable:false}; save(); }
+    if (scene || key === aftermath(s,t())?.who || key === s.companion || (key === 'wick' && !s.sat)) return interact(key);
+    walking=true;
+    stage?.walk(x+(x > 50 ? -12 : 12),Math.max(74,y+4),() => {walking=false; interact(key);});
+  }
+  function visitHome() {
+    if (scene?.finishing() || residence) return;
+    if (mode) close();
+    listening=false; scene?.dispose(); scene=null;
+    root.classList.remove('in-scene');
+    clearQuiet(); stage?.dispose(); stage=null; activeRoom=null;
+    s={...s,inBunk:true,atTable:false,breakfast:false,listening:false}; save();
+    mix?.room('bunker'); sfx('latch');
+    residence=home(s,next=>{s=next;save();},()=>{
+      residence.dispose(); residence.remove(); residence=null;
+      s={...travel(s,'office'),inBunk:false}; save(); sfx('latch'); draw(true);
+    });
+    world.replaceChildren(residence);
   }
   function focusGoal() {
-    const next = upcoming(s);
-    if (s.step === 'okafor') { const b = nodes.get('okafor'); return b && approach(b,'okafor'); }
-    if (next) return go(next.room);
-    if (!s.sat) return savedSeat();
+    if (s.sat) return;
+    if (s.room!=='kitchen') return go('kitchen');
+    if (nodes.has('wick')) savedSeat();
   }
   function goalCopy() {
-    if (s.step === 'okafor') return ['Codebase','Meet Okafor'];
-    if (s.step === 'kitchen') return ['Okafor','Go to the Kitchen'];
-    const c = upcoming(s);
-    if (!c) return s.sat ? null : ['Perfect AI · Kitchen','Wick’s still saving you that seat.'];
-    const there = 'Perfect AI · '+rooms[c.room];
-    if (current()) return [there,sceneFor(s,c).lead];
-    return [there,leads[c.id]?.[aftermath(s,t())?.id] ?? sceneFor(s,c).lead];
+    if (s.sat || (s.room!=='kitchen' && !(s.room==='office' && s.met))) return null;
+    return ['Wick · Kitchen',s.room==='kitchen' ? 'Sit with Wick' : 'I saved you a seat.'];
   }
   function clearQuiet() {
-    clearTimeout(talkTimer);
-    host?.querySelectorAll('.op-murmur').forEach(n => n.remove());
+    clearTimeout(talkTimer); stopVoice?.(); saying=false;
+    host?.querySelectorAll('.op-murmur').forEach(n=>n.remove());
     stage?.listen();
   }
-  // Okafor greets you when you walk in.
   function ambient() {
     clearQuiet();
-    if (mode || scene) return;
-    const witness = aftermath(s,t());
-    if (witness && witness.room === s.room && nodes.has(witness.who) && !spoken.has(witness.id)) {
-      const {who,words:line} = witness;
-      talkTimer = setTimeout(() => {
-        const b = nodes.get(who);
-        if (!b?.isConnected || mode || scene) return;
-        const aside = div('murmur',line);
-        spoken.add(witness.id); b.append(aside); stage?.listen(who,line);
-        const bounds = aside.getBoundingClientRect();
-        const offset = Math.max(10-bounds.left,Math.min(0,innerWidth-10-bounds.right));
-        aside.style.setProperty('--nudge',offset+'px');
-        talkTimer = setTimeout(() => aside.remove(),4100);
-      },600);
+    if (mode || scene || residence || walking) return;
+    if (!s.met && s.room==='office' && !s.greeted) {
+      talkTimer=setTimeout(()=>{
+        if (!mode && root.isConnected && !document.hidden) okaforTalk();
+      },1850);
+      return;
     }
-    if (s.step === 'okafor' && s.room === 'office' && !s.greeted) {
-      talkTimer = setTimeout(() => { if (!mode && root.isConnected) { s = {...s,greeted:true}; save(); okaforTalk(); } },1850);
+    const witness=aftermath(s,t());
+    const lines=conversation(s,nodes);
+    if (witness?.room===s.room && nodes.has(witness.who)) lines.unshift([witness.who,witness.words]);
+    function next() {
+      if (mode || scene || residence || !host.isConnected) return;
+      if (document.hidden) { talkTimer=setTimeout(next,800); return; }
+      const row=lines.find(([,line])=>!spoken.has(line));
+      if (!row) return;
+      const [who,line,mood='thinking',sound]=row;
+      const b=nodes.get(who);
+      if (!b?.isConnected) return;
+      spoken.add(line); saying=true;
+      const aside=div('murmur',el('strong',{},crew[who][0]),line);
+      aside.setAttribute('role','status');
+      b.append(aside); stage?.listen(who,line);
+      stage?.act(who,{face:mood==='quiet'?'tired':mood==='annoyed'?'angry':mood});
+      if (sound) sfx(sound);
+      stopVoice=roomVoice(who,line,mood,mix);
+      const bounds=aside.getBoundingClientRect();
+      aside.style.setProperty('--nudge',Math.max(10-bounds.left,Math.min(0,innerWidth-10-bounds.right))+'px');
+      talkTimer=setTimeout(()=>{
+        aside.remove(); stage?.listen(); saying=false;
+        talkTimer=setTimeout(next,mood==='quiet' ? 900 : 320);
+      },Math.max(2220,820+line.length*58));
     }
+    talkTimer=setTimeout(next,850);
+  }
+  function sounds() {
+    if (saying || scene || t()<nextSound) return;
+    const effects=roomTone[s.room];
+    nextSound=t()+12000+Math.random()*16000;
+    if (!effects || (s.room==='power' && remembers(s,'slot:marcus'))) return;
+    sfx(effects[audioIndex++ % effects.length]);
   }
   function refresh() { staff = roster(s,t()); draw(false); }
   function draw(enter) {
+    if (enter) { walking=false; nextSound=t()+(s.room==='power'?17500:7300); audioIndex=0; }
     const slug = s.room, c = current(), here = c?.room === slug ? c : null;
     const place = (key,node) => { const [x,y] = ROOM_SPOTS[slug][key]; node.style.left = x+'%'; node.style.top = y+'%'; host.append(node); };
     seen = viewKey();
@@ -239,6 +307,8 @@ export function game(initial,saveGame,mix,startOver) {
       host.onclick = e => {
         if (e.target.closest('button') || mode) return;
         clearQuiet();
+        walking=false;
+        if (s.atTable) { s={...s,atTable:false}; save(); }
         const r = host.getBoundingClientRect();
         stage?.walk((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100,ambient);
       };
@@ -262,8 +332,8 @@ export function game(initial,saveGame,mix,startOver) {
         node.style.width = (w-.55)+'%'; node.style.height = (h-.85)+'%';
         place(key,node);
       };
-      if (slug === 'office') screen('board',here ? 'DEAR EARTH' : local() ? '' : 'ARES');
-      if (slug === 'meeting') screen('board',here ? 'WELCOME' : local() ? '' : 'RESERVED');
+      if (slug === 'office') screen('board',local() ? '' : 'ARES');
+      if (slug === 'meeting') screen('board',local() ? '' : 'WELCOME');
       for (const [key,[name]] of Object.entries(objects[slug])) {
         if (!ROOM_SPOTS[slug][key]) continue;
         const b = btn('object',() => approach(b,key),el('i'),text('span','op-tag',name));
@@ -287,6 +357,10 @@ export function game(initial,saveGame,mix,startOver) {
     drawHud();
     if (!mode) ambient();
   }
+  function stopScene() {
+    listening=false; s={...s,listening:false}; save();
+    scene?.dispose(); scene=null; nextSound=t()+15500; refresh();
+  }
   function syncScene() {
     const c = current(), here = c?.room === s.room;
     root.classList.toggle('in-scene',!!here);
@@ -295,7 +369,7 @@ export function game(initial,saveGame,mix,startOver) {
         root,mix,nodes: () => nodes,stage: () => stage,getState: () => s,now: t,
         setState(next) { s = next; save(); },
         ended() {
-          scene?.dispose(); scene = null; refresh();
+          stopScene();
         },
       });
     } else if (!here && scene && !scene.finishing()) { scene.dispose(); scene = null; }
@@ -307,7 +381,8 @@ export function game(initial,saveGame,mix,startOver) {
     const slug = s.room, goal = !scene && goalCopy(), hud = div('hud',
       btn('where',showMap,icon('compass',21),rooms[slug],el('kbd',{},'M')),
       btn('device',() => phone(),orb(),'Perfect AI',el('kbd',{},'P')),
-      goal && btn('goal',focusGoal,s.step === 'open' ? orb() : null,div('copy',label(goal[0]),el('strong',{},goal[1])),icon('arrow',20)));
+      btn('return',visitHome,icon('home',18),el('span',{},'Bunker'),el('kbd',{},'H')),
+      goal && btn('goal',focusGoal,face('wick'),div('copy',label(goal[0]),el('strong',{},goal[1])),icon('arrow',20)));
     for (const [,dx,dy,dir] of directions) {
       const dest = neighbour(slug,[dx,dy],() => true);
       if (!dest) continue;
@@ -315,11 +390,18 @@ export function game(initial,saveGame,mix,startOver) {
       b.dataset.dir = dir; b.classList.toggle('locked-edge',!allowed(s,dest));
       b.setAttribute('aria-label','Walk to '+rooms[dest]); hud.append(b);
     }
+    hud.querySelector('.op-return').setAttribute('aria-label','My bunker');
     world.append(hud);
   }
   function keys(e) {
     if (scene?.finishing() || !root.isConnected || root.classList.contains('on-mars') || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const k = e.key.toLowerCase(), edge = directions.find(([key]) => e.key === key);
+    if (residence) {
+      if (k==='escape' || k==='h') { e.preventDefault(); residence.back(); }
+      return;
+    }
+    if (k==='h' && !mode) { e.preventDefault(); visitHome(); return; }
+    if (k==='escape' && scene && !mode) { stopScene(); return; }
     if (edge || ['p','m','e'].includes(k)) mix?.start(false);
     if (!mode && scene?.key(e)) { e.preventDefault(); e.stopPropagation(); return; }
     if (k === 'escape' && mode) close();
@@ -335,11 +417,12 @@ export function game(initial,saveGame,mix,startOver) {
 
   // No simulated backlog. The clock only changes who is present and what they have left behind.
   const tick = setInterval(() => {
-    if (!root.isConnected || s.step !== 'open' || document.hidden || mode || scene || root.classList.contains('on-mars')) return;
+    if (!root.isConnected || residence || walking || s.step !== 'open' || document.hidden || mode || scene || root.classList.contains('on-mars')) return;
+    sounds();
     const currentStaff = roster(s,t());
     if (viewKey() !== seen || Object.keys(currentStaff).some(who => currentStaff[who][0] !== staff[who]?.[0])) refresh();
   },1000);
-  root.dispose = () => { clearInterval(tick); mix?.stop(); clearQuiet(); removeEventListener('keydown',keys,true); scene?.dispose(); stage?.dispose(); };
-  draw(true);
+  root.dispose = () => { clearInterval(tick); residence?.dispose(); mix?.stop(); clearQuiet(); removeEventListener('keydown',keys,true); scene?.dispose(); stage?.dispose(); };
+  if (s.inBunk) visitHome(); else draw(true);
   return root;
 }

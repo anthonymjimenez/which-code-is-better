@@ -59,7 +59,7 @@ function registration(start) {
       el('button', { className: 'sol-next', type: 'submit' }, 'That’s me', icon('arrow', 20))),
     el('div', { className: 'sol-stub' }, el('i', { 'aria-hidden': 'true' }), label('BUNKER  /  B-07')));
   return el('section', { className: 'sol-start' },
-    el('div', { className: 'sol-title' }, label('Sol 01   /   05:59'), el('h1', {}, 'First day ', el('br'), 'in charge.')),
+    el('div', { className: 'sol-title' }, label('Sol 01   /   05:59'), el('h1', {}, 'Morning ', el('br'), 'on Mars.')),
     el('div',{className:'sol-plate'},el('i'),el('div',{},
       label('Ares Station   /   Build 01'), el('strong',{},'Built on Earth by Anthony Jimenez')),el('i')),
     el('div', { className: 'sol-file' }, form));
@@ -152,7 +152,7 @@ function cabin(a, save, go, promoted, mix) {
       leaving = true;
       sfx('access');
       view.classList.add('sol-out');
-      return setTimeout(go, still() ? 0 : 610);
+      return setTimeout(()=>{ stage.dispose(); go(); }, still() ? 0 : 610);
     }
     room.inert = true;
     view.dataset.inspect = id;

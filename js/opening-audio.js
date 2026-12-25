@@ -38,7 +38,7 @@ const rooms = {
   office:  {track:codeRoom,    music:.48, air:.075, hz:510},
   kitchen: {track:breakRoom,   music:.49, air:.065, hz:740},
   lounge:  {track:breakRoom,   music:.52, air:.06,  hz:550},
-  meeting: {track:meetingRoom, music:.43, air:.055, hz:450},
+  meeting: {track:meetingRoom, music:.395, air:.055, hz:450},
   quarters:{track:null,        music:0,   air:.06,  hz:310},
   power:   {track:null,        music:0,   air:.085, hz:530},
   station: {track:null,        music:0,   air:.065, hz:410},
@@ -52,7 +52,7 @@ export function cursor(elapsed,loop) {
 
 export function openingMix({airOnly=false,previewJoin=false}={}) {
   let scene = 'badge', bus, air, filter, vent, active, loading;
-  let introPlayed = false, disposed = false, foreground = false, attempted = false, quietUntil = 0;
+  let introPlayed = false, disposed = false, foreground = false, attempted = false, quietUntil = 0, depth = .67;
   const buffers = new Map(), offsets = new Map();
 
   // Hold the score under a panel, or briefly ease back for a spoken line.
@@ -63,7 +63,7 @@ export function openingMix({airOnly=false,previewJoin=false}={}) {
     const volume = active.gain.gain;
     volume.cancelScheduledValues(t);
     const dip = !foreground && quietUntil > t;
-    const target = level * (foreground ? .48 : dip ? .67 : 1);
+    const target = level * (foreground ? .48 : dip ? depth : 1);
     const speed = fresh ? (active.source.loop ? .26 : .045) :
       foreground || dip || scene === 'wake' ? .055 : .31;
     volume.setTargetAtTime(target,t,speed);
@@ -74,8 +74,9 @@ export function openingMix({airOnly=false,previewJoin=false}={}) {
     foreground = on;
     balance();
   }
-  function speak(seconds) {
+  function speak(seconds,intimate=false) {
     if (!bus || disposed) return;
+    depth = intimate ? .31 : .58;
     quietUntil = bus.context.currentTime + seconds;
     balance();
   }
