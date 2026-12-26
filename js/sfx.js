@@ -56,7 +56,28 @@ function knockAt(f,at,gain=.052,dur=.105) {
   tone({f,f2:f*.72,at,dur,gain,type:'triangle'});
   noise({at,dur:dur*.7,f:f*3.3,gain:gain*.78});
 }
+// Short contacts on the station floor. Keep background walkers below the lead.
+export function footfall(who,room,side) {
+  if (!ctx || ctx.state!=='running' || !soundOn() || document.hidden ||
+      who==='hab' || who==='biscuit') return;
+  const player=who.startsWith('you'), light=who==='pim' || who==='wick';
+  const rug=room==='bunker' || room==='quarters';
+  const weight=(player ? .074 : light ? .034 : .041)*(side ? .87 : 1);
+  const f=(light ? 283 : 164)*(side ? 1.07 : 1);
+  tone({f,f2:f*.53,type:'triangle',attack:.004,dur:light ? .065 : .10,gain:weight});
+  noise({f:rug ? 490 : 910,sweep:260,dur:.092,at:.009,gain:weight*(rug ? .50 : .78)});
+}
 const SOUNDS = {
+  stool: () => {
+    noise({f:390,sweep:740,dur:.24,gain:.077});
+    knockAt(165,.15,.071);
+    noise({at:.23,f:1900,sweep:830,dur:.15,gain:.046});
+  },
+  paperHouse: () => {
+    knockAt(393,0,.042);
+    for (const at of [.055,.14,.35]) noise({at,f:1350,sweep:4200,dur:.22,gain:.068});
+    knockAt(690,.54,.037);
+  },
   cup: () => { knockAt(228,0,.085); tone({f:1370,gain:.023,at:.025,dur:.38}); knockAt(880,.14,.021); },
   toast: () => { knockAt(172,0); noise({at:.06,f:600,sweep:2900,dur:.22,gain:.09}); knockAt(490,.14); knockAt(310,.27,.027); },
   latch: () => { knockAt(463,0); knockAt(139,.13,.09,.23); },
@@ -137,30 +158,71 @@ const voices = {
   sana:[192,.96,.08], hab:[181,1.23,0], pim:[348,1.33,.24],
 };
 const vowels = {a:[760,1190],e:[520,1720],i:[320,2130],o:[490,950],u:[350,800],y:[350,1960]};
-export function syllable(who,vowel,index,end,mood,at,channel) {
+// Each voice has its own attack, resonance, length and stress pattern.
+// The same take is repeatable on the bench and in a room.
+const diction = {
+  wick:   [.009, 3.5, 1,   1,    [0,.8,-.25,1,.2,-.6]],
+  pim:    [.006, 4.2, .79, .89,  [-.45,.65,.9,-.65]],
+  jo:     [.006, 3.1, .91, .96,  [.7,.3,-.4,.4,-.6]],
+  marcus: [.014, 3.7, 1.18,1.24, [.4,0,-.8]],
+  okafor: [.018, 3.3, 1.29,1.49, [.42,.08,.18,-.5,-.22]],
+  sana:   [.023, 4,   1.36,1.05, [.5,.3,0,-.4,-.72]],
+  hab:    [.007, 3.5, .8,  .63,  [0]],
+};
+export function delivery(who,beat,mood) {
+  const [base,size,range] = voices[who] || voices.jo;
+  const [attack,q,stretch,level,pattern] = diction[who] || diction.jo;
+  const {n,variant=0,onset,end,stop} = beat;
+  const soft = ['quiet','tired','worried','sad'].includes(mood);
+  const sharp = mood==='angry' || mood==='annoyed';
+  const lift = {happy:1.06,surprised:1.15,thinking:.96}[mood] ?? 1;
+  const inflection = soft ? .91 : sharp ? 1.1 : lift;
+  const accent = (variant-11)/11;
+  const shape = pattern[(n+variant)%pattern.length];
+  const pitch = base*inflection*(1+range*(shape*.81 + .22*accent)*(soft ? .56 : 1));
+  const turn = stop==='?' ? 1.68 : stop===',' || stop==='—' ? .26 :
+    end ? -1.18 : onset ? .92 : accent*.85;
+  const bend = who==='hab' ? 1 : 1+turn*Math.max(.10,range)*(soft ? .65 : 1);
+  const duration = (end ? .136 : .088)*stretch*(soft ? 1.17 : sharp ? .9 : 1)*
+    (who==='hab' ? 1 : 1 + .14*accent);
+  const gain = (soft ? .174 : .23)*level*(who==='hab' ? 1 : onset ? 1.13 : end ? .89 : 1+.1*accent);
+  // A confidence is rounder, with a slower onset and less high vowel energy.
+  return {pitch,bend,size,q,attack:soft ? attack+.014 : attack,duration,gain,soft};
+}
+function syllable(who,beat,mood,t,channel,c) {
   try {
-    const c = audio();
-    if (!c || document.hidden) return;
-    const [base,size,range] = voices[who] || voices.jo;
-    const patterns = {wick:[0,.8,-.25,1,.2,-.6],jo:[.7,.3,-.4,.4,-.6],pim:[-.45,.65,.9,-.65],sana:[.5,.3,0,-.4,-.72],marcus:[.4,0,-.8]};
-    const shape = patterns[who] ?? [0,.55,-.25,.95,.25,-.64,.4,-.15];
-    const contour = shape[index % shape.length];
-    const inflection=mood==='angry'?1.12:mood==='tired'||mood==='quiet'?.9:mood==='surprised'?1.18:1;
-    const f = base*inflection*(1+range*contour), t = at ?? c.currentTime, duration = (end ? .131 : .089) * ({pim:.78,okafor:1.24,jo:.91,sana:1.36,marcus:1.18,hab:.8}[who] ?? 1);
+    const {pitch:f,bend,size,q,attack,duration,gain,soft} = delivery(who,beat,mood);
     const osc = c.createOscillator();
     osc.type = who === 'hab' ? 'square' : 'sawtooth';
     osc.frequency.setValueAtTime(f,t);
-    osc.frequency.exponentialRampToValueAtTime(f*(1+range*(end ? -1.2 : index%2 ? -.45 : .76)),t+duration);
+    osc.frequency.exponentialRampToValueAtTime(f*bend,t+attack+duration*.58);
     const out = c.createGain();
-    env(out,t,.012,duration,(mood==='quiet'?.18:.235)*({hab:.63,okafor:1.56,marcus:1.19,pim:.86}[who] ?? 1));
-    out.connect(channel ?? master);
-    for (const hz of vowels[vowel] || vowels.e) {
-      const band = c.createBiquadFilter();
-      band.type = 'bandpass'; band.Q.value = 3.5;
-      band.frequency.value = hz*size;
-      osc.connect(band); band.connect(out);
+    if (soft) {
+      out.gain.setValueAtTime(0,t);
+      out.gain.linearRampToValueAtTime(gain*.84,t+attack);
+      out.gain.linearRampToValueAtTime(gain*.44,t+attack+duration*.22);
+      out.gain.exponentialRampToValueAtTime(.0001,t+attack+duration);
+    } else {
+      env(out,t,attack,duration,gain);
     }
-    osc.start(t); osc.stop(t+duration+.03);
+    out.connect(channel);
+    for (const [i,hz] of (vowels[beat.vowel] || vowels.e).entries()) {
+      const band = c.createBiquadFilter();
+      band.type = 'bandpass'; band.Q.value = q;
+      const resonance=hz*size;
+      band.frequency.setValueAtTime(resonance,t);
+      if (who!=='hab') {
+        const shape=soft ? .87 : who==='pim' && beat.onset ? 1.22 : bend;
+        band.frequency.exponentialRampToValueAtTime(resonance*shape,t+attack+duration*.36);
+      }
+      osc.connect(band);
+      if (soft && i===1) {
+        const shade=c.createGain();
+        shade.gain.value=.44;
+        band.connect(shade); shade.connect(out);
+      } else band.connect(out);
+    }
+    osc.start(t); osc.stop(t+attack+duration+.01);
     return osc;
   } catch { /* Dialogue remains readable without an audio device. */ }
 }
@@ -178,7 +240,7 @@ export function voiceTrack(who,beats,mood,remote=false) {
   const sources=[];
   for (const b of beats) {
     if (!b.vowel) continue;
-    const source=syllable(who,b.vowel,b.n,b.end,mood,start+b.at/1000,gain);
+    const source=syllable(who,b,mood,start+b.at/1000,gain,c);
     if (source) sources.push(source);
   }
   const disconnect=()=>{ gain.disconnect(); filter.disconnect(); };

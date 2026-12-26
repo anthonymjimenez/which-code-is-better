@@ -11,16 +11,39 @@ export function cadence(line,who,mood) {
     ? Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(line),part => part.segment)
     : Array.from(line);
   let at = 0, voiced = -200, n = 0;
-  return letters.map((char,i) => {
+  // Keep a line repeatable while letting successive words push or hang back.
+  let seed = 0;
+  for (const letter of letters) seed = (seed * 31 + letter.codePointAt(0)) >>> 0;
+  let word = 0;
+  const beats = letters.map((char,i) => {
     const vowel = char.toLowerCase();
     const voice = /[aeiouy]/.test(vowel) && at-voiced >= (spacing[who] ?? 111);
     if (voice) { voiced = at; n++; }
-    const beat = {at:who==='hab' ? Math.round(at/44)*44 : at,char,vowel:voice ? vowel : null,n,end:/[.!?,]/.test(letters.slice(i+1,i+4).join(''))};
+    const beat = {at:who==='hab' ? Math.round(at/44)*44 : at,char,vowel:voice ? vowel : null,n,end:false};
     const pause = char==='…' ? 315 : /[.!?]/.test(char) ? 142 :
       /[,—]/.test(char) ? (who==='okafor' ? 180 : 85) : char===' ' ? 16 : 27;
-    at += pause*speed;
+    if (char===' ') word++;
+    const timing = who==='hab' ? 1 : 1 + .09*Math.sin(seed+word*2.4);
+    at += pause*speed*timing;
     return beat;
   });
+  // Inflect the final sounded vowel even when a word ends in several consonants.
+  let last, onset = true;
+  for (const beat of beats) {
+    if (beat.vowel) {
+      beat.onset = onset;
+      beat.variant = who === 'hab' ? 0 : (seed + beat.n*17) % 23;
+      last = beat;
+      onset = false;
+    }
+    if (last && /[.!?,…—]/.test(beat.char)) {
+      last.end = true;
+      last.stop = beat.char;
+      last = null;
+      onset = true;
+    }
+  }
+  return beats;
 }
 
 // One foreground speaker. The same time stamps drive the ink, voice and face.

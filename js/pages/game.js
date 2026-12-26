@@ -126,7 +126,7 @@ export function game(initial,saveGame,mix,startOver) {
       primary('Look inside',model),'happy');
   }
   function model() {
-    stage?.motion('locker'); sfx('tools');
+    stage?.motion('locker'); sfx('paperHouse');
     souvenir('tiny','A tiny bunk, a tiny rocket, and a tiny you. The roof comes off. Pim made a second one for you to keep.');
   }
   function savedSeat() {
@@ -136,7 +136,7 @@ export function game(initial,saveGame,mix,startOver) {
         s={...s,sat:true,atTable:true,breakfast:true}; keep('seat'); save();
         const receipt=div('kept',sticker('seat'),el('span',{},'Wick’s place card · Bunker B-07'));
         receipt.setAttribute('role','status'); root.append(receipt); setTimeout(()=>receipt.remove(),3900);
-        stage?.takeSeat(); sfx('cup'); close();
+        stage?.takeSeat(); sfx('stool'); close();
       }),'happy');
   }
   function smallTalk(who) {
@@ -172,7 +172,7 @@ export function game(initial,saveGame,mix,startOver) {
     close();
     stage?.dispose(); stage = null; activeRoom = null; clearQuiet();
     world.replaceChildren();
-    mix?.room('station');
+    mix?.room('rover');
     const view = mars(s,next => { s = next; save(); },next => {
       s = next;
       save(); view.remove(); root.classList.remove('on-mars'); draw(true);

@@ -3,6 +3,7 @@ import { soundBus, soundOn } from './sfx.js';
 export const score = new URL('../audio/ares-intro.mp3', import.meta.url);
 export const codeRoom = new URL('../audio/code-room.mp3', import.meta.url);
 export const breakRoom = new URL('../audio/break-room.mp3', import.meta.url);
+export const ship = new URL('../audio/ship.mp3', import.meta.url);
 export const meetingRoom = new URL('../audio/meeting-room.mp3', import.meta.url);
 
 // The first pass keeps the opening. Subsequent passes join matching phrases
@@ -10,6 +11,7 @@ export const meetingRoom = new URL('../audio/meeting-room.mp3', import.meta.url)
 const joins = new Map([
   [codeRoom,    [1.78,37.78]],
   [breakRoom,   [2.12,38.12]],
+  [ship,        [13.85,33.05]],
   [meetingRoom, [7.84,113.44]],
 ]);
 
@@ -39,6 +41,10 @@ const rooms = {
   kitchen: {track:breakRoom,   music:.49, air:.065, hz:740},
   lounge:  {track:breakRoom,   music:.52, air:.06,  hz:550},
   meeting: {track:meetingRoom, music:.395, air:.055, hz:450},
+  // Keep the same transport running from the bay onto the surface.
+  ship:    {track:ship,        music:.44, air:.045, hz:280},
+  'rover-bay':{track:ship,     music:.31, air:.09,  hz:410},
+  rover:   {track:ship,        music:.40, air:.055, hz:240},
   quarters:{track:null,        music:0,   air:.06,  hz:310},
   power:   {track:null,        music:0,   air:.085, hz:530},
   station: {track:null,        music:0,   air:.065, hz:410},
@@ -77,7 +83,7 @@ export function openingMix({airOnly=false,previewJoin=false}={}) {
   }
   function speak(seconds,intimate=false) {
     if (!bus || disposed) return;
-    depth = intimate ? .31 : scene==='office' ? .36 : .53;
+    depth = intimate ? .31 : scene==='office' ? .36 : rooms[scene].track===ship ? .39 : .53;
     quietUntil = bus.context.currentTime + seconds;
     balance();
   }

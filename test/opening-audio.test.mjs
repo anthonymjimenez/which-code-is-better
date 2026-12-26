@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
-import { openingMix, score, codeRoom, breakRoom, meetingRoom, prepareLoop, cursor } from '../js/opening-audio.js';
+import { openingMix, score, codeRoom, breakRoom, meetingRoom, ship, prepareLoop, cursor } from '../js/opening-audio.js';
 import { soundOn, setSound } from '../js/sfx.js';
 
 // Simulate the Web Audio clock, source lifecycle and asynchronous decode.
@@ -39,7 +39,7 @@ globalThis.fetch = async url => {
   return {ok:true,arrayBuffer:async()=>new ArrayBuffer(8)};
 };
 test('badge plays once, shares mute, ducks for Wick and gives way to the office',async()=>{
-  for (const asset of [score,codeRoom,breakRoom,meetingRoom]) assert.ok(statSync(asset).size > 1000000);
+  for (const asset of [score,codeRoom,breakRoom,meetingRoom,ship]) assert.ok(statSync(asset).size > 1000000);
   const mix=openingMix();
   setSound(false,false);
   await mix.start();
@@ -170,7 +170,7 @@ test('the meeting score follows the room, recovers between lines and never swell
 });
 
 test('the loop join preserves both channels and sample alignment at device sample rates',()=>{
-  for (const [track,span] of [[breakRoom,36],[codeRoom,36],[meetingRoom,105.6]]) {
+  for (const [track,span] of [[breakRoom,36],[codeRoom,36],[meetingRoom,105.6],[ship,19.2]]) {
     for (const sampleRate of [44100,48000]) {
       const channels=[new Map(),new Map()];
       const mock = {duration:116,sampleRate,numberOfChannels:2,getChannelData:c=>new Proxy({},{
@@ -189,6 +189,28 @@ test('the loop join preserves both channels and sample alignment at device sampl
     }
   }
   assert.equal(prepareLoop(score,{}),null);
+});
+
+test('Ship follows the rover without restarting and leaves crew quarters quiet',async()=>{
+  const mix=openingMix(), before=downloads.length;
+  mix.room('rover-bay');
+  await mix.start(false);
+  const source=sources.at(-1), gain=gains.at(-1), inBay=gain.value;
+  assert.equal(source.loopStart,13.85);
+  assert.equal(source.loopEnd,33.05);
+  await mix.room('rover');
+  assert.ok(gain.value>inBay);
+  mix.speak(1);
+  assert.ok(gain.targets.at(-2).x<inBay);
+  await mix.room('rover-bay');
+  assert.equal(sources.at(-1),source);
+  assert.ok(!source.stopped);
+  await mix.room('quarters');
+  assert.ok(source.stopped);
+  await mix.room('ship');
+  assert.equal(sources.at(-1).buffer,source.buffer);
+  assert.deepEqual(downloads.slice(before),[ship]);
+  mix.stop();
 });
 
 test('a failed download leaves the air running without refetching on every click',async()=>{

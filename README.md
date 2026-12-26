@@ -26,7 +26,7 @@ If you hear a rattle in Power, inspect the meter. You can call Jo and Marcus ove
 
 ## The score
 
-The original intro plays once at the badge. Code Room follows Okafor into Codebase, Break Room connects the kitchen and lounge, and Meeting Room accompanies Wick’s attempt to keep a surprise quiet. Crew quarters and Power leave space for the people. The [listening bench](sound/index.html) lets you check the three loops, speech and phone levels with the same mixer the game uses.
+The original intro plays once at the badge. Code Room follows Okafor into Codebase, Break Room connects the kitchen and lounge, and Meeting Room accompanies Wick’s attempt to keep a surprise quiet. Ship carries the pulse from the rover bay out onto the surface. Crew quarters and Power leave space for the people. The [listening bench](sound/index.html) lets you check the four loops, speech and phone levels with the same mixer the game uses.
 
 ## The crew
 

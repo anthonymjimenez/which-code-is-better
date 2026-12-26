@@ -1,6 +1,7 @@
 // The Stage: a room drawn by one WebGL canvas. The picture of the room is the sum of light-group passes rendered in Blender (so lights can be turned
 // down, flicker or change colour), props are their own layers lit by the same sums, and the crew are real skinned characters that walk the room's
 // floor and stand behind its props (depth-only proxies). Loaded lazily: nothing here runs until a room asks for it.
+import { footfall } from '../sfx.js';
 import { Director } from './director.js';
 import { Fridge, foodMesh } from './fridge.js';
 import * as T from '../vendor/three.js';
@@ -336,7 +337,17 @@ class Actor {
       const brake=this.path.length>1 ? 1 : Math.min(1,Math.sqrt(d/.34));
       this.speed+=(pace*brake-this.speed)*eased(dt,12);
       const step=Math.min(d,this.speed*dt*Math.max(.08,Math.cos(turn)));
-      if (walk && dt>0) walk.timeScale=step*walk.getClip().duration/(dt*this.style.stride);
+      if (walk && dt>0) {
+        const duration=walk.getClip().duration;
+        const travel=step/this.style.stride;
+        walk.timeScale=travel*duration/dt;
+        // Cross a heel contact once per half-cycle, even on a slow frame.
+        const phase=walk.time/duration;
+        const foot=Math.floor(2*phase+.5);
+        if (Math.floor(2*(phase+travel)+.5)>foot && this.speed>.36) {
+          footfall(this.who,this.room.slug,foot%2);
+        }
+      }
       if (d-step<.012) {
         p.x=tgt[0]; p.z=tgt[1]; this.path.shift();
         if (!this.path.length) {

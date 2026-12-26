@@ -37,16 +37,18 @@
 <audio controls preload="none" src="../audio/break-room.mp3" aria-label="Break Room"></audio>
 <div><strong>Meeting Room</strong> <span>Sana and Wick · 105.6 s loop</span></div>
 <audio controls preload="none" src="../audio/meeting-room.mp3" aria-label="Meeting Room"></audio>
+<div><strong>Ship</strong> <span>Ship and rover · 19.2 s loop</span></div>
+<audio controls preload="none" src="../audio/ship.mp3" aria-label="Ship"></audio>
 </div>
 <p class="small">The players above use the original recordings at source level. In the game the first pass starts at the beginning. The room loops join matching phrases with an 80 ms blend. Walking back into a room picks up where the music left off.</p>
-<p>The bright, quick notes in Meeting Room make Wick’s party sound like it’s already underway. Leave enough space to hear why Sana wants the door closed. During a spoken line the score eases back about 4.7 dB, and about 10 dB for a quiet aside. Longer conversations and the phone bring it down about 6 dB.</p>
+<p>The bright, quick notes in Meeting Room make Wick’s party sound like it’s already underway. Leave enough space to hear why Sana wants the door closed. During a spoken line the score eases back about 5–9 dB, and about 10 dB for a quiet aside. Longer conversations and the phone bring it down about 6 dB.</p>
 </section>
 <section>
 <div class="tag">02 &nbsp; / &nbsp; Listening bench</div>
 <h2>Try the handoff.</h2>
 <p>Start with the short scene below. It follows the badge through to the meeting room in 29 seconds using the game’s mixer. You can also jump straight to the new cue or listen across the last six seconds of each loop.</p>
 <div class="transport">
-<button data-cue="demo">▶ &nbsp; Play scene</button><button data-cue="meeting">Meeting Room in game</button>
+<button data-cue="demo">▶ &nbsp; Play scene</button><button data-cue="meeting">Meeting Room in game</button><button data-cue="ship">Ride with Pim</button>
 <button id="stop" disabled>Stop</button>
 <output aria-live="polite">Ready · Start at low volume</output>
 </div>
@@ -54,6 +56,7 @@
 <button data-cue="loop-office">Code Room loop</button>
 <button data-cue="loop-kitchen">Break Room loop</button>
 <button data-cue="loop-meeting">Meeting Room loop</button>
+<button data-cue="loop-ship">Ship loop</button>
 </div>
 <div class="level"><meter aria-label="Scene output level in dBFS" min="-72" max="0" low="-6" high="-3" optimum="-18" value="-72"></meter><span id="peak">Scene peak — dBFS</span></div>
 <p class="small">These are working sketches. Keep the timing and the information each sound carries. Change the textures freely. Auditioning here leaves the game’s sound preference alone.</p>
@@ -80,7 +83,7 @@
 <article>
 <div><b>01:45</b><span>Kitchen</span></div>
 <div><h3>Take a seat at breakfast.</h3><p>Jo wants her knife back. Marcus is using it to prop up the table. The cup should punctuate the entrance, then leave the rhythm to Break Room.</p>
-<button data-cue="cup">Coffee cup</button><button data-cue="jo">Jo</button><button data-cue="marcus">Marcus</button></div>
+<button data-cue="cup">Coffee cup</button><button data-cue="stool">Stool</button><button data-cue="seat">Wick at breakfast</button><button data-cue="jo">Jo</button><button data-cue="marcus">Marcus</button></div>
 </article>
 <article>
 <div><b>02:30</b><span>Perfect AI</span></div>
@@ -90,7 +93,7 @@
 <article>
 <div><b>03:15</b><span>Crew quarters</span></div>
 <div><h3>Let the locker go quiet.</h3><p>Lose the breakfast bustle. The air stays on, and Pim has just enough room to tell you how he made his miniature station.</p>
-<button data-cue="pim">Pim</button><button data-cue="tools">Tools</button><button data-cue="filter">Loose filter</button></div>
+<button data-cue="pim">Pim</button><button data-cue="paperHouse">Paper house</button><button data-cue="tools">Tools</button><button data-cue="filter">Loose filter</button></div>
 </article>
 <article>
 <div><b>04:30</b><span>Meeting room</span></div>
@@ -113,7 +116,7 @@
 </section>
 <footer>ARES STATION &nbsp; / &nbsp; Audio department <a href="../">Replay Sol 01 ↗</a></footer>
 </main>
-<script type="importmap">{"imports":{"../js/opening-audio.js":"../js/opening-audio.js?v=fd2ce13a","../js/sfx.js":"../js/sfx.js?v=dd6ff51a","../js/bubble.js":"../js/bubble.js?v=00726bad","../js/crew.js":"../js/crew.js?v=c93ae560","../js/ui.js":"../js/ui.js?v=73673d7b"}}</script>
-<script type="module" src="bench.js?v=697a7ec0"></script>
+<script type="importmap">{"imports":{"../js/opening-audio.js":"../js/opening-audio.js?v=b11a2c8d","../js/sfx.js":"../js/sfx.js?v=db2fc4bd","../js/bubble.js":"../js/bubble.js?v=949cceec","../js/crew.js":"../js/crew.js?v=c93ae560","../js/ui.js":"../js/ui.js?v=73673d7b"}}</script>
+<script type="module" src="bench.js?v=8fd8ff72"></script>
 </body>
 </html>

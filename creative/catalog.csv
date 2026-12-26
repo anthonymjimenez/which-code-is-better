@@ -3,6 +3,7 @@ audio/ares-intro.mp3,current,score,ares-intro,mp3,,,stereo,53.33,44100,224,14950
 audio/break-room.mp3,current,score,break-room,mp3,,,stereo,38.4,44100,320,1535999,
 audio/code-room.mp3,current,score,code-room,mp3,,,stereo,38.4,44100,320,1535999,
 audio/meeting-room.mp3,current,score,meeting-room,mp3,,,stereo,115.2,44100,320,4607999,
+audio/ship.mp3,current,score,ship,mp3,,,stereo,33.62,44100,320,1344782,
 creative/keyart/keyart-capsule-460x215.png,reference,keyart,keyart-capsule-460x215,png,460,215,RGB,,,,169654,
 creative/keyart/keyart-capsule-616x353.png,reference,keyart,keyart-capsule-616x353,png,616,353,RGB,,,,333549,
 creative/keyart/keyart-square-1080.png,reference,keyart,keyart-square-1080,png,1080,1080,RGB,,,,1340333,

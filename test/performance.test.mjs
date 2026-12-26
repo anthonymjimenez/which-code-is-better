@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { delivery } from '../js/sfx.js';
 import { cadence } from '../js/bubble.js';
 import { voiceMouth, mouthAt } from '../js/stage/speech.js';
 import { actingPose, performanceFor, eased } from '../js/stage/performance.js';
@@ -34,4 +35,25 @@ test('launcher, browser and social card use the game title', () => {
   for (const key of ['og:title', 'application-name', 'apple-mobile-web-app-title']) {
     assert.ok(page.includes(`"${key}" content="${title}"`));
   }
+});
+
+test('question lifts on the final sounded vowel, a statement settles and HAB stays level', () => {
+  function tail(who,line) {
+    const beats=cadence(line,who,'neutral');
+    return delivery(who,beats.filter(b=>b.vowel).at(-1),'neutral');
+  }
+  assert.ok(tail('pim','A light?').bend > 1);
+  assert.ok(tail('pim','A light.').bend < 1);
+  assert.equal(tail('hab','A light?').bend,1);
+});
+
+test('Wick softens his attack and range for a confidence, with repeatable phrasing', () => {
+  const line='Nobody came to my first day.';
+  const beats=cadence(line,'wick','quiet');
+  assert.deepEqual(beats,cadence(line,'wick','quiet'));
+  const first=beats.find(b=>b.vowel);
+  const soft=delivery('wick',first,'quiet'), bright=delivery('wick',first,'happy');
+  assert.ok(soft.gain<bright.gain && soft.attack>bright.attack);
+  assert.ok(soft.duration>bright.duration);
+  assert.ok(Math.abs(soft.bend-1)<Math.abs(bright.bend-1));
 });

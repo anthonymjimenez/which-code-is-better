@@ -72,10 +72,10 @@ async function listen(button) {
   const cue = button.dataset.cue;
   status.textContent = button.textContent;
   let duration = 1800;
-  if (cue === 'meeting' || cue.startsWith('loop-')) {
+  if (cue === 'meeting' || cue === 'ship' || cue.startsWith('loop-')) {
     const seam = cue.startsWith('loop-');
     const session = mix = openingMix({previewJoin:seam});
-    session.room(seam ? cue.slice(5) : 'meeting');
+    session.room(seam ? cue.slice(5) : cue === 'ship' ? 'rover-bay' : 'meeting');
     status.textContent = 'Preparing…';
     const loaded = await session.start(false);
     if (mix !== session) return;
@@ -84,6 +84,12 @@ async function listen(button) {
     if (seam) {
       duration = 12000;
       later(6000,() => { status.textContent='Loop joined · Listen for the next phrase'; });
+    } else if (cue === 'ship') {
+      duration = 20000;
+      status.textContent = 'Ship · Rover bay';
+      later(3500,() => { session.room('rover'); sfx('engine'); status.textContent='Out on the surface'; });
+      later(8900,() => { voice('pim'); status.textContent='Pim · Passenger seat'; });
+      later(15500,() => { session.room('rover-bay'); status.textContent='Back in the bay'; });
     } else {
       duration = 18000;
       later(4200,() => { session.speak(1.5); voice('sana'); status.textContent='Sana · Quiet room'; });
@@ -127,6 +133,16 @@ async function listen(button) {
         mark(i*3000,'Air · '+room,() => session.room(room));
       }
     }
+  } else if (cue === 'seat') {
+    duration = 8400;
+    const wick = (line,mood) => {
+      status.textContent = 'Wick · '+line;
+      stopVoice = roomVoice('wick',line,mood);
+    };
+    wick('I sat on both chairs until you got here. My legs are asleep.','happy');
+    later(2500,() => sfx('stool'));
+    later(3300,() => wick('Nobody came to my first day.','quiet'));
+    later(5950,() => wick('I thought I’d get here early for yours.','happy'));
   } else if (lines[cue]) duration = voice(cue);
   else sfx(cue);
   monitor(bus);
