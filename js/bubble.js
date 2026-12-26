@@ -36,14 +36,37 @@ export function roomVoice(who,line,mood,mix) {
   return () => timers.forEach(clearTimeout);
 }
 
-export function bubble(who,line,actions,{remote=false,onClose,anchor,mood}={}) {
+// Printed staff photos. The live rigs have finer expressions than the badge illustrations.
+const expressive = new Set(['wick','pim','hab','biscuit','okafor','jo','sana','marcus']);
+const expressions = {happy:'joy',angry:'annoyed',annoyed:'annoyed',quiet:'quiet',
+  worried:'quiet',sad:'quiet',surprised:'surprised',tired:'quiet',asleep:'quiet'};
+export function portraitPath(who,mood) {
+  let pose = expressive.has(who) && expressions[mood];
+  if (who==='pim' && mood==='worried') pose='worried';
+  if (who==='wick' && mood==='happy') pose='happy';
+  if (who==='biscuit' && ['asleep','tired'].includes(mood)) pose='tired';
+  return 'img/prints/'+who+(pose ? '-'+pose : '')+'.webp';
+}
+export const coin = (who,mood) => el('img',{className:'voice-coin',src:portraitPath(who,mood),alt:''});
+
+export function bubble(who,line,actions,{remote=false,onClose,anchor,mood,context='To you'}={}) {
   const words = el('span');
   const answers = el('div',{className:'speech-replies'},actions);
-  const box = el('article',{className:'speech', 'data-voice':who},
-    el('div',{className:'speech-name'},remote && text('small','','Radio  /  '),crew[who][0]),
+  const box = el('article',{className:'speech', 'data-voice':who,'data-mood':mood || 'neutral'},
+    el('div',{className:'speech-name'},coin(who,mood),text('strong','',crew[who][0])),
     onClose && el('button',{type:'button',className:'speech-x','aria-label':'Close',onclick:onClose},'×'),
     el('p',{'aria-label':line},el('span',{'aria-hidden':'true'},words)),
-    answers);
+    el('footer',{className:'speech-foot'},text('small','speech-context',remote?'Intercom · '+context:context),answers));
+  const quiet = mood === 'quiet';
+  if (quiet) answers.inert = true;
+  function ready() {
+    box.classList.remove('speaking');
+    if (quiet) setTimeout(() => {
+      if (!box.isConnected) return;
+      answers.inert = false;
+      if (document.activeElement === box) answers.querySelector('button')?.focus({preventScroll:true});
+    },1500);
+  }
   const beats = cadence(line,who,mood);
   let n = 0, start, raf;
   function finish() {
@@ -51,7 +74,7 @@ export function bubble(who,line,actions,{remote=false,onClose,anchor,mood}={}) {
     n = beats.length;
     cancelAnimationFrame(raf);
     words.textContent = line;
-    box.classList.remove('speaking');
+    ready();
   }
   // The hidden text holds its own place right from the first frame.
   const rest = el('span',{className:'speech-rest'},line);
@@ -67,7 +90,7 @@ export function bubble(who,line,actions,{remote=false,onClose,anchor,mood}={}) {
       if (beat.vowel) sound = beat;
     }
     if (sound) syllable(who,sound.vowel,sound.n,sound.end,mood);
-    if (n >= beats.length) { rest.remove(); box.classList.remove('speaking'); return; }
+    if (n >= beats.length) { rest.remove(); ready(); return; }
     rest.textContent = line.slice(words.textContent.length);
     raf = requestAnimationFrame(type);
   }
@@ -89,8 +112,9 @@ export function bubble(who,line,actions,{remote=false,onClose,anchor,mood}={}) {
   const first = answers.querySelector('button');
   const advance = () => {
     if (n < beats.length) reveal();
-    else if (answers.childElementCount === 1) first.click();
+    else if (!answers.inert && first && answers.childElementCount === 1) first.click();
   };
+  if (quiet) box.tabIndex = -1;
   box.onclick = e => { if (!e.target.closest('button')) advance(); };
   box.onkeydown = e => {
     if (e.key !== ' ' && e.key !== 'Enter') return;

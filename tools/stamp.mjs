@@ -15,6 +15,7 @@ export function stamped(html = read('index.html')) {
     .replace(/<script type="importmap">.*?<\/script>\n/s, '')
     .replace(/href="styles\.css[^"]*"/, `href="${at('styles.css')}"`)
     .replace(/href="scene\.css[^"]*"/, `href="${at('scene.css')}"`)
+    .replace(/href="field\.css[^"]*"/, 'href="'+at('field.css')+'"')
     .replace(/<script type="module" src="js\/app\.js[^"]*"><\/script>/,
       `<script type="importmap">${JSON.stringify(map)}</script>\n<script type="module" src="${at('js/app.js')}"></script>`);
 }

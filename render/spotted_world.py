@@ -3,7 +3,7 @@ import re, os
 from PIL import Image
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, '..')
 im = Image.open(os.path.join(root, 'img', 'world.jpg')); out = os.path.join(root, 'img', 'spotted'); os.makedirs(out, exist_ok=True)
-src = open(os.path.join(root, 'js', 'world.js')).read()
+src = open(os.path.join(root, 'js', 'mars-data.js')).read()
 places = re.findall(r"\{ id: (\d+),.*?x: (\d+), y: (\d+)", src)
 sights = re.findall(r"^\s+\[(\d+), (\d+), '", src.split('export const SIGHTS')[1], re.M)
 def crop(name, x, y, w, h):

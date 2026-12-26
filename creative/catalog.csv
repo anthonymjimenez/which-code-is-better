@@ -3,10 +3,27 @@ audio/ares-intro.mp3,current,score,ares-intro,mp3,,,stereo,53.33,44100,224,14950
 audio/break-room.mp3,current,score,break-room,mp3,,,stereo,38.4,44100,320,1535999,
 audio/code-room.mp3,current,score,code-room,mp3,,,stereo,38.4,44100,320,1535999,
 audio/meeting-room.mp3,current,score,meeting-room,mp3,,,stereo,115.2,44100,320,4607999,
-img/avatar/you1.png,current,avatar,you1,png,192,329,RGBA,,,,62153,
-img/avatar/you2.png,current,avatar,you2,png,192,329,RGBA,,,,65967,
-img/avatar/you3.png,current,avatar,you3,png,192,329,RGBA,,,,61382,
-img/avatar/you4.png,current,avatar,you4,png,192,329,RGBA,,,,63771,
+creative/keyart/keyart-capsule-460x215.png,reference,keyart,keyart-capsule-460x215,png,460,215,RGB,,,,133313,
+creative/keyart/keyart-capsule-616x353.png,reference,keyart,keyart-capsule-616x353,png,616,353,RGB,,,,274809,
+creative/keyart/keyart-square-1080.png,reference,keyart,keyart-square-1080,png,1080,1080,RGB,,,,1272205,
+creative/keyart/keyart-store-1920x1080.png,reference,keyart,keyart-store-1920x1080,png,1920,1080,RGB,,,,2236554,
+creative/keyart/keyart-title-2560x1440.png,reference,keyart,keyart-title-2560x1440,png,2560,1440,RGB,,,,3309611,
+creative/plates/atlas.png,reference,plates,atlas,png,1536,1024,RGB,,,,3808483,
+creative/plates/crew.png,reference,plates,crew,png,1254,1254,RGB,,,,3476348,
+creative/plates/objects.png,reference,plates,objects,png,1254,1254,RGBA,,,,2422570,
+creative/plates/staff.png,reference,plates,staff,png,1254,1254,RGB,,,,3407310,
+creative/plates/visitors.png,reference,plates,visitors,png,1254,1254,RGB,,,,3119803,
+fonts/archivo.woff2,current,font,archivo,woff2,,,,,,,92600,See accompanying license in fonts/
+fonts/caveat.woff2,current,font,caveat,woff2,,,,,,,73432,See accompanying license in fonts/
+fonts/fraunces-italic.woff2,current,font,fraunces-italic,woff2,,,,,,,44144,See accompanying license in fonts/
+fonts/fraunces.woff2,current,font,fraunces,woff2,,,,,,,34988,See accompanying license in fonts/
+fonts/inter.woff2,current,font,inter,woff2,,,,,,,46628,See accompanying license in fonts/
+fonts/jetbrains-mono.woff2,current,font,jetbrains-mono,woff2,,,,,,,38480,See accompanying license in fonts/
+fonts/yellowtail.woff2,current,font,yellowtail,woff2,,,,,,,18040,See accompanying license in fonts/
+img/avatar/you1.png,current,avatar,you1,png,192,329,RGBA,,,,57411,
+img/avatar/you2.png,current,avatar,you2,png,192,329,RGBA,,,,58026,
+img/avatar/you3.png,current,avatar,you3,png,192,329,RGBA,,,,53383,
+img/avatar/you4.png,current,avatar,you4,png,192,329,RGBA,,,,55554,
 img/avatars/cat.jpg,reference,profile,cat,jpg,320,320,RGB,,,,12198,
 img/avatars/chef.jpg,reference,profile,chef,jpg,320,320,RGB,,,,12287,
 img/avatars/crown.jpg,reference,profile,crown,jpg,320,320,RGB,,,,14803,
@@ -17,60 +34,183 @@ img/avatars/orange.jpg,reference,profile,orange,jpg,320,320,RGB,,,,13272,
 img/avatars/snowman.jpg,reference,profile,snowman,jpg,320,320,RGB,,,,9281,
 img/avatars/toaster.jpg,reference,profile,toaster,jpg,320,320,RGB,,,,8944,
 img/avatars/wick.jpg,reference,profile,wick,jpg,256,256,RGB,,,,11547,
-img/crew-hab.jpg,current,portrait,hab,jpg,256,256,RGB,,,,20435,
-img/crew-jo.jpg,current,portrait,jo,jpg,256,256,RGB,,,,19867,
-img/crew-marcus.jpg,current,portrait,marcus,jpg,256,256,RGB,,,,19576,
-img/crew-okafor.jpg,current,portrait,okafor,jpg,256,256,RGB,,,,17221,
-img/crew-pim.jpg,current,portrait,pim,jpg,256,256,RGB,,,,10342,
-img/crew-priya.jpg,reference,portrait,priya,jpg,256,256,RGB,,,,23071,
-img/crew-sana.jpg,current,portrait,sana,jpg,256,256,RGB,,,,10522,
-img/crew-wick.jpg,current,portrait,wick,jpg,256,256,RGB,,,,11547,
-img/crew-you.jpg,reference,portrait,you,jpg,256,256,RGB,,,,19138,
-img/crew/biscuit-idle.png,reference,sprite idle,biscuit,png,360,450,RGBA,,,,86939,
-img/crew/biscuit-walk.png,reference,sprite walk,biscuit,png,360,450,RGBA,,,,86650,
-img/crew/hab-idle.png,current,sprite idle,hab,png,360,450,RGBA,,,,101151,
-img/crew/hab-walk.png,reference,sprite walk,hab,png,360,450,RGBA,,,,100243,
-img/crew/jo-idle.png,current,sprite idle,jo,png,360,450,RGBA,,,,136726,
-img/crew/jo-walk.png,reference,sprite walk,jo,png,360,450,RGBA,,,,139006,
-img/crew/marcus-idle.png,current,sprite idle,marcus,png,360,450,RGBA,,,,142032,
-img/crew/marcus-walk.png,reference,sprite walk,marcus,png,360,450,RGBA,,,,144108,
-img/crew/okafor-idle.png,current,sprite idle,okafor,png,360,450,RGBA,,,,138923,
-img/crew/okafor-walk.png,reference,sprite walk,okafor,png,360,450,RGBA,,,,141477,
-img/crew/pim-idle.png,current,sprite idle,pim,png,360,450,RGBA,,,,120689,
-img/crew/pim-walk.png,reference,sprite walk,pim,png,360,450,RGBA,,,,121861,
-img/crew/priya-idle.png,reference,sprite idle,priya,png,360,450,RGBA,,,,142506,
-img/crew/priya-walk.png,reference,sprite walk,priya,png,360,450,RGBA,,,,145091,
-img/crew/sana-idle.png,current,sprite idle,sana,png,360,450,RGBA,,,,123656,
-img/crew/sana-walk.png,reference,sprite walk,sana,png,360,450,RGBA,,,,125464,
-img/crew/wick-idle.png,current,sprite idle,wick,png,360,450,RGBA,,,,121343,
-img/crew/wick-walk.png,reference,sprite walk,wick,png,360,450,RGBA,,,,122699,
-img/crew3/biscuit.glb,reference,character model,biscuit,glb,,,,,,,610696,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/hab.glb,stage,character model,hab,glb,,,,,,,315336,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/jo.glb,stage,character model,jo,glb,,,,,,,1275328,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/marcus.glb,stage,character model,marcus,glb,,,,,,,1451332,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/okafor.glb,stage,character model,okafor,glb,,,,,,,1135064,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/pim.glb,stage,character model,pim,glb,,,,,,,848880,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/priya.glb,reference,character model,priya,glb,,,,,,,1407164,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/sana.glb,stage,character model,sana,glb,,,,,,,1263440,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/wick.glb,stage,character model,wick,glb,,,,,,,864632,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/you1.glb,stage,character model,you1,glb,,,,,,,1274588,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/you2.glb,stage,character model,you2,glb,,,,,,,1452548,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/you3.glb,stage,character model,you3,glb,,,,,,,1263384,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/you4.glb,stage,character model,you4,glb,,,,,,,1390548,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/home-dawn.jpg,reference,station view,home-dawn,jpg,2400,700,RGB,,,,132067,
-img/home-day.jpg,reference,station view,home-day,jpg,2400,700,RGB,,,,111082,
-img/home-dusk.jpg,reference,station view,home-dusk,jpg,2400,700,RGB,,,,101322,
-img/home-storm.jpg,reference,station view,home-storm,jpg,2400,700,RGB,,,,71233,
+img/crew-biscuit-annoyed.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,14424,Rig study
+img/crew-biscuit-happy.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15089,Rig study
+img/crew-biscuit-neutral.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15089,Rig study
+img/crew-biscuit-quiet.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,13765,Rig study
+img/crew-biscuit-surprised.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15089,Rig study
+img/crew-biscuit-thinking.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,13311,Rig study
+img/crew-biscuit-tired.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,13131,Rig study
+img/crew-biscuit-worried.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15072,Rig study
+img/crew-biscuit.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15089,Rig study
+img/crew-hab-annoyed.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13726,Rig study
+img/crew-hab-happy.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13860,Rig study
+img/crew-hab-neutral.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13820,Rig study
+img/crew-hab-quiet.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13493,Rig study
+img/crew-hab-surprised.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13833,Rig study
+img/crew-hab-thinking.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13853,Rig study
+img/crew-hab-tired.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13633,Rig study
+img/crew-hab-worried.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13857,Rig study
+img/crew-hab.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13820,Rig study
+img/crew-jo-annoyed.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,15941,Rig study
+img/crew-jo-happy.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16209,Rig study
+img/crew-jo-neutral.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16074,Rig study
+img/crew-jo-quiet.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,15840,Rig study
+img/crew-jo-surprised.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16067,Rig study
+img/crew-jo-thinking.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16165,Rig study
+img/crew-jo-tired.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,15750,Rig study
+img/crew-jo-worried.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,15994,Rig study
+img/crew-jo.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16074,Rig study
+img/crew-marcus-annoyed.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17178,Rig study
+img/crew-marcus-happy.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17336,Rig study
+img/crew-marcus-neutral.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17162,Rig study
+img/crew-marcus-quiet.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17024,Rig study
+img/crew-marcus-surprised.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17085,Rig study
+img/crew-marcus-thinking.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17007,Rig study
+img/crew-marcus-tired.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,16724,Rig study
+img/crew-marcus-worried.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17247,Rig study
+img/crew-marcus.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17162,Rig study
+img/crew-okafor-annoyed.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15502,Rig study
+img/crew-okafor-happy.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15608,Rig study
+img/crew-okafor-neutral.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15552,Rig study
+img/crew-okafor-quiet.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15316,Rig study
+img/crew-okafor-surprised.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15605,Rig study
+img/crew-okafor-thinking.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15539,Rig study
+img/crew-okafor-tired.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15252,Rig study
+img/crew-okafor-worried.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15699,Rig study
+img/crew-okafor.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15552,Rig study
+img/crew-pim-annoyed.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14351,Rig study
+img/crew-pim-happy.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14837,Rig study
+img/crew-pim-neutral.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14588,Rig study
+img/crew-pim-quiet.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14311,Rig study
+img/crew-pim-surprised.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14760,Rig study
+img/crew-pim-thinking.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14587,Rig study
+img/crew-pim-tired.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14262,Rig study
+img/crew-pim-worried.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14678,Rig study
+img/crew-pim.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14588,Rig study
+img/crew-priya-annoyed.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15666,Rig study
+img/crew-priya-happy.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15733,Rig study
+img/crew-priya-neutral.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15615,Rig study
+img/crew-priya-quiet.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15481,Rig study
+img/crew-priya-surprised.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15463,Rig study
+img/crew-priya-thinking.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15332,Rig study
+img/crew-priya-tired.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15266,Rig study
+img/crew-priya-worried.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15636,Rig study
+img/crew-priya.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15615,Rig study
+img/crew-sana-annoyed.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13658,Rig study
+img/crew-sana-happy.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,14033,Rig study
+img/crew-sana-neutral.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13821,Rig study
+img/crew-sana-quiet.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13398,Rig study
+img/crew-sana-surprised.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13952,Rig study
+img/crew-sana-thinking.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13801,Rig study
+img/crew-sana-tired.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13566,Rig study
+img/crew-sana-worried.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13932,Rig study
+img/crew-sana.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13821,Rig study
+img/crew-wick-annoyed.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13519,Rig study
+img/crew-wick-happy.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13956,Rig study
+img/crew-wick-neutral.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13767,Rig study
+img/crew-wick-quiet.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13507,Rig study
+img/crew-wick-surprised.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13915,Rig study
+img/crew-wick-thinking.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13844,Rig study
+img/crew-wick-tired.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13576,Rig study
+img/crew-wick-worried.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13847,Rig study
+img/crew-wick.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13767,Rig study
+img/crew-you.jpg,reference,studio portrait,you,jpg,256,256,RGB,,,,19138,Rig study
+img/crew-you1-annoyed.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16466,Rig study
+img/crew-you1-happy.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16797,Rig study
+img/crew-you1-neutral.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16562,Rig study
+img/crew-you1-quiet.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16225,Rig study
+img/crew-you1-surprised.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16616,Rig study
+img/crew-you1-thinking.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16458,Rig study
+img/crew-you1-tired.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16248,Rig study
+img/crew-you1-worried.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16620,Rig study
+img/crew-you1.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16562,Rig study
+img/crew-you2-annoyed.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17255,Rig study
+img/crew-you2-happy.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17597,Rig study
+img/crew-you2-neutral.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17374,Rig study
+img/crew-you2-quiet.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17298,Rig study
+img/crew-you2-surprised.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17753,Rig study
+img/crew-you2-thinking.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17567,Rig study
+img/crew-you2-tired.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17098,Rig study
+img/crew-you2-worried.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17534,Rig study
+img/crew-you2.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17374,Rig study
+img/crew-you3-annoyed.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14036,Rig study
+img/crew-you3-happy.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14242,Rig study
+img/crew-you3-neutral.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14028,Rig study
+img/crew-you3-quiet.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,13875,Rig study
+img/crew-you3-surprised.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14176,Rig study
+img/crew-you3-thinking.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14038,Rig study
+img/crew-you3-tired.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,13817,Rig study
+img/crew-you3-worried.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14177,Rig study
+img/crew-you3.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14028,Rig study
+img/crew-you4-annoyed.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14793,Rig study
+img/crew-you4-happy.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15080,Rig study
+img/crew-you4-neutral.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14997,Rig study
+img/crew-you4-quiet.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14538,Rig study
+img/crew-you4-surprised.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14915,Rig study
+img/crew-you4-thinking.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14962,Rig study
+img/crew-you4-tired.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14522,Rig study
+img/crew-you4-worried.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15008,Rig study
+img/crew-you4.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14997,Rig study
+img/crew/biscuit-idle.png,reference,sprite idle,biscuit,png,360,450,RGBA,,,,91091,
+img/crew/biscuit-walk.png,reference,sprite walk,biscuit,png,360,450,RGBA,,,,88471,
+img/crew/hab-idle.png,current,sprite idle,hab,png,360,450,RGBA,,,,105710,
+img/crew/hab-walk.png,reference,sprite walk,hab,png,360,450,RGBA,,,,105932,
+img/crew/jo-idle.png,current,sprite idle,jo,png,360,450,RGBA,,,,112295,
+img/crew/jo-walk.png,reference,sprite walk,jo,png,360,450,RGBA,,,,113367,
+img/crew/marcus-idle.png,current,sprite idle,marcus,png,360,450,RGBA,,,,112580,
+img/crew/marcus-walk.png,reference,sprite walk,marcus,png,360,450,RGBA,,,,113943,
+img/crew/okafor-idle.png,current,sprite idle,okafor,png,360,450,RGBA,,,,111815,
+img/crew/okafor-walk.png,reference,sprite walk,okafor,png,360,450,RGBA,,,,113162,
+img/crew/pim-idle.png,current,sprite idle,pim,png,360,450,RGBA,,,,116988,
+img/crew/pim-walk.png,reference,sprite walk,pim,png,360,450,RGBA,,,,116775,
+img/crew/priya-idle.png,reference,sprite idle,priya,png,360,450,RGBA,,,,111225,
+img/crew/priya-walk.png,reference,sprite walk,priya,png,360,450,RGBA,,,,112423,
+img/crew/sana-idle.png,current,sprite idle,sana,png,360,450,RGBA,,,,104063,
+img/crew/sana-walk.png,reference,sprite walk,sana,png,360,450,RGBA,,,,105429,
+img/crew/wick-idle.png,current,sprite idle,wick,png,360,450,RGBA,,,,109242,
+img/crew/wick-walk.png,reference,sprite walk,wick,png,360,450,RGBA,,,,109305,
+img/crew3/biscuit.glb,reference,character model,biscuit,glb,,,,,,,1980292,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/hab.glb,stage,character model,hab,glb,,,,,,,1359964,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/jo.glb,stage,character model,jo,glb,,,,,,,5311900,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/marcus.glb,stage,character model,marcus,glb,,,,,,,4384892,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/okafor.glb,stage,character model,okafor,glb,,,,,,,3654540,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/packed/biscuit.bin,stage,packed model,biscuit,bin,,,,,,,463679,gzip copy of biscuit.glb
+img/crew3/packed/hab.bin,stage,packed model,hab,bin,,,,,,,321566,gzip copy of hab.glb
+img/crew3/packed/jo.bin,stage,packed model,jo,bin,,,,,,,1255167,gzip copy of jo.glb
+img/crew3/packed/marcus.bin,stage,packed model,marcus,bin,,,,,,,1246228,gzip copy of marcus.glb
+img/crew3/packed/okafor.bin,stage,packed model,okafor,bin,,,,,,,978849,gzip copy of okafor.glb
+img/crew3/packed/pim.bin,stage,packed model,pim,bin,,,,,,,517456,gzip copy of pim.glb
+img/crew3/packed/priya.bin,stage,packed model,priya,bin,,,,,,,1092792,gzip copy of priya.glb
+img/crew3/packed/sana.bin,stage,packed model,sana,bin,,,,,,,1107681,gzip copy of sana.glb
+img/crew3/packed/wick.bin,stage,packed model,wick,bin,,,,,,,509193,gzip copy of wick.glb
+img/crew3/packed/you1.bin,stage,packed model,you1,bin,,,,,,,1295939,gzip copy of you1.glb
+img/crew3/packed/you2.bin,stage,packed model,you2,bin,,,,,,,1208556,gzip copy of you2.glb
+img/crew3/packed/you3.bin,stage,packed model,you3,bin,,,,,,,1050288,gzip copy of you3.glb
+img/crew3/packed/you4.bin,stage,packed model,you4,bin,,,,,,,1094008,gzip copy of you4.glb
+img/crew3/pim.glb,stage,character model,pim,glb,,,,,,,2057900,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/priya.glb,reference,character model,priya,glb,,,,,,,3964252,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/sana.glb,stage,character model,sana,glb,,,,,,,4098528,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/wick.glb,stage,character model,wick,glb,,,,,,,2001856,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/you1.glb,stage,character model,you1,glb,,,,,,,4479308,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/you2.glb,stage,character model,you2,glb,,,,,,,4285008,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/you3.glb,stage,character model,you3,glb,,,,,,,3866052,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/you4.glb,stage,character model,you4,glb,,,,,,,3964328,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/field/welcome.png,current,meeting board,welcome,png,600,840,RGB,,,,850711,
+img/home-dawn.jpg,reference,station view,home-dawn,jpg,2400,700,RGB,,,,258663,
+img/home-day.jpg,reference,station view,home-day,jpg,2400,700,RGB,,,,200009,
+img/home-dusk.jpg,reference,station view,home-dusk,jpg,2400,700,RGB,,,,210868,
+img/home-storm.jpg,reference,station view,home-storm,jpg,2400,700,RGB,,,,116213,
 img/inside.jpg,current,map,inside,jpg,2400,1350,RGB,,,,350814,
-img/keepsakes/banner.svg,current,keepsakes,banner,svg,64,64,,,,,308,viewBox units
-img/keepsakes/duck.svg,current,keepsakes,duck,svg,64,64,,,,,374,viewBox units
-img/keepsakes/herbs.svg,current,keepsakes,herbs,svg,64,64,,,,,307,viewBox units
-img/keepsakes/quietHour.svg,current,keepsakes,quietHour,svg,64,64,,,,,310,viewBox units
-img/keepsakes/rally.svg,current,keepsakes,rally,svg,64,64,,,,,368,viewBox units
-img/keepsakes/seat.svg,current,keepsakes,seat,svg,64,64,,,,,340,viewBox units
-img/keepsakes/tiny.svg,current,keepsakes,tiny,svg,64,64,,,,,428,viewBox units
-img/mars-tall.jpg,current,opening,mars-tall,jpg,1290,2200,RGB,,,,394946,
-img/mars-wide.jpg,current,opening,mars-wide,jpg,2560,1440,RGB,,,,299466,
+img/keepsakes/banner.svg,reference,keepsakes,banner,svg,64,64,,,,,308,viewBox units
+img/keepsakes/duck.svg,reference,keepsakes,duck,svg,64,64,,,,,374,viewBox units
+img/keepsakes/herbs.svg,reference,keepsakes,herbs,svg,64,64,,,,,307,viewBox units
+img/keepsakes/quietHour.svg,reference,keepsakes,quietHour,svg,64,64,,,,,310,viewBox units
+img/keepsakes/rally.svg,reference,keepsakes,rally,svg,64,64,,,,,368,viewBox units
+img/keepsakes/seat.svg,reference,keepsakes,seat,svg,64,64,,,,,340,viewBox units
+img/keepsakes/tiny.svg,reference,keepsakes,tiny,svg,64,64,,,,,428,viewBox units
+img/mars-tall.jpg,current,opening,mars-tall,jpg,1290,2200,RGB,,,,466528,
+img/mars-wide.jpg,current,opening,mars-wide,jpg,2560,1440,RGB,,,,606352,
 img/photo-airlock.jpg,reference,prop photo,photo-airlock,jpg,640,400,RGB,,,,70425,
 img/photo-biscuit.jpg,reference,prop photo,photo-biscuit,jpg,640,400,RGB,,,,61194,
 img/photo-cabinet.jpg,reference,prop photo,photo-cabinet,jpg,640,400,RGB,,,,55157,
@@ -88,6 +228,79 @@ img/photo-rover.jpg,reference,prop photo,photo-rover,jpg,640,400,RGB,,,,57669,
 img/photo-shower.jpg,reference,prop photo,photo-shower,jpg,640,400,RGB,,,,55820,
 img/photo-tank.jpg,reference,prop photo,photo-tank,jpg,640,400,RGB,,,,57625,
 img/photo-toaster.jpg,reference,prop photo,photo-toaster,jpg,640,400,RGB,,,,55215,
+img/prints/1881.webp,current,discovery,1881,webp,378,250,RGB,,,,45688,
+img/prints/1883.webp,current,discovery,1883,webp,378,250,RGB,,,,46486,
+img/prints/1885.webp,current,discovery,1885,webp,378,250,RGB,,,,42990,
+img/prints/881.webp,current,discovery,881,webp,378,250,RGB,,,,44332,
+img/prints/882.webp,current,discovery,882,webp,378,250,RGB,,,,44768,
+img/prints/883.webp,current,discovery,883,webp,378,250,RGB,,,,41060,
+img/prints/884.webp,current,discovery,884,webp,378,250,RGB,,,,39522,
+img/prints/885.webp,current,discovery,885,webp,378,250,RGB,,,,41316,
+img/prints/886.webp,current,discovery,886,webp,378,250,RGB,,,,42010,
+img/prints/887.webp,current,discovery,887,webp,378,250,RGB,,,,34394,
+img/prints/889.webp,current,discovery,889,webp,378,250,RGB,,,,44996,
+img/prints/890.webp,current,discovery,890,webp,378,250,RGB,,,,42126,
+img/prints/895.webp,current,discovery,895,webp,378,250,RGB,,,,45766,
+img/prints/896.webp,current,discovery,896,webp,378,250,RGB,,,,35848,
+img/prints/898.webp,current,discovery,898,webp,378,250,RGB,,,,32702,
+img/prints/banner.webp,current,keepsake,banner,webp,412,412,RGBA,,,,53404,
+img/prints/biscuit-annoyed.webp,current,printed portrait,biscuit,webp,307,307,RGB,,,,30004,
+img/prints/biscuit-joy.webp,current,printed portrait,biscuit,webp,307,307,RGB,,,,29866,
+img/prints/biscuit-quiet.webp,current,printed portrait,biscuit,webp,307,307,RGB,,,,30240,
+img/prints/biscuit-surprised.webp,current,printed portrait,biscuit,webp,307,307,RGB,,,,30250,
+img/prints/biscuit-tired.webp,current,printed portrait,biscuit,webp,307,307,RGB,,,,35730,
+img/prints/biscuit.webp,current,printed portrait,biscuit,webp,307,307,RGB,,,,35622,
+img/prints/duck.webp,current,keepsake,duck,webp,412,412,RGBA,,,,57888,
+img/prints/hab-annoyed.webp,current,printed portrait,hab,webp,307,307,RGB,,,,27746,
+img/prints/hab-joy.webp,current,printed portrait,hab,webp,307,307,RGB,,,,27896,
+img/prints/hab-quiet.webp,current,printed portrait,hab,webp,307,307,RGB,,,,27522,
+img/prints/hab-surprised.webp,current,printed portrait,hab,webp,307,307,RGB,,,,28348,
+img/prints/hab.webp,current,printed portrait,hab,webp,307,307,RGB,,,,33366,
+img/prints/herbs.webp,current,keepsake,herbs,webp,412,412,RGBA,,,,80018,
+img/prints/jo-annoyed.webp,current,printed portrait,jo,webp,307,307,RGB,,,,35126,
+img/prints/jo-joy.webp,current,printed portrait,jo,webp,307,307,RGB,,,,34890,
+img/prints/jo-quiet.webp,current,printed portrait,jo,webp,307,307,RGB,,,,35094,
+img/prints/jo-surprised.webp,current,printed portrait,jo,webp,307,307,RGB,,,,35114,
+img/prints/jo.webp,current,printed portrait,jo,webp,307,307,RGB,,,,37028,
+img/prints/marcus-annoyed.webp,current,printed portrait,marcus,webp,307,307,RGB,,,,35212,
+img/prints/marcus-joy.webp,current,printed portrait,marcus,webp,307,307,RGB,,,,35044,
+img/prints/marcus-quiet.webp,current,printed portrait,marcus,webp,307,307,RGB,,,,34848,
+img/prints/marcus-surprised.webp,current,printed portrait,marcus,webp,307,307,RGB,,,,35122,
+img/prints/marcus.webp,current,printed portrait,marcus,webp,307,307,RGB,,,,36556,
+img/prints/okafor-annoyed.webp,current,printed portrait,okafor,webp,307,307,RGB,,,,34560,
+img/prints/okafor-joy.webp,current,printed portrait,okafor,webp,307,307,RGB,,,,34518,
+img/prints/okafor-quiet.webp,current,printed portrait,okafor,webp,307,307,RGB,,,,33378,
+img/prints/okafor-surprised.webp,current,printed portrait,okafor,webp,307,307,RGB,,,,35108,
+img/prints/okafor.webp,current,printed portrait,okafor,webp,307,307,RGB,,,,35454,
+img/prints/orb.webp,current,insignia,orb,webp,412,412,RGBA,,,,58842,
+img/prints/pim-annoyed.webp,current,printed portrait,pim,webp,307,307,RGB,,,,27604,
+img/prints/pim-joy.webp,current,printed portrait,pim,webp,307,307,RGB,,,,27818,
+img/prints/pim-quiet.webp,current,printed portrait,pim,webp,307,307,RGB,,,,27962,
+img/prints/pim-surprised.webp,current,printed portrait,pim,webp,307,307,RGB,,,,29056,
+img/prints/pim-worried.webp,current,printed portrait,pim,webp,307,307,RGB,,,,36154,
+img/prints/pim.webp,current,printed portrait,pim,webp,307,307,RGB,,,,34790,
+img/prints/priya.webp,current,printed portrait,priya,webp,307,307,RGB,,,,33782,
+img/prints/quietHour.webp,current,keepsake,quietHour,webp,412,412,RGBA,,,,59844,
+img/prints/rally.webp,current,keepsake,rally,webp,412,412,RGBA,,,,73006,
+img/prints/sana-annoyed.webp,current,printed portrait,sana,webp,307,307,RGB,,,,33396,
+img/prints/sana-joy.webp,current,printed portrait,sana,webp,307,307,RGB,,,,33442,
+img/prints/sana-quiet.webp,current,printed portrait,sana,webp,307,307,RGB,,,,32410,
+img/prints/sana-surprised.webp,current,printed portrait,sana,webp,307,307,RGB,,,,32662,
+img/prints/sana.webp,current,printed portrait,sana,webp,307,307,RGB,,,,34204,
+img/prints/seal.webp,current,insignia,seal,webp,412,412,RGBA,,,,76488,
+img/prints/seat.webp,current,keepsake,seat,webp,412,412,RGBA,,,,51302,
+img/prints/station.webp,current,discovery,station,webp,378,250,RGB,,,,36940,
+img/prints/tiny.webp,current,keepsake,tiny,webp,412,412,RGBA,,,,59196,
+img/prints/wick-annoyed.webp,current,printed portrait,wick,webp,307,307,RGB,,,,28014,
+img/prints/wick-happy.webp,current,printed portrait,wick,webp,307,307,RGB,,,,32966,
+img/prints/wick-joy.webp,current,printed portrait,wick,webp,307,307,RGB,,,,28504,
+img/prints/wick-quiet.webp,current,printed portrait,wick,webp,307,307,RGB,,,,28200,
+img/prints/wick-surprised.webp,current,printed portrait,wick,webp,307,307,RGB,,,,28048,
+img/prints/wick.webp,current,printed portrait,wick,webp,307,307,RGB,,,,33000,
+img/prints/you1.webp,current,printed portrait,you1,webp,307,307,RGB,,,,33686,
+img/prints/you2.webp,current,printed portrait,you2,webp,307,307,RGB,,,,37316,
+img/prints/you3.webp,current,printed portrait,you3,webp,307,307,RGB,,,,32996,
+img/prints/you4.webp,current,printed portrait,you4,webp,307,307,RGB,,,,37046,
 img/readme/kitchen.jpg,reference,promo,kitchen,jpg,1400,788,RGB,,,,81979,
 img/readme/map.jpg,reference,promo,map,jpg,1400,770,RGB,,,,231431,
 img/roamers/null.png,reference,roamer,null,png,384,461,RGBA,,,,216171,
@@ -95,188 +308,189 @@ img/roamers/pip.png,reference,roamer,pip,png,384,461,RGBA,,,,138266,
 img/roamers/scrub.png,reference,roamer,scrub,png,384,461,RGBA,,,,122969,
 img/roamers/snowman.png,reference,roamer,snowman,png,384,461,RGBA,,,,115536,
 img/roamers/trundle.png,reference,roamer,trundle,png,384,461,RGBA,,,,139932,
-img/rooms/airlock.jpg,current,room still,airlock,jpg,1600,900,RGB,,,,177356,
-img/rooms/airlock/stage/pass-ceiling.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,17670,
-img/rooms/airlock/stage/pass-fill.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,34582,
-img/rooms/airlock/stage/pass-key.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,61964,
-img/rooms/airlock/stage/pass-lamps.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,12904,
-img/rooms/airlock/stage/pass-screens.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,14352,
-img/rooms/airlock/stage/pass-warm.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,48162,
-img/rooms/airlock/stage/pass-world.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,28648,
-img/rooms/airlock/stage/proxy.glb,stage,room proxy,airlock,glb,,,,,,,61740,glTF 2.0
-img/rooms/airlock/stage/stage.json,stage,stage layout,airlock,json,1600,900,,,,,5361,world key fill warm lamps ceiling screens
-img/rooms/bunker.jpg,current,room still,bunker,jpg,1600,900,RGB,,,,168528,
-img/rooms/bunker/stage/pass-ceiling.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,8462,
-img/rooms/bunker/stage/pass-fill.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,21162,
-img/rooms/bunker/stage/pass-key.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,36008,
-img/rooms/bunker/stage/pass-lamps.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,25596,
-img/rooms/bunker/stage/pass-screens.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,9598,
-img/rooms/bunker/stage/pass-warm.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,29616,
-img/rooms/bunker/stage/pass-window.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,7990,
-img/rooms/bunker/stage/pass-world.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,17710,
-img/rooms/bunker/stage/proxy.glb,stage,room proxy,bunker,glb,,,,,,,59716,glTF 2.0
-img/rooms/bunker/stage/stage.json,stage,stage layout,bunker,json,1280,720,,,,,4228,world key fill warm lamps ceiling screens window
-img/rooms/cold-store.jpg,current,room still,cold-store,jpg,1600,900,RGB,,,,180498,
-img/rooms/cold-store/stage/pass-ceiling.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,16700,
-img/rooms/cold-store/stage/pass-fill.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,48746,
-img/rooms/cold-store/stage/pass-key.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,61790,
-img/rooms/cold-store/stage/pass-lamps.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,4814,
-img/rooms/cold-store/stage/pass-screens.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,4598,
-img/rooms/cold-store/stage/pass-warm.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,39784,
-img/rooms/cold-store/stage/pass-world.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,31592,
-img/rooms/cold-store/stage/proxy.glb,stage,room proxy,cold-store,glb,,,,,,,95268,glTF 2.0
-img/rooms/cold-store/stage/stage.json,stage,stage layout,cold-store,json,1600,900,,,,,4928,world key fill warm lamps ceiling screens
-img/rooms/fabrication.jpg,current,room still,fabrication,jpg,1600,900,RGB,,,,171828,
-img/rooms/fabrication/stage/pass-ceiling.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,15574,
-img/rooms/fabrication/stage/pass-fill.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,29832,
-img/rooms/fabrication/stage/pass-key.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,57698,
-img/rooms/fabrication/stage/pass-screens.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,3938,
-img/rooms/fabrication/stage/pass-warm.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,45214,
-img/rooms/fabrication/stage/pass-window.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,5342,
-img/rooms/fabrication/stage/pass-world.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,26398,
+img/rooms/airlock.jpg,current,room still,airlock,jpg,1600,900,RGB,,,,183322,
+img/rooms/airlock/stage/pass-ceiling.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,18362,
+img/rooms/airlock/stage/pass-fill.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,39968,
+img/rooms/airlock/stage/pass-key.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,64512,
+img/rooms/airlock/stage/pass-lamps.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,12822,
+img/rooms/airlock/stage/pass-screens.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,12922,
+img/rooms/airlock/stage/pass-warm.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,42734,
+img/rooms/airlock/stage/pass-window.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,7540,
+img/rooms/airlock/stage/pass-world.webp,stage,light pass,airlock,webp,1600,900,RGB,,,,30260,
+img/rooms/airlock/stage/proxy.glb,stage,room proxy,airlock,glb,,,,,,,61744,glTF 2.0
+img/rooms/airlock/stage/stage.json,stage,stage layout,airlock,json,1600,900,,,,,5414,world key fill warm lamps ceiling screens window
+img/rooms/bunker.jpg,current,room still,bunker,jpg,1600,900,RGB,,,,181720,
+img/rooms/bunker/stage/pass-ceiling.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,8808,
+img/rooms/bunker/stage/pass-fill.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,21028,
+img/rooms/bunker/stage/pass-key.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,36030,
+img/rooms/bunker/stage/pass-lamps.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,26524,
+img/rooms/bunker/stage/pass-screens.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,9006,
+img/rooms/bunker/stage/pass-warm.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,29326,
+img/rooms/bunker/stage/pass-window.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,10302,
+img/rooms/bunker/stage/pass-world.webp,stage,light pass,bunker,webp,1280,720,RGB,,,,17990,
+img/rooms/bunker/stage/proxy.glb,stage,room proxy,bunker,glb,,,,,,,60800,glTF 2.0
+img/rooms/bunker/stage/stage.json,stage,stage layout,bunker,json,1280,720,,,,,4222,world key fill warm lamps ceiling screens window
+img/rooms/cold-store.jpg,current,room still,cold-store,jpg,1600,900,RGB,,,,186170,
+img/rooms/cold-store/stage/pass-ceiling.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,16656,
+img/rooms/cold-store/stage/pass-fill.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,48382,
+img/rooms/cold-store/stage/pass-key.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,63498,
+img/rooms/cold-store/stage/pass-lamps.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,6992,
+img/rooms/cold-store/stage/pass-screens.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,5308,
+img/rooms/cold-store/stage/pass-warm.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,41476,
+img/rooms/cold-store/stage/pass-world.webp,stage,light pass,cold-store,webp,1600,900,RGB,,,,30802,
+img/rooms/cold-store/stage/proxy.glb,stage,room proxy,cold-store,glb,,,,,,,98540,glTF 2.0
+img/rooms/cold-store/stage/stage.json,stage,stage layout,cold-store,json,1600,900,,,,,5075,world key fill warm lamps ceiling screens
+img/rooms/fabrication.jpg,current,room still,fabrication,jpg,1600,900,RGB,,,,177193,
+img/rooms/fabrication/stage/pass-ceiling.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,15380,
+img/rooms/fabrication/stage/pass-fill.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,30376,
+img/rooms/fabrication/stage/pass-key.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,58038,
+img/rooms/fabrication/stage/pass-screens.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,4362,
+img/rooms/fabrication/stage/pass-warm.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,44904,
+img/rooms/fabrication/stage/pass-window.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,6590,
+img/rooms/fabrication/stage/pass-world.webp,stage,light pass,fabrication,webp,1600,900,RGB,,,,30664,
 img/rooms/fabrication/stage/proxy.glb,stage,room proxy,fabrication,glb,,,,,,,57440,glTF 2.0
-img/rooms/fabrication/stage/stage.json,stage,stage layout,fabrication,json,1600,900,,,,,4625,world key fill warm ceiling screens window
-img/rooms/kitchen.jpg,current,room still,kitchen,jpg,1600,900,RGB,,,,164649,
-img/rooms/kitchen/stage/pass-ceiling.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,16736,
-img/rooms/kitchen/stage/pass-fill.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,35050,
-img/rooms/kitchen/stage/pass-key.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,56554,
-img/rooms/kitchen/stage/pass-lamps.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,4430,
-img/rooms/kitchen/stage/pass-screens.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,3256,
-img/rooms/kitchen/stage/pass-warm.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,46520,
-img/rooms/kitchen/stage/pass-window.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,5046,
-img/rooms/kitchen/stage/pass-world.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,28036,
+img/rooms/fabrication/stage/stage.json,stage,stage layout,fabrication,json,1600,900,,,,,4516,world key fill warm ceiling screens window
+img/rooms/kitchen.jpg,current,room still,kitchen,jpg,1600,900,RGB,,,,173586,
+img/rooms/kitchen/stage/pass-ceiling.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,16930,
+img/rooms/kitchen/stage/pass-fill.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,37188,
+img/rooms/kitchen/stage/pass-key.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,59044,
+img/rooms/kitchen/stage/pass-lamps.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,5680,
+img/rooms/kitchen/stage/pass-screens.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,3602,
+img/rooms/kitchen/stage/pass-warm.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,47768,
+img/rooms/kitchen/stage/pass-window.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,6346,
+img/rooms/kitchen/stage/pass-world.webp,stage,light pass,kitchen,webp,1600,900,RGB,,,,29228,
 img/rooms/kitchen/stage/proxy.glb,stage,room proxy,kitchen,glb,,,,,,,75712,glTF 2.0
-img/rooms/kitchen/stage/stage.json,stage,stage layout,kitchen,json,1600,900,,,,,5189,world key fill warm lamps ceiling screens window
-img/rooms/life-support.jpg,current,room still,life-support,jpg,1600,900,RGB,,,,178659,
-img/rooms/life-support/stage/pass-ceiling.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,15792,
-img/rooms/life-support/stage/pass-fill.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,36952,
-img/rooms/life-support/stage/pass-key.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,56106,
-img/rooms/life-support/stage/pass-lamps.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,3930,
-img/rooms/life-support/stage/pass-screens.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,8550,
-img/rooms/life-support/stage/pass-warm.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,44306,
-img/rooms/life-support/stage/pass-world.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,27230,
+img/rooms/kitchen/stage/stage.json,stage,stage layout,kitchen,json,1600,900,,,,,5165,world key fill warm lamps ceiling screens window
+img/rooms/life-support.jpg,current,room still,life-support,jpg,1600,900,RGB,,,,180165,
+img/rooms/life-support/stage/pass-ceiling.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,16760,
+img/rooms/life-support/stage/pass-fill.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,36650,
+img/rooms/life-support/stage/pass-key.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,55914,
+img/rooms/life-support/stage/pass-lamps.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,4290,
+img/rooms/life-support/stage/pass-screens.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,10962,
+img/rooms/life-support/stage/pass-warm.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,44052,
+img/rooms/life-support/stage/pass-world.webp,stage,light pass,life-support,webp,1600,900,RGB,,,,27808,
 img/rooms/life-support/stage/proxy.glb,stage,room proxy,life-support,glb,,,,,,,85132,glTF 2.0
-img/rooms/life-support/stage/stage.json,stage,stage layout,life-support,json,1600,900,,,,,4658,world key fill warm lamps ceiling screens
-img/rooms/lounge.jpg,current,room still,lounge,jpg,1600,900,RGB,,,,136840,
-img/rooms/lounge/stage/pass-ceiling.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,11662,
-img/rooms/lounge/stage/pass-fill.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,20702,
-img/rooms/lounge/stage/pass-key.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,43884,
-img/rooms/lounge/stage/pass-lamps.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,4612,
-img/rooms/lounge/stage/pass-screens.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,6086,
-img/rooms/lounge/stage/pass-warm.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,39488,
-img/rooms/lounge/stage/pass-window.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,9806,
-img/rooms/lounge/stage/pass-world.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,17346,
+img/rooms/life-support/stage/stage.json,stage,stage layout,life-support,json,1600,900,,,,,4661,world key fill warm lamps ceiling screens
+img/rooms/lounge.jpg,current,room still,lounge,jpg,1600,900,RGB,,,,151990,
+img/rooms/lounge/stage/pass-ceiling.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,11388,
+img/rooms/lounge/stage/pass-fill.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,20462,
+img/rooms/lounge/stage/pass-key.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,44240,
+img/rooms/lounge/stage/pass-lamps.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,6526,
+img/rooms/lounge/stage/pass-screens.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,6826,
+img/rooms/lounge/stage/pass-warm.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,36406,
+img/rooms/lounge/stage/pass-window.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,17058,
+img/rooms/lounge/stage/pass-world.webp,stage,light pass,lounge,webp,1600,900,RGB,,,,16842,
 img/rooms/lounge/stage/proxy.glb,stage,room proxy,lounge,glb,,,,,,,81412,glTF 2.0
-img/rooms/lounge/stage/stage.json,stage,stage layout,lounge,json,1600,900,,,,,5755,world key fill warm lamps ceiling screens window
-img/rooms/medical.jpg,current,room still,medical,jpg,1600,900,RGB,,,,141510,
-img/rooms/medical/stage/pass-ceiling.webp,stage,light pass,medical,webp,1600,900,RGB,,,,14780,
-img/rooms/medical/stage/pass-fill.webp,stage,light pass,medical,webp,1600,900,RGB,,,,34674,
-img/rooms/medical/stage/pass-key.webp,stage,light pass,medical,webp,1600,900,RGB,,,,45434,
-img/rooms/medical/stage/pass-lamps.webp,stage,light pass,medical,webp,1600,900,RGB,,,,4470,
-img/rooms/medical/stage/pass-screens.webp,stage,light pass,medical,webp,1600,900,RGB,,,,7376,
-img/rooms/medical/stage/pass-warm.webp,stage,light pass,medical,webp,1600,900,RGB,,,,38782,
-img/rooms/medical/stage/pass-window.webp,stage,light pass,medical,webp,1600,900,RGB,,,,5640,
-img/rooms/medical/stage/pass-world.webp,stage,light pass,medical,webp,1600,900,RGB,,,,22646,
+img/rooms/lounge/stage/stage.json,stage,stage layout,lounge,json,1600,900,,,,,5764,world key fill warm lamps ceiling screens window
+img/rooms/medical.jpg,current,room still,medical,jpg,1600,900,RGB,,,,150959,
+img/rooms/medical/stage/pass-ceiling.webp,stage,light pass,medical,webp,1600,900,RGB,,,,15584,
+img/rooms/medical/stage/pass-fill.webp,stage,light pass,medical,webp,1600,900,RGB,,,,35546,
+img/rooms/medical/stage/pass-key.webp,stage,light pass,medical,webp,1600,900,RGB,,,,47566,
+img/rooms/medical/stage/pass-lamps.webp,stage,light pass,medical,webp,1600,900,RGB,,,,6580,
+img/rooms/medical/stage/pass-screens.webp,stage,light pass,medical,webp,1600,900,RGB,,,,10726,
+img/rooms/medical/stage/pass-warm.webp,stage,light pass,medical,webp,1600,900,RGB,,,,40358,
+img/rooms/medical/stage/pass-window.webp,stage,light pass,medical,webp,1600,900,RGB,,,,6744,
+img/rooms/medical/stage/pass-world.webp,stage,light pass,medical,webp,1600,900,RGB,,,,23674,
 img/rooms/medical/stage/proxy.glb,stage,room proxy,medical,glb,,,,,,,62836,glTF 2.0
-img/rooms/medical/stage/stage.json,stage,stage layout,medical,json,1600,900,,,,,4277,world key fill warm lamps ceiling screens window
-img/rooms/meeting.jpg,current,room still,meeting,jpg,1600,900,RGB,,,,124278,
-img/rooms/meeting/stage/pass-ceiling.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,8936,
-img/rooms/meeting/stage/pass-fill.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,21130,
-img/rooms/meeting/stage/pass-key.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,35574,
-img/rooms/meeting/stage/pass-lamps.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,6648,
-img/rooms/meeting/stage/pass-screens.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,6008,
-img/rooms/meeting/stage/pass-warm.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,23030,
-img/rooms/meeting/stage/pass-window.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,3882,
-img/rooms/meeting/stage/pass-world.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,15444,
+img/rooms/medical/stage/stage.json,stage,stage layout,medical,json,1600,900,,,,,4276,world key fill warm lamps ceiling screens window
+img/rooms/meeting.jpg,current,room still,meeting,jpg,1600,900,RGB,,,,130141,
+img/rooms/meeting/stage/pass-ceiling.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,10528,
+img/rooms/meeting/stage/pass-fill.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,22362,
+img/rooms/meeting/stage/pass-key.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,37318,
+img/rooms/meeting/stage/pass-lamps.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,8392,
+img/rooms/meeting/stage/pass-screens.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,8088,
+img/rooms/meeting/stage/pass-warm.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,23482,
+img/rooms/meeting/stage/pass-window.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,4228,
+img/rooms/meeting/stage/pass-world.webp,stage,light pass,meeting,webp,1600,900,RGB,,,,16836,
 img/rooms/meeting/stage/proxy.glb,stage,room proxy,meeting,glb,,,,,,,76932,glTF 2.0
-img/rooms/meeting/stage/stage.json,stage,stage layout,meeting,json,1600,900,,,,,6060,world key fill warm lamps ceiling screens window
-img/rooms/office.jpg,current,room still,office,jpg,1600,900,RGB,,,,153244,
-img/rooms/office/stage/pass-ceiling.webp,stage,light pass,office,webp,1600,900,RGB,,,,11896,
-img/rooms/office/stage/pass-fill.webp,stage,light pass,office,webp,1600,900,RGB,,,,22386,
-img/rooms/office/stage/pass-key.webp,stage,light pass,office,webp,1600,900,RGB,,,,43216,
-img/rooms/office/stage/pass-lamps.webp,stage,light pass,office,webp,1600,900,RGB,,,,4774,
-img/rooms/office/stage/pass-screens.webp,stage,light pass,office,webp,1600,900,RGB,,,,7722,
-img/rooms/office/stage/pass-warm.webp,stage,light pass,office,webp,1600,900,RGB,,,,30206,
-img/rooms/office/stage/pass-window.webp,stage,light pass,office,webp,1600,900,RGB,,,,10794,
-img/rooms/office/stage/pass-world.webp,stage,light pass,office,webp,1600,900,RGB,,,,19400,
+img/rooms/meeting/stage/stage.json,stage,stage layout,meeting,json,1600,900,,,,,6061,world key fill warm lamps ceiling screens window
+img/rooms/office.jpg,current,room still,office,jpg,1600,900,RGB,,,,162281,
+img/rooms/office/stage/pass-ceiling.webp,stage,light pass,office,webp,1600,900,RGB,,,,12416,
+img/rooms/office/stage/pass-fill.webp,stage,light pass,office,webp,1600,900,RGB,,,,22490,
+img/rooms/office/stage/pass-key.webp,stage,light pass,office,webp,1600,900,RGB,,,,43190,
+img/rooms/office/stage/pass-lamps.webp,stage,light pass,office,webp,1600,900,RGB,,,,6224,
+img/rooms/office/stage/pass-screens.webp,stage,light pass,office,webp,1600,900,RGB,,,,9290,
+img/rooms/office/stage/pass-warm.webp,stage,light pass,office,webp,1600,900,RGB,,,,25156,
+img/rooms/office/stage/pass-window.webp,stage,light pass,office,webp,1600,900,RGB,,,,14198,
+img/rooms/office/stage/pass-world.webp,stage,light pass,office,webp,1600,900,RGB,,,,19468,
 img/rooms/office/stage/proxy.glb,stage,room proxy,office,glb,,,,,,,135336,glTF 2.0
 img/rooms/office/stage/stage.json,stage,stage layout,office,json,1600,900,,,,,8388,world key fill warm lamps ceiling screens window
-img/rooms/oxygen.jpg,current,room still,oxygen,jpg,1600,900,RGB,,,,176434,
-img/rooms/oxygen/stage/pass-ceiling.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,15086,
-img/rooms/oxygen/stage/pass-fill.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,33230,
-img/rooms/oxygen/stage/pass-key.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,56778,
-img/rooms/oxygen/stage/pass-lamps.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,5638,
-img/rooms/oxygen/stage/pass-screens.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,18938,
-img/rooms/oxygen/stage/pass-warm.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,35282,
-img/rooms/oxygen/stage/pass-window.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,5532,
-img/rooms/oxygen/stage/pass-world.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,27106,
+img/rooms/oxygen.jpg,current,room still,oxygen,jpg,1600,900,RGB,,,,182815,
+img/rooms/oxygen/stage/pass-ceiling.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,15016,
+img/rooms/oxygen/stage/pass-fill.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,33656,
+img/rooms/oxygen/stage/pass-key.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,56526,
+img/rooms/oxygen/stage/pass-lamps.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,7522,
+img/rooms/oxygen/stage/pass-screens.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,21554,
+img/rooms/oxygen/stage/pass-warm.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,34832,
+img/rooms/oxygen/stage/pass-window.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,6910,
+img/rooms/oxygen/stage/pass-world.webp,stage,light pass,oxygen,webp,1600,900,RGB,,,,28950,
 img/rooms/oxygen/stage/proxy.glb,stage,room proxy,oxygen,glb,,,,,,,53124,glTF 2.0
-img/rooms/oxygen/stage/stage.json,stage,stage layout,oxygen,json,1600,900,,,,,4472,world key fill warm lamps ceiling screens window
-img/rooms/power.jpg,current,room still,power,jpg,1600,900,RGB,,,,182004,
-img/rooms/power/stage/pass-ceiling.webp,stage,light pass,power,webp,1600,900,RGB,,,,16560,
-img/rooms/power/stage/pass-fill.webp,stage,light pass,power,webp,1600,900,RGB,,,,32210,
-img/rooms/power/stage/pass-key.webp,stage,light pass,power,webp,1600,900,RGB,,,,55916,
-img/rooms/power/stage/pass-lamps.webp,stage,light pass,power,webp,1600,900,RGB,,,,18586,
-img/rooms/power/stage/pass-screens.webp,stage,light pass,power,webp,1600,900,RGB,,,,24730,
-img/rooms/power/stage/pass-warm.webp,stage,light pass,power,webp,1600,900,RGB,,,,43422,
-img/rooms/power/stage/pass-world.webp,stage,light pass,power,webp,1600,900,RGB,,,,30232,
-img/rooms/power/stage/proxy.glb,stage,room proxy,power,glb,,,,,,,51984,glTF 2.0
-img/rooms/power/stage/stage.json,stage,stage layout,power,json,1600,900,,,,,3788,world key fill warm lamps ceiling screens
-img/rooms/pressure.jpg,current,room still,pressure,jpg,1600,900,RGB,,,,164692,
-img/rooms/pressure/stage/pass-ceiling.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,16482,
-img/rooms/pressure/stage/pass-fill.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,27804,
-img/rooms/pressure/stage/pass-key.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,52776,
-img/rooms/pressure/stage/pass-lamps.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,19352,
-img/rooms/pressure/stage/pass-screens.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,4724,
-img/rooms/pressure/stage/pass-warm.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,41952,
-img/rooms/pressure/stage/pass-world.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,24718,
+img/rooms/oxygen/stage/stage.json,stage,stage layout,oxygen,json,1600,900,,,,,4475,world key fill warm lamps ceiling screens window
+img/rooms/power.jpg,current,room still,power,jpg,1600,900,RGB,,,,187870,
+img/rooms/power/stage/pass-ceiling.webp,stage,light pass,power,webp,1600,900,RGB,,,,17018,
+img/rooms/power/stage/pass-fill.webp,stage,light pass,power,webp,1600,900,RGB,,,,33230,
+img/rooms/power/stage/pass-key.webp,stage,light pass,power,webp,1600,900,RGB,,,,58254,
+img/rooms/power/stage/pass-lamps.webp,stage,light pass,power,webp,1600,900,RGB,,,,19156,
+img/rooms/power/stage/pass-screens.webp,stage,light pass,power,webp,1600,900,RGB,,,,27274,
+img/rooms/power/stage/pass-warm.webp,stage,light pass,power,webp,1600,900,RGB,,,,45026,
+img/rooms/power/stage/pass-world.webp,stage,light pass,power,webp,1600,900,RGB,,,,32184,
+img/rooms/power/stage/proxy.glb,stage,room proxy,power,glb,,,,,,,56340,glTF 2.0
+img/rooms/power/stage/stage.json,stage,stage layout,power,json,1600,900,,,,,4010,world key fill warm lamps ceiling screens
+img/rooms/pressure.jpg,current,room still,pressure,jpg,1600,900,RGB,,,,169874,
+img/rooms/pressure/stage/pass-ceiling.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,17430,
+img/rooms/pressure/stage/pass-fill.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,28956,
+img/rooms/pressure/stage/pass-key.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,55114,
+img/rooms/pressure/stage/pass-lamps.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,20704,
+img/rooms/pressure/stage/pass-screens.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,5708,
+img/rooms/pressure/stage/pass-warm.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,43052,
+img/rooms/pressure/stage/pass-world.webp,stage,light pass,pressure,webp,1600,900,RGB,,,,25902,
 img/rooms/pressure/stage/proxy.glb,stage,room proxy,pressure,glb,,,,,,,30344,glTF 2.0
-img/rooms/pressure/stage/stage.json,stage,stage layout,pressure,json,1600,900,,,,,3303,world key fill warm lamps ceiling screens
-img/rooms/quarters.jpg,current,room still,quarters,jpg,1600,900,RGB,,,,169129,
-img/rooms/quarters/stage/pass-ceiling.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,14836,
-img/rooms/quarters/stage/pass-fill.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,39266,
-img/rooms/quarters/stage/pass-key.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,59480,
-img/rooms/quarters/stage/pass-screens.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,11594,
-img/rooms/quarters/stage/pass-warm.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,38510,
-img/rooms/quarters/stage/pass-window.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,5832,
-img/rooms/quarters/stage/pass-world.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,28848,
+img/rooms/pressure/stage/stage.json,stage,stage layout,pressure,json,1600,900,,,,,3288,world key fill warm lamps ceiling screens
+img/rooms/quarters.jpg,current,room still,quarters,jpg,1600,900,RGB,,,,178750,
+img/rooms/quarters/stage/pass-ceiling.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,15460,
+img/rooms/quarters/stage/pass-fill.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,39398,
+img/rooms/quarters/stage/pass-key.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,60414,
+img/rooms/quarters/stage/pass-screens.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,13416,
+img/rooms/quarters/stage/pass-warm.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,39050,
+img/rooms/quarters/stage/pass-window.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,7002,
+img/rooms/quarters/stage/pass-world.webp,stage,light pass,quarters,webp,1600,900,RGB,,,,29820,
 img/rooms/quarters/stage/proxy.glb,stage,room proxy,quarters,glb,,,,,,,66968,glTF 2.0
-img/rooms/quarters/stage/stage.json,stage,stage layout,quarters,json,1600,900,,,,,4301,world key fill warm ceiling screens window
-img/rooms/rover-bay.jpg,current,room still,rover-bay,jpg,1600,900,RGB,,,,157833,
-img/rooms/rover-bay/stage/pass-ceiling.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,14746,
-img/rooms/rover-bay/stage/pass-fill.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,28776,
-img/rooms/rover-bay/stage/pass-key.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,50604,
-img/rooms/rover-bay/stage/pass-screens.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,4636,
-img/rooms/rover-bay/stage/pass-warm.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,41578,
-img/rooms/rover-bay/stage/pass-world.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,23472,
+img/rooms/quarters/stage/stage.json,stage,stage layout,quarters,json,1600,900,,,,,4307,world key fill warm ceiling screens window
+img/rooms/rover-bay.jpg,current,room still,rover-bay,jpg,1600,900,RGB,,,,166152,
+img/rooms/rover-bay/stage/pass-ceiling.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,15506,
+img/rooms/rover-bay/stage/pass-fill.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,31574,
+img/rooms/rover-bay/stage/pass-key.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,54052,
+img/rooms/rover-bay/stage/pass-screens.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,5212,
+img/rooms/rover-bay/stage/pass-warm.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,45534,
+img/rooms/rover-bay/stage/pass-world.webp,stage,light pass,rover-bay,webp,1600,900,RGB,,,,29838,
 img/rooms/rover-bay/stage/proxy.glb,stage,room proxy,rover-bay,glb,,,,,,,49912,glTF 2.0
-img/rooms/rover-bay/stage/stage.json,stage,stage layout,rover-bay,json,1600,900,,,,,4203,world key fill warm ceiling screens
-img/rooms/ship.jpg,current,room still,ship,jpg,1600,900,RGB,,,,185510,
-img/rooms/ship/stage/pass-fill.webp,stage,light pass,ship,webp,1600,900,RGB,,,,47388,
-img/rooms/ship/stage/pass-key.webp,stage,light pass,ship,webp,1600,900,RGB,,,,72160,
-img/rooms/ship/stage/pass-lamps.webp,stage,light pass,ship,webp,1600,900,RGB,,,,13078,
-img/rooms/ship/stage/pass-screens.webp,stage,light pass,ship,webp,1600,900,RGB,,,,64024,
-img/rooms/ship/stage/pass-warm.webp,stage,light pass,ship,webp,1600,900,RGB,,,,52050,
-img/rooms/ship/stage/pass-world.webp,stage,light pass,ship,webp,1600,900,RGB,,,,32848,
+img/rooms/rover-bay/stage/stage.json,stage,stage layout,rover-bay,json,1600,900,,,,,4214,world key fill warm ceiling screens
+img/rooms/ship.jpg,current,room still,ship,jpg,1600,900,RGB,,,,187227,
+img/rooms/ship/stage/pass-fill.webp,stage,light pass,ship,webp,1600,900,RGB,,,,47014,
+img/rooms/ship/stage/pass-key.webp,stage,light pass,ship,webp,1600,900,RGB,,,,71982,
+img/rooms/ship/stage/pass-lamps.webp,stage,light pass,ship,webp,1600,900,RGB,,,,14062,
+img/rooms/ship/stage/pass-screens.webp,stage,light pass,ship,webp,1600,900,RGB,,,,63250,
+img/rooms/ship/stage/pass-warm.webp,stage,light pass,ship,webp,1600,900,RGB,,,,51274,
+img/rooms/ship/stage/pass-world.webp,stage,light pass,ship,webp,1600,900,RGB,,,,32872,
 img/rooms/ship/stage/proxy.glb,stage,room proxy,ship,glb,,,,,,,90024,glTF 2.0
-img/rooms/ship/stage/stage.json,stage,stage layout,ship,json,1600,900,,,,,4639,world key fill warm lamps screens
+img/rooms/ship/stage/stage.json,stage,stage layout,ship,json,1600,900,,,,,4635,world key fill warm lamps screens
 img/rooms/site-cave.jpg,reference,site still,site-cave,jpg,1600,900,RGB,,,,82166,
 img/rooms/site-dish.jpg,reference,site still,site-dish,jpg,1600,900,RGB,,,,82192,
 img/rooms/site-lander.jpg,reference,site still,site-lander,jpg,1600,900,RGB,,,,75329,
 img/rooms/site-shelter.jpg,reference,site still,site-shelter,jpg,1600,900,RGB,,,,91213,
 img/rooms/site-ship.jpg,reference,site still,site-ship,jpg,1600,900,RGB,,,,78428,
-img/rooms/water.jpg,current,room still,water,jpg,1600,900,RGB,,,,174396,
+img/rooms/water.jpg,current,room still,water,jpg,1600,900,RGB,,,,181888,
 img/rooms/water/bg.jpg,reference,separate layer,water,jpg,1600,900,RGB,,,,169230,
 img/rooms/water/duck.png,reference,separate layer,water,png,1600,900,RGBA,,,,177385,
 img/rooms/water/glove.png,reference,separate layer,water,png,1600,900,RGBA,,,,173061,
-img/rooms/water/stage/pass-ceiling.webp,stage,light pass,water,webp,1600,900,RGB,,,,16532,
-img/rooms/water/stage/pass-fill.webp,stage,light pass,water,webp,1600,900,RGB,,,,37276,
-img/rooms/water/stage/pass-key.webp,stage,light pass,water,webp,1600,900,RGB,,,,56548,
-img/rooms/water/stage/pass-screens.webp,stage,light pass,water,webp,1600,900,RGB,,,,13004,
-img/rooms/water/stage/pass-warm.webp,stage,light pass,water,webp,1600,900,RGB,,,,40184,
-img/rooms/water/stage/pass-world.webp,stage,light pass,water,webp,1600,900,RGB,,,,24670,
+img/rooms/water/stage/pass-ceiling.webp,stage,light pass,water,webp,1600,900,RGB,,,,17316,
+img/rooms/water/stage/pass-fill.webp,stage,light pass,water,webp,1600,900,RGB,,,,38144,
+img/rooms/water/stage/pass-key.webp,stage,light pass,water,webp,1600,900,RGB,,,,58250,
+img/rooms/water/stage/pass-screens.webp,stage,light pass,water,webp,1600,900,RGB,,,,16654,
+img/rooms/water/stage/pass-warm.webp,stage,light pass,water,webp,1600,900,RGB,,,,40926,
+img/rooms/water/stage/pass-world.webp,stage,light pass,water,webp,1600,900,RGB,,,,30598,
 img/rooms/water/stage/proxy.glb,stage,room proxy,water,glb,,,,,,,39196,glTF 2.0
-img/rooms/water/stage/stage.json,stage,stage layout,water,json,1600,900,,,,,3617,world key fill warm ceiling screens
+img/rooms/water/stage/stage.json,stage,stage layout,water,json,1600,900,,,,,3618,world key fill warm ceiling screens
 img/rooms/water/toolbox.png,reference,separate layer,water,png,1600,900,RGBA,,,,186718,
 img/rooms/water/valve.png,reference,separate layer,water,png,1600,900,RGBA,,,,191826,
 img/rover/r0.png,current,rover,r0,png,256,256,RGBA,,,,45290,
@@ -548,24 +762,24 @@ img/spotted/ship-seeds.jpg,reference,object detail,ship-seeds,jpg,640,480,RGB,,,
 img/spotted/ship-starchart.jpg,reference,object detail,ship-starchart,jpg,640,480,RGB,,,,46701,
 img/spotted/ship-stew.jpg,reference,object detail,ship-stew,jpg,640,480,RGB,,,,36007,
 img/spotted/ship-window.jpg,reference,object detail,ship-window,jpg,640,480,RGB,,,,64465,
-img/spotted/sight-0.jpg,reference,object detail,sight-0,jpg,640,480,RGB,,,,16894,
-img/spotted/sight-1.jpg,reference,object detail,sight-1,jpg,640,480,RGB,,,,18854,
-img/spotted/sight-10.jpg,reference,object detail,sight-10,jpg,640,480,RGB,,,,16657,
-img/spotted/sight-11.jpg,reference,object detail,sight-11,jpg,640,480,RGB,,,,14977,
-img/spotted/sight-12.jpg,reference,object detail,sight-12,jpg,640,480,RGB,,,,16862,
-img/spotted/sight-13.jpg,reference,object detail,sight-13,jpg,640,480,RGB,,,,20950,
-img/spotted/sight-14.jpg,reference,object detail,sight-14,jpg,640,480,RGB,,,,20869,
-img/spotted/sight-15.jpg,reference,object detail,sight-15,jpg,640,480,RGB,,,,17418,
-img/spotted/sight-16.jpg,reference,object detail,sight-16,jpg,640,480,RGB,,,,18056,
-img/spotted/sight-17.jpg,reference,object detail,sight-17,jpg,640,480,RGB,,,,24734,
-img/spotted/sight-2.jpg,reference,object detail,sight-2,jpg,640,480,RGB,,,,16932,
-img/spotted/sight-3.jpg,reference,object detail,sight-3,jpg,640,480,RGB,,,,19516,
-img/spotted/sight-4.jpg,reference,object detail,sight-4,jpg,640,480,RGB,,,,17806,
-img/spotted/sight-5.jpg,reference,object detail,sight-5,jpg,640,480,RGB,,,,21890,
-img/spotted/sight-6.jpg,reference,object detail,sight-6,jpg,640,480,RGB,,,,18510,
-img/spotted/sight-7.jpg,reference,object detail,sight-7,jpg,640,480,RGB,,,,22497,
-img/spotted/sight-8.jpg,reference,object detail,sight-8,jpg,640,480,RGB,,,,21744,
-img/spotted/sight-9.jpg,reference,object detail,sight-9,jpg,640,480,RGB,,,,15291,
+img/spotted/sight-0.jpg,current,roadside,sight-0,jpg,640,480,RGB,,,,24091,
+img/spotted/sight-1.jpg,current,roadside,sight-1,jpg,640,480,RGB,,,,23465,
+img/spotted/sight-10.jpg,current,roadside,sight-10,jpg,640,480,RGB,,,,24138,
+img/spotted/sight-11.jpg,current,roadside,sight-11,jpg,640,480,RGB,,,,24096,
+img/spotted/sight-12.jpg,current,roadside,sight-12,jpg,640,480,RGB,,,,20833,
+img/spotted/sight-13.jpg,current,roadside,sight-13,jpg,640,480,RGB,,,,23295,
+img/spotted/sight-14.jpg,current,roadside,sight-14,jpg,640,480,RGB,,,,24765,
+img/spotted/sight-15.jpg,current,roadside,sight-15,jpg,640,480,RGB,,,,23255,
+img/spotted/sight-16.jpg,current,roadside,sight-16,jpg,640,480,RGB,,,,21218,
+img/spotted/sight-17.jpg,current,roadside,sight-17,jpg,640,480,RGB,,,,24596,
+img/spotted/sight-2.jpg,current,roadside,sight-2,jpg,640,480,RGB,,,,21640,
+img/spotted/sight-3.jpg,current,roadside,sight-3,jpg,640,480,RGB,,,,31420,
+img/spotted/sight-4.jpg,current,roadside,sight-4,jpg,640,480,RGB,,,,22565,
+img/spotted/sight-5.jpg,current,roadside,sight-5,jpg,640,480,RGB,,,,22634,
+img/spotted/sight-6.jpg,current,roadside,sight-6,jpg,640,480,RGB,,,,23079,
+img/spotted/sight-7.jpg,current,roadside,sight-7,jpg,640,480,RGB,,,,22785,
+img/spotted/sight-8.jpg,current,roadside,sight-8,jpg,640,480,RGB,,,,24560,
+img/spotted/sight-9.jpg,current,roadside,sight-9,jpg,640,480,RGB,,,,24937,
 img/spotted/water-bucket.jpg,reference,object detail,water-bucket,jpg,640,480,RGB,,,,37871,
 img/spotted/water-duck.jpg,reference,object detail,water-duck,jpg,640,480,RGB,,,,31555,
 img/spotted/water-flowmeter.jpg,reference,object detail,water-flowmeter,jpg,640,480,RGB,,,,53886,
@@ -575,21 +789,21 @@ img/spotted/water-tanklabel.jpg,reference,object detail,water-tanklabel,jpg,640,
 img/spotted/water-testkit.jpg,reference,object detail,water-testkit,jpg,640,480,RGB,,,,44753,
 img/spotted/water-toolbox.jpg,reference,object detail,water-toolbox,jpg,640,480,RGB,,,,31457,
 img/spotted/water-valve.jpg,reference,object detail,water-valve,jpg,640,480,RGB,,,,41864,
-img/spotted/world-1881.jpg,current,Mars detail,The green patch,jpg,640,480,RGB,,,,32065,
-img/spotted/world-1883.jpg,current,Mars detail,The storm shelter,jpg,640,480,RGB,,,,27469,
-img/spotted/world-1885.jpg,current,Mars detail,The ruined observatory,jpg,640,480,RGB,,,,30361,
-img/spotted/world-881.jpg,current,Mars detail,"Ares-0, the first lander",jpg,640,480,RGB,,,,28868,
-img/spotted/world-882.jpg,current,Mars detail,The ice cave,jpg,640,480,RGB,,,,31086,
-img/spotted/world-883.jpg,current,Mars detail,The listening dish,jpg,640,480,RGB,,,,25022,
-img/spotted/world-884.jpg,current,Mars detail,A very small ship,jpg,640,480,RGB,,,,22184,
-img/spotted/world-885.jpg,current,Mars detail,Rover Zero,jpg,640,480,RGB,,,,29272,
-img/spotted/world-886.jpg,current,Mars detail,The singing rock,jpg,640,480,RGB,,,,35669,
-img/spotted/world-887.jpg,current,Mars detail,The wind farm,jpg,640,480,RGB,,,,29043,
-img/spotted/world-889.jpg,current,Mars detail,The frozen lake,jpg,640,480,RGB,,,,31208,
-img/spotted/world-890.jpg,current,Mars detail,The stone arch,jpg,640,480,RGB,,,,25036,
-img/spotted/world-895.jpg,current,Mars detail,The dig site,jpg,640,480,RGB,,,,25412,
-img/spotted/world-896.jpg,current,Mars detail,The lighthouse,jpg,640,480,RGB,,,,24643,
-img/spotted/world-898.jpg,current,Mars detail,The black slab,jpg,640,480,RGB,,,,24642,
+img/spotted/world-1881.jpg,reference,Mars detail,The green patch,jpg,640,480,RGB,,,,39344,
+img/spotted/world-1883.jpg,reference,Mars detail,The storm shelter,jpg,640,480,RGB,,,,33259,
+img/spotted/world-1885.jpg,reference,Mars detail,The ruined observatory,jpg,640,480,RGB,,,,36497,
+img/spotted/world-881.jpg,reference,Mars detail,"Ares-0, the first lander",jpg,640,480,RGB,,,,33658,
+img/spotted/world-882.jpg,reference,Mars detail,The ice cave,jpg,640,480,RGB,,,,28493,
+img/spotted/world-883.jpg,reference,Mars detail,The listening dish,jpg,640,480,RGB,,,,38627,
+img/spotted/world-884.jpg,reference,Mars detail,A very small ship,jpg,640,480,RGB,,,,41134,
+img/spotted/world-885.jpg,reference,Mars detail,Rover Zero,jpg,640,480,RGB,,,,32379,
+img/spotted/world-886.jpg,reference,Mars detail,The singing rock,jpg,640,480,RGB,,,,35446,
+img/spotted/world-887.jpg,reference,Mars detail,The wind farm,jpg,640,480,RGB,,,,34913,
+img/spotted/world-889.jpg,reference,Mars detail,The frozen lake,jpg,640,480,RGB,,,,29843,
+img/spotted/world-890.jpg,reference,Mars detail,The stone arch,jpg,640,480,RGB,,,,34634,
+img/spotted/world-895.jpg,reference,Mars detail,The dig site,jpg,640,480,RGB,,,,38114,
+img/spotted/world-896.jpg,reference,Mars detail,The lighthouse,jpg,640,480,RGB,,,,40555,
+img/spotted/world-898.jpg,reference,Mars detail,The black slab,jpg,640,480,RGB,,,,33292,
 img/station-airlocks.png,reference,station view,station-airlocks,png,114,171,RGBA,,,,27711,
 img/station-cold-store.png,reference,station view,station-cold-store,png,148,125,RGBA,,,,27665,
 img/station-fabrication.png,reference,station view,station-fabrication,png,167,139,RGBA,,,,32756,
@@ -604,7 +818,7 @@ img/station-pressure.png,reference,station view,station-pressure,png,105,129,RGB
 img/station-ship.png,reference,station view,station-ship,png,254,197,RGBA,,,,79064,
 img/station-water.png,reference,station view,station-water,png,131,140,RGBA,,,,31890,
 img/station.jpg,reference,station view,station,jpg,1600,992,RGB,,,,330429,
-img/world.jpg,current,map,world,jpg,6400,4000,RGB,,,,4828791,
+img/world.jpg,current,map,world,jpg,6400,4000,RGB,,,,3423245,
 render/room-layers.json,reference,placement,room-layers,json,,,,,,,62,
 render/room-spots.json,layout,placement,room-spots,json,,,,,,,8902,
 render/sites.json,reference,placement,sites,json,,,,,,,950,

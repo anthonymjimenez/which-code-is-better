@@ -1,5 +1,5 @@
 // A morning at Ares. Room conversations run around the player, never ahead of them.
-import { bubble, roomVoice } from '../bubble.js';
+import { bubble, roomVoice, coin, cadence } from '../bubble.js';
 import { home, sticker } from './home.js';
 import { conversation, discover, findsByRoom, keepsakes, objectTone, roomTone } from '../mornings.js';
 import { el, text } from '../ui.js';
@@ -29,7 +29,7 @@ export function game(initial,saveGame,mix,startOver) {
   root.append(world,layer);
   const save = () => saveGame(s);
   const t = () => now();
-  const api = {go,close,startOver};
+  const api = {go,close,startOver,log:[]};
   const spoken = new Set();
   let residence, listening=false, stopVoice, saying=false, walking=false, nextSound=0, audioIndex=0;
   const record = id => { s=remember(s,id); save(); };
@@ -49,7 +49,7 @@ export function game(initial,saveGame,mix,startOver) {
     layer.replaceChildren(panel);
     layer.setAttribute('role','dialog');
     layer.setAttribute('aria-label',({talk:'Conversation',note:'Note',map:'Station map',phone:'Perfect AI'})[kind]);
-    (panel.querySelector('.speech-replies button,.op-primary') || panel.querySelector('button'))?.focus({preventScroll:true});
+    (panel.querySelector('.speech-replies[inert]') ? panel : panel.querySelector('.speech-replies button,.op-primary') || panel.querySelector('button'))?.focus({preventScroll:true});
   }
   function close() {
     if (mode === 'phone') stage?.phone(false);
@@ -66,11 +66,12 @@ export function game(initial,saveGame,mix,startOver) {
   layer.onclick = e => { if (e.target === layer) close(); };
   function say(who,line,actions = primary('Back to room',close),mood) {
     const anchor = nodes.get(who), remote = !anchor;
-    const card = bubble(who,line,actions,{anchor,remote,onClose:close,mood: mood ?? person(s,who).mood});
+    const card = bubble(who,line,actions,{anchor,remote,onClose:close,context:remote ? rooms[roster(s,t())[who][0]] : rooms[s.room]+' · To you',mood: mood ?? person(s,who).mood});
     const x = anchor ? parseFloat(anchor.style.left) : 50;
     root.style.setProperty('--lean',Math.min(10,Math.max(-10,(50-x)*.33))+'%');
+    root.style.setProperty('--speaker', (Number.isFinite(x) ? x : 50)+'%');
     show('talk',card);
-    if (remote) { card.querySelector('.speech-name').prepend(face(who)); sfx('radio'); }
+    if (remote) sfx('radio');
     else stage?.speak(who,line,mood ?? person(s,who).mood);
   }
   const note = (title,...body) => show('note',div('note',div('paperhead',label(title),closeKey(close)),...body));
@@ -233,7 +234,8 @@ export function game(initial,saveGame,mix,startOver) {
   }
   function focusGoal() {
     if (s.sat) return;
-    if (s.room!=='kitchen') return go('kitchen');
+    if (s.room!=='kitchen') return say('wick','Your seat’s still here. Shall I put the kettle on?',
+      [primary('Head to breakfast',()=>go('kitchen')),btn('sub',close,'In a minute')],'happy');
     if (nodes.has('wick')) savedSeat();
   }
   function goalCopy() {
@@ -242,7 +244,7 @@ export function game(initial,saveGame,mix,startOver) {
   }
   function clearQuiet() {
     clearTimeout(talkTimer); stopVoice?.(); saying=false;
-    host?.querySelectorAll('.op-murmur').forEach(n=>n.remove());
+    world.querySelector('.op-exchange')?.remove();
     stage?.listen();
   }
   function ambient() {
@@ -262,22 +264,62 @@ export function game(initial,saveGame,mix,startOver) {
       if (document.hidden) { talkTimer=setTimeout(next,800); return; }
       const row=lines.find(([,line])=>!spoken.has(line));
       if (!row) return;
-      const [who,line,mood='thinking',sound]=row;
+      const [who,line,mood='neutral',sound,addressed=false]=row;
       const b=nodes.get(who);
       if (!b?.isConnected) return;
       spoken.add(line); saying=true;
-      const aside=div('murmur',el('strong',{},crew[who][0]),line);
-      aside.setAttribute('role','status');
-      b.append(aside); stage?.listen(who,line);
-      stage?.act(who,{face:mood==='quiet'?'tired':mood==='annoyed'?'angry':mood});
+      api.log.push({room:s.room,who,line,mood,addressed});
+      let exchange=world.querySelector('.op-exchange');
+      if (!exchange) {
+        exchange=div('exchange');
+        exchange.setAttribute('aria-live','polite');
+        world.append(exchange);
+      }
+      const quiet=mood==='quiet';
+      if (exchange.dataset.audience !== String(addressed)) exchange.replaceChildren();
+      exchange.dataset.audience=String(addressed);
+      exchange.classList.toggle('quiet',quiet);
+      const words=text('span','',line);
+      const slip=div('slip',coin(who,mood),div('copy',el('strong',{},crew[who][0]),words));
+      slip.dataset.voice=who;
+      if (quiet) slip.dataset.quiet='true';
+      exchange.append(slip);
+      while (exchange.childElementCount>4) exchange.firstElementChild.remove();
+      for (const [index,child] of [...exchange.children].reverse().entries()) {
+        child.style.setProperty('--age',index);
+        if (index) child.setAttribute('aria-hidden','true');
+      }
+      const bounds=b.getBoundingClientRect();
+      const side=bounds.left+bounds.width/2 < innerWidth/2;
+      exchange.classList.toggle('right',!side);
+      stage?.listen(who,line);
+      stage?.act(who,{face:mood});
       if (sound) sfx(sound);
       stopVoice=roomVoice(who,line,mood,mix);
-      const bounds=aside.getBoundingClientRect();
-      aside.style.setProperty('--nudge',Math.max(10-bounds.left,Math.min(0,innerWidth-10-bounds.right))+'px');
+      const beats=cadence(line,who,mood);
+      const length=beats.at(-1)?.at ?? 0;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const start=performance.now();
+        let shown=0;
+        const rest=text('span','speech-rest',line);
+        const visible=document.createTextNode('');
+        words.setAttribute('aria-hidden','true');
+        slip.setAttribute('aria-label',crew[who][0]+' · '+line);
+        words.replaceChildren(visible,rest);
+        const reveal=now=>{
+          if (!slip.isConnected) return;
+          while(shown<beats.length && beats[shown].at<=now-start) visible.appendData(beats[shown++].char);
+          rest.textContent=line.slice(visible.length);
+          if (shown<beats.length) requestAnimationFrame(reveal);
+        };
+        requestAnimationFrame(reveal);
+      }
       talkTimer=setTimeout(()=>{
-        aside.remove(); stage?.listen(); saying=false;
-        talkTimer=setTimeout(next,mood==='quiet' ? 900 : 320);
-      },Math.max(2220,820+line.length*58));
+        stage?.listen(); saying=false;
+        exchange.classList.remove('quiet');
+        if (lines.some(([,words])=>!spoken.has(words))) next();
+        else exchange.remove();
+      },Math.max(2400,length+(quiet ? 1700 : 1250)));
     }
     talkTimer=setTimeout(next,850);
   }
@@ -332,8 +374,8 @@ export function game(initial,saveGame,mix,startOver) {
         node.style.width = (w-.55)+'%'; node.style.height = (h-.85)+'%';
         place(key,node);
       };
-      if (slug === 'office') screen('board',local() ? '' : 'ARES');
-      if (slug === 'meeting') screen('board',local() ? '' : 'WELCOME');
+      if (slug === 'office') screen('board',img('inside.jpg',''));
+      if (slug === 'meeting') screen('board',img('field/welcome.png',''));
       for (const [key,[name]] of Object.entries(objects[slug])) {
         if (!ROOM_SPOTS[slug][key]) continue;
         const b = btn('object',() => approach(b,key),el('i'),text('span','op-tag',name));

@@ -6,7 +6,7 @@ import { bunkerStage } from '../stage/bunker.js';
 import { finds } from '../arrival-data.js';
 import { btn, closeKey, div, img, label, primary } from '../station-ui.js';
 
-export const sticker = id => img('keepsakes/'+id+'.svg',keepsakes[id][0]);
+export const sticker = id => img('prints/'+id+'.webp',keepsakes[id][0]);
 
 // Return to the same bunk. The fold-down panel doubles as a magnetic board.
 export function home(s,save,leave) {

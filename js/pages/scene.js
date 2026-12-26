@@ -1,6 +1,6 @@
 // One speaker at a time. The player can leave, listen again or ask for Perfect AI's version.
 import { el } from '../ui.js';
-import { roomVoice } from '../bubble.js';
+import { roomVoice, coin } from '../bubble.js';
 import { sfx } from '../sfx.js';
 import { crew } from '../crew.js';
 import { orb } from '../perfect-ai.js';
@@ -24,7 +24,7 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
   const hush = () => { stopVoice?.(); clearTimeout(foley); };
   const stop = () => { hush(); clearTimeout(timer); pending = null; };
   function later(action,ms) {
-    stop();
+    clearTimeout(timer); // The current line is still playing.
     pending = action;
     timer = setTimeout(() => {
       if (paused) return;
@@ -46,10 +46,12 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
   }
   function bark(who,line) {
     speaker = who;
-    voice.replaceChildren(el('strong',{},name(who)),line);
+    const mood=finishing ? 'neutral' : who==='jo' ? 'annoyed' : 'thinking';
+    voice.dataset.voice=who;
+    voice.replaceChildren(coin(who,mood),div('words',el('strong',{},name(who)),line));
     stage()?.listen(who,line);
     hush();
-    stopVoice = roomVoice(who,line,who==='jo' ? 'angry' : 'thinking',mix);
+    stopVoice = roomVoice(who,line,mood,mix);
     if (line===c.hearings.marcus?.says && c.id==='slot') foley=setTimeout(()=>sfx('filter'),1230);
   }
   function whisper(line,by='Perfect AI') {
@@ -90,7 +92,7 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
     const s = getState(), choices = [], listening = c.parties.some(who => heard(s,c,who));
     for (const who of c.parties) if (!heard(s,c,who)) choices.push(['Hear '+name(who),() => hearOut(who),'hear']);
     if (listening) for (const r of available(s,c)) {
-      if (!r.suggested) choices.push([r.words,() => finish(r),r.needs ? 'together' : '']);
+      if (!r.suggested) choices.push([r.words,() => finish(r),r.needs ? 'together' : 'decision',r]);
     }
     if (privateLine) {
       choices.length = 0;
@@ -107,9 +109,21 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
   }
   function draw() {
     const focused = verbs.contains(document.activeElement);
-    verbs.replaceChildren(...actions().map(([words,act,style],i) =>
-      el('button',{type:'button',className:'sc-verb '+style,onclick:e => { if (e.detail < 2) act(); }},
-        el('kbd',{},String(i+1)),words)));
+    const options=actions();
+    const row=div('calls'), more=div('more');
+    for (const [i,[words,act,style,r]] of options.entries()) {
+      const b=el('button',{type:'button',className:'sc-verb '+style,onclick:e=>{if(e.detail<2)act();}},
+        el('kbd',{},String(i+1)),words);
+      if (r) {
+        const side=r.needs || [r.speaker];
+        b.prepend(div('sides',side.map(who=>coin(who,'thinking')),r.needs?'A third way':'With '+name(r.speaker)));
+        b.append(el('small',{},({jo:'The filter waits until seven.',marcus:'Night shift gets a cold breakfast.',split:'Sana loses half an hour of sleep.'})[r.key]));
+        row.append(b);
+      } else more.append(b);
+    }
+    verbs.replaceChildren();
+    if (row.children.length) verbs.append(div('optional','Lead’s call · Optional'),row);
+    verbs.append(more);
     if (focused) {
       const safe = verbs.querySelector('.hear,.ask');
       (safe ?? root).focus({preventScroll:true});

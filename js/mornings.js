@@ -34,6 +34,8 @@ export const discover = (s,id) => {
 };
 
 // A short exchange runs in the room. The player can interrupt or walk straight past it.
+// A fifth field marks spontaneous lines meant for the player. These never wait for a reply.
+const toYou = (who,line,mood='neutral',sound) => [who,line,mood,sound,true];
 export function conversation(s,cast) {
   const has = id => s.memories.includes(id);
   const lines = {
@@ -43,25 +45,25 @@ export function conversation(s,cast) {
       ['marcus','The table wobbles. I needed a shim.'],
       ['pim','Try this.','happy','tools'],
       ['marcus','Oh. A shorter table leg.'],
-      ['wick','Over here! I saved you a seat.','happy','cup'],
+      toYou('wick','Over here! I saved you a seat.','happy','cup'),
     ] : s.atTable ? [
-      ['wick','Nobody came to my first day.','quiet'],
-      ['wick','I thought I’d get here early for yours.','happy'],
-      ['pim','I made this room. Smaller. It’s in my locker.','happy'],
+      toYou('wick','Nobody came to my first day.','quiet'),
+      toYou('wick','I thought I’d get here early for yours.','happy'),
+      toYou('pim','I made this room. Smaller. It’s in my locker.','happy'),
     ] : [['jo','Two slices?'],['pim','One. I like to see it jump.','happy','toast']],
-    quarters:has('tiny') ? [['pim','I put your little chair by the little window.'],['marcus','He even got the wobble right.']] :
-      [['pim','Mind the roof.','thinking','tools'],['marcus','In a locker?'],['pim','It’s the whole station. Come look!','happy']],
+    quarters:has('tiny') ? [toYou('pim','I put your little chair by the little window.'),['marcus','He even got the wobble right.']] :
+      [toYou('pim','Mind the roof.','thinking','tools'),['marcus','In a locker?'],toYou('pim','It’s the whole station. Come look!','happy')],
     meeting:[['sana','Wick. Some of us are sleeping.','tired'],['wick','I’ve cancelled the balloons.'],['sana','Thank you.'],['wick','I’ll whisper the surprise.','quiet','rustle']],
     lounge:[['jo','Eleven ten.'],['marcus','That bounced off the ceiling.','annoyed','rally'],['jo','It’s an indoor sport.']],
     power:has('slot:marcus') ? [['marcus','There. Just air.']] : [['marcus','Hear that? Filter three.','thinking'],['jo','I thought it was your knee.']],
-    medical:[['sana','Pull the door to, would you? Night shift.','quiet']],
+    medical:[toYou('sana','Pull the door to, would you? Night shift.','quiet')],
     oxygen:[['jo','That’s basil. HAB thinks it’s a colleague.'],['hab','It contributes.']],
-    water:[['marcus','If it drips twice, that’s normal.','thinking','drips']],
-    fabrication:[['pim','Stand there. You’re the right height for shade.','happy','tools']],
-    'cold-store':[['jo','He gets a new carrot every Friday.']],
+    water:[toYou('marcus','If it drips twice, that’s normal.','thinking','drips')],
+    fabrication:[toYou('pim','Stand there. You’re the right height for shade.','happy','tools')],
+    'cold-store':[toYou('jo','He gets a new carrot every Friday.')],
   }[s.room] ?? [];
   if (s.room==='kitchen' && !s.sat && !['jo','marcus','pim'].every(id=>cast.has(id))) {
-    return [['wick','Over here! I saved you a seat.','happy','cup']].filter(([id])=>cast.has(id));
+    return [toYou('wick','Over here! I saved you a seat.','happy','cup')].filter(([id])=>cast.has(id));
   }
   if (s.room==='quarters' && !cast.has('pim')) return [];
   if (s.room==='kitchen' && s.sat && !s.atTable && !(cast.has('jo') && cast.has('pim'))) return [];

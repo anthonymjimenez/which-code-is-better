@@ -1,4 +1,4 @@
-import { bubble } from '../bubble.js';
+import { bubble, portraitPath } from '../bubble.js';
 // Sol 1. The badge and the bunker share one cast. Redrawing the shell must never restart a conversation.
 import { el, text, button } from '../ui.js';
 import { icon } from '../icons.js';
@@ -6,14 +6,15 @@ import { myName } from '../identity.js';
 import { AVATARS, avatar } from '../avatar.js';
 import { sfx, soundOn, setSound } from '../sfx.js';
 import { beats, finds, note } from '../arrival-data.js';
+import { stageFor } from '../stage/bridge.js';
 import { bunkerStage } from '../stage/bunker.js';
 
 const KEY = 'wcib.companions.wakeup.1';
-const portrait = id => el('img', { src: 'img/avatar/' + id + '.png', alt: '' });
+const portrait = id => el('img', { src: portraitPath(id), alt: '' });
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const label = words => text('span', 'sol-label', words);
 const next = (words, act) => el('button', { className: 'sol-next', type: 'button', onclick: act }, words, icon('arrow', 20));
-const mark = () => el('i', { className: 'sol-mark', 'aria-hidden': 'true' });
+const mark = () => el('img', { className: 'station-seal', src:'img/prints/seal.webp', alt:'' });
 const replaceName = (line, name) => line.replace('{name}', () => name);
 function stored() {
   try {
@@ -35,10 +36,18 @@ function soundSwitch() {
   return b;
 }
 
+function prepare(who) {
+  if (!navigator.connection?.saveData && stageFor('bunker')) {
+    import('../stage/stage.js').then(module => module.warmCrew(who)).catch(() => {});
+  }
+}
+
 function registration(start) {
   let who = avatar() || AVATARS[0];
   const name = el('input', { id: 'arrive-name', type: 'text', value: myName(), required: true, maxLength: 24,
     autocomplete: 'nickname', placeholder: 'Your name', oninput: () => name.setCustomValidity('') });
+  prepare('wick');
+  name.addEventListener('input',() => prepare(who),{once:true});
   const picks = AVATARS.map((id, i) => el('button', { type: 'button', 'aria-label': 'Character ' + (i + 1),
     'aria-pressed': String(who === id), onclick: () => {
       who = id;
@@ -51,16 +60,16 @@ function registration(start) {
     sfx('knock');
     start({ name: name.value.trim(), who, beat: 'wake' });
   } },
-    el('div', { className: 'sol-strip' }, mark(), label('Ares Station'), text('span', '', 'HR / 01')),
+    el('div', { className: 'sol-strip' }, mark(), label('Ares Station · Crew ID'), text('span', '', 'HR / 01')),
     el('div', { className: 'sol-paper' },
       el('h2', { textContent: 'Update your badge' }),
-      el('fieldset', {}, el('legend', { textContent: 'Choose your character' }), el('div', { className: 'sol-picks' }, picks)),
+      el('fieldset', {}, el('legend', { textContent: 'Choose your photo' }), el('div', { className: 'sol-picks' }, picks)),
       el('label', { for: 'arrive-name', textContent: 'Name on your badge' }), name,
       el('button', { className: 'sol-next', type: 'submit' }, 'That’s me', icon('arrow', 20))),
-    el('div', { className: 'sol-stub' }, el('i', { 'aria-hidden': 'true' }), label('BUNKER  /  B-07')));
+    el('div', { className: 'sol-stub' }, el('i', { 'aria-hidden': 'true' }), label('BUNKER  /  B-07'),text('span','print-stamp','Promoted')));
   return el('section', { className: 'sol-start' },
-    el('div', { className: 'sol-title' }, label('Sol 01   /   05:59'), el('h1', {}, 'Morning ', el('br'), 'on Mars.')),
-    el('div',{className:'sol-plate'},el('i'),el('div',{},
+    el('div', { className: 'sol-title' }, label('Sol 01   /   05:59   /   Ares Station'), el('h1', {}, 'Morning ', el('br'), 'on Mars.'), text('p','sol-deck','Yesterday you were the intern. They promoted you while you slept.')),
+    el('div',{className:'sol-plate'},mark(),el('div',{},
       label('Ares Station   /   Build 01'), el('strong',{},'Built on Earth by Anthony Jimenez')),el('i')),
     el('div', { className: 'sol-file' }, form));
 }
@@ -108,7 +117,7 @@ function cabin(a, save, go, promoted, mix) {
   const stage = bunkerStage(room, a.who, a.beat);
   let leaving = false;
   const badge = () => el('div', { className: 'sol-id' }, el('div', {}, portrait(a.who)),
-    el('div', {}, label('ARES   /   B-07'), text('strong', '', a.name), text('small', '', 'Acting Operations Lead')));
+    el('div', {}, label('ARES   /   B-07'), text('strong', '', a.name), text('small', '', 'Acting Operations Lead')),text('span','print-stamp','Promoted'));
   function show(key) {
     a.beat = key;
     save();
@@ -117,6 +126,7 @@ function cabin(a, save, go, promoted, mix) {
     view.dataset.beat = key;
     mix?.room(key === 'free' ? 'bunker' : 'wake');
     if (key === 'free') {
+      prepare('okafor');
       if (!promoted) sfx('sunrise');
       stage.play(key);
       view.focus({ preventScroll: true });
@@ -132,7 +142,7 @@ function cabin(a, save, go, promoted, mix) {
       };
       return i ? button(words, answer, 'sol-other') : next(words, answer);
     });
-    cards.append(bubble('wick',line,replies,{mood:beat.mood}));
+    cards.append(bubble('wick',line,replies,{mood:beat.mood,context:'HR  /  '+(Object.keys(beats).indexOf(key)+1)+' of '+Object.keys(beats).length}));
     if (key === 'badge') cards.prepend(badge());
     replies[0].focus({ preventScroll: true });
   }

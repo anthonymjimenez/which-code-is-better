@@ -59,12 +59,12 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
     const a = actors.get(who);
     if (!a || !me) return;
     const p = a.root.position, q = me.root.position, side = Math.sign(q.x-p.x) || 1;
-    a.lookAt = p.clone().set(p.x+side*1.25,1.2,p.z+1.38);        // cheat toward the camera so the face stays visible
+    a.lookAt = p.clone().set(p.x+side*.54,1.2,p.z+1.9);        // cheat toward the camera so the face stays visible
     a.face = mood; a.say(line,({wick:39,pim:37,sana:25,marcus:29})[who] || 32);
     if (mood === 'surprised' || mood === 'angry') a.react(mood === 'angry' ? 'point' : 'startle',850);
     for (const [id,other] of actors) if (other !== a) { other.face = person(s,id).mood; other.lookAt = p.clone().setY(1.2); }
     me.goalYaw = me.faceYaw = Math.atan2(p.x-q.x,p.z-q.z);
-    if (!a.seated) a.goalYaw = a.faceYaw = side*.57;
+    if (!a.seated) a.goalYaw = a.faceYaw = side*.35;
   }
   async function mount() {
     const [{acquire,trimStages},T] = await Promise.all([import('./stage.js'),import('../vendor/three.js')]);
@@ -75,8 +75,10 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
     room.unmount();
     const add = (who,p,node) => room.addActor('deck.'+who,who,p,null,node);
     const [player,...people] = await Promise.all([add(s.who,at),...Array.from(nodes,([who,node]) => add(who,point(who),node))]);
+    const cat = slug === 'lounge' ? await add('biscuit',[78,84]) : null;
     if (!host.isConnected) return;
-    for (const [key,actor] of room.actors) if (actor !== player && !people.includes(actor)) { room.scene.remove(actor.root); room.actors.delete(key); }
+    if (cat) cat.place(...room.floorAt([78,84]));
+    for (const [key,actor] of room.actors) if (actor !== player && actor !== cat && !people.includes(actor)) { room.scene.remove(actor.root); room.actors.delete(key); }
     stage = room; three = T; me = player; me.player = true;
     handset = prop(T,me,true); handset.visible = false;
     me.place(...stage.floorAt(at));

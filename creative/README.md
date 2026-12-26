@@ -14,15 +14,19 @@ Yesterday you were the intern. Today you’re running Operations. The crew alrea
 
 | Making | Start here | Match against |
 | --- | --- | --- |
-| A face, costume or pose | [Cast and voice](CAST.md) · [Colours](palette.csv) | [Wick’s photo](../img/crew-wick.jpg), [silhouette](../img/crew/wick-idle.png) and [rig](../img/crew3/wick.glb) |
+| A face, costume or pose | [Cast and voice](CAST.md) · [Colours](palette.csv) | [Wick’s photo](../img/prints/wick.webp), [silhouette](../img/crew/wick-idle.png) and [rig](../img/crew3/wick.glb) |
 | A room or a prop | [17 interiors](ROOMS.md) | [Object text and placement](objects.csv) and the room’s full-size still |
-| A souvenir | [Bunker wall](ROOMS.md#seven-things-to-take-home) | [Pim’s paper house](../img/keepsakes/tiny.svg) and the [locker scene](STORY.md) |
-| A place outside | [Surface atlas](MARS.md) | [World map](../img/world.jpg) and [Rover Zero](../img/spotted/world-885.jpg) |
+| A souvenir | [Bunker wall](ROOMS.md#seven-things-to-take-home) | [Pim’s paper house](../img/prints/tiny.webp) and the [locker scene](STORY.md) |
+| A place outside | [Surface atlas](MARS.md) | [World map](../img/world.jpg) and [Rover Zero](../img/prints/885.webp) |
 | An exchange or a phone note | [Story and continuity](STORY.md) | [Dialogue](dialogue.csv) and [private messages](messages.csv) |
 | A room cue or a character sound | [Sound direction](SOUND.md) | [Listening bench](https://anthonymjimenez.github.io/which-code-is-better/sound/) |
 | A title image or control | [Wide opening](../img/mars-wide.jpg) and [tall opening](../img/mars-tall.jpg) | [Interface sheet](controls.svg) and palette below |
 
 ## Art direction
+
+[Character sheet](plates/crew.png) · [Mars prints](plates/atlas.png) · [Objects and insignia](plates/objects.png) · [Launch art](keyart/)
+
+The rooms feel like lit miniatures. Anything a crew member might print or keep has a second life on paper. Match the silhouettes across the two. The launch art predates the new cast. Use the character sheet for faces and the room models for movement.
 
 <img src="../img/rooms/bunker.jpg" alt="B-07 and its orange door" width="49%"> <img src="../img/rooms/quarters.jpg" alt="Crew quarters and lockers" width="49%">
 
@@ -36,25 +40,27 @@ Yesterday you were the intern. Today you’re running Operations. The crew alrea
 
 ### Labels, paper and controls
 
-| Paper | Night | Fire | Amber | Slate | Jade |
+| Paper | Night | Fire | Amber | Ink | Jade |
 | --- | --- | --- | --- | --- | --- |
-| `#fff5de` | `#292033` | `#b43b20` | `#ffce77` | `#292233` | `#11675e` |
+| `#fff5de` | `#292033` | `#bc3d27` | `#ffce77` | `#432d39` | `#11675e` |
 
-The badge, field unit and notes belong to the same station. Use **Nunito** for rounded headings, **Inter** for reading and **JetBrains Mono** for little institutional labels. Keep instructions and speech out of scenery. A short label that belongs to a physical object, like “BUTTER?”, can stay.
+The badge, field unit and notes belong to the same station. Use **Fraunces** for headlines and speech, **Archivo Expanded** for name tabs, **Inter** for reading and **JetBrains Mono** for little institutional labels. Keep instructions and speech out of scenery. A short label that belongs to a physical object, like “BUTTER?”, can stay.
 
 ![Map and control symbols, labeled by name](controls.svg)
 
-Map marks and controls use a 24-unit grid, rounded ends and a 1.8-unit stroke tinted by the interface. Keepsakes have a heavier outline and their own colours. The sheet above reproduces the paths in `js/icons.js` for drawing reference.
+Use **Caveat** for marginal notes. Reserve **Yellowtail** for advertising. Font licenses are in [fonts](../fonts/).
+
+Controls use a 24-unit grid, rounded ends and a 1.8-unit stroke tinted by the interface. The [keepsake studies](plates/objects.png) show the paper, stitching and small signs of wear to match. The sheet above reproduces the paths in `js/icons.js` for drawing reference.
 
 ## Using this library
 
-The [catalog](catalog.csv) lists files under `img/` and `audio/` plus the three placement sheets in `render/`. Paths start at the project root. Filter **use** first, then **family** or **subject**.
+The [catalog](catalog.csv) lists files under `img/`, `audio/`, `fonts/`, `creative/plates/` and `creative/keyart/` plus the three placement sheets in `render/`. Paths start at the project root. Filter **use** first, then **family** or **subject**.
 
 - **current** covers the opening, room stills, portraits, stand-ins, maps, keepsakes and score.
 - **stage** covers the live lighting, geometry and actors. A room’s passes belong together.
 - **layout** gives object positions from the art pipeline.
 - **reference** includes alternate poses, supporting models, earlier profile art, close-ups and scenes from the code-review game. Use these for context. The current cast and room guides take precedence.
 
-This is a reference snapshot of the first morning at `bd27a16`. The game reads its existing files directly. When an asset or scene lands, update its catalog entry, related reference rows and preview links together. See [Delivery](DELIVERY.md) for how to send a proposed change separately.
+The game reads its existing files directly. When an asset or scene lands, update its catalog entry, related reference rows and preview links together. See [Delivery](DELIVERY.md) for how to send a proposed change separately.
 
 [License](../LICENSE) · The original recordings in `audio/` are separately authored and excluded from the software license.

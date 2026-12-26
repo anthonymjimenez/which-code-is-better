@@ -2,7 +2,7 @@
 
 [Creative library](README.md) · [Cast](CAST.md) · [Room guide](ROOMS.md) · [Writing guide](../docs/SCRIPT-REWRITE.md)
 
-<img src="../img/keepsakes/seat.svg" alt="Wick’s place card" width="62"> <img src="../img/keepsakes/tiny.svg" alt="Pim’s paper house" width="62">
+<img src="../img/prints/seat.webp" alt="Wick’s place card" width="62"> <img src="../img/prints/tiny.webp" alt="Pim’s paper house" width="62">
 
 The first morning works if the player remembers **who saved the seat**. They can leave halfway through a conversation, stay home or take the long way round. The opening keeps people near familiar gathering places for about fifteen minutes. Breakfast will wait.
 

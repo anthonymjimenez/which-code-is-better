@@ -2,6 +2,7 @@
 // Out of signal range Perfect AI can't reach you: the only voice you have is the person beside you.
 import { el, text } from '../ui.js';
 import { icon } from '../icons.js';
+import { portraitPath } from '../bubble.js';
 import { sfx } from '../sfx.js';
 import { COMPANIONS, crew, outOfRange, pimRoute } from '../crew.js';
 import { W, H, HOME, PLACES, SIGHTS } from '../mars-data.js';
@@ -19,6 +20,12 @@ export function mars(initial,save,leave) {
   const rover = el('img',{className:'mr-rover',src:'img/rover/r3.png',alt:'The rover'});
   const pins = div('pins'), voice = div('voice'), top = div('top'), card = div('layer'), ink = fog.getContext('2d');
   const mark = div('target');
+  const print = id => el('img',{src:'img/prints/'+id+'.webp',alt:''});
+  const log = div('log');
+  voice.setAttribute('aria-live','polite');
+  card.setAttribute('role','dialog');
+  card.setAttribute('aria-modal','true');
+  card.setAttribute('aria-labelledby','plate-name');
   // A preview of Pim's route is separate from permanently surveyed cells.
   function traceRoute() {
     const guide = guidedPlace(s);
@@ -42,7 +49,7 @@ export function mars(initial,save,leave) {
     const p = guidedPlace(s);
     if (p) goTo(p.x,p.y);
   }},follow);
-  root.append(map,top,voice,route,card);
+  root.append(map,top,log,voice,route,card);
   const commit = next => { s = next; save(s); };
 
   function paintFog() {
@@ -67,12 +74,15 @@ export function mars(initial,save,leave) {
       if (guide && !shortcut && !s.found?.includes(p.id) && !surveyed(s,p.x,p.y)) continue;
       const seen = shortcut || s.found?.includes(p.id) || surveyed(s,p.x,p.y);
       const pin = el('button',{type:'button',className:'mr-pin'+(s.found?.includes(p.id) ? ' found' : seen ? ' seen' : ' rumour'),
-        onclick: e => { e.stopPropagation(); goTo(p.x,p.y); }},seen ? icon('pin',15) : '?',text('span','',(seen ? p.name : p.lead)));
+        onclick: e => { e.stopPropagation(); goTo(p.x,p.y); }},seen ? print(p.id) : '?',text('span','',(seen ? p.name : p.lead)));
+      pin.setAttribute('aria-label',seen ? p.name : p.lead);
+      pin.classList.toggle('east',p.x>W*.72);
+      pin.classList.toggle('west',p.x<W*.28);
       if (shortcut) pin.classList.add('shortcut');
       pin.style.left = p.x+'px'; pin.style.top = p.y+'px';
       pins.append(pin);
     }
-    const bay = el('button',{type:'button',className:'mr-pin home',onclick: e => { e.stopPropagation(); goHome(); }},icon('door',15),text('span','','Rover bay'));
+    const bay = el('button',{type:'button',className:'mr-pin home',onclick: e => { e.stopPropagation(); goHome(); }},print('station'),text('span','','Rover bay'));
     bay.style.left = HOME.x+'px'; bay.style.top = HOME.y+'px';
     pins.append(bay);
   }
@@ -80,14 +90,17 @@ export function mars(initial,save,leave) {
     const guide = guidedPlace(s);
     route.hidden = !!target || carding || !guide;
     if (!route.hidden) route.textContent = Math.hypot(guide.x-x,guide.y-y) < ARRIVE ? 'Review repair log' : follow;
+    log.hidden = !!target || carding;
+    log.replaceChildren(text('strong','','Mars'),text('span','', 'Survey log · '+(s.found?.length ?? 0)+' / '+PLACES.length));
     top.replaceChildren(
       signal ? div('signal',icon('signal',16),'No signal. Perfect AI can’t hear you.') : div('signal on',icon('signal',16),'Perfect AI is listening'),
       el('button',{type:'button',className:'op-primary',onclick:goHome},icon('door',18),x === HOME.x && y === HOME.y ? 'Back inside' : 'Head home'));
   }
-  const say = line => {
+  const say = (line,sight) => {
     const me = s.companion;
     if (!me) { voice.replaceChildren(); return; }
-    voice.replaceChildren(el('img',{src:'img/crew-'+me+'.jpg',alt:''}),div('words',el('strong',{},crew[me][0]),text('p','',line)));
+    voice.replaceChildren(el('img',{src:portraitPath(me),alt:''}),div('words',el('strong',{},crew[me][0]),text('p','',line)),
+      ...(sight ? [el('img',{className:'mr-sighting',alt:sight.name,src:'img/spotted/sight-'+sight.i+'.jpg'})] : []));
   };
   // Driving or stopped to look, the view follows the rover. Parked with nothing to read, it shows the whole of Mars.
   function camera(dt = 1) {
@@ -98,7 +111,7 @@ export function mars(initial,save,leave) {
     const offset = (span,size,pos) => size*zoom < span ? (span-size*zoom)/2 : Math.max(span-size*zoom,Math.min(0,span/2-pos*zoom));
     const tx = offset(vw,W,x), ty = offset(vh,H,y);
     map.style.transform = 'translate('+tx+'px,'+ty+'px) scale('+zoom+')';
-    map.style.setProperty('--pin',Math.min(7,.70/zoom));
+    map.style.setProperty('--pin',(vw < 660 ? .64 : .82)/zoom);
     rover.style.left = x+'px'; rover.style.top = y+'px';
   }
   function watchView() {
@@ -119,6 +132,7 @@ export function mars(initial,save,leave) {
   }
   function goTo(tx,ty) {
     if (carding || target?.home) return;
+    if (voice.querySelector('.mr-sighting')) voice.replaceChildren();
     target = {x:tx,y:ty};
     sfx('take');
     mark.style.left = tx+'px'; mark.style.top = ty+'px'; mark.hidden = false;
@@ -139,7 +153,7 @@ export function mars(initial,save,leave) {
     if (cell !== said) {
       said = cell;
       commit(survey(s,x,y)); paintFog();
-      for (const sight of SIGHTS) if (!s.sights?.includes(sight.i) && Math.hypot(sight.x-x,sight.y-y) < SIGHT) { commit(passSight(s,sight.i)); sfx('take'); say(sight.name+'. '+sight.line); }
+      for (const sight of SIGHTS) if (!s.sights?.includes(sight.i) && Math.hypot(sight.x-x,sight.y-y) < SIGHT) { commit(passSight(s,sight.i)); sfx('take'); say(sight.name+'. '+sight.line,sight); }
       drawPins(); hud();
       const out = outOfSignal(x,y);
       if (out !== signal) {
@@ -157,31 +171,39 @@ export function mars(initial,save,leave) {
     target = null; mark.hidden = true;
     if (going.home) return finish();
     const place = PLACES.find(p => Math.hypot(p.x-x,p.y-y) < ARRIVE);
-    if (!place) { say(COMPANIONS[s.companion]?.road[said%3] ?? ''); hud(); drawPins(); return; }
+    if (!place) { if (!voice.querySelector('.mr-sighting')) say(COMPANIONS[s.companion]?.road[said%3] ?? ''); hud(); drawPins(); return; }
     const first = !s.found?.includes(place.id);
     commit(arrive(s,place));
     drawPins(); hud(); sfx(first ? 'sparkle' : 'take');
     carding = true;
-    route.hidden = true;
-    const close = () => { carding = false; card.replaceChildren(); drawPins(); hud(); };
-    if (guidedPlace(s) === place) {
-      card.replaceChildren(div('card',
-        el('img',{src:'img/spotted/world-'+place.id+'.jpg',alt:place.name}),
-        el('h2',{},place.name),text('small','mr-gain',pimRoute.log),
-        div('said',el('img',{src:'img/crew-pim.jpg',alt:'Pim'}),text('p','',pimRoute.response)),
-        el('button',{type:'button',className:'op-primary',onclick:() => {
+    log.hidden = route.hidden = true;
+    voice.replaceChildren();
+    map.inert = top.inert = true;
+    const close = () => {
+      carding = map.inert = top.inert = false;
+      card.replaceChildren(); drawPins(); hud();
+      (route.hidden ? top.querySelector('button') : route).focus({preventScroll:true});
+    };
+    card.onkeydown = e => { if (e.key==='Escape') { e.stopPropagation(); close(); } };
+    const guided = guidedPlace(s) === place;
+    const signed = place.id === pimRoute.place && s.memories.includes('trip:pim');
+    const road = COMPANIONS[s.companion]?.road;
+    const line = guided ? pimRoute.response : road?.[place.id%road.length];
+    const entry = guided ? pimRoute.log : signed ? pimRoute.signed : '';
+    const plate = div('plate',print(place.id),
+      text('span','mr-number','ARES   /   '+place.id),
+      text('span','print-stamp',first ? 'First visit' : 'Revisited'));
+    card.replaceChildren(div('card',plate,
+      div('entry',el('h2',{id:'plate-name'},place.name),
+        entry && text('small','mr-gain',entry),
+        !guided && text('p','',place.text),
+        line && div('said',el('img',{src:portraitPath(s.companion,guided?'worried':null),alt:''}),
+          el('p',{},text('strong','',crew[s.companion][0]),line)),
+        guided && el('button',{type:'button',className:'op-primary',onclick:() => {
           commit(creditPim(s)); paintFog(); close(); goHome();
         }},pimRoute.action),
-        el('button',{type:'button',className:'op-sub',onclick:close},'Keep exploring')));
-      card.querySelector('button').focus({preventScroll:true});
-      return;
-    }
-    const road = COMPANIONS[s.companion]?.road;
-    card.replaceChildren(div('card',el('img',{src:'img/spotted/world-'+place.id+'.jpg',alt:''}),el('h2',{},place.name),
-      place.id === pimRoute.place && s.memories.includes('trip:pim') && text('small','mr-gain',pimRoute.signed),
-      text('p','',place.text),
-      road && div('said',el('img',{src:'img/crew-'+s.companion+'.jpg',alt:''}),text('p','',road[place.id%road.length])),
-      el('button',{type:'button',className:'op-primary',onclick:close},'Keep going',icon('arrow',18))));
+        el('button',{type:'button',className:guided?'op-sub':'op-primary',onclick:close},
+          guided ? 'Keep exploring' : 'Keep going',icon('arrow',18)))));
     card.querySelector('button').focus({preventScroll:true});
   }
   function finish() { cancelAnimationFrame(raf); leave(s); }

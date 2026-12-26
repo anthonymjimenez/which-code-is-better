@@ -1,6 +1,6 @@
 /* Ares Station: a warm, plain work tool with a little bounce. */
 :root{--bg:#fbf4ec;--panel:#fff;--line:#ecdfd3;--ink:#2a1a14;--muted:#7a675e;--dim:#4f3d35;--acc:#b84a26;--accd:#8a3318;--good:#0f7d4a;--bad:#b02f26;--sun:#ffc53d;
-  --body:Inter,system-ui,sans-serif;--head:Nunito,var(--body);--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:light}
+  --body:Inter,system-ui,sans-serif;--head:Fraunces,Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
 a{color:var(--acc)}a:hover{color:var(--accd)}

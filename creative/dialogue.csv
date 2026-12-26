@@ -1,113 +1,113 @@
-room,moment,beat,speaker,line,mood,sound
-bunker,wake,1,wick,"Morning, {name}. Wick, HR. Priya’s replacement missed the ship.",thinking,
-bunker,wake,2,player,Who’s covering?,,
-bunker,wake,3,wick,You’re running Operations. I got most of “INTERN” off.,happy,
-bunker,wake,4,player,Take my badge,,
-bunker,wake,5,wick,Okafor’s through the orange door. I’ll save you a seat.,happy,
-bunker,wake,6,player,"Thanks, Wick.",,
-bunker,phone,1,Perfect AI,"Hello, boss. I’m the only one here who reads everything.",,
-bunker,phone,2,Perfect AI,Okafor’s behind the orange door. He’s rehearsing.,,
-office,coffee,1,okafor,"Two sugars, {name}— sorry. Force of habit. This one’s for you.",surprised,
-office,coffee,2,player,"Thanks, Okafor.",,cup
-office,coffee,3,okafor,I cleared your morning. Wick’s in the kitchen defending a chair with his life.,happy,
-kitchen,seat,1,wick,I sat on both chairs until you got here. My legs are asleep.,happy,
-kitchen,invitation,1,pim,I have a kitchen just like this. Mine fits in a locker. Want to see?,happy,
-quarters,locker,1,pim,"I made the station out of old menus. Lift the roof. That’s your room, there.",happy,
-medical,door,1,sana,Could you pull the door to? The latch clicks if you lift it a little.,tired,
-office,after coffee,1,hab,Cup count unchanged.,,
-office,after coffee,2,okafor,I’ve switched to a larger cup.,,
-meeting,ambient,1,sana,Wick. Some of us are sleeping.,tired,
-meeting,ambient,2,wick,I’ve cancelled the balloons.,,
-meeting,ambient,3,sana,Thank you.,,
-meeting,ambient,4,wick,I’ll whisper the surprise.,quiet,rustle
-lounge,ambient,1,jo,Eleven ten.,,
-lounge,ambient,2,marcus,That bounced off the ceiling.,annoyed,rally
-lounge,ambient,3,jo,It’s an indoor sport.,,
-kitchen,before seat,1,jo,Marcus. That’s my good knife.,annoyed,
-kitchen,before seat,2,marcus,The table wobbles. I needed a shim.,,
-kitchen,before seat,3,pim,Try this.,happy,tools
-kitchen,before seat,4,marcus,Oh. A shorter table leg.,,
-kitchen,before seat,5,wick,Over here! I saved you a seat.,happy,cup
-kitchen,at table,1,wick,Nobody came to my first day.,quiet,
-kitchen,at table,2,wick,I thought I’d get here early for yours.,happy,
-kitchen,at table,3,pim,I made this room. Smaller. It’s in my locker.,happy,
-kitchen,return,1,jo,Two slices?,,
-kitchen,return,2,pim,One. I like to see it jump.,happy,toast
-quarters,before model,1,pim,Mind the roof.,thinking,tools
-quarters,before model,2,marcus,In a locker?,,
-quarters,before model,3,pim,It’s the whole station. Come look!,happy,
-quarters,after model,1,pim,I put your little chair by the little window.,,
-quarters,after model,2,marcus,He even got the wobble right.,,
-medical,ambient,1,sana,"Pull the door to, would you? Night shift.",quiet,
-cold-store,ambient,1,jo,He gets a new carrot every Friday.,,
-water,ambient,1,marcus,"If it drips twice, that’s normal.",thinking,drips
-power,rattle,1,marcus,Hear that? Filter three.,thinking,
-power,rattle,2,jo,I thought it was your knee.,,
-power,filter first,1,marcus,There. Just air.,,
-fabrication,ambient,1,pim,Stand there. You’re the right height for shade.,happy,tools
-oxygen,ambient,1,jo,That’s basil. HAB thinks it’s a colleague.,,
-oxygen,ambient,2,hab,It contributes.,,
-any,hello,1,okafor,I had a speech. Then I remembered we’ve known each other for six months.,,
-any,hello,1,jo,Have you eaten? That wasn’t small talk.,,
-any,hello,1,marcus,Everything’s connected to something. I keep a list.,,
-any,hello,1,wick,I keep a list of everyone on shift. I once spent a morning looking for me.,,
-any,hello,1,sana,I’ve been up all night. Please pretend I remembered your name.,,
-any,hello,1,hab,Station systems online. Breakfast classified as a developing situation.,,
-any,hello,1,pim,"Hello. I’ve fixed something. I won’t say what. You’ll notice, or you won’t. That’s the job.",,
-any,after coffee,1,okafor,I was going to show you around. Then I remembered who showed me around.,,
-any,after tiny,1,marcus,"I’m in Pim’s kitchen, holding a knife under the table. He works fast.",,
-any,after tiny,1,pim,Next I’m making a little me making a little you.,,
-any,after banner,1,wick,I kept the offcuts. Birthdays sneak up on you here.,,
-any,after quietHour,1,sana,I slept through an entire breakfast. Best one I’ve had.,,
-any,after duck,1,hab,The deputy has declined all meetings. By example.,,
-any,after herbs,1,jo,That smell on your sleeve? That’s what summer used to smell like.,,
-any,companion join,1,wick,A field trip? I’ve packed. I packed when you arrived.,,
-any,companion idle,1,wick,I’m with you. I’ve told HR. I am HR.,,
-world,road variant 1,1,wick,I’ve welcomed everybody who’s ever been out here. Not many forwarded their address.,,
-world,road variant 2,1,wick,Is it still the station if you can’t see it? I’ll check the handbook.,,
-world,road variant 3,1,wick,Nobody’s filed a complaint out here. It’s lovely.,,
-any,companion join,1,jo,I’ve got sandwiches and I’m not staying in that kitchen. Let’s go.,,
-any,companion idle,1,jo,Sandwich? You’ve gone thin around the decisions.,,
-world,road variant 1,1,jo,Twelve people could grow something out here. I’ve counted. Someone should ask me.,,
-world,road variant 2,1,jo,I keep looking for who’s hungry. It’s just rocks. It’s very relaxing.,,
-world,road variant 3,1,jo,Eat something. I don’t care that we’re in a rover.,,
-any,companion join,1,marcus,You’re not taking that rover out without someone who’s read the manual. I’ll get my kit.,,
-any,companion idle,1,marcus,I’ve got the wrench. Where do you want me?,,
-world,road variant 1,1,marcus,That noise is fine. I know which noise that is. Please don’t ask me which noise that is.,,
-world,road variant 2,1,marcus,Someone built all this and didn’t log it. I find that personally upsetting.,,
-world,road variant 3,1,marcus,We’re at sixty percent of what I’d call sensible.,,
-any,companion join,1,sana,Out of the building? With no calendar? Yes. Give me one minute and I’ll tell nobody.,,
-any,companion idle,1,sana,I’m fine. Ask me again in an hour. I’ll still be fine.,,
-world,road variant 1,1,sana,It’s very quiet out here. Nobody can reach me. I may never leave.,,
-world,road variant 2,1,sana,Whoever was out here slept badly. You can tell from how they left things.,,
-world,road variant 3,1,sana,Drink some water. That wasn’t a suggestion.,,
-any,companion join,1,okafor,I haven’t been past the fence since Priya left. Someone else can hold the station for an hour.,,
-any,companion idle,1,okafor,You’re leading. I’m just here. Don’t look at me like that.,,
-world,road variant 1,1,okafor,"Priya drove this route every Sol, reading reports at the wheel. I never told Earth.",,
-world,road variant 2,1,okafor,I told them the crew could run this place without her. I’m beginning to think it’s true.,,
-world,road variant 3,1,okafor,Every mark on this map is someone who came back. Mostly.,,
-any,companion join,1,pim,Outside? Me? In the good seat? I’ll bring my pencil. I’ll bring both of my pencils.,,
-any,companion idle,1,pim,I can carry things. Small things. I’m very reliable with small things.,,
-world,road variant 1,1,pim,That one’s a very nice rock. I’m not saying anything. It’s just a very nice rock.,,
-world,road variant 2,1,pim,There’s a lot of outside. Is it all yours? Who signs for it?,,
-world,road variant 3,1,pim,I’ve never been this far from a wall. I keep reaching for it.,,
-station,Rover Zero pitch,1,pim,I fixed Rover Zero. The log credits “Automatic”.,,
-world,Rover Zero map,1,pim,North. See the tracks? Those are mine.,,
-world,Rover Zero response,1,pim,Automatic got employee of the month.,,
-station,Rover Zero home,1,pim,I printed the log. Twice. One’s for my mum.,,
-power,optional slot,1,jo,My crew eats at six.,,
-power,optional slot,2,marcus,Filter test. Six sharp.,,
-power,hear jo,1,jo,At seven they’re asleep.,,
-power,hear marcus,1,marcus,Filter three rattles. Listen.,,
-power,slot jo,1,player,Toast first,,
-power,slot jo,2,jo,Plates out!,,
-power,slot jo,3,marcus,Testing at seven.,,
-power,slot marcus,1,player,Test first,,
-power,slot marcus,2,marcus,All clear.,,
-power,slot marcus,3,jo,Cold breakfast.,,
-power,slot split,1,player,Toast at 5:30,,
-power,slot split,2,jo,I’ll wake them.,,
-power,slot split,3,marcus,Test at six.,,
-power,slot misuse,1,player,“Unplug it yourself?”,,
-power,slot misuse,2,marcus,You read that?,,
-power,slot misuse,3,jo,"Six, then.",,
+room,moment,beat,speaker,line,mood,sound,addressed
+bunker,wake,1,wick,"Morning, {name}. Wick, HR. Priya’s replacement missed the ship.",thinking,,yes
+bunker,wake,2,player,Who’s covering?,,,
+bunker,wake,3,wick,You’re running Operations. I got most of “INTERN” off.,happy,,yes
+bunker,wake,4,player,Take my badge,,,
+bunker,wake,5,wick,Okafor’s through the orange door. I’ll save you a seat.,happy,,yes
+bunker,wake,6,player,"Thanks, Wick.",,,
+bunker,phone,1,Perfect AI,"Hello, boss. I’m the only one here who reads everything.",,,yes
+bunker,phone,2,Perfect AI,Okafor’s behind the orange door. He’s rehearsing.,,,yes
+office,coffee,1,okafor,"Two sugars, {name}— sorry. Force of habit. This one’s for you.",surprised,,yes
+office,coffee,2,player,"Thanks, Okafor.",,cup,
+office,coffee,3,okafor,I cleared your morning. Wick’s in the kitchen defending a chair with his life.,happy,,yes
+kitchen,seat,1,wick,I sat on both chairs until you got here. My legs are asleep.,happy,,yes
+kitchen,invitation,1,pim,I have a kitchen just like this. Mine fits in a locker. Want to see?,happy,,yes
+quarters,locker,1,pim,"I made the station out of old menus. Lift the roof. That’s your room, there.",happy,,yes
+medical,door,1,sana,Could you pull the door to? The latch clicks if you lift it a little.,tired,,yes
+office,after coffee,1,hab,Cup count unchanged.,,,no
+office,after coffee,2,okafor,I’ve switched to a larger cup.,,,no
+meeting,ambient,1,sana,Wick. Some of us are sleeping.,tired,,no
+meeting,ambient,2,wick,I’ve cancelled the balloons.,,,no
+meeting,ambient,3,sana,Thank you.,,,no
+meeting,ambient,4,wick,I’ll whisper the surprise.,quiet,rustle,no
+lounge,ambient,1,jo,Eleven ten.,,,no
+lounge,ambient,2,marcus,That bounced off the ceiling.,annoyed,rally,no
+lounge,ambient,3,jo,It’s an indoor sport.,,,no
+kitchen,before seat,1,jo,Marcus. That’s my good knife.,annoyed,,no
+kitchen,before seat,2,marcus,The table wobbles. I needed a shim.,,,no
+kitchen,before seat,3,pim,Try this.,happy,tools,no
+kitchen,before seat,4,marcus,Oh. A shorter table leg.,,,no
+kitchen,before seat,5,wick,Over here! I saved you a seat.,happy,cup,yes
+kitchen,at table,1,wick,Nobody came to my first day.,quiet,,yes
+kitchen,at table,2,wick,I thought I’d get here early for yours.,happy,,yes
+kitchen,at table,3,pim,I made this room. Smaller. It’s in my locker.,happy,,yes
+kitchen,return,1,jo,Two slices?,,,yes
+kitchen,return,2,pim,One. I like to see it jump.,happy,toast,yes
+quarters,before model,1,pim,Mind the roof.,thinking,tools,yes
+quarters,before model,2,marcus,In a locker?,,,no
+quarters,before model,3,pim,It’s the whole station. Come look!,happy,,yes
+quarters,after model,1,pim,I put your little chair by the little window.,,,yes
+quarters,after model,2,marcus,He even got the wobble right.,,,no
+medical,ambient,1,sana,"Pull the door to, would you? Night shift.",quiet,,yes
+cold-store,ambient,1,jo,He gets a new carrot every Friday.,,,yes
+water,ambient,1,marcus,"If it drips twice, that’s normal.",thinking,drips,yes
+power,rattle,1,marcus,Hear that? Filter three.,thinking,,no
+power,rattle,2,jo,I thought it was your knee.,,,no
+power,filter first,1,marcus,There. Just air.,,,yes
+fabrication,ambient,1,pim,Stand there. You’re the right height for shade.,happy,tools,yes
+oxygen,ambient,1,jo,That’s basil. HAB thinks it’s a colleague.,,,no
+oxygen,ambient,2,hab,It contributes.,,,no
+any,hello,1,okafor,I had a speech. Then I remembered we’ve known each other for six months.,,,yes
+any,hello,1,jo,Have you eaten? That wasn’t small talk.,,,yes
+any,hello,1,marcus,Everything’s connected to something. I keep a list.,,,yes
+any,hello,1,wick,I keep a list of everyone on shift. I once spent a morning looking for me.,,,yes
+any,hello,1,sana,I’ve been up all night. Please pretend I remembered your name.,,,yes
+any,hello,1,hab,Station systems online. Breakfast classified as a developing situation.,,,yes
+any,hello,1,pim,"Hello. I’ve fixed something. I won’t say what. You’ll notice, or you won’t. That’s the job.",,,yes
+any,after coffee,1,okafor,I was going to show you around. Then I remembered who showed me around.,,,no
+any,after tiny,1,marcus,"I’m in Pim’s kitchen, holding a knife under the table. He works fast.",,,no
+any,after tiny,1,pim,Next I’m making a little me making a little you.,,,no
+any,after banner,1,wick,I kept the offcuts. Birthdays sneak up on you here.,,,yes
+any,after quietHour,1,sana,I slept through an entire breakfast. Best one I’ve had.,,,yes
+any,after duck,1,hab,The deputy has declined all meetings. By example.,,,yes
+any,after herbs,1,jo,That smell on your sleeve? That’s what summer used to smell like.,,,yes
+any,companion join,1,wick,A field trip? I’ve packed. I packed when you arrived.,,,yes
+any,companion idle,1,wick,I’m with you. I’ve told HR. I am HR.,,,yes
+world,road variant 1,1,wick,I’ve welcomed everybody who’s ever been out here. Not many forwarded their address.,,,yes
+world,road variant 2,1,wick,Is it still the station if you can’t see it? I’ll check the handbook.,,,yes
+world,road variant 3,1,wick,Nobody’s filed a complaint out here. It’s lovely.,,,yes
+any,companion join,1,jo,I’ve got sandwiches and I’m not staying in that kitchen. Let’s go.,,,yes
+any,companion idle,1,jo,Sandwich? You’ve gone thin around the decisions.,,,yes
+world,road variant 1,1,jo,Twelve people could grow something out here. I’ve counted. Someone should ask me.,,,yes
+world,road variant 2,1,jo,I keep looking for who’s hungry. It’s just rocks. It’s very relaxing.,,,yes
+world,road variant 3,1,jo,Eat something. I don’t care that we’re in a rover.,,,yes
+any,companion join,1,marcus,You’re not taking that rover out without someone who’s read the manual. I’ll get my kit.,,,yes
+any,companion idle,1,marcus,I’ve got the wrench. Where do you want me?,,,yes
+world,road variant 1,1,marcus,That noise is fine. I know which noise that is. Please don’t ask me which noise that is.,,,yes
+world,road variant 2,1,marcus,Someone built all this and didn’t log it. I find that personally upsetting.,,,yes
+world,road variant 3,1,marcus,We’re at sixty percent of what I’d call sensible.,,,yes
+any,companion join,1,sana,Out of the building? With no calendar? Yes. Give me one minute and I’ll tell nobody.,,,yes
+any,companion idle,1,sana,I’m fine. Ask me again in an hour. I’ll still be fine.,,,yes
+world,road variant 1,1,sana,It’s very quiet out here. Nobody can reach me. I may never leave.,,,yes
+world,road variant 2,1,sana,Whoever was out here slept badly. You can tell from how they left things.,,,yes
+world,road variant 3,1,sana,Drink some water. That wasn’t a suggestion.,,,yes
+any,companion join,1,okafor,I haven’t been past the fence since Priya left. Someone else can hold the station for an hour.,,,yes
+any,companion idle,1,okafor,You’re leading. I’m just here. Don’t look at me like that.,,,yes
+world,road variant 1,1,okafor,"Priya drove this route every Sol, reading reports at the wheel. I never told Earth.",,,yes
+world,road variant 2,1,okafor,I told them the crew could run this place without her. I’m beginning to think it’s true.,,,yes
+world,road variant 3,1,okafor,Every mark on this map is someone who came back. Mostly.,,,yes
+any,companion join,1,pim,Outside? Me? In the good seat? I’ll bring my pencil. I’ll bring both of my pencils.,,,yes
+any,companion idle,1,pim,I can carry things. Small things. I’m very reliable with small things.,,,yes
+world,road variant 1,1,pim,That one’s a very nice rock. I’m not saying anything. It’s just a very nice rock.,,,yes
+world,road variant 2,1,pim,There’s a lot of outside. Is it all yours? Who signs for it?,,,yes
+world,road variant 3,1,pim,I’ve never been this far from a wall. I keep reaching for it.,,,yes
+station,Rover Zero pitch,1,pim,I fixed Rover Zero. The log credits “Automatic”.,,,yes
+world,Rover Zero map,1,pim,North. See the tracks? Those are mine.,,,yes
+world,Rover Zero response,1,pim,Automatic got employee of the month.,,,yes
+station,Rover Zero home,1,pim,I printed the log. Twice. One’s for my mum.,,,yes
+power,optional slot,1,jo,My crew eats at six.,,,no
+power,optional slot,2,marcus,Filter test. Six sharp.,,,no
+power,hear jo,1,jo,At seven they’re asleep.,,,yes
+power,hear marcus,1,marcus,Filter three rattles. Listen.,,,yes
+power,slot jo,1,player,Toast first,,,
+power,slot jo,2,jo,Plates out!,,,yes
+power,slot jo,3,marcus,Testing at seven.,,,yes
+power,slot marcus,1,player,Test first,,,
+power,slot marcus,2,marcus,All clear.,,,yes
+power,slot marcus,3,jo,Cold breakfast.,,,yes
+power,slot split,1,player,Toast at 5:30,,,
+power,slot split,2,jo,I’ll wake them.,,,yes
+power,slot split,3,marcus,Test at six.,,,yes
+power,slot misuse,1,player,“Unplug it yourself?”,,,
+power,slot misuse,2,marcus,You read that?,,,yes
+power,slot misuse,3,jo,"Six, then.",,,yes

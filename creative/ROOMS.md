@@ -32,13 +32,13 @@ Each one fits over the bunk. Its shape has to read at a glance. The sentence bes
 
 | Art | Find | On the wall |
 | --- | --- | --- |
-| [<img alt="Wick’s place card" src="../img/keepsakes/seat.svg" width="46">](../img/keepsakes/seat.svg) | Kitchen · sit with Wick<br><code>seat</code> | **Wick’s place card**<br>He drew a little sun where your title should go. |
-| [<img alt="Pim’s paper house" src="../img/keepsakes/tiny.svg" width="46">](../img/keepsakes/tiny.svg) | Crew quarters · locker<br><code>tiny</code> | **Pim’s paper house**<br>The windows are punched out with the tip of a pencil. |
-| [<img alt="Welcome pennant" src="../img/keepsakes/banner.svg" width="46">](../img/keepsakes/banner.svg) | Meeting room · notes<br><code>banner</code> | **Welcome pennant**<br>Wick left the last letter loose in case you change your name. |
-| [<img alt="Deputy duck" src="../img/keepsakes/duck.svg" width="46">](../img/keepsakes/duck.svg) | Codebase · desk duck<br><code>duck</code> | **Deputy duck**<br>The office duck had a spare badge. Naturally. |
-| [<img alt="Pressed basil" src="../img/keepsakes/herbs.svg" width="46">](../img/keepsakes/herbs.svg) | Oxygen · algae<br><code>herbs</code> | **Pressed basil**<br>Jo tucked a leaf between two sheets of ration paper. |
-| [<img alt="Doubles club" src="../img/keepsakes/rally.svg" width="46">](../img/keepsakes/rally.svg) | Break room · ping-pong<br><code>rally</code> | **Doubles club**<br>A faded club patch, recovered from under the net. |
-| [<img alt="Night shift moon" src="../img/keepsakes/quietHour.svg" width="46">](../img/keepsakes/quietHour.svg) | Medical · Sana or sweets<br><code>quietHour</code> | **Night shift moon**<br>Sana slips these under the doors of people who let her sleep. |
+| [<img alt="Wick’s place card" src="../img/prints/seat.webp" width="46">](../img/prints/seat.webp) | Kitchen · sit with Wick<br><code>seat</code> | **Wick’s place card**<br>He drew a little sun where your title should go. |
+| [<img alt="Pim’s paper house" src="../img/prints/tiny.webp" width="46">](../img/prints/tiny.webp) | Crew quarters · locker<br><code>tiny</code> | **Pim’s paper house**<br>The windows are punched out with the tip of a pencil. |
+| [<img alt="Welcome pennant" src="../img/prints/banner.webp" width="46">](../img/prints/banner.webp) | Meeting room · notes<br><code>banner</code> | **Welcome pennant**<br>Wick left the last letter loose in case you change your name. |
+| [<img alt="Deputy duck" src="../img/prints/duck.webp" width="46">](../img/prints/duck.webp) | Codebase · desk duck<br><code>duck</code> | **Deputy duck**<br>The office duck had a spare badge. Naturally. |
+| [<img alt="Pressed basil" src="../img/prints/herbs.webp" width="46">](../img/prints/herbs.webp) | Oxygen · algae<br><code>herbs</code> | **Pressed basil**<br>Jo tucked a leaf between two sheets of ration paper. |
+| [<img alt="Doubles club" src="../img/prints/rally.webp" width="46">](../img/prints/rally.webp) | Break room · ping-pong<br><code>rally</code> | **Doubles club**<br>A faded club patch, recovered from under the net. |
+| [<img alt="Night shift moon" src="../img/prints/quietHour.webp" width="46">](../img/prints/quietHour.webp) | Medical · Sana or sweets<br><code>quietHour</code> | **Night shift moon**<br>Sana slips these under the doors of people who let her sleep. |
 
 ## Working with a room
 

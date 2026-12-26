@@ -19,7 +19,33 @@ const jget = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.j
 const tex = (u, srgb) => new Promise((ok, no) => new T.TextureLoader().load(u, t => { t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.minFilter = T.LinearFilter; t.generateMipmaps = false; ok(t); }, undefined, no));
 const loader = new T.GLTFLoader(); loader.setMeshoptDecoder(T.MeshoptDecoder);
 const gltf = u => loader.loadAsync(u);
-const crewCache = new Map(); const crewGlb = who => (crewCache.has(who) || crewCache.set(who, gltf(`${ROOT}img/crew3/${who}.glb`)), crewCache.get(who));
+// Keep the rig sources usable in Blender and send smaller, lossless copies over the wire.
+const crewCache = new Map();
+async function loadCrew(who) {
+  const base = ROOT + 'img/crew3/';
+  if (typeof DecompressionStream === 'function') {
+    try {
+      const file = await fetch(base+'packed/'+who+'.bin');
+      if (file.ok && file.body) {
+        const decoded = file.body.pipeThrough(new DecompressionStream('gzip'));
+        return await loader.parseAsync(await new Response(decoded).arrayBuffer(), base);
+      }
+    } catch {
+      // A partial install or an older browser can still use the standard rig.
+    }
+  }
+  return gltf(base+who+'.glb');
+}
+function crewGlb(who) {
+  if (!crewCache.has(who)) {
+    crewCache.set(who,loadCrew(who).catch(error => {
+      crewCache.delete(who);
+      throw error;
+    }));
+  }
+  return crewCache.get(who);
+}
+export const warmCrew = who => crewGlb(who).catch(() => {});
 
 // ---------------------------------------------------------------- shaders
 const TONE_FN = `
@@ -90,7 +116,7 @@ class Room {
     this.nav = makeNav({ floor: cfg.floor, foot: cfg.foot, keep: inView, ...NAV[slug] });
     const L = cfg.lights, key = L.find(l => l.group === 'key') || L[0], pos = p => new T.Vector3(...p);
     this.hemi = new T.HemisphereLight(0xffffff, 0x887766, 1); this.scene.add(this.hemi);
-    this.sun = new T.DirectionalLight(0xffffff, 1); this.sun.position.copy(pos(key.pos)); this.sun.target.position.set(0, 0, 0); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun = new T.DirectionalLight(0xffffff, 1); this.sun.position.copy(pos(key.pos)); this.sun.target.position.set(0, 0, 0); this.sun.castShadow = true; const shadowSize = innerWidth < 850 ? 1024 : 2048; this.sun.shadow.mapSize.set(shadowSize, shadowSize);
     Object.assign(this.sun.shadow.camera, { left: -14, right: 14, top: 10, bottom: -10, near: 1, far: 60 }); this.sun.shadow.bias = -.0004; this.sun.shadow.normalBias = .03; this.sun.shadow.radius = 5;
     this.scene.add(this.sun, this.sun.target);
     this.fills = L.filter(l => l !== key).map(l => { const p = new T.PointLight(new T.Color(...l.color), 1, 0, 0); p.position.copy(pos(l.pos)); p.userData.group = l.group; this.scene.add(p); return p; });
@@ -188,9 +214,9 @@ class Room {
     // the characters stand in the same light
     const means = this.cfg.means, E = g => { const w = this.weights[g], m = means[g] || [0, 0, 0]; return new T.Color(m[0] * w.x, m[1] * w.y, m[2] * w.z); };
     const amb = ['world', 'ceiling', 'screens', 'lamps'].filter(g => this.weights[g]).reduce((c, g) => c.add(E(g)), new T.Color(0, 0, 0));
-    this.hemi.color.copy(amb).multiplyScalar(1); this.hemi.groundColor.copy(amb).multiplyScalar(.45); this.hemi.intensity = CHAR_LIGHT * 1.0;
+    this.hemi.color.copy(amb).multiplyScalar(1); this.hemi.groundColor.copy(amb).multiplyScalar(.45); this.hemi.intensity = CHAR_LIGHT * 1.25;
     const kk = E('key'); this.sun.color.setRGB(Math.max(kk.r, .001), Math.max(kk.g, .001), Math.max(kk.b, .001)); const kl = Math.max(kk.r, kk.g, kk.b) || .001; this.sun.color.multiplyScalar(1 / kl); this.sun.intensity = kl * CHAR_LIGHT * 1.3;
-    for (const p of this.fills) { const e = E(p.userData.group); const l = Math.max(e.r, e.g, e.b) || .001; p.color.copy(e).multiplyScalar(1 / l); p.intensity = l * CHAR_LIGHT * 60; }
+    for (const p of this.fills) { const e = E(p.userData.group); const l = Math.max(e.r, e.g, e.b) || .001; p.color.copy(e).multiplyScalar(1 / l); p.intensity = Math.min(10, l * CHAR_LIGHT * 29); }
     const kShadow = Math.max(0, Math.min(1, kl / Math.max(.001, Math.max(...(means.key || [.1]))))); if (this.floor) this.floor.material.opacity = .42 * Math.min(1, kShadow);
   }
   draw() {
@@ -220,9 +246,9 @@ class Actor {
   }
   skin(o) {
     if (o.name === 'screen') { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const t = new T.CanvasTexture(c); t.flipY = false; t.colorSpace = T.SRGBColorSpace; this.scr = { c, t, last: '' }; o.material = new T.MeshBasicMaterial({ map: t }); o.castShadow = false; this.drawScreen('neutral'); return; }
-    const gloss = /eye|mouth/.test(o.name), m = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: gloss ? .2 : .55, clearcoat: gloss ? .8 : .25, clearcoatRoughness: .3, sheen: 0 });
+    const gloss = /eye/.test(o.name), m = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: gloss ? .3 : .82, clearcoat: gloss ? .5 : .04, clearcoatRoughness: .3, sheen: 0 });
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uLut: this.room.shared.uLut, uLR: this.room.shared.uLR });
-      sh.uniforms.uExposure = { value: 1 }; sh.fragmentShader = `uniform sampler2D uLut; uniform vec2 uLR; uniform float uExposure;${TONE_FN}\n` + sh.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = tone(gl_FragColor.rgb * uExposure);'); };
+      sh.uniforms.uExposure = { value: 1 }; sh.fragmentShader = `uniform sampler2D uLut; uniform vec2 uLR; uniform float uExposure;${TONE_FN}\n` + sh.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = tone(min(gl_FragColor.rgb * uExposure, diffuseColor.rgb * 1.65 + 0.018));'); };
     o.material = m;
   }
   drawScreen(face) {
@@ -336,13 +362,19 @@ class Actor {
     for (const [n, s] of [['browL', 1], ['browR', -1]]) { this.move(n, upW.clone().multiplyScalar((fn.brow * .028) * 1)); this.rot(n, new T.Quaternion().setFromAxisAngle(axisZ, fn.tilt * .5 * s)); }
     if (this.mouth?.morphTargetInfluences) { const dict = this.mouth.morphTargetDictionary, inf = this.mouth.morphTargetInfluences, m = this.talk ? mouthAt(this.talk.track, this.talk.t) : { open: 0, oh: 0, wide: 0 };
       const set = (n, v) => { if (dict[n] !== undefined) inf[dict[n]] += (v - inf[dict[n]]) * Math.min(1, dt * 26); };
-      set('open', Math.max(m.open, f.open || 0)); set('oh', m.oh); set('wide', m.wide); set('smile', fn.smile * (1 - m.oh * .6)); set('frown', fn.frown); }
+      set('open', Math.max(m.open, f.open || 0)); set('oh', m.oh); set('wide', m.wide); set('smile', fn.smile * (1 - m.oh * .6)); set('frown', fn.frown);
+      set('blink',Math.max(closed,Math.min(1,fn.lid*1.25-.16)));
+      set('browUp',Math.max(0,fn.brow)); set('browDown',Math.max(0,-fn.brow));
+      set('tilt',fn.tilt);
+      const gaze=Math.max(-1, Math.min(1, this.lookAmt.yaw*1.6+jit.x));
+      set('glanceL',Math.max(0,-gaze)); set('glanceR',Math.max(0,gaze));
+    }
     // a little life when standing still: weight on one hip now and then (the idle clip breathes; this is the lean)
   }
   // the DOM button that sits over the person follows them
   syncNode() {
     const n = this.node; if (!n || !n.isConnected) return; const room = this.room, host = room.host; if (!host) return;
-    const feet = this.root.position.clone(), top = feet.clone().setY(1.95 * HUMAN), a = room.screenOf(feet), b = room.screenOf(top), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
+    const feet = this.root.position.clone(), top = this.bones.head ? this.bones.head.getWorldPosition(V.clone()) : feet.clone().setY(1.95 * HUMAN), a = room.screenOf(feet), b = room.screenOf(top.setY(top.y + (this.bones.head ? .32 * this.sc : 0))), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
     n.style.left = `${a[0]}%`; n.style.top = `${a[1]}%`; n.style.zIndex = String(Math.round(a[1] * 10)); n.style.setProperty('--sh', `${hpx.toFixed(0)}px`); n.style.setProperty('--sw', `${(hpx * .42).toFixed(0)}px`); n._at = a;
   }
 }
@@ -385,7 +417,7 @@ class Prop {
   }
   syncNode() {
     const n = this.node; if (!n || !n.isConnected) return; const room = this.room, host = room.host; if (!host) return;
-    const feet = this.root.position.clone(), top = feet.clone().setY(PROP_H * .42), a = room.screenOf(feet), b = room.screenOf(top), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
+    const feet = this.root.position.clone(), top = feet.clone().setY(PROP_H * .42), a = room.screenOf(feet), b = room.screenOf(top.setY(top.y + (this.bones.head ? .32 * this.sc : 0))), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
     n.style.left = `${a[0]}%`; n.style.top = `${a[1]}%`; n.style.zIndex = String(Math.round(a[1] * 10)); n.style.setProperty('--sh', `${hpx.toFixed(0)}px`); n.style.setProperty('--sw', `${(hpx * 1.3).toFixed(0)}px`); n._at = a;
     const f = FOLLOW[this.who]; if (f && room.slug === f[0]) { const sz = SIZE[this.who] || 1, mid = [a[0], (a[1] + b[1]) / 2 - (a[1] - b[1]) * (.5 - sz * .5) * 0], hh = Math.abs(a[1] - b[1]) * sz * 1.7, ww = hh * (host.clientHeight || 1) / (host.clientWidth || 1) * .95;
       const rec = ROOM_SPOTS[f[0]]?.[f[1]]; if (rec) { rec[0] = a[0]; rec[1] = a[1] - hh * .42; rec[2] = ww; rec[3] = hh; const btn = host.closest('.room-view')?.querySelector(`#spot-${f[1]}`); if (btn) { btn.style.left = `${rec[0]}%`; btn.style.top = `${rec[1]}%`; btn.style.width = `${ww}%`; btn.style.height = `${hh}%`; } } }

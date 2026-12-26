@@ -43,6 +43,7 @@ export function bunkerStage(host, who, initial) {
     me.faceYaw = me.goalYaw = !awake() ? Math.PI / 2 : key === 'free' ? .14 : .96;
     if (wick) {
       wick.face = mood;
+      wick.lookAt = wick.root.position.clone().add({x:-.32,y:1.07,z:1.8});
       badge.visible = key !== 'leave' && key !== 'free';
       if (line) wick.say(line,32);
       if (key === 'leave') {
@@ -78,7 +79,7 @@ export function bunkerStage(host, who, initial) {
     if (hr) {
       wick = hr;
       wick.player = true; // scripted, so the ambient director can't send him on an errand
-      wick.yaw = wick.goalYaw = wick.faceYaw = -.67;
+      wick.yaw = wick.goalYaw = wick.faceYaw = -.41;
       badge = prop(T, wick, false);
     }
     room = S;

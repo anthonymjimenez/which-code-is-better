@@ -12,6 +12,7 @@ const UP = Math.PI;                                  // facing into the picture 
 
 // Places a room offers, in percent of the picture (floor points in front of things). Rooms without an entry still get "look closely at something".
 const SITES = {
+  lounge: { cat: [{at:[78,84],lift:.018,key:'warm-floor'}] },
   kitchen: { coffee: [[58.5, 69], [45, 69]], seats: [[55.7, 85.3], [76.2, 85.3]], seatLift: .44, cat: [{ at: [55.7, 85.3], lift: .56, key: 'seat0', up: 1 }] },
   quarters: { beds: [{ at: [23, 64], lift: .94 }], seats: [[32.1, 79.7]], seatLift: .31, cat: [{ at: [48, 77], lift: .06, key: 'rug' }, { at: [23, 64], lift: .86, key: 'bed', up: 1 }] },
 };

@@ -22,6 +22,8 @@ export function mouthAt(track, t) {
 }
 // Face by mood. brow: raise (+) or lower (-); tilt: inner ends up (worried, +) or down (angry, -); lid: 0 wide .. 1 closed; look: which way the eyes tend.
 export const FACES = {
+  quiet: { smile: .12, frown: 0, brow: .16, tilt: .38, lid: .34 },
+  annoyed: { smile: 0, frown: .42, brow: -.6, tilt: -.72, lid: .21 },
   neutral: { smile: 0, frown: 0, brow: 0, tilt: 0, lid: .08 }, happy: { smile: 1, frown: 0, brow: .5, tilt: 0, lid: .25 }, worried: { smile: 0, frown: .6, brow: .6, tilt: 1, lid: .05 },
   surprised: { smile: 0, frown: 0, brow: 1, tilt: 0, lid: 0, open: .6 }, angry: { smile: 0, frown: .5, brow: -.8, tilt: -1, lid: .2 }, sad: { smile: 0, frown: 1, brow: .2, tilt: 1, lid: .35 },
   tired: { smile: 0, frown: .2, brow: -.2, tilt: 0, lid: .55 }, thinking: { smile: 0, frown: 0, brow: .3, tilt: -.3, lid: .15 }, asleep: { smile: .35, frown: 0, brow: 0, tilt: 0, lid: 1 }

@@ -64,7 +64,8 @@ node tools/stamp.mjs && node --test
 
 - **No framework, no bundler.** One small `el()` helper builds the DOM.
 - **The Stage.** Rooms and crew render in real time with [three.js](https://threejs.org/) (vendored in `js/vendor/`). Anything that cannot run it falls back to pre-rendered pictures and sprites.
-- **Rendered art.** The Mars map, rooms and crew are built in [Blender](https://www.blender.org/) from scripts in `render/`.
+- **The crew.** Rigged models live in `img/crew3/`. Run `node render/pack_cast.mjs` after changing a GLB. Browsers can fall back to the full file.
+- **Printed art.** [Portraits, souvenirs and destinations](creative/README.md#art-direction) share five sheets. Run `node render/prints.mjs` with cwebp installed after changing one. See [Delivery](creative/DELIVERY.md) for the rig and print workflows.
 - **The script is separate.** The everyday exchanges live in `js/mornings.js`. Other scripts include `js/conflicts-data.js`, `js/crew.js`, `js/arrival-data.js`, `js/mars-data.js`, `js/rooms-data.js`.
 - **Saves store memories.** Shared time, finds and an optional disagreement can change trust. A separate list keeps track of your wall.
 
@@ -77,4 +78,4 @@ A game by **Anthony Jimenez**.
 ## License
 
 The game software and documentation are available under the [MIT License](LICENSE).
-The separately authored music in `audio/` is excluded. Third-party components retain their own notices, including [Three.js](js/vendor/three.LICENSE).
+The separately authored music in `audio/` is excluded. Third-party components retain their own notices, including [Three.js](js/vendor/three.LICENSE) and the [typefaces](fonts/).

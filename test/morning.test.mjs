@@ -40,7 +40,7 @@ test('the first seat changes trust and what Wick says, once',()=>{
 test('a private collection and a smaller wall survive reload independently',()=>{
   let s=start();
   for(const id of Object.keys(keepsakes)){
-    assert.ok(existsSync('img/keepsakes/'+id+'.svg'));
+    assert.ok(existsSync('img/prints/'+id+'.webp'));
     s=discover(remember(s,id),id);
   }
   assert.deepEqual(pins(s),s.wall);
