@@ -223,7 +223,7 @@
 .op .op-world:has(.quiet)::before {inset:-40px;z-index:auto;background:center/cover var(--place);filter:blur(28px) brightness(.38)}
 .op .op-world:has(.quiet) .op-scene::after {content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#180b1800 30%,#130c1b85)}
 @media(max-aspect-ratio:4/5) {
- .op:not(.in-scene)[data-panel=talk] .op-room {transform-origin:clamp(20%,var(--speaker,50%),80%) 54%;transform:scale(1.56)}
+ .op:not(.in-scene)[data-panel=talk] .op-room {transform-origin:var(--speaker,50%) 62%;transform:scale(var(--conversation-zoom,1.56))}
  .op:not(.in-scene)[data-panel=talk] .op-scene {translate:0 -7vh}
  .op .op-scene {box-shadow:0 0 0 2px #ffd8a638,0 10px 32px #18091068}
  .op .op-kept {bottom:13vh}

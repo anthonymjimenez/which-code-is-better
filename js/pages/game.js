@@ -1,4 +1,5 @@
 // A morning at Ares. Room conversations run around the player, never ahead of them.
+import { conversationFrame } from '../stage/contact.js';
 import { bubble, roomVoice, coin } from '../bubble.js';
 import { home, sticker } from './home.js';
 import { conversation, discover, findsByRoom, keepsakes, objectTone, roomTone } from '../mornings.js';
@@ -69,7 +70,9 @@ export function game(initial,saveGame,mix,startOver) {
     const card = bubble(who,line,actions,{mix,anchor,remote,onClose:close,context:remote ? rooms[roster(s,t())[who][0]] : rooms[s.room]+' · To you',mood: mood ?? person(s,who).mood});
     const x = anchor ? parseFloat(anchor.style.left) : 50;
     root.style.setProperty('--lean',Math.min(10,Math.max(-10,(50-x)*.33))+'%');
-    root.style.setProperty('--speaker', (Number.isFinite(x) ? x : 50)+'%');
+    const frame=conversationFrame(stage?.position()?.[0] ?? 50,Number.isFinite(x) ? x : 50);
+    root.style.setProperty('--speaker',frame.origin+'%');
+    root.style.setProperty('--conversation-zoom',frame.scale);
     show('talk',card);
     if (remote) sfx('radio');
     else stage?.speak(who,line,mood ?? person(s,who).mood,card.voice);
@@ -99,7 +102,7 @@ export function game(initial,saveGame,mix,startOver) {
     s={...s,met:true,greeted:true}; record('coffee');
     say('okafor','Two sugars, '+s.name+'— sorry. Force of habit. This one’s for you.',
       primary('Thanks, Okafor.',()=>{
-        sfx('cup');
+        stage?.receiveCoffee(()=>sfx('cup'));
         say('okafor','I cleared your morning. Wick’s in the kitchen defending a chair with his life.',
           [primary('Join them for breakfast',()=>go('kitchen')),btn('sub',close,'I’ll wander a bit')],'happy');
       }),'surprised');
@@ -136,7 +139,7 @@ export function game(initial,saveGame,mix,startOver) {
         s={...s,sat:true,atTable:true,breakfast:true}; keep('seat'); save();
         const receipt=div('kept',sticker('seat'),el('span',{},'Wick’s place card · Bunker B-07'));
         receipt.setAttribute('role','status'); root.append(receipt); setTimeout(()=>receipt.remove(),3900);
-        stage?.takeSeat(); sfx('stool'); close();
+        stage?.takeSeat(()=>sfx('stool')); close();
       }),'happy');
   }
   function smallTalk(who) {
@@ -216,7 +219,7 @@ export function game(initial,saveGame,mix,startOver) {
     if (s.atTable) { s={...s,atTable:false}; save(); }
     if (scene || key === aftermath(s,t())?.who || key === s.companion || (key === 'wick' && !s.sat)) return interact(key);
     walking=true;
-    stage?.walk(x+(x > 50 ? -12 : 12),Math.max(74,y+4),() => {walking=false; interact(key);});
+    stage?.walk(x+(x > 50 ? -12 : 12),Math.max(74,y+4),() => {walking=false; interact(key);},key);
   }
   function visitHome() {
     if (scene?.finishing() || residence) return;

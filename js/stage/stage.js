@@ -1,6 +1,8 @@
 // The Stage: a room drawn by one WebGL canvas. The picture of the room is the sum of light-group passes rendered in Blender (so lights can be turned
 // down, flicker or change colour), props are their own layers lit by the same sums, and the crew are real skinned characters that walk the room's
 // floor and stand behind its props (depth-only proxies). Loaded lazily: nothing here runs until a room asks for it.
+import { riseAt, ease, gait, heelContact } from './contact.js';
+import { cupModel, carryCup, releaseProp } from './handling.js';
 import { footfall } from '../sfx.js';
 import { Director } from './director.js';
 import { Fridge, foodMesh } from './fridge.js';
@@ -129,7 +131,7 @@ class Room {
     this.host = host; this.setTaken(gone); host.classList.add('stage-on'); host.prepend(this.canvas); this.fridge?.attach(host); this.size(); if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame(t => this.tick(t)); }
   }
   // let go of a host (a mini stage on the hub or controls page): take the canvas away and retire anyone who was only there for display
-  unmount() { this.host?.classList.remove('stage-on'); this.fridge?.detach(); this.canvas.remove(); this.host = null; for (const [k, a] of this.actors) if (k.startsWith('deck.')) { a.dead = true; this.scene.remove(a.root); this.actors.delete(k); } }
+  unmount() { this.afterActors=null; this.host?.classList.remove('stage-on'); this.fridge?.detach(); this.canvas.remove(); this.host = null; for (const [k, a] of this.actors) if (k.startsWith('deck.')) { a.dead = true; releaseProp(a.cup); this.scene.remove(a.root); this.actors.delete(k); } }
   size() {
     const w = this.host.clientWidth || 800, h = Math.round(w / this.aspect), dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
@@ -182,6 +184,7 @@ class Room {
     this.director.update(dt); this.fridge?.update(dt);
     for (const a of this.actors.values()) a.update(dt);
     this.separate(dt);
+    this.afterActors?.();
     for (const [k, a] of [...this.actors]) if (a.dead) { this.scene.remove(a.root); this.actors.delete(k); }
     this.draw();
     for (const a of this.actors.values()) a.syncNode();
@@ -244,7 +247,7 @@ class Actor {
     this.touched = new Map(); this.yaw = 0; this.goalYaw = 0; this.path = null; this.state = null; this.play('idle');
     this.look = new T.Vector3(); this.lookAmt = { yaw: 0, pitch: 0 }; this.eyeJit = { x: 0, y: 0, t: 0 }; this.blink = { next: 1 + Math.random() * 3, t: -1 }; this.face = 'neutral'; this.faceNow = { smile: 0, frown: 0, brow: 0, tilt: 0, lid: .08 };
     this.talk = null; this.hat = 0; this.seed = Math.random() * 100;
-    this.speed=0; this.attention=0; this.emphasis=0; this.speechTime=0;
+    this.travelWeight=0; this.speed=0; this.attention=0; this.emphasis=0; this.speechTime=0;
     for (const name of ['talk','sit_talk','idle','sit']) {
       const action=this.clips[name];
       if (action) action.timeScale=this.style.rhythm;
@@ -284,14 +287,16 @@ class Actor {
   // a body pose that moves the root: sit on a stool, lie on a bunk. p = { kind, to: [x, z], lift, yaw } or null to get up.
   setPose(p) {
     if (p) { this.pose = { ...p, from: [this.root.position.x, this.root.position.z], k: 0, on: true }; if (p.yaw !== undefined) this.faceYaw = this.goalYaw = p.yaw; this.play(p.kind === 'sit' ? 'sit' : p.kind === 'loaf' && this.clips.loaf ? 'loaf' : 'idle', .5); if (p.kind === 'lie') this.blobMesh.visible = false; }
-    else if (this.pose) { this.pose.on = false; this.play('idle'); }
+    else if (this.pose?.on) { this.pose.on = false; if (this.pose.kind!=='bunk') this.play('idle',.42); }
   }
-  endPose() { const P = this.pose; if (!P) return; this.model.scale.setScalar(this.sc); this.root.position.set(P.from[0], 0, P.from[1]); this.root.rotation.x = 0; this.blobMesh.visible = true; this.pose = null; const go = this.afterPose; this.afterPose = null; go?.(); }
+  endPose() { const P = this.pose; if (!P) return; this.bedding?.draw(0); this.blobMesh.material.opacity=1; this.model.scale.setScalar(this.sc); this.root.position.set(P.from[0], 0, P.from[1]); this.root.rotation.x = 0; this.blobMesh.visible = true; this.pose = null; const go = this.afterPose; this.afterPose = null; go?.(); }
   // a mug in the right hand; `sip` plays the drinking clip once
   mug(on) {
     if (!on) { if (this.cup) this.cup.visible = false; this.sipT = 0; return; }
-    if (!this.cup) { const g = new T.Group(), body = new T.Mesh(new T.CylinderGeometry(.05, .045, .095, 14), new T.MeshStandardMaterial({ color: '#f4efe6', roughness: .5 })), top = new T.Mesh(new T.CircleGeometry(.042, 14), new T.MeshBasicMaterial({ color: '#3a2316' }));
-      top.rotation.x = -Math.PI / 2; top.position.y = .046; g.add(body, top); g.position.set(0, .03, .02); g.scale.setScalar(1.5); (this.bones.handR || this.bones.forearmR || this.model).add(g); this.cup = g; }
+    if (!this.cup) {
+      this.cup = cupModel();
+      this.root.add(this.cup);
+    }
     this.cup.visible = true;
   }
   // something to eat or hold, in the right hand (a kind from fridge.js `foodMesh`), or nothing
@@ -333,6 +338,7 @@ class Actor {
       const p=this.root.position, tgt=this.path[0], dx=tgt[0]-p.x, dz=tgt[1]-p.z, d=Math.hypot(dx,dz);
       this.goalYaw=Math.atan2(dx,dz);
       const turn=Math.atan2(Math.sin(this.goalYaw-this.yaw),Math.cos(this.goalYaw-this.yaw));
+      this.turn=turn;
       const pace=this.who.startsWith('you') ? 2.27 : this.style.pace;
       const brake=this.path.length>1 ? 1 : Math.min(1,Math.sqrt(d/.34));
       this.speed+=(pace*brake-this.speed)*eased(dt,12);
@@ -343,9 +349,9 @@ class Actor {
         walk.timeScale=travel*duration/dt;
         // Cross a heel contact once per half-cycle, even on a slow frame.
         const phase=walk.time/duration;
-        const foot=Math.floor(2*phase+.5);
-        if (Math.floor(2*(phase+travel)+.5)>foot && this.speed>.36) {
-          footfall(this.who,this.room.slug,foot%2);
+        const foot=heelContact(phase,travel);
+        if (foot!==null && this.speed>.36) {
+          footfall(this.who,this.room.slug,foot);
         }
       }
       if (d-step<.012) {
@@ -362,7 +368,13 @@ class Actor {
     const dy=Math.atan2(Math.sin(delta),Math.cos(delta));
     this.yaw += dy*eased(dt,this.path?10:6); this.root.rotation.y = this.yaw;
     const P = this.pose;
-    if (P) { P.k += ((P.on ? 1 : 0) - P.k) * Math.min(1, dt * 3.5); if (!P.on && P.k < .03) this.endPose(); else { const k = P.k; this.root.position.set(P.from[0] + (P.to[0] - P.from[0]) * k, (P.lift || 0) * k, P.from[1] + (P.to[1] - P.from[1]) * k); this.root.rotation.x = P.kind === 'lie' ? -Math.PI / 2 * k : 0; } }
+    if (P?.kind==='bunk') {
+      if (!P.on) P.elapsed+=dt;
+      if (P.elapsed>.41) this.play(P.elapsed<1.1 ? 'sit' : 'idle',.44);
+    } else if (P) {
+      P.k=Math.max(0,Math.min(1,P.k+(P.on ? dt : -dt)/.56));
+      if (!P.on && !P.k) this.endPose();
+      else { const k=ease(0,1,P.k); this.root.position.set(P.from[0] + (P.to[0] - P.from[0]) * k, (P.lift || 0) * k, P.from[1] + (P.to[1] - P.from[1]) * k); this.root.rotation.x = P.kind === 'lie' ? -Math.PI / 2 * k : 0; } }
     if (this.pose && P.kind === 'loaf' && !this.clips.loaf) { const br = 1 + Math.sin(this.room.t * 2.2) * .012 * P.k; this.model.scale.set(this.sc * (1 + .1 * P.k), this.sc * (1 - .42 * P.k) * br, this.sc * (1 + .06 * P.k)); }
     // the mixer only writes a bone when its animated value changes, so give back what we bent last frame first
     for (const [n, o] of this.touched) { this.bones[n].quaternion.copy(o.q); this.bones[n].position.copy(o.p); } this.touched.clear();
@@ -377,7 +389,29 @@ class Actor {
         if (!this.path && !this.pose && !this.reacting) this.play('idle');
       }
     }
-    this.root.updateMatrixWorld(true); this.procedural(dt);
+    this.root.updateMatrixWorld(true);
+    if (P?.kind==='bunk') {
+      // Rotate about the current hip socket so the actor stays on the mattress
+      // as the sit clip folds the knees, then transfer weight to the floor.
+      const [x,z]=P.from;
+      const frame=riseAt(P.elapsed,x,z,.66*this.style.size/.92);
+      if (frame.done) {
+        this.endPose(); this.root.rotation.y=this.yaw=this.goalYaw;
+      } else {
+        this.root.rotation.set(frame.pitch,frame.yaw,0,'YXZ');
+        const hip=this.bones.hips.getWorldPosition(new T.Vector3()).sub(this.root.position);
+        this.root.position.set(frame.x,frame.y,frame.z).sub(hip);
+        this.bedding?.draw(frame.tuck,this.room.t);
+        this.blobMesh.visible=frame.shadow>.01;
+        this.blobMesh.material.opacity=frame.shadow;
+        this.root.updateMatrixWorld(true);
+        const roll=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),frame.curl*.93);
+        this.rot('head',roll);
+        this.rot('forearmR',new T.Quaternion().setFromAxisAngle(UP,frame.curl*.8));
+      }
+    }
+    this.procedural(dt);
+    if (this.cup?.visible) carryCup(this);
   }
   // rotate a bone by a rotation given in world space, about its own origin
   hold(n, b) { if (!this.touched.has(n)) this.touched.set(n, { q: b.quaternion.clone(), p: b.position.clone() }); }
@@ -388,6 +422,7 @@ class Actor {
     const room = this.room, head = this.bones.head; if (!head) return;
     this.attention+=((this.lookAt?1:0)-this.attention)*eased(dt,5);
     this.emphasis+=((this.talk?1:0)-this.emphasis)*eased(dt,11);
+    this.travelWeight+=((this.path ? Math.min(1,this.speed/this.style.pace) : 0)-(this.travelWeight || 0))*eased(dt,14);
     if (!this.pose || this.seated || this.pose.kind==='loaf') {
       const pose=actingPose(this.who,room.t,this.seed,this.speechTime,this.face,this.attention,this.emphasis);
       const facing=this.root.quaternion;
@@ -400,6 +435,37 @@ class Actor {
         bend('tail1',0,pose.tail);
         bend('tail2',0,pose.tail*.65);
       } else {
+        const walk=this.clips.walk;
+        if (walk && this.travelWeight>.002 && !this.pose) {
+          const step=gait(walk.time/walk.getClip().duration,this.travelWeight,this.turn || 0,['wick','pim'].includes(this.who));
+          // Keep one boot grounded as the other swings. The short-legged crew
+          // bounce on the passing stride and plant both feet on the downbeat.
+          const l=this.bones.footL, r=this.bones.footR;
+          const low=l && r ? Math.min(l.matrixWorld.elements[13],r.matrixWorld.elements[13]) : 0;
+          const contact=low>0 && low<.28 ? Math.max(-.064,Math.min(.016,
+            (this.who==='pim'||this.who==='wick' ? .024 : this.sc*.136)-low)) : 0;
+          this.move('hips',V.set(step.shift,step.bob+contact*this.travelWeight,0).applyQuaternion(facing));
+          bend('spine',step.lean,step.bank);
+          this.rot('chest',new T.Quaternion().setFromAxisAngle(UP,step.twist));
+          bend('head',-step.lean*.66,-step.bank*.65);
+        }
+        if (this.pose?.kind==='sit') {
+          const weight=Math.sin(Math.PI*this.pose.k);
+          if (this.who==='wick') {
+            const swing=.22*Math.sin(5*room.t)*this.pose.k;
+            bend('thighR',swing-.34,0);
+            bend('thighL',-swing-.34,0);
+          }
+          bend('spine',weight*.34,0);
+          bend('head',-weight*.18,0);
+        }
+        if (this.task) {
+          const {bend:lean=0,nod=0,tilt=0,arm=0} = this.task(room.t);
+          bend('spine',lean,tilt);
+          bend('head',nod,0);
+          bend('upper_armL',-arm*.65,arm*.54);
+          bend('forearmL',-arm*.8,0);
+        }
         bend('spine',pose.bend,pose.shift);
         if (pose.lift) this.move('chest',V.set(0,pose.lift,0));
         if (!this.path && !this.gesture && !this.reacting && !this.sipT && pose.hand>.0001) {
@@ -413,7 +479,7 @@ class Actor {
     const target = this.path ? new T.Vector3().set(0,1.4,3).applyQuaternion(this.root.quaternion).add(this.root.position) : this.lookAt || room.pointerWorld || room.cam.position, hp = head.getWorldPosition(V.clone());
     const inv = new T.Quaternion().copy(this.root.getWorldQuaternion(Q)).invert(), d = target.clone().sub(hp).applyQuaternion(inv);
     let yaw = Math.atan2(d.x, d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); const lim = (v, m) => Math.max(-m, Math.min(m, v));
-    const lying = this.pose?.kind === 'lie' ? 0 : 1, want = { yaw: lim(yaw, .95) * (this.talk || this.lookAt || room.pointerWorld ? 1 : .55) * lying, pitch: lim(pitch, .4) * .8 * lying };
+    const lying = this.pose?.kind === 'bunk' ? ease(.48,1.14,this.pose.elapsed) : this.pose?.kind === 'lie' ? 0 : 1, want = { yaw: lim(yaw, .95) * (this.talk || this.lookAt || room.pointerWorld ? 1 : .55) * lying, pitch: lim(pitch, .4) * .8 * lying };
     this.lookAmt.yaw += (want.yaw - this.lookAmt.yaw) * Math.min(1, dt * 5); this.lookAmt.pitch += (want.pitch - this.lookAmt.pitch) * Math.min(1, dt * 5);
     const right = V2.set(1, 0, 0).applyQuaternion(this.root.getWorldQuaternion(Q2));
     const qy = new T.Quaternion().setFromAxisAngle(UP, this.lookAmt.yaw), qp = new T.Quaternion().setFromAxisAngle(right, -this.lookAmt.pitch);

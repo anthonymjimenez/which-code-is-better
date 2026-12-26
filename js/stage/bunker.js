@@ -1,5 +1,6 @@
 // Block the first conversation. Flat stand-ins keep the same interactions on devices without WebGL.
 import { stageFor } from './bridge.js';
+import { bedding } from './bedding.js';
 import { el } from '../ui.js';
 
 export function prop(T, actor, phone) {
@@ -14,8 +15,8 @@ export function prop(T, actor, phone) {
     slab(.14, .21, .05, '#183336', .01, 0);
   } else {
     slab(.35, .23, .02, '#fff4db', 0, 0);
-    slab(.35, .05, .024, '#de5724', .09, 0);
-    slab(.25, .03, .024, '#2c414d', -.035, 0);
+    slab(.35, .05, .024, '#de5724', -.09, 0);
+    slab(.25, .03, .024, '#2c414d', .035, 0);
   }
   group.position.set(0, .13, .085);
   group.rotation.x = phone ? Math.PI / 2 : .38;
@@ -29,28 +30,35 @@ export function bunkerStage(host, who, initial) {
   const guide = el('img', { className: 'sol-guide', src: 'img/crew/wick-idle.png', alt: '' });
   host.append(flat);
   if (initial!=='free') host.append(guide);
-  let room, me, wick, badge, handset, line, mood, voice, key = initial, walking, pending, open = false;
+  let room, me, wick, badge, handset, line, mood, voice, cueTime, key = initial, walking, pending, open = false;
   const awake = () => key !== 'wake';
 
   function direct() {
     if (!me) return;
     me.face = awake() ? 'happy' : 'asleep';
-    if (!awake()) {
-      me.setPose({ kind: 'lie', to: [-2.36,-1.88], lift: 1.175, yaw: Math.PI / 2 });
+    if (!awake() && !me.pose) {
+      me.setPose({ kind:'bunk', to:[-3.017,-1.83], yaw:Math.PI/2, elapsed:0 });
+      me.pose.from=[-2.45,-.64];
+      me.blobMesh.visible=false;
       me.pose.k = 1;
       me.yaw = Math.PI / 2;
-    } else if (me.pose) me.setPose(null);
+    } else if (awake() && me.pose) me.setPose(null);
     me.faceYaw = me.goalYaw = !awake() ? Math.PI / 2 : key === 'free' ? .14 : .96;
     if (wick) {
+      if (awake()) me.lookAt=wick.root.position.clone().setY(.83);
       wick.face = mood;
-      wick.lookAt = wick.root.position.clone().add({x:-.32,y:1.07,z:1.8});
+      wick.lookAt = wick.root.position.clone().add({x:-1.35,y:1.08,z:1.58});
+      wick.goalYaw=wick.faceYaw=key==='wake' ? -.51 : -.32;
+      cueTime=room.t;
       badge.visible = key !== 'leave' && key !== 'free';
       if (line && !voice?.cancelled) wick.say(line,32,voice);
       if (key === 'leave') {
-        wick.lookAt = me.root.position.clone().set(-2.58, 1.8, -2.6);
+        wick.lookAt = wick.root.position.clone().add({x:1.35,y:1.1,z:1.5});
+        wick.goalYaw=wick.faceYaw=.43;
         wick.react('point', 1800);
       }
       if (key === 'free') {
+        me.lookAt=null;
         wick.lookAt = null;
         wick.react('wave', 600);
         const leaving = wick;
@@ -63,7 +71,9 @@ export function bunkerStage(host, who, initial) {
   }
 
   async function mount() {
-    const [{ acquire }, T] = await Promise.all([import('./stage.js'), import('../vendor/three.js')]);
+    const [{ acquire }, T, {presentBadge}] = await Promise.all([
+      import('./stage.js'), import('../vendor/three.js'), import('./handling.js'),
+    ]);
     const S = await acquire('bunker');
     if (!host.isConnected || walking) return;
     S.unmount();
@@ -74,6 +84,8 @@ export function bunkerStage(host, who, initial) {
     if (!host.isConnected || walking) return;
     me = player;
     me.player = true;
+    if (!awake()) me.bedding=bedding(T,me);
+    me.place(-2.45,-.64);
     handset = prop(T, me, true);
     handset.visible = open;
     if (hr) {
@@ -81,12 +93,16 @@ export function bunkerStage(host, who, initial) {
       wick.player = true; // scripted, so the ambient director can't send him on an errand
       wick.yaw = wick.goalYaw = wick.faceYaw = -.41;
       badge = prop(T, wick, false);
+      wick.root.add(badge);
+      badge.scale.setScalar(.9);
+      S.afterActors=()=>{ if(wick) presentBadge(wick,badge,key,S.t-cueTime); };
     }
     room = S;
     S.setLights({ mood: 'dawn' });
     direct();
     S.mount(host);
     S.onSlow = () => {
+      me?.bedding?.dispose();
       S.unmount();
       S.running = false;
       me = room = wick = null;
@@ -98,6 +114,7 @@ export function bunkerStage(host, who, initial) {
   return {
     dispose() {
       voice?.();
+      me?.bedding?.dispose();
       pending=null;
       if (room?.host===host) { room.onSlow=null; room.unmount(); }
       for (const item of [handset,badge]) for (const piece of item?.children ?? []) {

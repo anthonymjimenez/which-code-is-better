@@ -5,8 +5,8 @@ function style(size,pace,stride,rhythm,nod,cant,hand) {
   return {size,pace,stride,rhythm,nod,cant,hand};
 }
 const cast = {
-  wick:    style(1,1.46,.83,1.21,.16,.13,.27),
-  pim:     style(.96,1.51,.76,1.29,.14,-.15,.23),
+  wick:    style(1,1.25,.58,1.21,.16,.13,.27),
+  pim:     style(.96,1.38,.53,1.29,.14,-.15,.23),
   jo:      style(.91,1.37,1.14,1.11,.085,.08,.25),
   marcus:  style(.95,1.19,1.29,.90,.105,-.055,.15),
   okafor:  style(.98,1.12,1.34,.80,.075,-.035,.095),
