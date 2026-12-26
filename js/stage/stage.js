@@ -7,11 +7,11 @@ import * as T from '../vendor/three.js';
 import { ROOM_SPOTS } from '../room-spots.js';
 import { ROOM_LAYERS } from '../room-layers.js';
 import { makeNav, pathLength } from './nav.js';
-import { visemes, mouthAt, faceFor } from './speech.js';
+import { actingPose, performanceFor, eased } from './performance.js';
+import { voiceMouth, visemes, mouthAt, faceFor } from './speech.js';
 import { MOTIONS, motionAt } from './motions.js';
 
 const HUMAN = .8;                        // room units per metre of character: the station is built a little under half scale
-const WALK = 1.5 * HUMAN;                  // units a second at the walk clip's natural pace
 const ROOT = new URL('../../', import.meta.url).href.replace(/\?.*$/, '');       // the site root, wherever the page that asked is
 const asset = (slug, f) => `${ROOT}img/rooms/${slug}/${f}`;
 const norm = n => n.replace(/[.\s]/g, '');
@@ -235,7 +235,7 @@ const blob = () => { if (!BLOB) { const c = document.createElement('canvas'); c.
 const Q = new T.Quaternion(), Q2 = new T.Quaternion(), V = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
 class Actor {
   constructor(room, key, who, g) {
-    this.room = room; this.key = key; this.who = who; this.root = new T.Group(); this.model = T.cloneSkinned(g.scene); this.sc = HUMAN * (who === 'biscuit' ? 1.3 : 1); this.model.scale.setScalar(this.sc); this.root.add(this.model); this.blobMesh = blob(); this.root.add(this.blobMesh); this.root.rotation.order = 'YXZ'; room.scene.add(this.root);
+    this.room = room; this.key = key; this.who = who; this.root = new T.Group(); this.model = T.cloneSkinned(g.scene); this.style = performanceFor(who); this.sc = HUMAN * this.style.size; this.model.scale.setScalar(this.sc); this.root.add(this.model); this.blobMesh = blob(); this.root.add(this.blobMesh); this.root.rotation.order = 'YXZ'; room.scene.add(this.root);
     this.bones = {}; this.model.traverse(o => { if (o.isBone) this.bones[norm(o.name)] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.name === 'mouth') this.mouth = o; this.skin(o); } });
     this.model.updateMatrixWorld(true); this.rest = {}; for (const [n, b] of Object.entries(this.bones)) { this.rest[n] = { q: b.getWorldQuaternion(new T.Quaternion()), p: b.position.clone() }; }
     this.mixer = new T.AnimationMixer(this.model); this.clips = {}; for (const c of g.animations) this.clips[c.name] = this.mixer.clipAction(c);
@@ -243,6 +243,12 @@ class Actor {
     this.touched = new Map(); this.yaw = 0; this.goalYaw = 0; this.path = null; this.state = null; this.play('idle');
     this.look = new T.Vector3(); this.lookAmt = { yaw: 0, pitch: 0 }; this.eyeJit = { x: 0, y: 0, t: 0 }; this.blink = { next: 1 + Math.random() * 3, t: -1 }; this.face = 'neutral'; this.faceNow = { smile: 0, frown: 0, brow: 0, tilt: 0, lid: .08 };
     this.talk = null; this.hat = 0; this.seed = Math.random() * 100;
+    this.speed=0; this.attention=0; this.emphasis=0; this.speechTime=0;
+    for (const name of ['talk','sit_talk','idle','sit']) {
+      const action=this.clips[name];
+      if (action) action.timeScale=this.style.rhythm;
+    }
+    if (this.clips.idle) this.clips.idle.time=this.seed%this.clips.idle.getClip().duration;
   }
   skin(o) {
     if (o.name === 'screen') { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const t = new T.CanvasTexture(c); t.flipY = false; t.colorSpace = T.SRGBColorSpace; this.scr = { c, t, last: '' }; o.material = new T.MeshBasicMaterial({ map: t }); o.castShadow = false; this.drawScreen('neutral'); return; }
@@ -299,7 +305,11 @@ class Actor {
   play(name, fade = .3) {
     const a = this.clips[name]; if (!a || this.clip === name) return; const old = this.clips[this.clip]; this.clip = name; a.reset().fadeIn(fade).play(); old && old.fadeOut(fade);
   }
-  say(text,rate) { this.talk = { track: visemes(text,rate), t: 0 }; if (!this.path && !this.pose) this.play('talk'); }
+  say(text,rate,voice) {
+    if (voice?.cancelled) return;
+    this.talk = { track: voice ? voiceMouth(voice.beats) : visemes(text,rate), voice, t: 0 };
+    if (!this.path && !this.pose && !this.reacting) this.play('talk');
+  }
   react(kind = 'startle', ms = 700) {
     if (this.pose) { this.gesture = { kind, t: 0, len: ms / 1000 }; return; }                  // in a chair: acting() picks the seated version
     if (this.clips[kind]) { this.reacting = kind; this.play(kind, .18); setTimeout(() => { this.reacting = null; if (this.clip === kind) this.play(this.talk ? 'talk' : 'idle'); }, ms); } }
@@ -314,23 +324,48 @@ class Actor {
   }
   update(dt) {
     // walking
+    const walk=this.clips.walk;
+    if (!this.path) this.speed=0;
     this.walked = this.path ? (this.walked || 0) + dt : 0;
     if (this.walked > 25) { const end = this.path.at(-1); this.root.position.set(end[0], 0, end[1]); this.path = [end]; this.walked = 0; }
     if (this.path) {
-      const p = this.root.position, tgt = this.path[0], dx = tgt[0] - p.x, dz = tgt[1] - p.z, d = Math.hypot(dx, dz), step = WALK * (this.player ? 1.9 : 1) * dt;
-      this.goalYaw = Math.atan2(dx, dz);
-      if (d <= step) { p.x = tgt[0]; p.z = tgt[1]; this.path.shift(); if (!this.path.length) { this.path = null; this.goalYaw = this.faceYaw ?? 0; this.play(this.talk ? 'talk' : 'idle'); const t = this.then; this.then = null; t?.(); } }
-      else { const turn = Math.abs(((this.goalYaw - this.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI); const k = Math.max(.15, 1 - turn / 1.6); p.x += dx / d * step * k; p.z += dz / d * step * k; }
+      const p=this.root.position, tgt=this.path[0], dx=tgt[0]-p.x, dz=tgt[1]-p.z, d=Math.hypot(dx,dz);
+      this.goalYaw=Math.atan2(dx,dz);
+      const turn=Math.atan2(Math.sin(this.goalYaw-this.yaw),Math.cos(this.goalYaw-this.yaw));
+      const pace=this.who.startsWith('you') ? 2.27 : this.style.pace;
+      const brake=this.path.length>1 ? 1 : Math.min(1,Math.sqrt(d/.34));
+      this.speed+=(pace*brake-this.speed)*eased(dt,12);
+      const step=Math.min(d,this.speed*dt*Math.max(.08,Math.cos(turn)));
+      if (walk && dt>0) walk.timeScale=step*walk.getClip().duration/(dt*this.style.stride);
+      if (d-step<.012) {
+        p.x=tgt[0]; p.z=tgt[1]; this.path.shift();
+        if (!this.path.length) {
+          this.path=null; this.speed=0; this.goalYaw=this.faceYaw ?? 0;
+          this.play(this.talk ? 'talk' : 'idle',.17);
+          const after=this.then; this.then=null; after?.();
+        }
+      } else { p.x+=dx/d*step; p.z+=dz/d*step; }
     }
     if (!this.pose && !this.path && !this.room.nav.free([this.root.position.x, -this.root.position.z])) { const s = this.room.nav.snap([this.root.position.x, -this.root.position.z]), k = Math.min(1, dt * 4); this.root.position.x += (s[0] - this.root.position.x) * k; this.root.position.z += (-s[1] - this.root.position.z) * k; }   // nobody stays inside a prop
-    let dy = ((this.goalYaw - this.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; this.yaw += dy * Math.min(1, dt * 7); this.root.rotation.y = this.yaw;
+    const delta=this.goalYaw-this.yaw;
+    const dy=Math.atan2(Math.sin(delta),Math.cos(delta));
+    this.yaw += dy*eased(dt,this.path?10:6); this.root.rotation.y = this.yaw;
     const P = this.pose;
     if (P) { P.k += ((P.on ? 1 : 0) - P.k) * Math.min(1, dt * 3.5); if (!P.on && P.k < .03) this.endPose(); else { const k = P.k; this.root.position.set(P.from[0] + (P.to[0] - P.from[0]) * k, (P.lift || 0) * k, P.from[1] + (P.to[1] - P.from[1]) * k); this.root.rotation.x = P.kind === 'lie' ? -Math.PI / 2 * k : 0; } }
     if (this.pose && P.kind === 'loaf' && !this.clips.loaf) { const br = 1 + Math.sin(this.room.t * 2.2) * .012 * P.k; this.model.scale.set(this.sc * (1 + .1 * P.k), this.sc * (1 - .42 * P.k) * br, this.sc * (1 + .06 * P.k)); }
     // the mixer only writes a bone when its animated value changes, so give back what we bent last frame first
     for (const [n, o] of this.touched) { this.bones[n].quaternion.copy(o.q); this.bones[n].position.copy(o.p); } this.touched.clear();
-    this.acting(dt); this.mixer.update(dt);
-    if (this.talk) { this.talk.t += dt; if (this.talk.t > this.talk.track.length + .3) { this.talk = null; if (!this.path && !this.pose) this.play('idle'); } }
+    this.acting(dt);
+    this.mixer.update(dt);
+    if (this.talk) {
+      const {voice,track}=this.talk;
+      this.talk.t=voice ? voice.elapsed()/1000 : this.talk.t+dt;
+      this.speechTime=this.talk.t;
+      if (voice?.cancelled || this.talk.t>track.length+.18) {
+        this.talk=null;
+        if (!this.path && !this.pose && !this.reacting) this.play('idle');
+      }
+    }
     this.root.updateMatrixWorld(true); this.procedural(dt);
   }
   // rotate a bone by a rotation given in world space, about its own origin
@@ -340,8 +375,31 @@ class Actor {
   fromRest(name) { const b = this.bones[name]; return b.getWorldQuaternion(new T.Quaternion()).multiply(this.rest[name].q.clone().invert()); }
   procedural(dt) {
     const room = this.room, head = this.bones.head; if (!head) return;
+    this.attention+=((this.lookAt?1:0)-this.attention)*eased(dt,5);
+    this.emphasis+=((this.talk?1:0)-this.emphasis)*eased(dt,11);
+    if (!this.pose || this.seated || this.pose.kind==='loaf') {
+      const pose=actingPose(this.who,room.t,this.seed,this.speechTime,this.face,this.attention,this.emphasis);
+      const facing=this.root.quaternion;
+      const bend=(bone,x,z)=>{
+        if (!this.bones[bone]) return;
+        const turn=new T.Quaternion().setFromEuler(new T.Euler(x,0,z));
+        this.rot(bone,turn.premultiply(facing).multiply(facing.clone().invert()));
+      };
+      if (this.who==='biscuit') {
+        bend('tail1',0,pose.tail);
+        bend('tail2',0,pose.tail*.65);
+      } else {
+        bend('spine',pose.bend,pose.shift);
+        if (pose.lift) this.move('chest',V.set(0,pose.lift,0));
+        if (!this.path && !this.gesture && !this.reacting && !this.sipT && pose.hand>.0001) {
+          bend('upper_armL',-pose.hand*.54,pose.hand);
+          bend('forearmL',-pose.hand*.48,-pose.hand*.28);
+        }
+      }
+      bend('head',pose.nod,pose.tilt);
+    }
     // where to look: at the pointer if it is over the room, else at the player (the camera) with a slow wander
-    const target = this.lookAt || room.pointerWorld || room.cam.position, hp = head.getWorldPosition(V.clone());
+    const target = this.path ? new T.Vector3().set(0,1.4,3).applyQuaternion(this.root.quaternion).add(this.root.position) : this.lookAt || room.pointerWorld || room.cam.position, hp = head.getWorldPosition(V.clone());
     const inv = new T.Quaternion().copy(this.root.getWorldQuaternion(Q)).invert(), d = target.clone().sub(hp).applyQuaternion(inv);
     let yaw = Math.atan2(d.x, d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); const lim = (v, m) => Math.max(-m, Math.min(m, v));
     const lying = this.pose?.kind === 'lie' ? 0 : 1, want = { yaw: lim(yaw, .95) * (this.talk || this.lookAt || room.pointerWorld ? 1 : .55) * lying, pitch: lim(pitch, .4) * .8 * lying };
@@ -361,7 +419,7 @@ class Actor {
     for (const n of ['lidL', 'lidR']) this.rot(n, new T.Quaternion().setFromAxisAngle(axisX, lid * 1.72));
     for (const [n, s] of [['browL', 1], ['browR', -1]]) { this.move(n, upW.clone().multiplyScalar((fn.brow * .028) * 1)); this.rot(n, new T.Quaternion().setFromAxisAngle(axisZ, fn.tilt * .5 * s)); }
     if (this.mouth?.morphTargetInfluences) { const dict = this.mouth.morphTargetDictionary, inf = this.mouth.morphTargetInfluences, m = this.talk ? mouthAt(this.talk.track, this.talk.t) : { open: 0, oh: 0, wide: 0 };
-      const set = (n, v) => { if (dict[n] !== undefined) inf[dict[n]] += (v - inf[dict[n]]) * Math.min(1, dt * 26); };
+      const set = (n, v) => { if (dict[n] !== undefined) inf[dict[n]] += (v - inf[dict[n]]) * eased(dt,42); };
       set('open', Math.max(m.open, f.open || 0)); set('oh', m.oh); set('wide', m.wide); set('smile', fn.smile * (1 - m.oh * .6)); set('frown', fn.frown);
       set('blink',Math.max(closed,Math.min(1,fn.lid*1.25-.16)));
       set('browUp',Math.max(0,fn.brow)); set('browDown',Math.max(0,-fn.brow));
@@ -369,12 +427,11 @@ class Actor {
       const gaze=Math.max(-1, Math.min(1, this.lookAmt.yaw*1.6+jit.x));
       set('glanceL',Math.max(0,-gaze)); set('glanceR',Math.max(0,gaze));
     }
-    // a little life when standing still: weight on one hip now and then (the idle clip breathes; this is the lean)
   }
   // the DOM button that sits over the person follows them
   syncNode() {
     const n = this.node; if (!n || !n.isConnected) return; const room = this.room, host = room.host; if (!host) return;
-    const feet = this.root.position.clone(), top = this.bones.head ? this.bones.head.getWorldPosition(V.clone()) : feet.clone().setY(1.95 * HUMAN), a = room.screenOf(feet), b = room.screenOf(top.setY(top.y + (this.bones.head ? .32 * this.sc : 0))), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
+    const feet = this.root.position.clone(), top = this.bones.head ? this.bones.head.getWorldPosition(V.clone()) : feet.clone().setY(1.95 * HUMAN), a = room.screenOf(feet), b = room.screenOf(top.setY(top.y + (this.bones.head ? (this.who==='wick' || this.who==='pim' ? .79 : .56) * this.sc : 0))), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
     n.style.left = `${a[0]}%`; n.style.top = `${a[1]}%`; n.style.zIndex = String(Math.round(a[1] * 10)); n.style.setProperty('--sh', `${hpx.toFixed(0)}px`); n.style.setProperty('--sw', `${(hpx * .42).toFixed(0)}px`); n._at = a;
   }
 }
@@ -417,7 +474,7 @@ class Prop {
   }
   syncNode() {
     const n = this.node; if (!n || !n.isConnected) return; const room = this.room, host = room.host; if (!host) return;
-    const feet = this.root.position.clone(), top = feet.clone().setY(PROP_H * .42), a = room.screenOf(feet), b = room.screenOf(top.setY(top.y + (this.bones.head ? .32 * this.sc : 0))), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
+    const feet = this.root.position.clone(), top = feet.clone().setY(PROP_H * .42), a = room.screenOf(feet), b = room.screenOf(top.setY(top.y + (this.bones.head ? (this.who==='wick' || this.who==='pim' ? .79 : .56) * this.sc : 0))), hpx = Math.abs(a[1] - b[1]) / 100 * (host.clientHeight || 1);
     n.style.left = `${a[0]}%`; n.style.top = `${a[1]}%`; n.style.zIndex = String(Math.round(a[1] * 10)); n.style.setProperty('--sh', `${hpx.toFixed(0)}px`); n.style.setProperty('--sw', `${(hpx * 1.3).toFixed(0)}px`); n._at = a;
     const f = FOLLOW[this.who]; if (f && room.slug === f[0]) { const sz = SIZE[this.who] || 1, mid = [a[0], (a[1] + b[1]) / 2 - (a[1] - b[1]) * (.5 - sz * .5) * 0], hh = Math.abs(a[1] - b[1]) * sz * 1.7, ww = hh * (host.clientHeight || 1) / (host.clientWidth || 1) * .95;
       const rec = ROOM_SPOTS[f[0]]?.[f[1]]; if (rec) { rec[0] = a[0]; rec[1] = a[1] - hh * .42; rec[2] = ww; rec[3] = hh; const btn = host.closest('.room-view')?.querySelector(`#spot-${f[1]}`); if (btn) { btn.style.left = `${rec[0]}%`; btn.style.top = `${rec[1]}%`; btn.style.width = `${ww}%`; btn.style.height = `${hh}%`; } } }

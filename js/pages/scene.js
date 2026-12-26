@@ -49,9 +49,9 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
     const mood=finishing ? 'neutral' : who==='jo' ? 'annoyed' : 'thinking';
     voice.dataset.voice=who;
     voice.replaceChildren(coin(who,mood),div('words',el('strong',{},name(who)),line));
-    stage()?.listen(who,line);
     hush();
     stopVoice = roomVoice(who,line,mood,mix);
+    stage()?.listen(who,line,mood,stopVoice);
     if (line===c.hearings.marcus?.says && c.id==='slot') foley=setTimeout(()=>sfx('filter'),1230);
   }
   function whisper(line,by='Perfect AI') {

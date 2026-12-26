@@ -31,3 +31,15 @@ export const FACES = {
 export const faceFor = (mood = 'neutral') => FACES[mood] || FACES.neutral;
 // A mood from the room's mood word (moodNow) and whether something is wrong in the room.
 export const moodOfRoom = (room, alarm) => alarm ? 'worried' : room === 'storm' ? 'worried' : room === 'dusk' ? 'tired' : room === 'dawn' ? 'happy' : 'neutral';
+
+// Give each audible vowel a full open/close envelope, even at modest frame rates.
+export function voiceMouth(beats) {
+  const vowels=beats.filter(b=>b.vowel);
+  const cues=vowels.map((beat,i)=>{
+    const at=beat.at/1000;
+    const [shape,amount]=SHAPE[beat.vowel];
+    const until=Math.min(at+(beat.end ? .15 : .111),(vowels[i+1]?.at ?? Infinity)/1000);
+    return {at,until,shape,amount};
+  });
+  return {cues,length:(beats.at(-1)?.at ?? 0)/1000+.1};
+}

@@ -159,7 +159,7 @@ export class Director {
   }
 
   update(dt) {
-    this.t += dt; const room = this.room, all = [...room.actors.values()].filter(a => !a.dead && !a.prop && !a.player);       // you are yours to move
+    this.t += dt; const room = this.room, all = [...room.actors.values()].filter(a => !a.dead && !a.prop && !a.player && !a.talk?.voice);       // you are yours to move
     for (const a of all) {
       const d = a.dir ??= { r: rng(hash(room.slug + a.key)), wait: 2 + (hash(a.key) % 40) / 10, hold: 0, spoke: 0 };
       a.home ??= this.pos(a);

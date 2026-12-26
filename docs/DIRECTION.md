@@ -1,4 +1,4 @@
-# A morning on Mars
+# The Last Crew on Mars · Game direction
 
 You were the intern yesterday. They promoted you while you slept. The first thing your old boss does is make you coffee. The first thing you learn about Wick is why he saved you a chair.
 

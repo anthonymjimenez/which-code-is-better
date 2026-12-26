@@ -1,5 +1,5 @@
 import { el, text } from './ui.js';
-import { syllable } from './sfx.js';
+import { voiceTrack } from './sfx.js';
 import { crew } from './crew.js';
 
 // Segment once so wrapping is stable and a name with accents stays intact.
@@ -23,17 +23,30 @@ export function cadence(line,who,mood) {
   });
 }
 
-// In-world lines share the text bubble's vowels and timing. No queued voices
-// can bleed into a new room or talk through an opened phone.
-export function roomVoice(who,line,mood,mix) {
-  const beats = cadence(line,who,mood);
-  const quiet = mood === 'quiet';
-  const length = (beats.at(-1)?.at ?? 0)/1000;
-  mix?.speak(length + (quiet ? 1.25 : .34),quiet);
-  const timers = beats.filter(b=>b.vowel).map(b=>setTimeout(()=>{
-    if (!document.hidden) syllable(who,b.vowel,b.n,b.end,mood);
-  },b.at));
-  return () => timers.forEach(clearTimeout);
+// One foreground speaker. The same time stamps drive the ink, voice and face.
+let speaker;
+export function roomVoice(who,line,mood,mix,remote=false) {
+  speaker?.();
+  const beats=cadence(line,who,mood);
+  const quiet=mood==='quiet', end=beats.at(-1)?.at ?? 0;
+  const start=performance.now();
+  mix?.speak(end/1000+(quiet ? 1.25 : .24),quiet);
+  const release=voiceTrack(who,beats,mood,remote);
+  function hidden() { if (document.hidden) stop(); }
+  function stop() {
+    if (speaker!==stop) return;
+    speaker=null;
+    clearTimeout(timeout);
+    document.removeEventListener('visibilitychange',hidden);
+    stop.cancelled=true;
+    release?.();
+  }
+  const timeout=setTimeout(stop,end+450);
+  document.addEventListener('visibilitychange',hidden);
+  stop.beats=beats;
+  stop.elapsed=()=>performance.now()-start;
+  speaker=stop;
+  return stop;
 }
 
 // Printed staff photos. The live rigs have finer expressions than the badge illustrations.
@@ -49,7 +62,7 @@ export function portraitPath(who,mood) {
 }
 export const coin = (who,mood) => el('img',{className:'voice-coin',src:portraitPath(who,mood),alt:''});
 
-export function bubble(who,line,actions,{remote=false,onClose,anchor,mood,context='To you'}={}) {
+export function bubble(who,line,actions,{mix,remote=false,onClose,anchor,mood,context='To you'}={}) {
   const words = el('span');
   const answers = el('div',{className:'speech-replies'},actions);
   const box = el('article',{className:'speech', 'data-voice':who,'data-mood':mood || 'neutral'},
@@ -67,8 +80,9 @@ export function bubble(who,line,actions,{remote=false,onClose,anchor,mood,contex
       if (document.activeElement === box) answers.querySelector('button')?.focus({preventScroll:true});
     },1500);
   }
-  const beats = cadence(line,who,mood);
-  let n = 0, start, raf;
+  const voice=box.voice=roomVoice(who,line,mood,mix,remote);
+  const beats=voice.beats;
+  let n = 0, raf;
   function finish() {
     if (n >= beats.length) return;
     n = beats.length;
@@ -79,17 +93,16 @@ export function bubble(who,line,actions,{remote=false,onClose,anchor,mood,contex
   // The hidden text holds its own place right from the first frame.
   const rest = el('span',{className:'speech-rest'},line);
   words.after(rest);
-  function reveal() { finish(); rest.remove(); }
-  function type(now) {
+  function reveal() { voice(); finish(); rest.remove(); }
+  function type() {
     if (!box.isConnected) return;
-    start ??= now;
-    let sound;
-    while (n < beats.length && beats[n].at <= now-start) {
+    const elapsed=voice.elapsed();
+    while (n < beats.length && beats[n].at <= elapsed) {
       const beat = beats[n++];
       words.append(beat.char);
-      if (beat.vowel) sound = beat;
+
     }
-    if (sound) syllable(who,sound.vowel,sound.n,sound.end,mood);
+
     if (n >= beats.length) { rest.remove(); ready(); return; }
     rest.textContent = line.slice(words.textContent.length);
     raf = requestAnimationFrame(type);
@@ -103,7 +116,7 @@ export function bubble(who,line,actions,{remote=false,onClose,anchor,mood,contex
   box.classList.toggle('radio',remote);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     box.classList.add('speaking'); raf = requestAnimationFrame(type);
-  } else reveal();
+  } else { finish(); rest.remove(); }
   if (anchor) {
     requestAnimationFrame(aim);
     // Follow the camera settling on the next speaker.

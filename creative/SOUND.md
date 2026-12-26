@@ -1,4 +1,4 @@
-# What the station sounds like
+# The Last Crew on Mars · Sound
 
 [Creative library](README.md) · [Listening bench](https://anthonymjimenez.github.io/which-code-is-better/sound/) · [Voices](CAST.md) · [Room sounds](ROOMS.md)
 
@@ -8,7 +8,7 @@ Listen to breakfast, then step into quarters. The room should feel smaller befor
 
 | Recording | Where it belongs | Length | Repeat region in seconds |
 | --- | --- | --- | --- |
-| [Ares intro](../audio/ares-intro.mp3) | First badge interaction through Wick’s visit | 53.33 s | Once. Let the air carry a long pause. |
+| [The Last Crew on Mars · Opening](../audio/ares-intro.mp3) | First badge interaction through Wick’s visit | 53.33 s | Once. Let the air carry a long pause. |
 | [Code Room](../audio/code-room.mp3) | Codebase · space around Okafor and the coffee pot | 38.40 s | 1.78–37.78 |
 | [Break Room](../audio/break-room.mp3) | Kitchen and lounge · one continuous social space | 38.40 s | 2.12–38.12 |
 | [Meeting Room](../audio/meeting-room.mp3) | Meeting room · Wick’s enthusiasm against Sana’s need for sleep | 115.20 s | 7.84–113.44 |

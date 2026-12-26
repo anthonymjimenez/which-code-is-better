@@ -23,7 +23,7 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const flat = el('img',{className:'op-player',src:'img/avatar/'+s.who+'.png',alt:''});
   host.append(flat);
-  let stage, me, handset, pending, phone = false, speaking, three;
+  let stage, me, handset, pending, phone = false, speaking, overheard, three;
   let at = entry || (supper ? [41,92] : slug === 'kitchen' && s.step === 'kitchen' ? [40,87] : slug === 'office' && !s.met ? [24,88] : [50,88]);
   const actors = new Map();
   const pair = conflict?.parties ?? [];
@@ -42,28 +42,40 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
   position(flat,at);
   for (const [who,node] of nodes) position(node,point(who));
   function stop() { pending = null; if (me) { me.path = me.then = null; me.play('idle'); } }
-  function listen(who,line) {
+  function listen(who,line,mood,voice) {
     if (speaking) return;
+    overheard = who ? [who,line,mood,voice] : null;
     const source = actors.get(who);
+    if (me) me.lookAt=source ? source.root.position.clone().setY(1.15) : null;
     for (const [id,a] of actors) {
       a.face = pair.includes(id) && !source ? 'angry' : person(s,id).mood;
       a.lookAt = source && source !== a ? source.root.position.clone().setY(1.2) : null;
-      if (a === source) a.say(line,({wick:39,pim:37,sana:25,marcus:29})[id] || 32);
+      if (a === source) {
+        a.face=mood || a.face;
+        a.say(line,32,voice);
+        if (supper && id==='wick') {
+          if (!s.sat) a.react('wave',950);
+          else a.lookAt=me.root.position.clone().setY(.98);
+        }
+      }
       else if (a.talk) { a.talk = null; if (!a.pose && !a.path) a.play('idle'); }
     }
   }
-  function speak(who,line,mood = 'happy') {
-    speaking = who ? [who,line,mood] : null;
+  function speak(who,line,mood = 'happy',voice) {
+    overheard=null;
+    if (me) me.lookAt=null;
+    speaking = who ? [who,line,mood,voice] : null;
     routines();
     for (const a of actors.values()) { a.lookAt = null; a.talk = null; a.face = 'neutral'; if (!a.path && !a.pose) a.play('idle'); }
     const a = actors.get(who);
     if (!a || !me) return;
     const p = a.root.position, q = me.root.position, side = Math.sign(q.x-p.x) || 1;
     a.lookAt = p.clone().set(p.x+side*.54,1.2,p.z+1.9);        // cheat toward the camera so the face stays visible
-    a.face = mood; a.say(line,({wick:39,pim:37,sana:25,marcus:29})[who] || 32);
+    a.face = mood; a.say(line,32,voice);
     if (mood === 'surprised' || mood === 'angry') a.react(mood === 'angry' ? 'point' : 'startle',850);
     for (const [id,other] of actors) if (other !== a) { other.face = person(s,id).mood; other.lookAt = p.clone().setY(1.2); }
-    me.goalYaw = me.faceYaw = Math.atan2(p.x-q.x,p.z-q.z);
+    me.lookAt=p.clone().setY(1.15);
+    if (!me.seated) me.goalYaw = me.faceYaw = Math.atan2(p.x-q.x,p.z-q.z);
     if (!a.seated) a.goalYaw = a.faceYaw = side*.35;
   }
   async function mount() {
@@ -109,7 +121,9 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
       actors.get('jo')?.carry('butter'); actors.get('sana')?.mug(true);
     }
     if (phone) raisePhone(me,handset,true);
-    if (speaking) speak(...speaking); else listen();
+    if (speaking) speak(...speaking);
+    else if (overheard && !overheard[3]?.cancelled) listen(...overheard);
+    else listen();
     room.onSlow = () => {
       for (const a of actors.values()) a.cancelPlan?.();
       room.unmount(); me = stage = null; actors.clear();

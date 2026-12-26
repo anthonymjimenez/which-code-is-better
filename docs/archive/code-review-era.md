@@ -2,7 +2,7 @@
 >
 > These notes describe an earlier game. See the [creative library](../../creative/README.md) for the current cast, story, assets and delivery formats.
 
-# The Last Dev Team on Mars
+# The Last Crew on Mars · Early code-review prototype
 
 A browser game that teaches code review. Plain ES modules, hash routes (`PAGES` in `js/app.js`), no build
 step. Live at https://anthonymjimenez.github.io/which-code-is-better/ from GitHub Pages: merging to `main`

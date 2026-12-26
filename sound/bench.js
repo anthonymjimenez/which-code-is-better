@@ -1,6 +1,6 @@
 import { openingMix } from '../js/opening-audio.js';
-import { sfx, syllable, setSound, soundBus } from '../js/sfx.js';
-import { cadence } from '../js/bubble.js';
+import { sfx, setSound, soundBus } from '../js/sfx.js';
+import { roomVoice } from '../js/bubble.js';
 
 const lines = {
   wick:['Morning. Wick, HR. Priya’s replacement missed the ship.', 'happy'],
@@ -40,7 +40,9 @@ function later(ms,fn) {
   const timer = setTimeout(() => { timers.delete(timer); fn(); },ms);
   timers.add(timer);
 }
+let stopVoice;
 function reset(message = 'Ready') {
+  stopVoice?.();
   for (const timer of timers) clearTimeout(timer);
   timers.clear();
   cancelAnimationFrame(frame);
@@ -55,9 +57,8 @@ function reset(message = 'Ready') {
 }
 function voice(who) {
   const [line,mood] = lines[who];
-  const beats = cadence(line,who,mood);
-  for (const b of beats) if (b.vowel) later(b.at,() => syllable(who,b.vowel,b.n,b.end,mood));
-  return beats.at(-1).at+350;
+  stopVoice=roomVoice(who,line,mood,mix);
+  return stopVoice.beats.at(-1).at+350;
 }
 async function listen(button) {
   for (const solo of solos) solo.pause();

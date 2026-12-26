@@ -10,6 +10,12 @@ The crew knew you for six months before the new badge. Give them something to do
 
 Use an ink silhouette, a warm edge of light and a sky with room to breathe. Read the expression from the eyebrows at 40 pixels. Wick wears his best bow tie even at breakfast. Pim carries a pencil behind his ear and a satchel for parts. Keep Jo’s red flower, Marcus’s goggles, Sana’s hoops and Okafor’s silver temples visible when a pose changes.
 
+## How they move
+
+Wick leans up to wave you over. He folds in a little when he tells you about his own first day. Pim takes short, fast steps and tips his head to listen. Jo rests one hand on her hip. Marcus leads with his shoulders. Okafor stands straight and lets the nod arrive a beat late. Sana barely moves until someone speaks. HAB scans in small stops. Biscuit’s tail keeps time while she rests.
+
+The resting poses are part of the rigs. `js/stage/performance.js` controls the pace, listening and speech accents. `js/bubble.js` supplies the same vowel times to the mouth and the voice.
+
 ## Room cast
 
 The left image sets the crop and expression for the phone. The right image shows the full silhouette for the station. Use the linked model for proportions and movement. The [full palette](palette.csv) gives the colours before lighting, including trim, eyes, patches and antenna tips. The column names follow the shared character kit, even for the cat.

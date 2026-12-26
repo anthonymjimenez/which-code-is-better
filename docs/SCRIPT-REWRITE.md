@@ -1,4 +1,4 @@
-# Writing a morning
+# The Last Crew on Mars · Writing a morning
 
 Start with one person doing something specific. A second person can misunderstand it. Give the player time to overhear the joke, and keep walking possible.
 

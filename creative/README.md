@@ -26,7 +26,7 @@ Yesterday you were the intern. Today you’re running Operations. The crew alrea
 
 [Character sheet](plates/crew.png) · [Mars prints](plates/atlas.png) · [Objects and insignia](plates/objects.png) · [Launch art](keyart/)
 
-The rooms feel like lit miniatures. Anything a crew member might print or keep has a second life on paper. Match the silhouettes across the two. The launch art predates the new cast. Use the character sheet for faces and the room models for movement.
+The rooms feel like lit miniatures. Anything a crew member might print or keep has a second life on paper. Match the silhouettes across the two. Use the character sheet for faces and the room models for movement. The five launch images use the same portraits. Run `python3 render/launch.py` with Playwright and Chrome to refresh them.
 
 <img src="../img/rooms/bunker.jpg" alt="B-07 and its orange door" width="49%"> <img src="../img/rooms/quarters.jpg" alt="Crew quarters and lockers" width="49%">
 

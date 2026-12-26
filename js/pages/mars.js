@@ -2,7 +2,7 @@
 // Out of signal range Perfect AI can't reach you: the only voice you have is the person beside you.
 import { el, text } from '../ui.js';
 import { icon } from '../icons.js';
-import { portraitPath } from '../bubble.js';
+import { portraitPath, roomVoice } from '../bubble.js';
 import { sfx } from '../sfx.js';
 import { COMPANIONS, crew, outOfRange, pimRoute } from '../crew.js';
 import { W, H, HOME, PLACES, SIGHTS } from '../mars-data.js';
@@ -14,7 +14,8 @@ const CLOSE = .62;          // how near the view comes while driving. Parked, it
 const div = (c,...kids) => el('div',{className:'mr-'+c},...kids);
 const heading = (dx,dy) => ((Math.round(Math.atan2(-dy,dx)/(Math.PI/4))%8)+8)%8;
 
-export function mars(initial,save,leave) {
+export function mars(initial,save,leave,mix) {
+  let stopVoice;
   let s = initial, x = HOME.x, y = HOME.y, h = 3, target = null, raf, last, said = 0, signal = false, carding = false, zoom = .3, view;
   const root = div('root'), map = div('map'), fog = el('canvas',{className:'mr-fog',width:W/10,height:H/10});
   const rover = el('img',{className:'mr-rover',src:'img/rover/r3.png',alt:'The rover'});
@@ -99,6 +100,7 @@ export function mars(initial,save,leave) {
   const say = (line,sight) => {
     const me = s.companion;
     if (!me) { voice.replaceChildren(); return; }
+    stopVoice=roomVoice(me,line,'neutral',mix);
     voice.replaceChildren(el('img',{src:portraitPath(me),alt:''}),div('words',el('strong',{},crew[me][0]),text('p','',line)),
       ...(sight ? [el('img',{className:'mr-sighting',alt:sight.name,src:'img/spotted/sight-'+sight.i+'.jpg'})] : []));
   };
@@ -126,13 +128,14 @@ export function mars(initial,save,leave) {
   function goHome() {
     if (x === HOME.x && y === HOME.y) return finish();
     route.hidden = true;
+    stopVoice?.();
     target = {x:HOME.x,y:HOME.y,home:true};
     voice.replaceChildren();
     start();
   }
   function goTo(tx,ty) {
     if (carding || target?.home) return;
-    if (voice.querySelector('.mr-sighting')) voice.replaceChildren();
+    if (voice.querySelector('.mr-sighting')) { stopVoice?.(); voice.replaceChildren(); }
     target = {x:tx,y:ty};
     sfx('take');
     mark.style.left = tx+'px'; mark.style.top = ty+'px'; mark.hidden = false;
@@ -180,6 +183,7 @@ export function mars(initial,save,leave) {
     voice.replaceChildren();
     map.inert = top.inert = true;
     const close = () => {
+      stopVoice?.();
       carding = map.inert = top.inert = false;
       card.replaceChildren(); drawPins(); hud();
       (route.hidden ? top.querySelector('button') : route).focus({preventScroll:true});
@@ -189,6 +193,8 @@ export function mars(initial,save,leave) {
     const signed = place.id === pimRoute.place && s.memories.includes('trip:pim');
     const road = COMPANIONS[s.companion]?.road;
     const line = guided ? pimRoute.response : road?.[place.id%road.length];
+    stopVoice?.();
+    if (line) stopVoice=roomVoice(s.companion,line,guided?'worried':'neutral',mix);
     const entry = guided ? pimRoute.log : signed ? pimRoute.signed : '';
     const plate = div('plate',print(place.id),
       text('span','mr-number','ARES   /   '+place.id),
@@ -206,12 +212,12 @@ export function mars(initial,save,leave) {
           guided ? 'Keep exploring' : 'Keep going',icon('arrow',18)))));
     card.querySelector('button').focus({preventScroll:true});
   }
-  function finish() { cancelAnimationFrame(raf); leave(s); }
+  function finish() { root.dispose(); leave(s); }
   map.addEventListener('click',e => {
     const r = map.getBoundingClientRect();
     goTo((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height);
   });
-  root.dispose = () => cancelAnimationFrame(raf);
+  root.dispose = () => { stopVoice?.(); cancelAnimationFrame(raf); };
   requestAnimationFrame(() => {
     commit(survey(s,x,y)); paintFog(); drawPins(); zoom = Math.min(root.clientWidth/W,root.clientHeight/H)*.88; camera(); watchView(); hud();
     say(guidedPlace(s) ? pimRoute.map : COMPANIONS[s.companion]?.road[0] ?? '');

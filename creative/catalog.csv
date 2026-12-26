@@ -3,11 +3,11 @@ audio/ares-intro.mp3,current,score,ares-intro,mp3,,,stereo,53.33,44100,224,14950
 audio/break-room.mp3,current,score,break-room,mp3,,,stereo,38.4,44100,320,1535999,
 audio/code-room.mp3,current,score,code-room,mp3,,,stereo,38.4,44100,320,1535999,
 audio/meeting-room.mp3,current,score,meeting-room,mp3,,,stereo,115.2,44100,320,4607999,
-creative/keyart/keyart-capsule-460x215.png,reference,keyart,keyart-capsule-460x215,png,460,215,RGB,,,,133313,
-creative/keyart/keyart-capsule-616x353.png,reference,keyart,keyart-capsule-616x353,png,616,353,RGB,,,,274809,
-creative/keyart/keyart-square-1080.png,reference,keyart,keyart-square-1080,png,1080,1080,RGB,,,,1272205,
-creative/keyart/keyart-store-1920x1080.png,reference,keyart,keyart-store-1920x1080,png,1920,1080,RGB,,,,2236554,
-creative/keyart/keyart-title-2560x1440.png,reference,keyart,keyart-title-2560x1440,png,2560,1440,RGB,,,,3309611,
+creative/keyart/keyart-capsule-460x215.png,reference,keyart,keyart-capsule-460x215,png,460,215,RGB,,,,169654,
+creative/keyart/keyart-capsule-616x353.png,reference,keyart,keyart-capsule-616x353,png,616,353,RGB,,,,333549,
+creative/keyart/keyart-square-1080.png,reference,keyart,keyart-square-1080,png,1080,1080,RGB,,,,1340333,
+creative/keyart/keyart-store-1920x1080.png,reference,keyart,keyart-store-1920x1080,png,1920,1080,RGB,,,,2285247,
+creative/keyart/keyart-title-2560x1440.png,reference,keyart,keyart-title-2560x1440,png,2560,1440,RGB,,,,3766206,
 creative/plates/atlas.png,reference,plates,atlas,png,1536,1024,RGB,,,,3808483,
 creative/plates/crew.png,reference,plates,crew,png,1254,1254,RGB,,,,3476348,
 creative/plates/objects.png,reference,plates,objects,png,1254,1254,RGBA,,,,2422570,
@@ -20,10 +20,10 @@ fonts/fraunces.woff2,current,font,fraunces,woff2,,,,,,,34988,See accompanying li
 fonts/inter.woff2,current,font,inter,woff2,,,,,,,46628,See accompanying license in fonts/
 fonts/jetbrains-mono.woff2,current,font,jetbrains-mono,woff2,,,,,,,38480,See accompanying license in fonts/
 fonts/yellowtail.woff2,current,font,yellowtail,woff2,,,,,,,18040,See accompanying license in fonts/
-img/avatar/you1.png,current,avatar,you1,png,192,329,RGBA,,,,57411,
-img/avatar/you2.png,current,avatar,you2,png,192,329,RGBA,,,,58026,
-img/avatar/you3.png,current,avatar,you3,png,192,329,RGBA,,,,53383,
-img/avatar/you4.png,current,avatar,you4,png,192,329,RGBA,,,,55554,
+img/avatar/you1.png,current,avatar,you1,png,192,329,RGBA,,,,60184,
+img/avatar/you2.png,current,avatar,you2,png,192,329,RGBA,,,,60318,
+img/avatar/you3.png,current,avatar,you3,png,192,329,RGBA,,,,55217,
+img/avatar/you4.png,current,avatar,you4,png,192,329,RGBA,,,,59143,
 img/avatars/cat.jpg,reference,profile,cat,jpg,320,320,RGB,,,,12198,
 img/avatars/chef.jpg,reference,profile,chef,jpg,320,320,RGB,,,,12287,
 img/avatars/crown.jpg,reference,profile,crown,jpg,320,320,RGB,,,,14803,
@@ -34,168 +34,168 @@ img/avatars/orange.jpg,reference,profile,orange,jpg,320,320,RGB,,,,13272,
 img/avatars/snowman.jpg,reference,profile,snowman,jpg,320,320,RGB,,,,9281,
 img/avatars/toaster.jpg,reference,profile,toaster,jpg,320,320,RGB,,,,8944,
 img/avatars/wick.jpg,reference,profile,wick,jpg,256,256,RGB,,,,11547,
-img/crew-biscuit-annoyed.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,14424,Rig study
-img/crew-biscuit-happy.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15089,Rig study
-img/crew-biscuit-neutral.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15089,Rig study
-img/crew-biscuit-quiet.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,13765,Rig study
-img/crew-biscuit-surprised.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15089,Rig study
-img/crew-biscuit-thinking.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,13311,Rig study
-img/crew-biscuit-tired.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,13131,Rig study
-img/crew-biscuit-worried.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15072,Rig study
-img/crew-biscuit.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15089,Rig study
-img/crew-hab-annoyed.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13726,Rig study
-img/crew-hab-happy.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13860,Rig study
-img/crew-hab-neutral.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13820,Rig study
-img/crew-hab-quiet.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13493,Rig study
-img/crew-hab-surprised.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13833,Rig study
-img/crew-hab-thinking.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13853,Rig study
-img/crew-hab-tired.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13633,Rig study
-img/crew-hab-worried.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13857,Rig study
-img/crew-hab.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13820,Rig study
-img/crew-jo-annoyed.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,15941,Rig study
-img/crew-jo-happy.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16209,Rig study
-img/crew-jo-neutral.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16074,Rig study
-img/crew-jo-quiet.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,15840,Rig study
-img/crew-jo-surprised.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16067,Rig study
-img/crew-jo-thinking.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16165,Rig study
-img/crew-jo-tired.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,15750,Rig study
-img/crew-jo-worried.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,15994,Rig study
-img/crew-jo.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16074,Rig study
-img/crew-marcus-annoyed.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17178,Rig study
-img/crew-marcus-happy.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17336,Rig study
-img/crew-marcus-neutral.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17162,Rig study
-img/crew-marcus-quiet.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17024,Rig study
-img/crew-marcus-surprised.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17085,Rig study
-img/crew-marcus-thinking.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17007,Rig study
-img/crew-marcus-tired.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,16724,Rig study
-img/crew-marcus-worried.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17247,Rig study
-img/crew-marcus.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17162,Rig study
-img/crew-okafor-annoyed.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15502,Rig study
-img/crew-okafor-happy.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15608,Rig study
-img/crew-okafor-neutral.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15552,Rig study
-img/crew-okafor-quiet.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15316,Rig study
-img/crew-okafor-surprised.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15605,Rig study
-img/crew-okafor-thinking.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15539,Rig study
-img/crew-okafor-tired.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15252,Rig study
-img/crew-okafor-worried.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15699,Rig study
-img/crew-okafor.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15552,Rig study
-img/crew-pim-annoyed.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14351,Rig study
-img/crew-pim-happy.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14837,Rig study
-img/crew-pim-neutral.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14588,Rig study
-img/crew-pim-quiet.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14311,Rig study
-img/crew-pim-surprised.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14760,Rig study
-img/crew-pim-thinking.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14587,Rig study
-img/crew-pim-tired.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14262,Rig study
-img/crew-pim-worried.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14678,Rig study
-img/crew-pim.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14588,Rig study
-img/crew-priya-annoyed.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15666,Rig study
-img/crew-priya-happy.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15733,Rig study
-img/crew-priya-neutral.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15615,Rig study
-img/crew-priya-quiet.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15481,Rig study
-img/crew-priya-surprised.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15463,Rig study
-img/crew-priya-thinking.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15332,Rig study
-img/crew-priya-tired.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15266,Rig study
-img/crew-priya-worried.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15636,Rig study
-img/crew-priya.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15615,Rig study
-img/crew-sana-annoyed.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13658,Rig study
-img/crew-sana-happy.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,14033,Rig study
-img/crew-sana-neutral.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13821,Rig study
-img/crew-sana-quiet.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13398,Rig study
-img/crew-sana-surprised.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13952,Rig study
-img/crew-sana-thinking.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13801,Rig study
-img/crew-sana-tired.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13566,Rig study
-img/crew-sana-worried.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13932,Rig study
-img/crew-sana.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13821,Rig study
-img/crew-wick-annoyed.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13519,Rig study
-img/crew-wick-happy.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13956,Rig study
-img/crew-wick-neutral.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13767,Rig study
-img/crew-wick-quiet.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13507,Rig study
-img/crew-wick-surprised.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13915,Rig study
-img/crew-wick-thinking.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13844,Rig study
-img/crew-wick-tired.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13576,Rig study
-img/crew-wick-worried.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13847,Rig study
-img/crew-wick.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,13767,Rig study
+img/crew-biscuit-annoyed.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,14613,Rig study
+img/crew-biscuit-happy.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15294,Rig study
+img/crew-biscuit-neutral.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15294,Rig study
+img/crew-biscuit-quiet.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,14035,Rig study
+img/crew-biscuit-surprised.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15294,Rig study
+img/crew-biscuit-thinking.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,14271,Rig study
+img/crew-biscuit-tired.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,14048,Rig study
+img/crew-biscuit-worried.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15257,Rig study
+img/crew-biscuit.jpg,reference,studio portrait,biscuit,jpg,256,256,RGB,,,,15294,Rig study
+img/crew-hab-annoyed.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13751,Rig study
+img/crew-hab-happy.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13882,Rig study
+img/crew-hab-neutral.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13836,Rig study
+img/crew-hab-quiet.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13527,Rig study
+img/crew-hab-surprised.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13829,Rig study
+img/crew-hab-thinking.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13958,Rig study
+img/crew-hab-tired.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13792,Rig study
+img/crew-hab-worried.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13847,Rig study
+img/crew-hab.jpg,reference,studio portrait,hab,jpg,256,256,RGB,,,,13836,Rig study
+img/crew-jo-annoyed.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16809,Rig study
+img/crew-jo-happy.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,17193,Rig study
+img/crew-jo-neutral.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16918,Rig study
+img/crew-jo-quiet.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16644,Rig study
+img/crew-jo-surprised.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,17042,Rig study
+img/crew-jo-thinking.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,17308,Rig study
+img/crew-jo-tired.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16874,Rig study
+img/crew-jo-worried.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16994,Rig study
+img/crew-jo.jpg,reference,studio portrait,jo,jpg,256,256,RGB,,,,16918,Rig study
+img/crew-marcus-annoyed.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17161,Rig study
+img/crew-marcus-happy.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17582,Rig study
+img/crew-marcus-neutral.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17389,Rig study
+img/crew-marcus-quiet.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17129,Rig study
+img/crew-marcus-surprised.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17414,Rig study
+img/crew-marcus-thinking.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17145,Rig study
+img/crew-marcus-tired.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,16792,Rig study
+img/crew-marcus-worried.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17547,Rig study
+img/crew-marcus.jpg,reference,studio portrait,marcus,jpg,256,256,RGB,,,,17389,Rig study
+img/crew-okafor-annoyed.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,16198,Rig study
+img/crew-okafor-happy.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,16740,Rig study
+img/crew-okafor-neutral.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,16554,Rig study
+img/crew-okafor-quiet.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,15924,Rig study
+img/crew-okafor-surprised.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,16694,Rig study
+img/crew-okafor-thinking.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,16669,Rig study
+img/crew-okafor-tired.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,16093,Rig study
+img/crew-okafor-worried.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,16710,Rig study
+img/crew-okafor.jpg,reference,studio portrait,okafor,jpg,256,256,RGB,,,,16554,Rig study
+img/crew-pim-annoyed.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,15034,Rig study
+img/crew-pim-happy.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,15255,Rig study
+img/crew-pim-neutral.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,15099,Rig study
+img/crew-pim-quiet.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14834,Rig study
+img/crew-pim-surprised.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,15133,Rig study
+img/crew-pim-thinking.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,15001,Rig study
+img/crew-pim-tired.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,14568,Rig study
+img/crew-pim-worried.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,15058,Rig study
+img/crew-pim.jpg,reference,studio portrait,pim,jpg,256,256,RGB,,,,15099,Rig study
+img/crew-priya-annoyed.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15614,Rig study
+img/crew-priya-happy.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15877,Rig study
+img/crew-priya-neutral.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15741,Rig study
+img/crew-priya-quiet.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15537,Rig study
+img/crew-priya-surprised.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15587,Rig study
+img/crew-priya-thinking.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15702,Rig study
+img/crew-priya-tired.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15388,Rig study
+img/crew-priya-worried.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15693,Rig study
+img/crew-priya.jpg,reference,studio portrait,priya,jpg,256,256,RGB,,,,15741,Rig study
+img/crew-sana-annoyed.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,14248,Rig study
+img/crew-sana-happy.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,14609,Rig study
+img/crew-sana-neutral.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,14391,Rig study
+img/crew-sana-quiet.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13964,Rig study
+img/crew-sana-surprised.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,14568,Rig study
+img/crew-sana-thinking.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,14393,Rig study
+img/crew-sana-tired.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,13979,Rig study
+img/crew-sana-worried.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,14537,Rig study
+img/crew-sana.jpg,reference,studio portrait,sana,jpg,256,256,RGB,,,,14391,Rig study
+img/crew-wick-annoyed.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,14340,Rig study
+img/crew-wick-happy.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,14737,Rig study
+img/crew-wick-neutral.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,14612,Rig study
+img/crew-wick-quiet.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,14119,Rig study
+img/crew-wick-surprised.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,14687,Rig study
+img/crew-wick-thinking.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,14810,Rig study
+img/crew-wick-tired.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,14221,Rig study
+img/crew-wick-worried.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,14668,Rig study
+img/crew-wick.jpg,reference,studio portrait,wick,jpg,256,256,RGB,,,,14612,Rig study
 img/crew-you.jpg,reference,studio portrait,you,jpg,256,256,RGB,,,,19138,Rig study
-img/crew-you1-annoyed.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16466,Rig study
-img/crew-you1-happy.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16797,Rig study
-img/crew-you1-neutral.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16562,Rig study
-img/crew-you1-quiet.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16225,Rig study
-img/crew-you1-surprised.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16616,Rig study
-img/crew-you1-thinking.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16458,Rig study
-img/crew-you1-tired.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16248,Rig study
-img/crew-you1-worried.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16620,Rig study
-img/crew-you1.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16562,Rig study
-img/crew-you2-annoyed.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17255,Rig study
-img/crew-you2-happy.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17597,Rig study
-img/crew-you2-neutral.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17374,Rig study
-img/crew-you2-quiet.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17298,Rig study
-img/crew-you2-surprised.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17753,Rig study
-img/crew-you2-thinking.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17567,Rig study
-img/crew-you2-tired.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17098,Rig study
-img/crew-you2-worried.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17534,Rig study
-img/crew-you2.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17374,Rig study
-img/crew-you3-annoyed.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14036,Rig study
-img/crew-you3-happy.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14242,Rig study
-img/crew-you3-neutral.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14028,Rig study
-img/crew-you3-quiet.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,13875,Rig study
-img/crew-you3-surprised.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14176,Rig study
-img/crew-you3-thinking.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14038,Rig study
-img/crew-you3-tired.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,13817,Rig study
-img/crew-you3-worried.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14177,Rig study
-img/crew-you3.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14028,Rig study
-img/crew-you4-annoyed.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14793,Rig study
-img/crew-you4-happy.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15080,Rig study
-img/crew-you4-neutral.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14997,Rig study
-img/crew-you4-quiet.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14538,Rig study
-img/crew-you4-surprised.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14915,Rig study
-img/crew-you4-thinking.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14962,Rig study
-img/crew-you4-tired.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14522,Rig study
-img/crew-you4-worried.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15008,Rig study
-img/crew-you4.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14997,Rig study
-img/crew/biscuit-idle.png,reference,sprite idle,biscuit,png,360,450,RGBA,,,,91091,
-img/crew/biscuit-walk.png,reference,sprite walk,biscuit,png,360,450,RGBA,,,,88471,
-img/crew/hab-idle.png,current,sprite idle,hab,png,360,450,RGBA,,,,105710,
-img/crew/hab-walk.png,reference,sprite walk,hab,png,360,450,RGBA,,,,105932,
-img/crew/jo-idle.png,current,sprite idle,jo,png,360,450,RGBA,,,,112295,
-img/crew/jo-walk.png,reference,sprite walk,jo,png,360,450,RGBA,,,,113367,
-img/crew/marcus-idle.png,current,sprite idle,marcus,png,360,450,RGBA,,,,112580,
-img/crew/marcus-walk.png,reference,sprite walk,marcus,png,360,450,RGBA,,,,113943,
-img/crew/okafor-idle.png,current,sprite idle,okafor,png,360,450,RGBA,,,,111815,
-img/crew/okafor-walk.png,reference,sprite walk,okafor,png,360,450,RGBA,,,,113162,
-img/crew/pim-idle.png,current,sprite idle,pim,png,360,450,RGBA,,,,116988,
-img/crew/pim-walk.png,reference,sprite walk,pim,png,360,450,RGBA,,,,116775,
-img/crew/priya-idle.png,reference,sprite idle,priya,png,360,450,RGBA,,,,111225,
-img/crew/priya-walk.png,reference,sprite walk,priya,png,360,450,RGBA,,,,112423,
-img/crew/sana-idle.png,current,sprite idle,sana,png,360,450,RGBA,,,,104063,
-img/crew/sana-walk.png,reference,sprite walk,sana,png,360,450,RGBA,,,,105429,
-img/crew/wick-idle.png,current,sprite idle,wick,png,360,450,RGBA,,,,109242,
-img/crew/wick-walk.png,reference,sprite walk,wick,png,360,450,RGBA,,,,109305,
-img/crew3/biscuit.glb,reference,character model,biscuit,glb,,,,,,,1980292,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/hab.glb,stage,character model,hab,glb,,,,,,,1359964,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/jo.glb,stage,character model,jo,glb,,,,,,,5311900,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/marcus.glb,stage,character model,marcus,glb,,,,,,,4384892,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/okafor.glb,stage,character model,okafor,glb,,,,,,,3654540,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/packed/biscuit.bin,stage,packed model,biscuit,bin,,,,,,,463679,gzip copy of biscuit.glb
-img/crew3/packed/hab.bin,stage,packed model,hab,bin,,,,,,,321566,gzip copy of hab.glb
-img/crew3/packed/jo.bin,stage,packed model,jo,bin,,,,,,,1255167,gzip copy of jo.glb
-img/crew3/packed/marcus.bin,stage,packed model,marcus,bin,,,,,,,1246228,gzip copy of marcus.glb
-img/crew3/packed/okafor.bin,stage,packed model,okafor,bin,,,,,,,978849,gzip copy of okafor.glb
-img/crew3/packed/pim.bin,stage,packed model,pim,bin,,,,,,,517456,gzip copy of pim.glb
-img/crew3/packed/priya.bin,stage,packed model,priya,bin,,,,,,,1092792,gzip copy of priya.glb
-img/crew3/packed/sana.bin,stage,packed model,sana,bin,,,,,,,1107681,gzip copy of sana.glb
-img/crew3/packed/wick.bin,stage,packed model,wick,bin,,,,,,,509193,gzip copy of wick.glb
-img/crew3/packed/you1.bin,stage,packed model,you1,bin,,,,,,,1295939,gzip copy of you1.glb
-img/crew3/packed/you2.bin,stage,packed model,you2,bin,,,,,,,1208556,gzip copy of you2.glb
-img/crew3/packed/you3.bin,stage,packed model,you3,bin,,,,,,,1050288,gzip copy of you3.glb
-img/crew3/packed/you4.bin,stage,packed model,you4,bin,,,,,,,1094008,gzip copy of you4.glb
-img/crew3/pim.glb,stage,character model,pim,glb,,,,,,,2057900,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/priya.glb,reference,character model,priya,glb,,,,,,,3964252,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/sana.glb,stage,character model,sana,glb,,,,,,,4098528,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/wick.glb,stage,character model,wick,glb,,,,,,,2001856,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/you1.glb,stage,character model,you1,glb,,,,,,,4479308,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/you2.glb,stage,character model,you2,glb,,,,,,,4285008,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/you3.glb,stage,character model,you3,glb,,,,,,,3866052,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
-img/crew3/you4.glb,stage,character model,you4,glb,,,,,,,3964328,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew-you1-annoyed.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16959,Rig study
+img/crew-you1-happy.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,17371,Rig study
+img/crew-you1-neutral.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,17204,Rig study
+img/crew-you1-quiet.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16793,Rig study
+img/crew-you1-surprised.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,17237,Rig study
+img/crew-you1-thinking.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,17013,Rig study
+img/crew-you1-tired.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,16453,Rig study
+img/crew-you1-worried.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,17194,Rig study
+img/crew-you1.jpg,reference,studio portrait,you1,jpg,256,256,RGB,,,,17204,Rig study
+img/crew-you2-annoyed.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17597,Rig study
+img/crew-you2-happy.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,18041,Rig study
+img/crew-you2-neutral.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17803,Rig study
+img/crew-you2-quiet.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17389,Rig study
+img/crew-you2-surprised.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,18108,Rig study
+img/crew-you2-thinking.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,18103,Rig study
+img/crew-you2-tired.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17626,Rig study
+img/crew-you2-worried.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17992,Rig study
+img/crew-you2.jpg,reference,studio portrait,you2,jpg,256,256,RGB,,,,17803,Rig study
+img/crew-you3-annoyed.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14317,Rig study
+img/crew-you3-happy.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14636,Rig study
+img/crew-you3-neutral.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14565,Rig study
+img/crew-you3-quiet.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14071,Rig study
+img/crew-you3-surprised.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14624,Rig study
+img/crew-you3-thinking.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14549,Rig study
+img/crew-you3-tired.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14043,Rig study
+img/crew-you3-worried.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14541,Rig study
+img/crew-you3.jpg,reference,studio portrait,you3,jpg,256,256,RGB,,,,14565,Rig study
+img/crew-you4-annoyed.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15039,Rig study
+img/crew-you4-happy.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15538,Rig study
+img/crew-you4-neutral.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15267,Rig study
+img/crew-you4-quiet.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14871,Rig study
+img/crew-you4-surprised.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15283,Rig study
+img/crew-you4-thinking.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15321,Rig study
+img/crew-you4-tired.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,14965,Rig study
+img/crew-you4-worried.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15400,Rig study
+img/crew-you4.jpg,reference,studio portrait,you4,jpg,256,256,RGB,,,,15267,Rig study
+img/crew/biscuit-idle.png,reference,sprite idle,biscuit,png,360,450,RGBA,,,,93152,
+img/crew/biscuit-walk.png,reference,sprite walk,biscuit,png,360,450,RGBA,,,,90309,
+img/crew/hab-idle.png,current,sprite idle,hab,png,360,450,RGBA,,,,109268,
+img/crew/hab-walk.png,reference,sprite walk,hab,png,360,450,RGBA,,,,109091,
+img/crew/jo-idle.png,current,sprite idle,jo,png,360,450,RGBA,,,,117097,
+img/crew/jo-walk.png,reference,sprite walk,jo,png,360,450,RGBA,,,,120550,
+img/crew/marcus-idle.png,current,sprite idle,marcus,png,360,450,RGBA,,,,116787,
+img/crew/marcus-walk.png,reference,sprite walk,marcus,png,360,450,RGBA,,,,120876,
+img/crew/okafor-idle.png,current,sprite idle,okafor,png,360,450,RGBA,,,,116133,
+img/crew/okafor-walk.png,reference,sprite walk,okafor,png,360,450,RGBA,,,,119356,
+img/crew/pim-idle.png,current,sprite idle,pim,png,360,450,RGBA,,,,118548,
+img/crew/pim-walk.png,reference,sprite walk,pim,png,360,450,RGBA,,,,119297,
+img/crew/priya-idle.png,reference,sprite idle,priya,png,360,450,RGBA,,,,115128,
+img/crew/priya-walk.png,reference,sprite walk,priya,png,360,450,RGBA,,,,118486,
+img/crew/sana-idle.png,current,sprite idle,sana,png,360,450,RGBA,,,,108154,
+img/crew/sana-walk.png,reference,sprite walk,sana,png,360,450,RGBA,,,,110267,
+img/crew/wick-idle.png,current,sprite idle,wick,png,360,450,RGBA,,,,110868,
+img/crew/wick-walk.png,reference,sprite walk,wick,png,360,450,RGBA,,,,112019,
+img/crew3/biscuit.glb,reference,character model,biscuit,glb,,,,,,,2010376,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/hab.glb,stage,character model,hab,glb,,,,,,,1344908,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/jo.glb,stage,character model,jo,glb,,,,,,,5549840,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/marcus.glb,stage,character model,marcus,glb,,,,,,,5259980,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/okafor.glb,stage,character model,okafor,glb,,,,,,,3883912,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/packed/biscuit.bin,stage,packed model,biscuit,bin,,,,,,,467510,gzip copy of biscuit.glb
+img/crew3/packed/hab.bin,stage,packed model,hab,bin,,,,,,,319962,gzip copy of hab.glb
+img/crew3/packed/jo.bin,stage,packed model,jo,bin,,,,,,,1292556,gzip copy of jo.glb
+img/crew3/packed/marcus.bin,stage,packed model,marcus,bin,,,,,,,1207418,gzip copy of marcus.glb
+img/crew3/packed/okafor.bin,stage,packed model,okafor,bin,,,,,,,1033783,gzip copy of okafor.glb
+img/crew3/packed/pim.bin,stage,packed model,pim,bin,,,,,,,524137,gzip copy of pim.glb
+img/crew3/packed/priya.bin,stage,packed model,priya,bin,,,,,,,1138503,gzip copy of priya.glb
+img/crew3/packed/sana.bin,stage,packed model,sana,bin,,,,,,,1153968,gzip copy of sana.glb
+img/crew3/packed/wick.bin,stage,packed model,wick,bin,,,,,,,515866,gzip copy of wick.glb
+img/crew3/packed/you1.bin,stage,packed model,you1,bin,,,,,,,1257241,gzip copy of you1.glb
+img/crew3/packed/you2.bin,stage,packed model,you2,bin,,,,,,,1253934,gzip copy of you2.glb
+img/crew3/packed/you3.bin,stage,packed model,you3,bin,,,,,,,1096047,gzip copy of you3.glb
+img/crew3/packed/you4.bin,stage,packed model,you4,bin,,,,,,,1139446,gzip copy of you4.glb
+img/crew3/pim.glb,stage,character model,pim,glb,,,,,,,2087972,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/priya.glb,reference,character model,priya,glb,,,,,,,4171480,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/sana.glb,stage,character model,sana,glb,,,,,,,4305772,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/wick.glb,stage,character model,wick,glb,,,,,,,2031944,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/you1.glb,stage,character model,you1,glb,,,,,,,5366324,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/you2.glb,stage,character model,you2,glb,,,,,,,4492220,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/you3.glb,stage,character model,you3,glb,,,,,,,4073272,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
+img/crew3/you4.glb,stage,character model,you4,glb,,,,,,,4171544,glTF 2.0 / 1 skin / carry_walk idle loaf point sip sit sit_sip sit_startle sit_talk sit_type sit_wave startle talk walk wave
 img/field/welcome.png,current,meeting board,welcome,png,600,840,RGB,,,,850711,
 img/home-dawn.jpg,reference,station view,home-dawn,jpg,2400,700,RGB,,,,258663,
 img/home-day.jpg,reference,station view,home-day,jpg,2400,700,RGB,,,,200009,

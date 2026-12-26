@@ -288,3 +288,12 @@
 .op .op-home .op-pins button[aria-pressed=true]::after {content:'✓';position:absolute;right:5px;top:5px;background:var(--jade);color:white;border-radius:50%;width:20px;line-height:20px}
 .op .op-home .op-pins img {height:clamp(55px,10vh,98px);max-width:95%;object-fit:contain;filter:drop-shadow(0 3px 2px #38172233)}
 .op .op-home .op-note:has(.op-pins) p {font:650 21px/1.17 Caveat,cursive;color:#264e88}
+
+/* The title wraps at the same break as the station's launch posters. */
+.sol .sol-title {container-type:inline-size;min-width:0}
+.sol .sol-title h1 {font-size:min(14.4cqw,11.4vh,140px);line-height:.97}
+.sol .sol-title br {display:block}
+@media(max-width:740px) {
+ .sol .sol-title h1 {font-size:min(14cqw,6.1vh)}
+ .sol .sol-title {margin-top:8px}
+}

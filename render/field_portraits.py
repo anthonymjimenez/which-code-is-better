@@ -59,6 +59,12 @@ def paint(s):
 
 def shoot(who):
     w, h, angle, base = looks[who]
+    if who not in ("wick", "pim", "biscuit", "hab"):
+        w *= 1.32
+        h += 0.066
+    else:
+        w *= 1.15
+        h += 0.018
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(img / "crew3" / (who + ".glb")))
     sc = bpy.context.scene

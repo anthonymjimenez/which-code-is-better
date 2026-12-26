@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The Last Crew on Mars</title>
+<link rel="stylesheet" href="../field.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff4d9;background:#3e2331 url(../img/mars-wide.jpg) 52% center/cover no-repeat;min-height:100vh;overflow:hidden}
+main{position:absolute;inset:0;padding:6vh 5vw;background:linear-gradient(90deg,#20101c94,transparent 66%),linear-gradient(transparent 70%,#30152496)}
+header{font:700 1.6vw 'JetBrains Mono';letter-spacing:.17em;color:#ffcf84;text-shadow:0 .2vw .4vw #190d18}
+h1{font:870 7.2vw/.96 Fraunces;letter-spacing:-.052em;margin:2.1vh 0 .4vh;text-shadow:.22vw .23vw #da4c35,.44vw .5vw #3f2330,0 .6vw 1.45vw #180e15c2}
+p{margin:3vh 0;font:400 3.3vw Yellowtail;color:#ffcf76;text-shadow:0 .15vw .6vw #190d18}
+img{display:block}
+.seal{position:absolute;top:5vh;right:4vw;width:9vw;filter:drop-shadow(.2vw .3vw .3vw #26091999)}
+footer{position:absolute;bottom:6vh;display:flex}
+footer img{width:7.65vw;border-radius:50%;border:.32vw solid #ffefcd;box-shadow:0 0 0 .19vw #402833,.27vw .4vw .5vw #210d18aa}
+footer img+img{margin-left:-.67vw}
+@media(max-aspect-ratio:1.25){
+ body{background-position:49% center}
+ header{font-size:2.1vw}h1{font-size:10.4vw}p{font-size:5vw;margin-top:1.8vh}
+ footer img{width:12vw;border-width:.5vw}
+ .seal{width:13vw}
+}
+</style>
+<main>
+<header>ARES STATION · SOL 01</header>
+<img class="seal" src="../img/prints/seal.webp" alt="">
+<h1>The Last Crew<br> on Mars</h1>
+<p>Wake up on Mars!</p>
+<footer></footer>
+</main>
+<script>
+for(const id of ['okafor','marcus','jo','sana','wick','pim','hab']){
+ const img=new Image();img.src='../img/prints/'+id+'.webp';img.alt=id;
+ document.querySelector('footer').append(img);
+}
+</script>
+</html>

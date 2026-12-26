@@ -29,7 +29,7 @@ export function bunkerStage(host, who, initial) {
   const guide = el('img', { className: 'sol-guide', src: 'img/crew/wick-idle.png', alt: '' });
   host.append(flat);
   if (initial!=='free') host.append(guide);
-  let room, me, wick, badge, handset, line, mood, key = initial, walking, pending, open = false;
+  let room, me, wick, badge, handset, line, mood, voice, key = initial, walking, pending, open = false;
   const awake = () => key !== 'wake';
 
   function direct() {
@@ -45,7 +45,7 @@ export function bunkerStage(host, who, initial) {
       wick.face = mood;
       wick.lookAt = wick.root.position.clone().add({x:-.32,y:1.07,z:1.8});
       badge.visible = key !== 'leave' && key !== 'free';
-      if (line) wick.say(line,32);
+      if (line && !voice?.cancelled) wick.say(line,32,voice);
       if (key === 'leave') {
         wick.lookAt = me.root.position.clone().set(-2.58, 1.8, -2.6);
         wick.react('point', 1800);
@@ -97,6 +97,7 @@ export function bunkerStage(host, who, initial) {
 
   return {
     dispose() {
+      voice?.();
       pending=null;
       if (room?.host===host) { room.onSlow=null; room.unmount(); }
       for (const item of [handset,badge]) for (const piece of item?.children ?? []) {
@@ -104,7 +105,8 @@ export function bunkerStage(host, who, initial) {
       }
       room=me=wick=null;
     },
-    play(k, words, expression) {
+    play(k, words, expression, track) {
+      voice=track;
       key = k; line = words; mood = expression;
       direct();
     },

@@ -68,7 +68,7 @@ function registration(start) {
       el('button', { className: 'sol-next', type: 'submit' }, 'That’s me', icon('arrow', 20))),
     el('div', { className: 'sol-stub' }, el('i', { 'aria-hidden': 'true' }), label('BUNKER  /  B-07'),text('span','print-stamp','Promoted')));
   return el('section', { className: 'sol-start' },
-    el('div', { className: 'sol-title' }, label('Sol 01   /   05:59   /   Ares Station'), el('h1', {}, 'Morning ', el('br'), 'on Mars.'), text('p','sol-deck','Yesterday you were the intern. They promoted you while you slept.')),
+    el('div', { className: 'sol-title' }, label('Sol 01   /   05:59   /   Ares Station'), el('h1', {}, 'The Last Crew ', el('br'), 'on Mars'), text('p','sol-deck','Yesterday you were the intern. They promoted you while you slept.')),
     el('div',{className:'sol-plate'},mark(),el('div',{},
       label('Ares Station   /   Build 01'), el('strong',{},'Built on Earth by Anthony Jimenez')),el('i')),
     el('div', { className: 'sol-file' }, form));
@@ -121,6 +121,7 @@ function cabin(a, save, go, promoted, mix) {
   function show(key) {
     a.beat = key;
     save();
+    cards.querySelector('.speech')?.voice?.();
     cards.replaceChildren();
     view.classList.toggle('sol-free', key === 'free');
     view.dataset.beat = key;
@@ -133,7 +134,7 @@ function cabin(a, save, go, promoted, mix) {
       return;
     }
     const beat = beats[key], line = replaceName(beat.line, a.name);
-    stage.play(key, line, beat.mood);
+
     const replies = beat.replies.map(([words, to], i) => {
       const answer = () => {
         if (promoted && to === 'badge') sfx('printBadge');
@@ -142,7 +143,9 @@ function cabin(a, save, go, promoted, mix) {
       };
       return i ? button(words, answer, 'sol-other') : next(words, answer);
     });
-    cards.append(bubble('wick',line,replies,{mood:beat.mood,context:'HR  /  '+(Object.keys(beats).indexOf(key)+1)+' of '+Object.keys(beats).length}));
+    const card=bubble('wick',line,replies,{mix,mood:beat.mood,context:'HR  /  '+(Object.keys(beats).indexOf(key)+1)+' of '+Object.keys(beats).length});
+    stage.play(key,line,beat.mood,card.voice);
+    cards.append(card);
     if (key === 'badge') cards.prepend(badge());
     replies[0].focus({ preventScroll: true });
   }
@@ -150,6 +153,7 @@ function cabin(a, save, go, promoted, mix) {
   function close() {
     mix?.focus(false);
     stage.phone(false);
+    cards.querySelector('.speech')?.voice?.();
     cards.replaceChildren();
     view.classList.remove('sol-reading');
     room.inert = false;

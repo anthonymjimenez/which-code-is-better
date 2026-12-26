@@ -137,7 +137,7 @@ const voices = {
   sana:[192,.96,.08], hab:[181,1.23,0], pim:[348,1.33,.24],
 };
 const vowels = {a:[760,1190],e:[520,1720],i:[320,2130],o:[490,950],u:[350,800],y:[350,1960]};
-export function syllable(who,vowel,index,end,mood) {
+export function syllable(who,vowel,index,end,mood,at,channel) {
   try {
     const c = audio();
     if (!c || document.hidden) return;
@@ -146,13 +146,14 @@ export function syllable(who,vowel,index,end,mood) {
     const shape = patterns[who] ?? [0,.55,-.25,.95,.25,-.64,.4,-.15];
     const contour = shape[index % shape.length];
     const inflection=mood==='angry'?1.12:mood==='tired'||mood==='quiet'?.9:mood==='surprised'?1.18:1;
-    const f = base*inflection*(1+range*contour), t = c.currentTime, duration = (end ? .131 : .089) * ({pim:.78,jo:.91,sana:1.36,marcus:1.18,hab:.8}[who] ?? 1);
+    const f = base*inflection*(1+range*contour), t = at ?? c.currentTime, duration = (end ? .131 : .089) * ({pim:.78,okafor:1.24,jo:.91,sana:1.36,marcus:1.18,hab:.8}[who] ?? 1);
     const osc = c.createOscillator();
     osc.type = who === 'hab' ? 'square' : 'sawtooth';
     osc.frequency.setValueAtTime(f,t);
     osc.frequency.exponentialRampToValueAtTime(f*(1+range*(end ? -1.2 : index%2 ? -.45 : .76)),t+duration);
     const out = c.createGain();
-    env(out,t,.012,duration,(mood==='quiet'?.108:.145)*(who==='hab'?.72:1)); out.connect(master);
+    env(out,t,.012,duration,(mood==='quiet'?.18:.235)*({hab:.63,okafor:1.56,marcus:1.19,pim:.86}[who] ?? 1));
+    out.connect(channel ?? master);
     for (const hz of vowels[vowel] || vowels.e) {
       const band = c.createBiquadFilter();
       band.type = 'bandpass'; band.Q.value = 3.5;
@@ -160,5 +161,32 @@ export function syllable(who,vowel,index,end,mood) {
       osc.connect(band); band.connect(out);
     }
     osc.start(t); osc.stop(t+duration+.03);
+    return osc;
   } catch { /* Dialogue remains readable without an audio device. */ }
+}
+
+// Use the audio clock for the whole sentence, including the short gaps
+// between vowels. A slow frame must never swallow a word or play a burst.
+export function voiceTrack(who,beats,mood,remote=false) {
+  const bus=soundBus();
+  if (!bus) return;
+  const c=bus.context, gain=c.createGain(), start=c.currentTime+.025;
+  const filter=c.createBiquadFilter();
+  filter.type='lowpass';
+  filter.frequency.value=remote ? 2100 : mood==='quiet' ? 3100 : 4700;
+  gain.connect(filter); filter.connect(bus.master);
+  const sources=[];
+  for (const b of beats) {
+    if (!b.vowel) continue;
+    const source=syllable(who,b.vowel,b.n,b.end,mood,start+b.at/1000,gain);
+    if (source) sources.push(source);
+  }
+  const disconnect=()=>{ gain.disconnect(); filter.disconnect(); };
+  if (!sources.length) { disconnect(); return; }
+  sources.at(-1).onended=disconnect;
+  return () => {
+    const now=c.currentTime;
+    gain.gain.setTargetAtTime(0,now,.004);
+    for (const source of sources) source.stop(now+.022);
+  };
 }

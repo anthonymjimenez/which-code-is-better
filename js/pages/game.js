@@ -1,5 +1,5 @@
 // A morning at Ares. Room conversations run around the player, never ahead of them.
-import { bubble, roomVoice, coin, cadence } from '../bubble.js';
+import { bubble, roomVoice, coin } from '../bubble.js';
 import { home, sticker } from './home.js';
 import { conversation, discover, findsByRoom, keepsakes, objectTone, roomTone } from '../mornings.js';
 import { el, text } from '../ui.js';
@@ -24,7 +24,7 @@ const directions = [['ArrowLeft',-1,0,'left'],['ArrowRight',1,0,'right'],['Arrow
 
 export function game(initial,saveGame,mix,startOver) {
   let s = {...initial,listening:false}, stage, mode, lastFocus, activeRoom, nodes, host, staff, staged, talkTimer, seen = '', scene;
-  const root = el('section',{className:'sol op',tabIndex:-1,'aria-label':'Ares Station'});
+  const root = el('section',{className:'sol op',tabIndex:-1,'aria-label':'The Last Crew on Mars'});
   const world = div('world'), layer = div('layer');
   root.append(world,layer);
   const save = () => saveGame(s);
@@ -42,7 +42,7 @@ export function game(initial,saveGame,mix,startOver) {
     clearQuiet(); walking=false; stage?.stop();
     if (!mode) lastFocus = document.activeElement;
     if (mode === 'phone' && kind !== 'phone') stage?.phone(false);
-    if (mode === 'talk') stage?.speak(null);
+    if (mode === 'talk') { layer.querySelector('.speech')?.voice?.(); stage?.speak(null); }
     mix?.focus(kind === 'talk' || kind === 'phone');
     mode = kind; root.dataset.panel = kind; world.inert = true;
     scene?.pause(true);
@@ -53,7 +53,7 @@ export function game(initial,saveGame,mix,startOver) {
   }
   function close() {
     if (mode === 'phone') stage?.phone(false);
-    if (mode === 'talk') stage?.speak(null);
+    if (mode === 'talk') { layer.querySelector('.speech')?.voice?.(); stage?.speak(null); }
     mix?.focus(false);
     mode = ''; delete root.dataset.panel;
     layer.removeAttribute('role'); layer.removeAttribute('aria-label'); layer.replaceChildren();
@@ -66,13 +66,13 @@ export function game(initial,saveGame,mix,startOver) {
   layer.onclick = e => { if (e.target === layer) close(); };
   function say(who,line,actions = primary('Back to room',close),mood) {
     const anchor = nodes.get(who), remote = !anchor;
-    const card = bubble(who,line,actions,{anchor,remote,onClose:close,context:remote ? rooms[roster(s,t())[who][0]] : rooms[s.room]+' · To you',mood: mood ?? person(s,who).mood});
+    const card = bubble(who,line,actions,{mix,anchor,remote,onClose:close,context:remote ? rooms[roster(s,t())[who][0]] : rooms[s.room]+' · To you',mood: mood ?? person(s,who).mood});
     const x = anchor ? parseFloat(anchor.style.left) : 50;
     root.style.setProperty('--lean',Math.min(10,Math.max(-10,(50-x)*.33))+'%');
     root.style.setProperty('--speaker', (Number.isFinite(x) ? x : 50)+'%');
     show('talk',card);
     if (remote) sfx('radio');
-    else stage?.speak(who,line,mood ?? person(s,who).mood);
+    else stage?.speak(who,line,mood ?? person(s,who).mood,card.voice);
   }
   const note = (title,...body) => show('note',div('note',div('paperhead',label(title),closeKey(close)),...body));
   function targets() {
@@ -176,7 +176,7 @@ export function game(initial,saveGame,mix,startOver) {
     const view = mars(s,next => { s = next; save(); },next => {
       s = next;
       save(); view.remove(); root.classList.remove('on-mars'); draw(true);
-    });
+    },mix);
     root.classList.add('on-mars');
     root.append(view);
     sfx('arrive');
@@ -292,23 +292,23 @@ export function game(initial,saveGame,mix,startOver) {
       const bounds=b.getBoundingClientRect();
       const side=bounds.left+bounds.width/2 < innerWidth/2;
       exchange.classList.toggle('right',!side);
-      stage?.listen(who,line);
+      stopVoice=roomVoice(who,line,mood,mix);
+      stage?.listen(who,line,mood,stopVoice);
       stage?.act(who,{face:mood});
       if (sound) sfx(sound);
-      stopVoice=roomVoice(who,line,mood,mix);
-      const beats=cadence(line,who,mood);
+      const beats=stopVoice.beats;
       const length=beats.at(-1)?.at ?? 0;
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const start=performance.now();
+        const currentVoice=stopVoice;
         let shown=0;
         const rest=text('span','speech-rest',line);
         const visible=document.createTextNode('');
         words.setAttribute('aria-hidden','true');
         slip.setAttribute('aria-label',crew[who][0]+' · '+line);
         words.replaceChildren(visible,rest);
-        const reveal=now=>{
+        const reveal=()=>{
           if (!slip.isConnected) return;
-          while(shown<beats.length && beats[shown].at<=now-start) visible.appendData(beats[shown++].char);
+          while(shown<beats.length && beats[shown].at<=currentVoice.elapsed()) visible.appendData(beats[shown++].char);
           rest.textContent=line.slice(visible.length);
           if (shown<beats.length) requestAnimationFrame(reveal);
         };
@@ -464,7 +464,7 @@ export function game(initial,saveGame,mix,startOver) {
     const currentStaff = roster(s,t());
     if (viewKey() !== seen || Object.keys(currentStaff).some(who => currentStaff[who][0] !== staff[who]?.[0])) refresh();
   },1000);
-  root.dispose = () => { clearInterval(tick); residence?.dispose(); mix?.stop(); clearQuiet(); removeEventListener('keydown',keys,true); scene?.dispose(); stage?.dispose(); };
+  root.dispose = () => { layer.querySelector('.speech')?.voice?.(); root.querySelector('.mr-root')?.dispose(); clearInterval(tick); residence?.dispose(); mix?.stop(); clearQuiet(); removeEventListener('keydown',keys,true); scene?.dispose(); stage?.dispose(); };
   if (s.inBunk) visitHome(); else draw(true);
   return root;
 }

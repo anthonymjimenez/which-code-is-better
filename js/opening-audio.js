@@ -62,12 +62,13 @@ export function openingMix({airOnly=false,previewJoin=false}={}) {
     const t = bus.context.currentTime, level = rooms[scene].music;
     const volume = active.gain.gain;
     volume.cancelScheduledValues(t);
-    const dip = !foreground && quietUntil > t;
-    const target = level * (foreground ? .48 : dip ? depth : 1);
+    const dip = quietUntil > t;
+    const floor = foreground ? .48 : 1;
+    const target = level * (dip ? Math.min(floor,depth) : floor);
     const speed = fresh ? (active.source.loop ? .26 : .045) :
       foreground || dip || scene === 'wake' ? .055 : .31;
     volume.setTargetAtTime(target,t,speed);
-    if (dip) volume.setTargetAtTime(level,quietUntil,.33);
+    if (dip) volume.setTargetAtTime(level*floor,quietUntil,.33);
   }
   function focus(on) {
     if (on === foreground || disposed) return;
@@ -76,7 +77,7 @@ export function openingMix({airOnly=false,previewJoin=false}={}) {
   }
   function speak(seconds,intimate=false) {
     if (!bus || disposed) return;
-    depth = intimate ? .31 : .58;
+    depth = intimate ? .31 : scene==='office' ? .36 : .53;
     quietUntil = bus.context.currentTime + seconds;
     balance();
   }
