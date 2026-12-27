@@ -10,6 +10,8 @@ Yesterday you were the intern. Today you’re running Operations. The crew alrea
 
 [Play the current build](https://anthonymjimenez.github.io/which-code-is-better/) · [Read the design](../docs/DIRECTION.md) · [What’s playable and what’s planned](../docs/ROADMAP.md)
 
+[Plan the next three mornings](../docs/FIRST-THREE-SOLS.md) · [Draft a scene](../docs/beats.csv) · [First sound session](SOUND-WORKFLOW.md)
+
 ## Find a reference
 
 | Making | Start here | Match against |

@@ -3,7 +3,7 @@ import { COMPANIONS, crew, homes, pimRoute } from './crew.js';
 import { knownMoment, person, remember, remembers } from './trust.js';
 import { HOME, PLACES, SIGHTS } from './mars-data.js';
 import { PLAN } from './codebase-data.js';
-import { pins } from './mornings.js';
+import { pins, visited, observation } from './mornings.js';
 import { AVATARS } from './avatar.js';
 
 export const SAVE_VERSION = 4;
@@ -11,9 +11,9 @@ export { crew };
 
 // Preserve old endings and trust. Never require a returning player to finish a dispute.
 export function moveIn(s,now) {
-  if (s.resident) return s;
+  if (s.resident) return s.sol == null ? {...s,sol:1} : s;
   const {ready,...old} = s;
-  return {...old,resident:true,step:'open',movedIn:now,wall:[],met:s.step!=='okafor'};
+  return {...old,resident:true,sol:1,step:'open',movedIn:now,wall:[],met:s.step!=='okafor'};
 }
 export const newGame = ({name,who,greeting},now=Date.now()) => moveIn(remember({v:SAVE_VERSION,name,who,step:'okafor',room:'office',memories:[]},['human','late'].includes(greeting) ? greeting : null),now);
 export const rooms = {
@@ -157,13 +157,30 @@ export function arrive(s,place) {
 }
 export const passSight = (s,i) => s.sights?.includes(i) ? s : {...s,sights:[...(s.sights ?? []),i]};
 
+// Sleeping advances the calendar. Shifts keep their own clock.
+export function sleep(s) {
+  if (!s.inBunk) return s;
+  const next = {...s,sol:(s.sol ?? 1)+1,pimWaiting:!visited(s),inHand:undefined};
+  // Pim has finished the locker walk. He knocks as a guest in the morning.
+  if (next.pimWaiting && next.companion==='pim') delete next.companion;
+  return next;
+}
+export function answerPim(s) {
+  if (!s.inBunk || !s.pimWaiting || visited(s)) return s;
+  return remember({...s,pimWaiting:false},'visit:'+observation(s));
+}
+
 // ---------------------------------------------------------------- saves
 const remembersBreakfast = s => conflictById('breakfast').resolutions.some(r => remembers(s,'breakfast:'+r.key));
 export function validGame(s) {
   return AVATARS.includes(s?.who) && typeof s.name === 'string' && !!s.name.trim() && ['okafor','kitchen','open'].includes(s.step) && Array.isArray(s.memories) &&
     s.memories.every(knownMoment) && allowed(s,s.room) && ['found','sights','fog','readConflicts'].every(k => s[k] === undefined || Array.isArray(s[k])) &&
     Object.values(s.ended ?? {}).every(Number.isFinite) && (s.resident === true
-      ? s.step==='open' && Number.isFinite(s.movedIn) && Array.isArray(s.wall) && new Set(s.wall).size===s.wall.length && s.wall.every(id=>pins(s).includes(id))
+      ? s.step==='open' && Number.isFinite(s.movedIn) && Array.isArray(s.wall) && new Set(s.wall).size===s.wall.length && s.wall.every(id=>pins(s).includes(id)) &&
+        (s.sol===undefined || (Number.isSafeInteger(s.sol) && s.sol>0)) &&
+        (s.lastKnock===undefined || (Number.isSafeInteger(s.lastKnock) && s.lastKnock>=2 && s.lastKnock<=s.sol)) &&
+        (s.inHand===undefined || (pins(s).includes(s.inHand) && !s.wall.includes(s.inHand))) &&
+        (s.pimWaiting===undefined || s.pimWaiting===false || (s.pimWaiting===true && s.inBunk===true && s.sol>=2 && !visited(s)))
       : !s.resident && (s.step !== 'open' || remembersBreakfast(s))) && (!s.companion || canCompanion(s.companion));
 }
 // Saves from older versions of the game keep the name, the badge and how breakfast ended, and rejoin the new game.

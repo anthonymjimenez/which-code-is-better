@@ -1,0 +1,13 @@
+beat,sol,place,plan,reference,trigger,listen_for,leave_or_skip,filename,contact_ms,loop_seconds,credit,permitted_uses,listening_note,review
+badge,1,B-07,current,Knock / Wick / Printer,Wake and badge print,Confident taps before voice,Cancel delayed taps on exit,,,,,,,
+coffee,1,Codebase,current,Coffee cup,Hand receives cup,Weight under Code Room,One contact only,,,,,,,
+seat,1,Kitchen,current,Stool / Wick at breakfast,Stool settles,Gap before private aside,Stop speech on exit,,,,,,,
+model,1,Crew quarters,current,Paper house / Pim,Lift roof,Small paper movement against air,No tools over the reveal,,,,,,,
+wall,1,B-07,reuse,rustle,Pin or store,One tactile sound per action,No award chime,,,,,,,
+rest,1,B-07,reuse,Room air,Choose sleep,Air bridges the transition,No intro restart,,,,,,,
+visit,2,B-07,trial,Knock for comparison,Pim touches door,Gentler than Wick in the same room,Once per offer and cancel on exit,,,,,,,
+lateCup,2,Kitchen,reuse,Coffee cup,Jo sets cup down,One isolated contact,Skip if scene passed,,,,,,,
+rally,1,Break room,current,rally,Overheard line,Bounce and space for objection,Stop pending sequence on departure,,,,,,,
+place,3,Kitchen,reuse,Stool,Player draws stool out,Echo first breakfast,No duplicate on reload,,,,,,,
+company,3,Kitchen,reuse,Coffee cup,Sana puts down cup,Allow quiet before speech,No extra notification,,,,,,,
+habit,3,Kitchen,reuse,Kitchen air and Break Room,Later visit,Ordinary room with no sting,Resume usual mix,,,,,,,

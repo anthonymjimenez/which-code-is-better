@@ -1,6 +1,6 @@
 // Who trusts you. The save only keeps decisions, as memories, and trust is replayed from them. Nothing changes by itself.
 // Each memory counts once, so repeating a conversation can't farm trust.
-import { mornings } from './mornings.js';
+import { mornings, visits } from './mornings.js';
 import { reactions } from './reactions.js';
 import { conflictEndings } from './conflicts-data.js';
 import { COMPANIONS, firstImpressions, priorities, pimRoute, openingReactions, rideReaction } from './crew.js';
@@ -16,7 +16,7 @@ for (const who of Object.keys(COMPANIONS)) moments['trip:'+who] = {[who]:{...rid
 // Pim trusts you for following through, not for starting the engine.
 moments['trip:pim'] = {pim:pimRoute.moment};
 if (moments['trip:wick']) moments['trip:wick'].wick.to = 'okafor';
-const exclusive = [['human','late'],['direct','joke'],...conflictEndings()];
+const exclusive = [Object.keys(visits).map(key=>'visit:'+key),['human','late'],['direct','joke'],...conflictEndings()];
 
 export const remembers = (s,id) => s.memories?.includes(id) === true;
 export const knownMoment = id => Object.hasOwn(moments,id);
@@ -43,6 +43,7 @@ export function person(s,who) {
 export function yourStyle(s) {
   const mem = s.memories ?? [], endings = conflictEndings().flat().filter(m => mem.includes(m));
   if (s.resident && !endings.some(m=>m.startsWith('slot:'))) {
+    if (mem.includes('visit:house')) return 'Pim wants to know the smallest size of pencil we stock. I traced the request back to your wall.';
     if (mem.includes('tiny')) return 'Pim put you in his model. You’re the only one with a face. I’ve zoomed in to check.';
     if (mem.includes('seat')) return 'Wick arrived early to save your seat. He asked me to keep that private. We’re having a very good morning.';
     if (mem.includes('coffee')) return 'I’m Perfect AI. I know where everyone is and how they feel about you. They think these messages are private.';

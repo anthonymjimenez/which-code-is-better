@@ -2,7 +2,7 @@
 import { conversationFrame } from '../stage/contact.js';
 import { bubble, roomVoice, coin } from '../bubble.js';
 import { home, sticker } from './home.js';
-import { conversation, discover, findsByRoom, keepsakes, objectTone, roomTone } from '../mornings.js';
+import { conversation, discover, findsByRoom, keepsakes, visited, objectTone, roomTone } from '../mornings.js';
 import { el, text } from '../ui.js';
 import { icon } from '../icons.js';
 import { sfx } from '../sfx.js';
@@ -32,6 +32,7 @@ export function game(initial,saveGame,mix,startOver) {
   const t = () => now();
   const api = {go,close,startOver,log:[]};
   const spoken = new Set();
+  let holdingCard=false;
   let residence, listening=false, stopVoice, saying=false, walking=false, nextSound=0, audioIndex=0;
   const record = id => { s=remember(s,id); save(); };
   const current = () => listening ? active(s,t()) : null;
@@ -115,8 +116,8 @@ export function game(initial,saveGame,mix,startOver) {
     keep(id);
     const [name,detail]=keepsakes[id];
     note(rooms[s.room],el('h2',{},name),el('p',{},words),
-      div('gift',sticker(id),el('div',{},el('strong',{},'On your bunker wall'),el('small',{},detail))),
-      primary('Back to room',close),btn('sub',visitHome,'See it at home'));
+      div('gift',sticker(id),el('div',{},el('strong',{},'Yours to keep'),el('small',{},detail))),
+      primary('See it at home',visitHome),btn('sub',close,'Back to room'));
   }
   function pimTalk() {
     const follow=()=>{
@@ -130,15 +131,22 @@ export function game(initial,saveGame,mix,startOver) {
   }
   function model() {
     stage?.motion('locker'); sfx('paperHouse');
-    souvenir('tiny','A tiny bunk, a tiny rocket, and a tiny you. The roof comes off. Pim made a second one for you to keep.');
+    if (!nodes.has('pim')) return souvenir('tiny','Your bunk. Your rocket. A tiny you, still in bed. Next to the model is a second copy labelled “For B-07”.');
+    keep('tiny');
+    const inviteHome = !visited(s);
+    say('pim',inviteHome ? 'This one’s yours. Can I come by tomorrow? I guessed at the windows.'
+      : 'This one’s yours. I put you back in bed. You looked tired.',
+      [btn('sub',close,'Stay here'),primary('See it at home',visitHome)],'happy');
+    const box=layer.querySelector('.speech');
+    box.querySelector('.speech-context').replaceChildren(sticker('tiny'), 'Yours to keep');
+    box.classList.add('handoff');
   }
   function savedSeat() {
     stage?.stop();
     say('wick','I sat on both chairs until you got here. My legs are asleep.',
       primary('Sit with Wick',()=>{
         s={...s,sat:true,atTable:true,breakfast:true}; keep('seat'); save();
-        const receipt=div('kept',sticker('seat'),el('span',{},'Wick’s place card · Bunker B-07'));
-        receipt.setAttribute('role','status'); root.append(receipt); setTimeout(()=>receipt.remove(),3900);
+        holdingCard=true;
         stage?.takeSeat(()=>sfx('stool')); close();
       }),'happy');
   }
@@ -231,8 +239,9 @@ export function game(initial,saveGame,mix,startOver) {
     mix?.room('bunker'); sfx('latch');
     residence=home(s,next=>{s=next;save();},()=>{
       residence.dispose(); residence.remove(); residence=null;
-      s={...travel(s,'office'),inBunk:false}; save(); sfx('latch'); draw(true);
-    });
+      s={...travel(s,'office'),inBunk:false,pimWaiting:false}; save(); sfx('latch'); draw(true);
+    },mix);
+    world.style.setProperty('--place','url("img/rooms/bunker.jpg")');
     world.replaceChildren(residence);
   }
   function focusGoal() {
@@ -248,6 +257,7 @@ export function game(initial,saveGame,mix,startOver) {
   function clearQuiet() {
     clearTimeout(talkTimer); stopVoice?.(); saying=false;
     world.querySelector('.op-exchange')?.remove();
+    world.querySelector('[data-person=pim] .op-murmur')?.remove();
     stage?.listen();
   }
   function ambient() {
@@ -266,7 +276,14 @@ export function game(initial,saveGame,mix,startOver) {
       if (mode || scene || residence || !host.isConnected) return;
       if (document.hidden) { talkTimer=setTimeout(next,800); return; }
       const row=lines.find(([,line])=>!spoken.has(line));
-      if (!row) return;
+      if (!row) {
+        // Leave the invitation with the person, even after the subtitles go away.
+        if (s.atTable && !remembers(s,'tiny')) {
+          const pim=nodes.get('pim');
+          if (pim && !pim.querySelector('.op-murmur')) pim.append(div('murmur','Want to see?'));
+        }
+        return;
+      }
       const [who,line,mood='neutral',sound,addressed=false]=row;
       const b=nodes.get(who);
       if (!b?.isConnected) return;
@@ -320,11 +337,15 @@ export function game(initial,saveGame,mix,startOver) {
       talkTimer=setTimeout(()=>{
         stage?.listen(); saying=false;
         exchange.classList.remove('quiet');
-        if (lines.some(([,words])=>!spoken.has(words))) next();
-        else exchange.remove();
+        if (s.atTable && who==='wick' && !quiet && s.inHand==='seat') {
+          holdingCard=false;
+          world.querySelector('.op-return')?.classList.remove('waiting');
+        }
+        if (!lines.some(([,words])=>!spoken.has(words))) exchange.remove();
+        next();
       },Math.max(2400,length+(quiet ? 1700 : 1250)));
     }
-    talkTimer=setTimeout(next,850);
+    talkTimer=setTimeout(next,s.atTable ? 1450 : 850);
   }
   function sounds() {
     if (saying || scene || t()<nextSound) return;
@@ -335,7 +356,7 @@ export function game(initial,saveGame,mix,startOver) {
   }
   function refresh() { staff = roster(s,t()); draw(false); }
   function draw(enter) {
-    if (enter) { walking=false; nextSound=t()+(s.room==='power'?17500:7300); audioIndex=0; }
+    if (enter) { holdingCard=false; walking=false; nextSound=t()+(s.room==='power'?17500:7300); audioIndex=0; }
     const slug = s.room, c = current(), here = c?.room === slug ? c : null;
     const place = (key,node) => { const [x,y] = ROOM_SPOTS[slug][key]; node.style.left = x+'%'; node.style.top = y+'%'; host.append(node); };
     seen = viewKey();
@@ -435,7 +456,14 @@ export function game(initial,saveGame,mix,startOver) {
       b.dataset.dir = dir; b.classList.toggle('locked-edge',!allowed(s,dest));
       b.setAttribute('aria-label','Walk to '+rooms[dest]); hud.append(b);
     }
-    hud.querySelector('.op-return').setAttribute('aria-label','My bunker');
+    const homeButton = hud.querySelector('.op-return');
+    homeButton.setAttribute('aria-label','My bunker');
+    if (s.inHand) {
+      homeButton.prepend(sticker(s.inHand));
+      homeButton.title=keepsakes[s.inHand][0]+' · See it at home';
+      homeButton.setAttribute('aria-description',homeButton.title);
+      homeButton.classList.toggle('waiting',!!s.atTable && holdingCard);
+    }
     world.append(hud);
   }
   function keys(e) {

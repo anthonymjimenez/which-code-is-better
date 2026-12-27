@@ -32,6 +32,47 @@ export function bunkerStage(host, who, initial) {
   if (initial!=='free') host.append(guide);
   let room, me, wick, badge, handset, line, mood, voice, cueTime, key = initial, walking, pending, open = false;
   const awake = () => key !== 'wake';
+  let visitor, pim, guestLine, guestVoice;
+  const standin = el('img',{className:'sol-visitor',src:'img/crew/pim-idle.png',alt:''});
+
+  // Bring Pim to the threshold before he looks across the room. His first
+  // target stays fixed even if the board changes after the visit.
+  function turnToHost() {
+    // Open up toward the camera after the first look at the wall.
+    pim.face='happy';
+    pim.faceYaw=pim.goalYaw=-.58;
+    pim.lookAt=pim.root.position.clone().add({x:-1.65,y:1.25,z:1.4});
+  }
+  async function bringPim() {
+    const S=room;
+    if (!S || !visitor) return;
+    const actor=await S.addActor('deck.visitor','pim',[76,68]);
+    if (!visitor || room!==S || !host.isConnected) { actor.dead=true; return; }
+    pim=actor;
+    pim.player=true;
+    pim.yaw=pim.faceYaw=pim.goalYaw=-1.12;
+    pim.face='thinking';
+    me.lookAt=pim.root.position.clone().setY(.87);
+    me.goalYaw=me.faceYaw=1.12;
+    const look=()=>{
+      if (actor!==pim) return;
+      if (guestLine) return turnToHost();
+      const sky=visitor==='window', door=visitor==='door';
+      pim.lookAt=door ? me.root.position.clone().setY(1.18) :
+        pim.root.position.clone().set(sky ? .5 : -2.7,sky ? 2.65 : 1.63,-2.95);
+      pim.faceYaw=pim.goalYaw=sky ? -1.66 : -1.14;
+      pim.react(door ? 'wave' : 'point',1050);
+    };
+    pim.walkTo([1.6,-.58],look);
+    if (guestVoice && !guestVoice.cancelled) {
+      turnToHost();
+      pim.say(guestLine,32,guestVoice);
+    }
+  }
+  function startVisit() {
+    bringPim().catch(error=>{ host.classList.add('visitor-flat'); console.warn('Using Pim’s stand-in',error); });
+  }
+
 
   function direct() {
     if (!me) return;
@@ -101,11 +142,12 @@ export function bunkerStage(host, who, initial) {
     S.setLights({ mood: 'dawn' });
     direct();
     S.mount(host);
+    if (visitor) startVisit();
     S.onSlow = () => {
       me?.bedding?.dispose();
       S.unmount();
       S.running = false;
-      me = room = wick = null;
+      me = room = wick = pim = null;
       pending?.();
     };
   }
@@ -120,12 +162,64 @@ export function bunkerStage(host, who, initial) {
       for (const item of [handset,badge]) for (const piece of item?.children ?? []) {
         piece.geometry.dispose(); piece.material.dispose();
       }
-      room=me=wick=null;
+      room=me=wick=pim=visitor=null;
     },
     play(k, words, expression, track) {
       voice=track;
       key = k; line = words; mood = expression;
       direct();
+    },
+    pin() {
+      if (!me) return;
+      pending=null;
+      me.path=me.then=null;
+      me.faceYaw=me.goalYaw=-.7;
+      me.lookAt=me.root.position.clone().set(-2.8,1.85,-2.88);
+      me.react('point',650);
+      const player=me;
+      setTimeout(()=>{
+        if (me!==player || visitor || me.path) return;
+        me.lookAt=null;
+        me.faceYaw=me.goalYaw=.14;
+      },850);
+    },
+    lightsOut() {
+      pending=null;
+      room?.setLights({mood:'dusk'});
+    },
+    morning() {
+      room?.setLights({mood:'dawn'});
+      flat.style.left='31%'; flat.style.top='76%';
+      if (!me) return;
+      me.path=me.then=me.lookAt=null;
+      me.place(-2.45,-.64);
+      me.faceYaw=me.goalYaw=.14;
+      me.play('idle');
+    },
+    welcome(target) {
+      pending=null;
+      visitor=target;
+      if (me) { me.path=me.then=null; me.play('idle'); }
+      host.append(standin);
+      startVisit();
+    },
+    chat(words,track) {
+      guestLine=words;
+      guestVoice=track;
+      if (pim) {
+        turnToHost();
+        pim.say(words,32,track);
+      }
+    },
+    goodbye() {
+      visitor=guestLine=guestVoice=null;
+      standin.remove();
+      if (me) { me.lookAt=null; me.faceYaw=me.goalYaw=.14; }
+      if (!pim) return;
+      const guest=pim;
+      pim=null;
+      guest.lookAt=guest.talk=null;
+      guest.walkTo([3.42,-2.43],()=>{ guest.dead=true; });
     },
     phone(on) {
       open = on;
@@ -140,6 +234,7 @@ export function bunkerStage(host, who, initial) {
       };
       pending = done;
       if (me) {
+        me.lookAt=null;
         me.endPose();
         // A new destination cancels the old interaction even if the new target is right underfoot.
         me.path = null; me.then = null; me.play('idle');

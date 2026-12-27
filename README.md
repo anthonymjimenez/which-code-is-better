@@ -6,17 +6,21 @@
 
 **Yesterday you were the intern. This morning you’re running a station on Mars.**
 
-**[Creative library](creative/README.md)** · [Game design](docs/DIRECTION.md) · [Roadmap](docs/ROADMAP.md) · [Script guide](docs/SCRIPT-REWRITE.md)
+**[Creative library](creative/README.md)** · [Game design](docs/DIRECTION.md) · [First three sols](docs/FIRST-THREE-SOLS.md) · [Roadmap](docs/ROADMAP.md) · [Script guide](docs/SCRIPT-REWRITE.md)
 
 </div>
 
 Wick got most of “INTERN” off your badge. Okafor cleared your morning. There’s a place saved for you at breakfast.
 
+**Play through Pim’s first visit.** The opening now runs through a night in B-07 and a visitor the following morning. [A seat at breakfast](docs/FIRST-THREE-SOLS.md) also sketches the later scenes still in planning.
+
 ## Spend a morning on the station
 
 Choose your badge, meet Wick and head through the orange door. Take your coffee to the kitchen, go for a walk with Pim or explore on your own. The crew have plans of their own. Listen to a whole exchange or drift away halfway through.
 
-Click a person to talk. Some of the things you discover end up on the wall over your bunk. Visit **Bunker** and open **Keepsakes** to put them up or tuck them away. The room and the crew remember separate things.
+Click a person to talk. At Pim’s locker, choose **Look inside**, then **See it at home**. Pin up the house or tuck it away. Open **Keepsakes** anytime to change the wall.
+
+Choose **Sleep** in B-07 when you’re ready. Your wall will be there in the morning. You can rearrange it before you answer the door. Missed the visit? Sleep again whenever you like. A sol only passes when you choose to sleep.
 
 **P** opens Perfect AI, **M** opens the map, **H** takes you home and **Escape** closes a panel. The arrow keys move between rooms. Progress saves in this browser.
 
@@ -66,7 +70,7 @@ node tools/stamp.mjs && node --test
 - **The Stage.** Rooms and crew render in real time with [three.js](https://threejs.org/) (vendored in `js/vendor/`). Anything that cannot run it falls back to pre-rendered pictures and sprites.
 - **The crew.** Rigged models live in `img/crew3/`. Run `node render/pack_cast.mjs` after changing a GLB. Browsers can fall back to the full file.
 - **Printed art.** [Portraits, souvenirs and destinations](creative/README.md#art-direction) share five sheets. Run `node render/prints.mjs` with cwebp installed after changing one. See [Delivery](creative/DELIVERY.md) for the rig and print workflows.
-- **The script is separate.** The everyday exchanges live in `js/mornings.js`. Other scripts include `js/conflicts-data.js`, `js/crew.js`, `js/arrival-data.js`, `js/mars-data.js`, `js/rooms-data.js`.
+- **Writing.** Everyday exchanges live in `js/mornings.js`. Several interactive scenes still include lines in `js/pages/game.js`. Other scripts include `js/conflicts-data.js`, `js/crew.js`, `js/arrival-data.js`, `js/mars-data.js`, `js/rooms-data.js`.
 - **Saves store memories.** Shared time, finds and an optional disagreement can change trust. A separate list keeps track of your wall.
 
 See the [direction](docs/DIRECTION.md), [roadmap](docs/ROADMAP.md), [how to rewrite a scene](docs/SCRIPT-REWRITE.md).

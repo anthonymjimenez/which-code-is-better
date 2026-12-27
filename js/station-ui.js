@@ -9,6 +9,7 @@ import { sfx, soundOn, setSound } from './sfx.js';
 import { now } from './clock.js';
 
 export const div = (c,...kids) => el('div',{className:'op-'+c},...kids);
+export const solLabel = s => 'Sol '+String(s.sol ?? 1).padStart(2,'0');
 export const label = t => text('span','sol-label',t);
 export const img = (src,alt='') => el('img',{src:'img/'+src,alt});
 export const face = id => { const photo = el('img',{src:portraitPath(id),alt:''}); photo.className = 'op-portrait'; photo.dataset.crew = id; return photo; };
@@ -71,5 +72,5 @@ export function phoneScreen(s,api,tab='ai') {
   }
   open(tab);
   return div('phone',div('bezel',icon('signal',16),label('ARES   •   07'),icon('battery',18)),
-    div('glass',div('phbar',label('Sol 01'),closeKey(close,'Put away')),screen,bar),el('i'));
+    div('glass',div('phbar',label(solLabel(s)),closeKey(close,'Put away')),screen,bar),el('i'));
 }

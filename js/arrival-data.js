@@ -16,7 +16,7 @@ export const beats = {
 export const note = ['Hello, boss. I’m the only one here who reads everything.', 'Okafor’s behind the orange door. He’s rehearsing.'];
 export const finds = {
   mars: ['The morning ship', 'A white streak curls over the ridge. By the time you find it again, the ship is gone.'],
-  panel: ['Fold-down panel', 'You pull. It opens two inches, hits the mattress and shuts. Someone’s pencilled “ample legroom” on the hinge.'],
+  panel: ['Fold-down panel', 'The desk hits the mattress before it’s halfway down. Someone’s stuck a magnet on the back. At least there’s room for pictures.'],
   rocket: ['A tiny rocket', 'The fins are made of old staff badges. On the bottom, in tiny letters, “Bring this back to Earth for me. — Priya”'],
 };
 
