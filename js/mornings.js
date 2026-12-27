@@ -1,5 +1,38 @@
-// Everyday memories are earned once. Room visits and overheard lines carry no score.
+// Shared memories count once. Walking into a room or overhearing a line carries no score.
+// The observation belongs to the visit, even if the player changes the wall later.
+export const visits = {
+  house: {
+    line:'You put my house up! Hang on. Now I have to put a smaller one inside it.',
+    said:'Wick. It’s on the wall. I need a smaller pencil.',
+    read:'He’s trying to draw his own work inside his own work.',
+  },
+  window: {
+    line:'Oh. Your window goes that far over? I owe tiny you a much better view.',
+    said:'I gave them about half the sky they’re entitled to. I can fix it.',
+    read:'He came to measure a window and stayed for the view.',
+  },
+  sun: {
+    line:'That’s Wick’s sun! Hold still. I’m trying to get the number of rays right.',
+    said:'How many lines on your suns? I’m doing the wall in B-07.',
+    read:'He asked Wick for an original drawing. There are now twelve.',
+  },
+  door: {
+    line:'Could you stand there a second? Good. I’ve made every door on the station one you wide.',
+    said:'I measured the new boss. The doors in my model should work now.',
+    read:'You’ve become a unit of measurement.',
+  },
+};
+const visitMemories = Object.fromEntries(Object.entries(visits).map(([key,{said,read}]) =>
+  ['visit:'+key,{pim:{to:'wick',trust:4,said,read}}]));
+export const visited = s => s.memories.some(id=>Object.hasOwn(visitMemories,id));
+export function observation(s) {
+  if (s.wall.includes('tiny')) return 'house';
+  if (s.memories.includes('tiny')) return 'window';
+  return s.wall.includes('seat') ? 'sun' : 'door';
+}
+
 export const mornings = {
+  ...visitMemories,
   coffee:{okafor:{to:'wick',trust:5,said:'We stood by the pot for a minute. I nearly made a speech. Very close call.',read:'First time today he’s put his notes down.'}},
   seat:{wick:{to:'jo',trust:7,said:'They sat with me. You can put the spare chair away. Yes, both spare chairs.',read:'He was prepared to move the whole table to find you.'},
     jo:{to:'sana',trust:4,said:'Sat down and ate while it was hot. Miracles happen.',read:'The first thing she wants to know is whether you’ve eaten.'}},
@@ -26,12 +59,10 @@ export const pins = s => s.memories.filter(id=>Object.hasOwn(keepsakes,id));
 export function display(s,id) {
   if (!pins(s).includes(id)) return s;
   const wall = s.wall ?? [];
-  return {...s,wall:wall.includes(id) ? wall.filter(item=>item!==id) : [...wall,id]};
+  return {...s,inHand:s.inHand===id ? undefined : s.inHand,wall:wall.includes(id) ? wall.filter(item=>item!==id) : [...wall,id]};
 }
-export const discover = (s,id) => {
-  if (!Object.hasOwn(keepsakes,id) || !s.memories.includes(id)) return s;
-  return s.wall?.includes(id) ? s : display(s,id);
-};
+// Offer the newest find at home. Older finds stay available in Keepsakes.
+export const discover = (s,id) => pins(s).includes(id) && !s.wall.includes(id) ? {...s,inHand:id} : s;
 
 // A short exchange runs in the room. The player can interrupt or walk straight past it.
 // A fifth field marks spontaneous lines meant for the player. These never wait for a reply.
@@ -49,7 +80,7 @@ export function conversation(s,cast) {
     ] : s.atTable ? [
       toYou('wick','Nobody came to my first day.','quiet'),
       toYou('wick','I thought I’d get here early for yours.','happy'),
-      toYou('pim','I made this room. Smaller. It’s in my locker.','happy'),
+      ...(!has('tiny') ? [toYou('pim','I made this room. Smaller. It’s in my locker.','happy')] : []),
     ] : [['jo','Two slices?'],['pim','One. I like to see it jump.','happy','toast']],
     quarters:has('tiny') ? [toYou('pim','I put your little chair by the little window.'),['marcus','He even got the wobble right.']] :
       [toYou('pim','Mind the roof.','thinking','tools'),['marcus','In a locker?'],toYou('pim','It’s the whole station. Come look!','happy')],

@@ -68,6 +68,9 @@ export function footfall(who,room,side) {
   noise({f:rug ? 490 : 910,sweep:260,dur:.092,at:.009,gain:weight*(rug ? .50 : .78)});
 }
 const SOUNDS = {
+  // A light catch and a tentative tap on the same panel Wick knocks on.
+  finger: () => { noise({dur:.048,f:1320,sweep:620,gain:.051}); knockAt(335,.019,.065,.075); },
+  tap: () => { tone({f:245,f2:126,dur:.14,gain:.12}); noise({dur:.07,f:650,gain:.074}); },
   stool: () => {
     noise({f:390,sweep:740,dur:.24,gain:.077});
     knockAt(165,.15,.071);

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {newGame,moveIn,loadGame,travel,settle,rooms,allowed,roster,invite,validGame} from '../js/sim.js';
+import {newGame,moveIn,loadGame,travel,settle,rooms,allowed,roster,invite,validGame,sleep,answerPim} from '../js/sim.js';
 import {conversation,keepsakes,pins,display,discover} from '../js/mornings.js';
 import {upcoming,active,hear} from '../js/conflicts.js';
 import {person,remember,yourStyle} from '../js/trust.js';
@@ -41,7 +41,11 @@ test('a private collection and a smaller wall survive reload independently',()=>
   let s=start();
   for(const id of Object.keys(keepsakes)){
     assert.ok(existsSync('img/prints/'+id+'.webp'));
-    s=discover(remember(s,id),id);
+    s=reload(discover(remember(s,id),id));
+    assert.equal(s.inHand,id);
+    assert.ok(!s.wall.includes(id));
+    s=display(s,id);
+    assert.equal(s.inHand,undefined);
   }
   assert.deepEqual(pins(s),s.wall);
   s=reload({...display(s,'duck'),inBunk:true});
@@ -78,4 +82,47 @@ test('speakers have distinct rhythms across the same sentence',()=>{
   assert.ok(voices.every(v=>v.length>=3));
   assert.equal(new Set(voices.map(v=>v.join())).size,7);
   assert.ok(beats('pim').at(-1)<beats('sana').at(-1));
+});
+
+test('sleep is deliberate and an old resident keeps their board and companion',()=>{
+  const old=display(remember(start(),'seat'),'seat');
+  delete old.sol;
+  const current=moveIn(reload(old),now+5e9);
+  assert.equal(current.sol,1);
+  assert.equal(sleep(current),current);
+  assert.deepEqual(current.wall,['seat']);
+  const home={...current,inBunk:true,companion:'wick'};
+  const next=reload(sleep(home));
+  assert.equal(next.sol,2);
+  assert.equal(next.companion,'wick');
+  assert.ok(next.inBunk && next.pimWaiting);
+  assert.deepEqual(next.wall,home.wall);
+  assert.equal(answerPim(home),home);
+  const missed=reload({...next,pimWaiting:false,lastKnock:2});
+  assert.equal(answerPim(missed),missed);
+  assert.equal(sleep(missed).lastKnock,2);
+  assert.ok(!validGame({...missed,lastKnock:3}));
+  assert.equal(sleep({...next,pimWaiting:false}).pimWaiting,true);
+  for(const patch of [{inHand:'seat'},{inHand:'tiny'},{sol:0},{sol:1.5},{inBunk:false}])
+    assert.ok(!validGame({...next,...patch}));
+});
+
+test('Pim sees the actual room on answering and remembers it once',()=>{
+  for(const [find,shown,seen] of [['tiny',true,'house'],['tiny',false,'window'],['seat',true,'sun'],[null,false,'door']]){
+    let s={...start(),inBunk:true,companion:'pim'};
+    if(find) s=discover(remember(s,find),find);
+    s=reload(sleep(s));
+    assert.equal(s.companion,undefined);
+    assert.equal(s.inHand,undefined);
+    if(shown) s=display(s,find);
+    const answered=reload(answerPim(s));
+    assert.ok(answered.memories.includes('visit:'+seen));
+    assert.equal(person(answered,'pim').trust,person(s,'pim').trust+4);
+    assert.equal(answerPim(answered),answered);
+    assert.equal(remember(answered,'visit:door'),answered);
+    const later=reload(sleep(find ? display(answered,find) : answered));
+    assert.equal(later.pimWaiting,false);
+    assert.deepEqual(later.memories,answered.memories);
+    assert.deepEqual(person(later,'pim').messages,person(answered,'pim').messages);
+  }
 });

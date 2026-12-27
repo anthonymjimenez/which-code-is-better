@@ -6,6 +6,8 @@
 
 The first morning works if the player remembers **who saved the seat**. They can leave halfway through a conversation, stay home or take the long way round. The opening keeps people near familiar gathering places for about fifteen minutes. Breakfast will wait.
 
+The playable opening reaches Pim’s first visit. See [A seat at breakfast](../docs/FIRST-THREE-SOLS.md) for the later breakfast proposal.
+
 ## One route through the morning
 
 **B-07.** Priya’s replacement missed the ship. Wick from HR got most of “INTERN” off your badge. He promises to save you a seat and points out the orange door. Look around and find Priya’s tiny rocket. The fins are made from staff badges.
@@ -28,6 +30,8 @@ Wick sat on both chairs. His legs are asleep. If you sit, let the room go quiet 
 **Crew quarters.** Pim has already made a smaller version of the kitchen. Lift the roof off his model in the locker. He made a second one for you. Later, Marcus notices his tiny self holding a knife under the table.
 
 **Back home.** The place card has a sun where your title should be. The windows in the little house were punched out with a pencil. Both can go on the wall in B-07. If you missed one, the other still makes sense.
+
+**The next morning.** Pim comes to B-07. He notices his house, checks the real window if the model is stored, or finds another detail if you never went to the locker. He writes to Wick about what he saw. Rearranging things later never changes that note.
 
 ## Two views of a small kindness
 

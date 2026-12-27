@@ -2,6 +2,8 @@
 
 [Creative library](README.md) · [Listening bench](https://anthonymjimenez.github.io/which-code-is-better/sound/) · [Voices](CAST.md) · [Room sounds](ROOMS.md)
 
+For a first pass, use the [listening exercise](SOUND-WORKFLOW.md) and [editable cue sheet](sound-cues.csv). The prototype now includes a softer knock for Pim’s visit to B-07.
+
 Listen to breakfast, then step into quarters. The room should feel smaller before Pim says a word. The ventilation carries the walk. The little clink of his tools has room to land.
 
 ## Score
