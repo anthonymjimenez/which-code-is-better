@@ -95,3 +95,10 @@ test('asking again never awards trust and every cue has an editable line',()=>{
     assert.equal(JSON.stringify(s),before);
   }
 });
+
+test('only the two distant searches lead through the map',()=>{
+  assert.ok(lead(cup).onMap);
+  assert.ok(lead(travel(sat,'water')).onMap);
+  for (const state of [office,sat,travel(sat,'quarters'),travel(cup,'rover-bay'),place])
+    assert.equal(lead(state).onMap,false);
+});

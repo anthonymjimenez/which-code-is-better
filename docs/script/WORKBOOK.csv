@@ -717,3 +717,9 @@
 716,2,any,Perfect AI • on the station,guide.look,Perfect AI,aside,,,Jo’s putting something out. Give her a moment.,24,,,js/guidance.js
 717,2,any,Perfect AI • on the station,guide.place,Perfect AI,aside,,,Sana’s cup is back. You might want to be there when she arrives.,24,,,js/guidance.js
 718,2,any,Perfect AI • on the station,guide.light,Perfect AI,aside,,,She needs a second pair of hands. I’ve offered twice. Apparently mine don’t count.,24,,,js/guidance.js
+719,1,2,2.1b the notice,news.count,HAB,spoken,Corrects the paperwork.,,Extension number two. Same envelope.,10,,,js/story.js
+720,1,2,2.1b the notice,news.receipt,Interface,label,Printed on the receipt.,,32 months left,5,,,js/pages/game.js
+721,1,3,3.0 Okafor stops promising,honest.tea,HAB,spoken,Counts every contribution.,,Tea logged as supervision.,8,,,js/story.js
+722,1,3,3.0 Okafor stops promising,honest.torch,HAB,spoken,Give the player credit.,,Sana listed two assistants. {name} held the torch. You held the teapot.,16,,,js/story.js
+723,1,3,3.3 habit,habit.tea,Jo,spoken,Already back at the kettle.,,"Wick, ask her if she still takes two.",12,,,js/breakfast-script.js
+724,2,any,Perfect AI • on the station,guide.map,Interface,label,,,Show me on the map,6,,,js/guide-card.js

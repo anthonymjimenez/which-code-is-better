@@ -29,6 +29,22 @@ The original prototype put keepsakes on the wall automatically. Our question for
 
 **Ready to move on** when a new player recognises the echo of Wick, acts without being assigned a task and points to a lasting change in the kitchen. A player who declines should still have a pleasant morning.
 
+## Perfect AI · Three mornings of guidance
+
+**Playable.** One lead follows the player between the room, phone and map. Close the card to wander. The repair invitation opens the map with Sana’s room selected. A player who already knows the way can use the room exits or press E. In Codebase, walk in halfway through Okafor and HAB talking. The first time you come back after Sana joins breakfast, watch Jo while Wick talks.
+
+## Phase B · Pim’s family album (proposal)
+
+**Try one walk after breakfast.** The question is whether someone will choose to spend another five minutes with Pim once the guide has finished its job. Use the existing Ship room, album, model and companion invitation. The family ship docked here belongs to Pim’s family. Wick’s own little ship is out on Mars.
+
+1. **A reason to find him.** After the crew have set the place themselves, let Pim mention that he needs help with a family picture the next time you meet him. He has drawn the station in miniature. He’s trying to work out how to fit himself in it. Keep it possible to walk away and come back.
+2. **One quiet room.** Walk together to Ship. Perfect AI offers to wait outside. Keep the map, settings and exit usable. The guide and private commentary go quiet inside. Opening the album alone still reveals the pencilled badge. With Pim beside you, you learn he drew it himself and that the label on the work he does still says Priya.
+3. **One change to notice.** At the next visit to Crew quarters, a small handwritten “Pim” sits beside Priya’s name. Leave both names legible. Give the player time to spot it before any remark. On the next pass through the phone, let Perfect AI report an inventory correction. It never quotes the conversation in the ship.
+
+**Keep the useful parts of B.** A companion changes what you can understand. The assistant can be accurate about a record and completely miss the person. The gap matters most when the player discovers it. Preserve the 32 months remaining, the second extension and the fact that Wick never caused the fault. Keep HAB 2000 and the 26-month equipment label in reserve for a later writing pass.
+
+**Hold the rest.** No mandatory fourth day, drive, timed conflict, suspicion score, trust gate on the story, or tribunal over the log. The kitchen still works as an ending. Only consider a second outing if a player voluntarily brings someone along, notices the changed label and can say why it mattered. If the invitation is missed, first try moving Pim into the room the player naturally visits.
+
 ## Open question · Pastimes
 
 Do people enjoy spending time in the rooms without needing an activity? Watch where they linger. Minigames are speculative. Leave the number, type and need for them open.

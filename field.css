@@ -461,3 +461,7 @@
  .op .op-mapbar {position:sticky;top:0;z-index:1;background:#282233;padding:3px 12px}
  .op .op-map {scroll-padding-block:55px 62px}
 }
+.sol .ai-card button.ai-route {background:#f9e6c1;justify-content:flex-start}
+.sol .ai-card button.ai-route svg:last-child {margin-left:auto}
+.op .speech.with-receipt .speech-name {flex-wrap:wrap}
+.op .op-receipt {display:inline-block;margin-left:auto;border:1.5px solid currentColor;border-radius:3px;padding:4px 7px;transform:rotate(-3deg);font:750 clamp(10px,1.2vw,14px)/1.2 var(--mono);color:#a03f21;letter-spacing:.04em;text-transform:uppercase}

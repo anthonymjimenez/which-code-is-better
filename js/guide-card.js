@@ -12,7 +12,9 @@ export function guideCard(lead,follow,inline=false) {
   const card=el('aside',{className:'ai-card','data-lead':lead.id,'aria-label':t('ui.perfect.ai')},
     !inline && el('header',{},el('i',{'aria-hidden':'true'}),text('strong','',t('ui.perfect.ai'))),
     quote,lead.line && el('p',{},lead.line),
-    follow && button('ai-follow',follow,lead.label,icon('arrow',16)));
+    follow && (lead.onMap && !inline
+      ? button('ai-follow ai-route',follow,icon('compass',17),t('guide.map'),icon('arrow',16))
+      : button('ai-follow',follow,lead.label,icon('arrow',16))));
   return card;
 }
 

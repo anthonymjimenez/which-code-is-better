@@ -6,7 +6,7 @@ import { person, remembers } from './trust.js';
 import { visited } from './mornings.js';
 
 const lead = (id,action,room=null,extra={}) => ({
-  id,action,room,line:t('guide.'+id),label:action && t('guide.do.'+action),...extra,
+  id,action,room,onMap:action==='bay' || action==='quarters',line:t('guide.'+id),label:action && t('guide.do.'+action),...extra,
 });
 const intercept = (s,who,id) => person(s,who).messages.find(m=>m.id===id);
 export const introduction = () => lead('welcome','meet');

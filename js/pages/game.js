@@ -12,7 +12,7 @@ import { sfx } from '../sfx.js';
 import { ROOM_SPOTS } from '../room-spots.js';
 import { neighbour, DOORS } from '../codebase-data.js';
 import { objects, extraSpots } from '../rooms-data.js';
-import { briefings, briefing, learnedAt } from '../story.js';
+import { briefings, briefing, inProgress, learnedAt } from '../story.js';
 import { repairing, roverFixed } from '../story-rules.js';
 import { fill } from '../script.js';
 import { crewStage } from '../stage/crew-stage.js';
@@ -44,7 +44,7 @@ export function game(initial,saveGame,mix,startOver) {
   const clock = () => now();
   let placeReady=false, passed=false, readSana=false;
   const lead = () => suggestion(s,roster(s,clock()),{placeReady,passed});
-  const assistant=guideChannel(focusGoal);
+  const assistant=guideChannel(()=>lead()?.onMap ? showMap() : focusGoal());
   root.append(assistant.dock);
   const api = {go,close,startOver,log:[],suggestion:()=>scene ? null : lead(),follow:focusGoal};
   const spoken = new Set();
@@ -131,6 +131,12 @@ export function game(initial,saveGame,mix,startOver) {
       if (!s.sat || unfinished(s)) go('kitchen'); else close();
     };
     say(who,t(line),primary(t(reply),onward),mood);
+    if (line==='news.proof') {
+      sfx('printBadge');
+      const card=layer.querySelector('.speech');
+      card.classList.add('with-receipt');
+      card.querySelector('.speech-name').append(text('small','op-receipt',t('news.receipt')));
+    }
   }
   function repairTalk() {
     if (remembers(s,'torch')) return say('sana',t('repair.busy'),primary(t('ui.see.you.around'),close),'tired');
@@ -351,17 +357,18 @@ export function game(initial,saveGame,mix,startOver) {
     if (mode || scene || residence || walking) return;
     const first=!s.met && !s.sat && s.room==='office' && !s.greeted;
     const brief=s.room==='office' ? briefing(s) : null;
-    if (first || (brief && briefed!==brief)) {
+    if (first) {
       const greet=()=>{
         if (mode || !root.isConnected || !nodes.has('okafor')) return;
         if (document.hidden) { talkTimer=setTimeout(greet,600); return; }
-        if (first) okaforTalk(); else briefTalk(brief);
+        okaforTalk();
       };
-      talkTimer=setTimeout(greet,first ? 1850 : 1500);
+      talkTimer=setTimeout(greet,1850);
       return;
     }
     const witness=aftermath(s,clock());
-    const lines=brief ? [] : conversation(s,nodes);
+    const opening=brief && briefed!==brief ? inProgress(brief,s) : null;
+    const lines=opening?.lines ?? (brief ? [] : conversation(s,nodes));
     if (witness?.room===s.room && witness.words && nodes.has(witness.who)) lines.unshift([witness.who,witness.words]);
     function next() {
       if (mode || scene || residence || !host.isConnected) return;
@@ -369,6 +376,7 @@ export function game(initial,saveGame,mix,startOver) {
       const cue=cued[0];
       const row=cue?.row ?? lines.find(([id,line])=>!spoken.has(id+'|'+line));
       if (!row) {
+        if (opening && briefing(s)===brief) return briefTalk(brief,opening.step);
         offer();
         // Leave the invitation with the person, even after the subtitles go away.
         if (s.atTable && !remembers(s,'tiny')) {
@@ -380,7 +388,9 @@ export function game(initial,saveGame,mix,startOver) {
       const [who,raw,mood='neutral',sound,addressed=false]=row, line=fill(raw);
       const b=nodes.get(who);
       if (!b?.isConnected) return;
-      spoken.add(who+'|'+raw); saying=true;
+      // A call or a walk can interrupt the notice. Resume from the last fully heard line.
+      if (!opening) spoken.add(who+'|'+raw);
+      saying=true;
       api.log.push({room:s.room,who,line,mood,addressed});
       let exchange=world.querySelector('.op-exchange');
       if (!exchange) {
@@ -432,6 +442,10 @@ export function game(initial,saveGame,mix,startOver) {
           if (document.hidden) { next(); return; }
           cued.shift();
           cue.done();
+        }
+        if (opening) {
+          if (document.hidden) { next(); return; }
+          spoken.add(who+'|'+raw);
         }
         stage?.listen(); saying=false;
         exchange.classList.remove('quiet');
@@ -492,7 +506,7 @@ export function game(initial,saveGame,mix,startOver) {
       // Only the habit outlives the moment. A cup already taken is not set out again.
       placeReady=false;
       const phase = slug==='kitchen' ? table(s) : null;
-      const morning = phase && {phase,settled:s.gathering===true && gathered(s),cue:tableCue,report:tableReport,sfx};
+      const morning = phase && {phase,firstReturn:!s.habitSeen,settled:s.gathering===true && gathered(s),cue:tableCue,report:tableReport,sfx};
       stage = crewStage(host,s,nodes,position,{conflict:here,morning});
       const screen = (key,content) => {
         if (!ROOM_SPOTS[slug][key]) return;

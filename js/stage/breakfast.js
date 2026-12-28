@@ -17,7 +17,7 @@ const FLAT = {
 export const tableMark = who => ({jo:FLAT.jo,sana:FLAT.sanaIn,wick:FLAT.wick})[who];
 export const TABLE_ENTRY = [28,92];
 
-export function breakfastStage({host,phase,settled,nodes,cue,report,sfx,still,withSana}) {
+export function breakfastStage({host,phase,firstReturn,settled,nodes,cue,report,sfx,still,withSana}) {
   let live, disposed = false, started = false, saved = phase === 'company', steadyAt;
   const timers = new Set();
   const cup = el('i',{className:'op-late-cup'}), card = el('img',{className:'op-place-card',src:'img/prints/seat.webp',alt:''});
@@ -180,7 +180,21 @@ export function breakfastStage({host,phase,settled,nodes,cue,report,sfx,still,wi
     if (w) w.face = 'happy';
   }
 
-  set('cup',phase === 'cup' || phase === 'company' || (phase === 'habit'));
+  // The next time through, Jo takes over. Later visits just find the cup in place.
+  const returning = phase==='habit' && firstReturn && !settled;
+  async function refill() {
+    await pause(750);
+    face('jo',CUP); hold('jo',true);
+    await pause(900);
+    hold('jo',false); set('cup',true); sfx('cup');
+    live?.warm();
+    await walk('jo','kettle');
+    face('jo',[-1.93,-2.4]);
+    await cue('habit.notice');
+    await cue('habit.tea');
+    report('habit');
+  }
+  set('cup',phase === 'cup' || phase === 'company' || (phase === 'habit' && !returning));
   set('card',phase === 'company' || phase === 'habit');
 
   return {
@@ -189,7 +203,7 @@ export function breakfastStage({host,phase,settled,nodes,cue,report,sfx,still,wi
       started = true;
       if (phase === 'habit') {
         if (settled) { seat(true); settle(); }
-        else { report('habit'); pause(1300).then(() => cue('habit.notice')); }
+        else if (returning) refill();
       } else if (settled) return;
       else if (phase === 'cup') lateCup();
       else if (phase === 'place') saved ? company(true) : setOut();

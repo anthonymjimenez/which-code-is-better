@@ -108,7 +108,8 @@ class Game:
         self.page.locator(".op-pin").first.wait_for()
         order = self.page.evaluate("async () => Object.keys((await import('./js/sim.js')).rooms)")
         pin = self.page.locator(".op-pin").nth(order.index(room))
-        pin.click()
+        if pin.get_attribute("aria-pressed") != "true":
+            pin.click()
         self.click(".op-mapfoot .op-primary")
 
 
@@ -203,7 +204,7 @@ def play(page, out, detour, guided=False):
         g.follow("news")
     else:
         g.click(".op-home-exit")
-    g.briefing("news", 4)
+    g.briefing("news", 2)
     assert g.state()["noticeSol"] == 2 and "honest" not in g.state()["memories"]
     assert not page.locator(".op-save-seat").count(), "seat offered before the third morning"
     g.mark("Sol 2: Kitchen")
@@ -217,6 +218,10 @@ def play(page, out, detour, guided=False):
         g.shot("cup-taken")
     if guided:
         g.follow("repair")
+        assert page.locator(".op-destination[aria-pressed=true]").count() == 1
+        g.shot("locate-sana")
+        g.click(".op-mapfoot .op-primary")
+        assert g.state()["room"] == "rover-bay"
         g.follow("light")
         g.answer()
         g.answer()
@@ -234,7 +239,7 @@ def play(page, out, detour, guided=False):
         g.follow("honest")
     else:
         g.click(".op-home-exit")
-    g.briefing("honest", 3)
+    g.briefing("honest", 2)
     g.mark("Sol 3: Kitchen")
     g.wait(6500)
     page.locator(".op-save-seat").wait_for()
@@ -263,7 +268,7 @@ def play(page, out, detour, guided=False):
         g.click(".op-home-exit")
         g.wait(1500)
         g.map_to("kitchen")
-    g.wait(7000)
+    g.until("s.habitSeen === true", 60000)
     g.shot("habit")
     assert g.state()["memories"].count("company") == 1 and g.state()["wall"] == wall
     assert not page.locator(".op-save-seat").count(), "the crew now set the place"

@@ -1,5 +1,6 @@
 // What the three mornings have to tell: the extension, the rover and what Okafor does about both.
 // Pure functions of the save. The words are in docs/script/WORKBOOK.csv.
+import { t } from './script.js';
 import { remembers } from './trust.js';
 export { repairing, roverFixed } from './story-rules.js';
 
@@ -19,6 +20,15 @@ export const briefings = {
     ['okafor','honest.team','quiet','honest.go'],
   ],
 };
+// Join an exchange already in progress. A direct conversation still has the full script.
+export function inProgress(key,s) {
+  const step=key==='news' ? 2 : 1;
+  const lines=briefings[key].slice(0,step).map(([who,id,mood],i)=>
+    [who,t(id),mood,i ? null : (key==='news' ? 'rustle' : 'cup')]);
+  if (key==='news') lines.splice(1,0,['hab',t('news.count'),'neutral','keys']);
+  else lines.push(['hab',remembers(s,'torch') ? t('honest.torch') : t('honest.tea'),'neutral','keys']);
+  return {step,lines:lines.filter(([,line])=>line)};
+}
 // Once the proof is out the extension is known, even if the player walks away before the end.
 export const learnedAt = key => key === 'news' ? 2 : briefings[key].length-1;
 export function briefing(s) {

@@ -108,7 +108,10 @@ export function roster(s,now) {
     if (repairing(s)) put('sana','rover-bay','Fixing the rover');
     if (briefing(s)) { put('okafor','office','Holding a notice from Earth'); put('hab','office','Holding the receipt'); }
     // Afterwards there is someone at the table to notice that they didn't set the place.
-    if (s.room==='kitchen' && !s.inBunk && table(s)==='habit') put('wick','kitchen','Looking at the spare place');
+    if (table(s)==='habit') {
+      if (s.room==='kitchen' && !s.inBunk) put('wick','kitchen','Looking at the spare place');
+      if (!s.habitSeen || (s.room==='kitchen' && !s.inBunk)) put('jo','kitchen','Warming a second cup');
+    }
     if (gathered(s)) {
       // A clear sightline, and nobody to redraw the room halfway through the moment.
       for (const [id,[room]] of Object.entries(on)) {

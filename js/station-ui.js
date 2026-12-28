@@ -44,8 +44,12 @@ export function stationMap(s,lead,go,close,follow) {
     pin.title = [name,...occupants.map(who=>crew[who][0])].join(' · ');
     board.append(pin); pins.set(id,pin);
   }
-  detail(s.room);
+  detail(target ?? s.room);
   if (lead) {
+    if (target && target!==s.room) requestAnimationFrame(()=>{
+      const pin=pins.get(target);
+      if (pin?.isConnected) pin.scrollIntoView({block:'nearest',inline:'nearest'});
+    });
     const place=lead.action==='home' ? t('ui.bunker.b.07') : rooms[target];
     foot.replaceChildren(orb(),div('copy',label(t('ui.perfect.ai')),el('strong',{},place)),primary(lead.label,follow));
   }
