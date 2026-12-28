@@ -22,6 +22,8 @@ Click a person to talk. At Pim’s locker, choose **Look inside**, then **See it
 
 Choose **Sleep** in B-07 when you’re ready. Your wall will be there in the morning. You can rearrange it before you answer the door. Missed the visit? Sleep again whenever you like. A sol only passes when you choose to sleep.
 
+Perfect AI has one suggestion at a time. Tap the suggestion or press **E** out on the station to follow it. Minimize it with **−** to wander. The phone and map pick up the thread when you’re ready.
+
 **P** opens Perfect AI, **M** opens the map, **H** takes you home and **Escape** closes a panel. The arrow keys move between rooms. Progress saves in this browser.
 
 If you hear a rattle in Power, inspect the meter. You can call Jo and Marcus over or leave them to it. Every room and every keepsake is available without settling a dispute.

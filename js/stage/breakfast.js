@@ -11,7 +11,7 @@ const AT = {
 const CUP = [.43,.985,.27], CARD = [.98,.965,.36], STEADY = [1.96,.93,.45];
 // The same marks as percentages of the picture, for the flat fallback.
 const FLAT = {
-  jo:[40,77], joAside:[29,74], kettle:[31,70], sanaIn:[8,78], sanaLook:[37,83], sanaTake:[42,81], sanaOut:[7,80],
+  jo:[40,77], joAside:[17,74], kettle:[31,70], sanaIn:[8,78], sanaLook:[37,83], sanaTake:[42,81], sanaOut:[7,80],
   stool:[56,88], aside:[88,88], seat:[56,84], wick:[76,84],
 };
 export const tableMark = who => ({jo:FLAT.jo,sana:FLAT.sanaIn,wick:FLAT.wick})[who];

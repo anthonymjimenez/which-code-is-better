@@ -139,6 +139,9 @@ const SOUNDS = {
   launch: () => { noise({ dur: 1.4, f: 300, f2: 2400, q: .4, gain: .16, sweep: 2600 }); tone({ f: 80, f2: 400, dur: 1.3, type: 'sawtooth', gain: .06, filter: 700 }); },
   flicker: () => { for (let i = 0; i < 4; i++) noise({ dur: .05, f: 3000, gain: .08, at: i * .09, type: 'highpass' }); tone({ f: 60, dur: .6, gain: .1 }); },
   glow: () => { tone({ f: 261.6, dur: 1.8, gain: .07, attack: .3 }); tone({ f: 392, dur: 1.8, gain: .06, attack: .4 }); tone({ f: 659, dur: 1.6, gain: .04, attack: .5 }); },
+  // Perfect AI clears its throat. The second, conspiratorial click is for intercepted mail.
+  whisper: () => { tone({f:420,f2:1180,dur:.108,gain:.043,attack:.014}); tone({f:1020,f2:920,dur:.105,gain:.025,at:.09}); },
+  intercept: () => { noise({dur:.058,f:3100,gain:.028}); tone({f:1120,f2:590,dur:.096,gain:.035}); tone({f:570,f2:1090,dur:.14,gain:.041,at:.115}); },
   beep: () => { tone({ f: 880, dur: .09, type: 'triangle', gain: .046, filter: 3000 }); tone({ f: 880, dur: .09, type: 'triangle', gain: .046, at: .16, filter: 3000 }); },
   notes: () => [0, 2, 4, 3, 5].forEach((n, i) => bell(PENTA[n], i * .22, .08)),
   hearts: () => { tone({ f: 85, dur: 1.2, gain: .12, attack: .15, filter: 300 }); tone({ f: 90, dur: 1.2, gain: .1, attack: .2, at: .02, filter: 300 }); },

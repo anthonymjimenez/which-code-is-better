@@ -17,5 +17,6 @@ export const sharePlace = s => here(s,'company') ? remember({...s,place:'shared'
 
 export const validTable = s =>
   [undefined,true].includes(s.cupSeen) && [undefined,true].includes(s.gathering) &&
+  [undefined,true].includes(s.habitSeen) && (!s.habitSeen || s.place === 'shared') &&
   (s.place === undefined || (['saved','shared'].includes(s.place) && s.sat === true && s.sol >= 3)) &&
   ((s.place === 'shared') === (s.memories?.includes('company') === true));
