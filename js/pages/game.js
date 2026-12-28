@@ -1,3 +1,4 @@
+import { inspections, observation } from '../inspection.js';
 // A morning at Ares. Room conversations run around the player, never ahead of them.
 import { t } from '../script.js';
 import { suggestion } from '../guidance.js';
@@ -45,7 +46,8 @@ export function game(initial,saveGame,mix,startOver) {
   let placeReady=false, passed=false, readSana=false;
   const lead = () => suggestion(s,roster(s,clock()),{placeReady,passed});
   const assistant=guideChannel(()=>lead()?.onMap ? showMap() : focusGoal());
-  root.append(assistant.dock);
+  const glance=inspections();
+  root.append(assistant.dock,glance.dock);
   const api = {go,close,startOver,log:[],suggestion:()=>scene ? null : lead(),follow:focusGoal};
   const spoken = new Set();
   let holdingCard=false;
@@ -149,12 +151,25 @@ export function game(initial,saveGame,mix,startOver) {
     if (remembers(s,id)) return;
     s=discover(remember(s,id),id); save();
   }
-  function souvenir(id,words) {
+  function inspect(item,key=item.key) {
+    if (mode) close();
+    clearQuiet();
+    const anchor=host.querySelector('[data-object="'+key+'"]');
+    const [who,words]=item.reply ?? [];
+    const reply=words && nodes.has(who) && !spoken.has(who+'|'+words) &&
+      !table(s) && !briefing(s) && !scene && !cued.length;
+    glance.show(item,anchor,ambient,reply ? ()=>{
+      spoken.add(who+'|'+words);
+      return roomLine(item.reply);
+    } : null);
+  }
+  function souvenir(id,words,key=id,reply) {
     keep(id);
-    const [name,detail]=keepsakes[id];
-    note(rooms[s.room],el('h2',{},name),el('p',{},words),
-      div('gift',sticker(id),el('div',{},el('strong',{},t('ui.yours.to.keep')),el('small',{},detail))),
-      primary(t('ui.see.it.at.home'),visitHome),btn('sub',close,t('ui.back.to.room')));
+    drawHud();
+    const object=objects[s.room][key];
+    inspect({key:object ? key : id,title:object?.[0] ?? keepsakes[id][0],line:words,
+      tag:t('ui.yours.to.keep')+' · '+keepsakes[id][0],
+      action:{label:t('ui.see.it.at.home'),run:visitHome},reply},key);
   }
   function pimTalk() {
     const follow=()=>{
@@ -168,7 +183,7 @@ export function game(initial,saveGame,mix,startOver) {
   }
   function model() {
     stage?.motion('locker'); sfx('paperHouse');
-    if (!nodes.has('pim')) return souvenir('tiny',t('model.alone'));
+    if (!nodes.has('pim')) return souvenir('tiny',t('model.alone'),'locker');
     keep('tiny');
     const inviteHome = !visited(s);
     say('pim',inviteHome ? t('model.gift')
@@ -199,7 +214,7 @@ export function game(initial,saveGame,mix,startOver) {
     if (who==='pim' && !remembers(s,'tiny') && ['kitchen','quarters'].includes(s.room)) return pimTalk();
     if (who==='sana' && s.room==='medical' && !remembers(s,'quietHour')) return say(who,
       t('medical.ask'),primary(t('medical.reply'),()=>{
-        sfx('rustle'); souvenir('quietHour',t('medical.gift'));
+        sfx('rustle'); souvenir('quietHour',t('medical.gift'),'sweets');
       }),'tired');
     const greeting = smallTalk(who);
     const withMe = who==='pim' && remembers(s,'trip:pim') ? pimRoute.home :
@@ -218,11 +233,17 @@ export function game(initial,saveGame,mix,startOver) {
 
   // ---------------------------------------------------------------- the rover
   function board() {
+    const item=observation(s,'cab');
+    sfx('latch');
     if (!roverFixed(s)) {
-      if (nodes.has('sana')) return repairTalk();
-      return note(rooms['rover-bay'],el('h2',{},t('repair.note.title')),el('p',{},t('repair.note')),primary(t('ui.back.to.room'),close));
-    }
-    if (!s.companion || roster(s,clock())[s.companion][0] !== s.room) return note(t('room.name.rover-bay'),el('h2',{},t('ui.nobody.drives.alone')),el('p',{},t('rover.rule')),primary(t('ui.see.whod.come'),() => phone()));
+      if (nodes.has('sana')) item.action={label:t('guide.do.sana'),run:repairTalk};
+    } else if (!s.companion || roster(s,clock())[s.companion][0] !== s.room) {
+      item.line=t('rover.rule');
+      item.action={label:t('ui.see.whod.come'),run:()=>phone()};
+    } else item.action={label:t('look.drive'),run:drive};
+    inspect(item);
+  }
+  function drive() {
     close();
     stage?.dispose(); stage = null; activeRoom = null; clearQuiet();
     world.replaceChildren();
@@ -240,11 +261,15 @@ export function game(initial,saveGame,mix,startOver) {
   function interact(key) {
     if (mode || scene?.finishing()) return;
     if (!s.met && !s.sat && key==='okafor') return okaforTalk();
-    if (key==='locker' && !remembers(s,'tiny')) return nodes.has('pim') ? pimTalk() : model();
+    if (key==='locker' && !remembers(s,'tiny')) {
+      sfx('latch');
+      return inspect({...observation(s,key),line:t('look.locker.first'),
+        action:{label:t('ui.look.inside'),run:model}});
+    }
     if (key==='meter' && !scene && upcoming(s)) {
       record('filter'); sfx('filter'); nextSound=clock()+19000;
-      return note(t('room.name.power'),el('h2',{},t('ui.a.loose.screw')),el('p',{},t('power.note')),
-        primary(t('ui.back.to.room'),close),btn('sub',()=>{listening=true; s={...s,listening:true}; close();},t('ui.call.them.over')));
+      return inspect({...observation(s,key),title:t('ui.a.loose.screw'),line:t('power.note'),
+        action:{label:t('ui.call.them.over'),run:()=>{listening=true; s={...s,listening:true}; save(); refresh();}}});
     }
     const conflict = current();
     if (scene && conflict?.parties.includes(key)) return scene.hear(key);
@@ -252,16 +277,20 @@ export function game(initial,saveGame,mix,startOver) {
     const mark = local();
     if (mark?.prop === key) {
       stage?.motion(key); sfx('take');
-      return note(rooms[s.room],el('h2',{},mark.stamp),el('p',{},mark.detail),primary(t('ui.back.to.room'),close));
+      return inspect({key,title:mark.stamp,line:mark.detail});
     }
     if (nodes.has(key)) return crewTalk(key);
     if (key === 'cab') return board();
-    if (s.room === 'office' && key === 'board') return showMap();
+    if (s.room === 'office' && key === 'board') {
+      sfx('take');
+      return inspect({...observation(s,key),action:{label:t('look.map'),run:showMap}});
+    }
     stage?.motion(key);
     sfx(objectTone[key] ?? 'rustle');
     const id=findsByRoom[s.room+'/'+key];
-    if (id && !remembers(s,id)) return souvenir(id,objects[s.room][key][1]);
-    note(rooms[s.room],el('h2',{},objects[s.room][key][0]),el('p',{},objects[s.room][key][1]),primary(t('ui.back.to.room'),close));
+    const item=observation(s,key);
+    if (id && !remembers(s,id)) return souvenir(id,item.line,key,item.reply);
+    inspect(item);
   }
   function approach(b,key) {
     clearQuiet();
@@ -313,20 +342,20 @@ export function game(initial,saveGame,mix,startOver) {
     // the actual last syllable and reading pause, even after a script rewrite.
     return new Promise(done=>{
       cued.push({row:[who,line,mood,null,id==='place.saved' || id==='habit.notice'],done});
-      if (!saying && !mode && !walking) ambient();
+      if (!saying && !mode && !walking && !glance.active) ambient();
     });
   }
   function reserve() {
     const next=savePlace(s);
     if (next===s) return;
-    walking=false; stage?.stop();
+    clearQuiet(); walking=false; stage?.stop();
     s=next; save();
     host.querySelector('.op-save-seat')?.remove();
     stage?.savePlace();
     root.focus({preventScroll:true});
   }
   function offer(delay) {
-    if (mode || scene || residence || walking || saying || cued.length) return;
+    if (mode || scene || residence || walking || saying || cued.length || glance.active) return;
     const next=lead();
     if (next?.action==='file' && readSana) return;
     assistant.show(next,delay);
@@ -346,11 +375,45 @@ export function game(initial,saveGame,mix,startOver) {
     if (node) approach(node,key);
   }
   function clearQuiet() {
+    glance.clear();
     assistant.hide();
     clearTimeout(talkTimer); stopVoice?.(); saying=false;
     world.querySelector('.op-exchange')?.remove();
     world.querySelector('[data-person=pim] .op-murmur')?.remove();
     stage?.listen();
+  }
+  // A reaction and a passing conversation share the same voice, expression and timing.
+  function roomLine([who,raw,mood='neutral',sound,addressed=false]) {
+    const line=fill(raw), quiet=mood==='quiet';
+    saying=true;
+    api.log.push({room:s.room,who,line,mood,addressed});
+    const words=text('span','',line);
+    const slip=div('slip',coin(who,mood),div('copy',el('strong',{},crew[who][0]),words));
+    slip.dataset.voice=who;
+    if (quiet) slip.dataset.quiet='true';
+    stopVoice=roomVoice(who,line,mood,mix);
+    stage?.listen(who,line,mood,stopVoice);
+    stage?.act(who,{face:mood});
+    if (sound) sfx(sound);
+    const beats=stopVoice.beats;
+    const length=beats.at(-1)?.at ?? 0;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const currentVoice=stopVoice;
+      let shown=0;
+      const rest=text('span','speech-rest',line);
+      const visible=document.createTextNode('');
+      words.setAttribute('aria-hidden','true');
+      slip.setAttribute('aria-label',crew[who][0]+' · '+line);
+      words.replaceChildren(visible,rest);
+      const reveal=()=>{
+        if (!slip.isConnected) return;
+        while(shown<beats.length && beats[shown].at<=currentVoice.elapsed()) visible.appendData(beats[shown++].char);
+        rest.textContent=line.slice(visible.length);
+        if (shown<beats.length) requestAnimationFrame(reveal);
+      };
+      requestAnimationFrame(reveal);
+    }
+    return {slip,length};
   }
   function ambient() {
     clearQuiet();
@@ -385,13 +448,11 @@ export function game(initial,saveGame,mix,startOver) {
         }
         return;
       }
-      const [who,raw,mood='neutral',sound,addressed=false]=row, line=fill(raw);
+      const [who,raw,mood='neutral',,addressed=false]=row;
       const b=nodes.get(who);
       if (!b?.isConnected) return;
       // A call or a walk can interrupt the notice. Resume from the last fully heard line.
       if (!opening) spoken.add(who+'|'+raw);
-      saying=true;
-      api.log.push({room:s.room,who,line,mood,addressed});
       let exchange=world.querySelector('.op-exchange');
       if (!exchange) {
         exchange=div('exchange');
@@ -402,10 +463,7 @@ export function game(initial,saveGame,mix,startOver) {
       if (exchange.dataset.audience !== String(addressed)) exchange.replaceChildren();
       exchange.dataset.audience=String(addressed);
       exchange.classList.toggle('quiet',quiet);
-      const words=text('span','',line);
-      const slip=div('slip',coin(who,mood),div('copy',el('strong',{},crew[who][0]),words));
-      slip.dataset.voice=who;
-      if (quiet) slip.dataset.quiet='true';
+      const {slip,length}=roomLine(row);
       exchange.append(slip);
       while (exchange.childElementCount>4) exchange.firstElementChild.remove();
       for (const [index,child] of [...exchange.children].reverse().entries()) {
@@ -415,28 +473,6 @@ export function game(initial,saveGame,mix,startOver) {
       const bounds=b.getBoundingClientRect();
       const side=bounds.left+bounds.width/2 < innerWidth/2;
       exchange.classList.toggle('right',!side);
-      stopVoice=roomVoice(who,line,mood,mix);
-      stage?.listen(who,line,mood,stopVoice);
-      stage?.act(who,{face:mood});
-      if (sound) sfx(sound);
-      const beats=stopVoice.beats;
-      const length=beats.at(-1)?.at ?? 0;
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const currentVoice=stopVoice;
-        let shown=0;
-        const rest=text('span','speech-rest',line);
-        const visible=document.createTextNode('');
-        words.setAttribute('aria-hidden','true');
-        slip.setAttribute('aria-label',crew[who][0]+' · '+line);
-        words.replaceChildren(visible,rest);
-        const reveal=()=>{
-          if (!slip.isConnected) return;
-          while(shown<beats.length && beats[shown].at<=currentVoice.elapsed()) visible.appendData(beats[shown++].char);
-          rest.textContent=line.slice(visible.length);
-          if (shown<beats.length) requestAnimationFrame(reveal);
-        };
-        requestAnimationFrame(reveal);
-      }
       talkTimer=setTimeout(()=>{
         if (cue) {
           if (document.hidden) { next(); return; }
@@ -538,7 +574,7 @@ export function game(initial,saveGame,mix,startOver) {
     }
     stage?.update(s);
     drawHud();
-    if (!mode) ambient();
+    if (!mode && !glance.active) ambient();
   }
   function stopScene() {
     listening=false; s={...s,listening:false}; save();
@@ -590,6 +626,12 @@ export function game(initial,saveGame,mix,startOver) {
       if (k==='escape' || k==='h') { e.preventDefault(); residence.back(); }
       return;
     }
+    if (glance.active && (k==='escape' || k==='e')) {
+      e.preventDefault();
+      const action=glance.dock.querySelector('button');
+      if (k==='e' && action) action.click(); else ambient();
+      return;
+    }
     if (k==='h' && !mode) { e.preventDefault(); visitHome(); return; }
     if (k==='escape' && scene && !mode) { stopScene(); return; }
     if (edge || ['p','m','e'].includes(k)) mix?.start(false);
@@ -607,7 +649,7 @@ export function game(initial,saveGame,mix,startOver) {
 
   // No simulated backlog. The clock only changes who is present and what they have left behind.
   const tick = setInterval(() => {
-    if (!root.isConnected || residence || walking || s.step !== 'open' || document.hidden || mode || scene || root.classList.contains('on-mars')) return;
+    if (!root.isConnected || residence || walking || glance.active || s.step !== 'open' || document.hidden || mode || scene || root.classList.contains('on-mars')) return;
     sounds();
     const currentStaff = roster(s,clock());
     if (viewKey() !== seen || Object.keys(currentStaff).some(who => currentStaff[who][0] !== staff[who]?.[0])) refresh();

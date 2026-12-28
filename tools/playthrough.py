@@ -22,6 +22,7 @@ WATCH = r"""(() => {
     if (text && !seen.has(id)) { seen.add(id); console.log('SEEN ' + kind + ' :: ' + text); }
   };
   addEventListener('DOMContentLoaded', () => setInterval(() => {
+    for (const e of document.querySelectorAll('.look-card')) say('object', e.innerText);
     for (const e of document.querySelectorAll('.ai-card')) say('Perfect AI', e.innerText);
     for (const e of document.querySelectorAll('.sol-deck')) say('title', e.innerText);
     for (const e of document.querySelectorAll('.speech')) {
@@ -29,7 +30,7 @@ WATCH = r"""(() => {
     }
     for (const e of document.querySelectorAll('.speech-replies button')) say('your reply', e.innerText);
     for (const e of document.querySelectorAll('.op-slip')) say('overheard', e.getAttribute('aria-label') || e.innerText);
-    for (const e of document.querySelectorAll('.op-note, .sol-talk, .sol-phone')) say('note', e.innerText);
+    for (const e of document.querySelectorAll('.op-note, .sol-phone')) say('note', e.innerText);
     for (const e of document.querySelectorAll('.op-home-id')) say('home', e.innerText);
     for (const e of document.querySelectorAll('.pai-read')) say('phone', e.innerText);
     for (const e of document.querySelectorAll('.pai-dm')) say('private message', e.innerText);
@@ -157,7 +158,10 @@ def play(page, out, detour, guided=False):
         g.follow("pim")
         g.answer()
         g.follow("together")
-        g.answer()
+        page.locator(".look-card[data-item=locker]").wait_for()
+        assert not page.locator(".op[data-panel]").count()
+        g.shot("inspect-locker")
+        g.click(".look-action")
         g.click(".op-layer .speech-replies button:not(.op-primary)")
         g.follow("wall")
     elif not detour:
@@ -166,7 +170,7 @@ def play(page, out, detour, guided=False):
         g.mark("Sol 1: Crew quarters")
         g.wait(6000)
         g.press("[data-object=locker]")
-        g.answer()
+        g.click(".look-action")
         g.wait(1200)
         g.shot("model")
         g.click(".op-layer .speech-replies button:not(.op-primary)")
