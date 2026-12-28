@@ -18,7 +18,8 @@ export const btn = (c,onclick,...kids) => el('button',{type:'button',className:'
 export const primary = (t,act) => btn('primary',act,t,icon('arrow'));
 export const closeKey = (act,name=t('ui.close')) => { const b = btn('x',act,icon('close',20)); b.setAttribute('aria-label',name); return b; };
 
-export function stationMap(s,target,go,close) {
+export function stationMap(s,lead,go,close,follow) {
+  const target=lead?.room;
   const staff = roster(s,now());
   const board = div('plan',img('inside.jpg',t('ui.ares.station.floor.plan')));
   const foot = div('mapfoot');
@@ -34,8 +35,8 @@ export function stationMap(s,target,go,close) {
     const pin = btn('pin',() => {
       if (open && pin.getAttribute('aria-pressed') === 'true') return go(id);
       detail(id); sfx(open ? 'take' : 'back');
-    },div('pinname',!open ? icon('lock',13) : target?.includes(id) ? icon('flag',14) : id === s.room ? icon('pin',14) : null,name));
-    pin.classList.toggle('op-locked',!open); pin.classList.toggle('op-destination',!!target?.includes(id)); pin.classList.toggle('op-here',id === s.room);
+    },div('pinname',!open ? icon('lock',13) : target===id ? icon('flag',14) : id === s.room ? icon('pin',14) : null,name));
+    pin.classList.toggle('op-locked',!open); pin.classList.toggle('op-destination',target===id); pin.classList.toggle('op-here',id === s.room);
     pin.style.cssText = 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
     pin.setAttribute('aria-label',name+(open ? '' : ' · Locked'));
     const occupants = Object.keys(staff).filter(k => staff[k][0] === id);
@@ -43,7 +44,15 @@ export function stationMap(s,target,go,close) {
     pin.title = [name,...occupants.map(who=>crew[who][0])].join(' · ');
     board.append(pin); pins.set(id,pin);
   }
-  detail(s.room);
+  detail(target ?? s.room);
+  if (lead) {
+    if (target && target!==s.room) requestAnimationFrame(()=>{
+      const pin=pins.get(target);
+      if (pin?.isConnected) pin.scrollIntoView({block:'nearest',inline:'nearest'});
+    });
+    const place=lead.action==='home' ? t('ui.bunker.b.07') : rooms[target];
+    foot.replaceChildren(orb(),div('copy',label(t('ui.perfect.ai')),el('strong',{},place)),primary(lead.label,follow));
+  }
   return div('map',div('mapbar',img('prints/seal.webp'),el('strong',{},t('ui.station.map')),label(t('ui.ares.deck.plan')),closeKey(close)),board,foot);
 }
 
@@ -52,14 +61,14 @@ export function phoneScreen(s,api,tab='ai') {
   const screen = div('display'), bar = div('phnav');
   function open(key) {
     screen.replaceChildren();
-    for (const b of bar.children) b.setAttribute('aria-pressed',String(b.dataset.key === (key === 'pim' ? 'ai' : key)));
+    for (const b of bar.children) b.setAttribute('aria-pressed',String(b.dataset.key === (Object.hasOwn(crew,key) ? 'ai' : key)));
     if (key === 'heard') {
       screen.append(label(t('ui.heard.this.visit')));
       if (!api.log.length) screen.append(el('p',{},t('ui.nothing.heard')));
       for (const item of api.log.slice().reverse()) {
         screen.append(div('logline',el('img',{src:portraitPath(item.who,item.mood),alt:''}),div('copy',label(crew[item.who][0]+' · '+rooms[item.room]+(item.addressed?' · To you':'')),text('p','',item.line))));
       }
-    } else if (key !== 'station') screen.append(perfect(s,api,key === 'pim' ? 'pim' : null));
+    } else if (key !== 'station') screen.append(perfect(s,api,Object.hasOwn(crew,key) ? key : null));
     else {
       const sound = btn('route',() => { setSound(!soundOn()); sfx('take'); open('station'); },icon('signal'),soundOn() ? t('ui.sound.on') : t('ui.sound.off'));
       screen.append(label(t('ui.your.station')),el('h2',{},s.name),el('p',{},t('ui.acting.operations.lead')),sound,

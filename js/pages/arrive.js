@@ -1,3 +1,5 @@
+import { introduction } from '../guidance.js';
+import { guideChannel } from '../guide-card.js';
 import { t, setPlayer } from '../script.js';
 import { bubble, portraitPath } from '../bubble.js';
 // Sol 1. The badge and the bunker share one cast. Redrawing the shell must never restart a conversation.
@@ -118,6 +120,8 @@ function cabin(a, save, go, promoted, mix) {
     el('div', { className: 'sol-location' }, mark(), label(t('ui.bunker.location'))));
   const stage = bunkerStage(room, a.who, a.beat);
   let leaving = false;
+  const assistant=guideChannel(()=>spots.get('door').click());
+  view.append(assistant.dock);
   const badge = () => el('div', { className: 'sol-id' }, el('div', {}, portrait(a.who)),
     el('div', {}, label(t('ui.badge.id')), text('strong', '', a.name), text('small', '', t('ui.acting.operations.lead'))),text('span','print-stamp',t('ui.promoted')));
   function show(key) {
@@ -130,6 +134,7 @@ function cabin(a, save, go, promoted, mix) {
     mix?.room(key === 'free' ? 'bunker' : 'wake');
     if (key === 'free') {
       prepare('okafor');
+      assistant.show(introduction(),still()?250:1000);
       if (!promoted) sfx('sunrise');
       stage.play(key);
       view.focus({ preventScroll: true });
@@ -166,6 +171,7 @@ function cabin(a, save, go, promoted, mix) {
     if (leaving || a.beat !== 'free') return;
     if (id === 'door') {
       leaving = true;
+      assistant.hide();
       sfx('access');
       view.classList.add('sol-out');
       return setTimeout(()=>{ stage.dispose(); go(); }, still() ? 0 : 610);

@@ -90,6 +90,11 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
       if (a === source) {
         a.face=mood || a.face;
         a.say(line,32,voice);
+        if (slug==='office' && (id==='okafor' || id==='hab')) {
+          const other=actors.get(id==='okafor' ? 'hab' : 'okafor');
+          if (other) a.lookAt=other.root.position.clone().setY(1.2);
+          if (id==='okafor') beat(a,mood==='happy' ? 'insist' : 'aside');
+        }
         if (supper && !s.sat) {
           const partner=actors.get(id==='jo' ? 'marcus' : 'jo');
           if ((id==='jo' || id==='marcus') && partner) {

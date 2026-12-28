@@ -26,10 +26,14 @@ Keep one take. Never stack all three. If an animation can replace the line, let 
 4. Read at two speeds. The game voices follow the letters. Test short and long names, wrapping on a narrow phone, a skipped line and a quiet aside. Leave the next action understandable when muted.
 5. Give the sound director the beat ID and a note if a line got longer, the pause moved or the speaker changed. Keep the door tap, stool and cup attached to physical actions through every take.
 
+## Writing Perfect AI
+
+Search the workbook for `guide.`. Each aside should point to something the player can notice. Perfect AI reads the crew’s messages and sometimes gets the reason wrong. Try the missing cup on the second morning, then read `guide.update` after Sana sits down. The intercepted messages come from the crew files, so edit each message once at its source. Keep `guide.do.` labels short and literal. They’re also the player’s directions when the aside is folded.
+
 ## Rehearsal
 
 Run `node tools/script.mjs` to check for missing IDs and refresh the [read-through](script/READ-THROUGH.md). Run `node --test` to check the scenes and their speakers. After editing JavaScript or CSS, run `node tools/stamp.mjs` before testing.
 
-For a browser rehearsal with Playwright and Chrome installed, run the local server in the README, then use `python3 tools/playthrough.py http://127.0.0.1:8771/ chrome --out /tmp/three-sols`. Add `--detour` to skip the model and miss the late cup. Use `--script path/to/copy.csv` to audition an alternate script without replacing the original.
+For a browser rehearsal with Playwright and Chrome installed, run the local server in the README, then use `python3 tools/playthrough.py http://127.0.0.1:8771/ chrome --out /tmp/three-sols`. Add `--guided` to take Perfect AI’s suggestions through all three mornings, or `--detour` to skip the model and miss the late cup. Use `--script path/to/copy.csv` to audition an alternate script without replacing the original.
 
 The timing and actions live in `js/pages/game.js`, `js/story.js` and `js/stage/breakfast.js`. Check the room, next action, trust and later visit after a rewrite. Try leaving and reloading mid-gesture.

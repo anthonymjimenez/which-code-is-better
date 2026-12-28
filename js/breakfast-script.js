@@ -14,6 +14,7 @@ export const lines = Object.fromEntries([
   row('wick','happy','company.steady'),
   row('jo','thinking','company.witness'),
   row('wick','happy','habit.notice'),
+  row('jo','quiet','habit.tea'),
 ]);
 
 // What Sana privately sends afterwards, and what Perfect AI makes of it. An unwritten message isn't shown.

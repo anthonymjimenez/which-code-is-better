@@ -1,3 +1,4 @@
+import { guideCard } from './guide-card.js';
 import { t } from './script.js';
 import { portraitPath } from './bubble.js';
 import { el, text } from './ui.js';
@@ -33,7 +34,9 @@ export function perfect(s,api,profile) {
     const rows = people.map(p => button('row',() => detail(p),portrait(p.who,p.mood),
       div('caption',strong(name(p.who)),text('small','',p.stance+' · '+rooms[where[p.who][0]])),
       tag(p.who === s.companion && where[p.who][0] === s.room ? t('ui.with.you') : ''),icon('arrow',14)));
+    const lead=api.suggestion?.();
     render([div('brand',orb(),div('caption',strong(t('ui.perfect.ai')),tag(t('ui.lead.eyes.only'))),icon('lock',16)),
+      lead && guideCard(lead,api.follow,true),
       (yourStyle(s) ?? t('summary.default')) && div('read',el('p',{},yourStyle(s) ?? t('summary.default'))),div('rows',rows)],focus);
   }
   function detail(p) {

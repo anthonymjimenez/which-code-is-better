@@ -1,3 +1,5 @@
+import { atHome } from '../guidance.js';
+import { guideChannel } from '../guide-card.js';
 import { t } from '../script.js';
 import { el, text } from '../ui.js';
 import { icon } from '../icons.js';
@@ -28,6 +30,8 @@ export function home(s,save,leave,mix) {
   const room = div('cabin',el('div',{className:'sol-scene'},host),caption,tray);
   const status=el('span',{className:'op-live',role:'status'});
   const view = div('home',room,status,layer);
+  const assistant=guideChannel(()=>atHome(s)?.action==='sleep' ? bedtime() : leave());
+  room.append(assistant.dock);
   const timers = new Set();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let guest, voice, ringing=false, returnFocus;
@@ -59,6 +63,7 @@ export function home(s,save,leave,mix) {
         primary(t('ui.pin.it.up'),()=>setItem(id)),btn('sub',()=>setItem(null),t('ui.tuck.away')));
     } else if (!s.wall.length) wall.append(label('B-07'));
     wall.classList.toggle('few',wall.childElementCount<=3);
+    if (!guest) assistant.show(atHome(s));
   }
   function close() {
     if (guest) {
@@ -68,6 +73,7 @@ export function home(s,save,leave,mix) {
     }
     room.inert=false;
     layer.replaceChildren();
+    assistant.show(atHome(s));
     (returnFocus?.isConnected && !returnFocus.hidden ? returnFocus : shelf).focus({preventScroll:true});
   }
   function paper(title,...parts) {
@@ -101,6 +107,7 @@ export function home(s,save,leave,mix) {
         commit(sleep(s));
         room.inert=true;
         view.classList.add('night');
+        assistant.hide();
         welcome.hidden=true;
         ringing=false;
         stage.lightsOut();
@@ -181,6 +188,7 @@ export function home(s,save,leave,mix) {
     if (!view.classList.contains('night')) room.inert ? close() : leave();
   };
   view.dispose=()=>{
+    assistant.hide();
     for (const timer of timers) clearTimeout(timer);
     voice?.();
     stage.dispose();

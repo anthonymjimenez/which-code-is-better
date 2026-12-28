@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, loadGame, roster, travel, willCome } from '../js/sim.js';
-import { briefing, briefings, learnedAt, repairing, roverFixed } from '../js/story.js';
+import { briefing, briefings, inProgress, learnedAt, repairing, roverFixed } from '../js/story.js';
 import { person, remember } from '../js/trust.js';
 import { parseCsv, decode, wordsOf, t } from '../js/script.js';
 import { audit } from '../tools/script.mjs';
@@ -73,4 +73,19 @@ test('the file can come back from Excel, Numbers or a European spreadsheet',() =
   assert.deepEqual(parseCsv('﻿id,line\r\na,"One, ""two""\nthree"\r\n,\r\n'),[{id:'a',line:'One, "two"\nthree'},{id:'',line:''}].slice(0,1));
   assert.deepEqual(parseCsv('id;line\na;One, two'),[{id:'a',line:'One, two'}]);
   assert.equal(decode(new Uint8Array([0x93,0x48,0x69,0x94])),'“Hi”');
+});
+
+test('walking in on the briefing leaves the proof and the promise to the player',()=>{
+  const before=at(2);
+  const news=inProgress('news',before);
+  assert.equal(news.step,learnedAt('news'));
+  assert.equal(briefings.honest[inProgress('honest',at(3,'news')).step][1],'honest.stop');
+  assert.equal(briefing(before),'news');
+  assert.equal(before.memories.includes('news'),false);
+  for (const helped of [true,false]) {
+    const state=at(3,'news',...(helped ? ['torch'] : []));
+    const {lines}=inProgress('honest',state);
+    const report=t(helped ? 'honest.torch' : 'honest.tea');
+    assert.equal(lines.some(([who,line])=>who==='hab' && line===report),!!report);
+  }
 });

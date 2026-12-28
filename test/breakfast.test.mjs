@@ -120,3 +120,17 @@ test('a late first breakfast still gets the notice, a night and a place in order
   assert.equal(validGame({...rested,noticeSol:9}),false);
   assert.equal(validGame({...rested,noticeSol:2.5}),false);
 });
+
+test('Jo and Wick are both present to set the table without a second invitation',()=>{
+  const shared=sharePlace(savePlace(kitchen(3)));
+  const again=travel(travel(shared,'office'),'kitchen');
+  assert.equal(again.gathering,undefined);
+  for (const state of [again,reload({...again,habitSeen:true})]) {
+    for (let slot=0;slot<25;slot++) {
+      const here=cast(state,now+slot*240000);
+      assert.ok(here.includes('jo') && here.includes('wick'));
+    }
+    assert.equal(state.memories.filter(id=>id==='company').length,1);
+    assert.equal(savePlace(state),state);
+  }
+});

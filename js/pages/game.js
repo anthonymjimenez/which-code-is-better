@@ -1,5 +1,7 @@
 // A morning at Ares. Room conversations run around the player, never ahead of them.
 import { t } from '../script.js';
+import { suggestion } from '../guidance.js';
+import { guideChannel } from '../guide-card.js';
 import { conversationFrame } from '../stage/contact.js';
 import { bubble, roomVoice, coin } from '../bubble.js';
 import { home, sticker } from './home.js';
@@ -10,7 +12,7 @@ import { sfx } from '../sfx.js';
 import { ROOM_SPOTS } from '../room-spots.js';
 import { neighbour, DOORS } from '../codebase-data.js';
 import { objects, extraSpots } from '../rooms-data.js';
-import { briefings, briefing, learnedAt } from '../story.js';
+import { briefings, briefing, inProgress, learnedAt } from '../story.js';
 import { repairing, roverFixed } from '../story-rules.js';
 import { fill } from '../script.js';
 import { crewStage } from '../stage/crew-stage.js';
@@ -40,7 +42,11 @@ export function game(initial,saveGame,mix,startOver) {
   let briefed = '';
   const save = () => saveGame(s);
   const clock = () => now();
-  const api = {go,close,startOver,log:[]};
+  let placeReady=false, passed=false, readSana=false;
+  const lead = () => suggestion(s,roster(s,clock()),{placeReady,passed});
+  const assistant=guideChannel(()=>lead()?.onMap ? showMap() : focusGoal());
+  root.append(assistant.dock);
+  const api = {go,close,startOver,log:[],suggestion:()=>scene ? null : lead(),follow:focusGoal};
   const spoken = new Set();
   let holdingCard=false;
   let residence, listening=false, stopVoice, saying=false, walking=false, nextSound=0, audioIndex=0;
@@ -89,11 +95,7 @@ export function game(initial,saveGame,mix,startOver) {
     else stage?.speak(who,line,mood ?? person(s,who).mood,card.voice);
   }
   const note = (title,...body) => show('note',div('note',div('paperhead',label(title),closeKey(close)),...body));
-  function targets() {
-    if (briefing(s)) return s.room==='office' ? [] : ['office'];
-    return (!s.sat || unfinished(s)) && s.room!=='kitchen' ? ['kitchen'] : [];
-  }
-  function showMap() { sfx('open'); show('map',stationMap(s,targets(),go,close)); }
+  function showMap() { sfx('open'); show('map',stationMap(s,scene ? null : lead(),go,close,focusGoal)); }
   function phone(tab = 'ai') { sfx('beep'); show('phone',phoneScreen(s,api,tab)); stage?.phone(true); }
 
   function go(room) {
@@ -129,13 +131,19 @@ export function game(initial,saveGame,mix,startOver) {
       if (!s.sat || unfinished(s)) go('kitchen'); else close();
     };
     say(who,t(line),primary(t(reply),onward),mood);
+    if (line==='news.proof') {
+      sfx('printBadge');
+      const card=layer.querySelector('.speech');
+      card.classList.add('with-receipt');
+      card.querySelector('.speech-name').append(text('small','op-receipt',t('news.receipt')));
+    }
   }
   function repairTalk() {
     if (remembers(s,'torch')) return say('sana',t('repair.busy'),primary(t('ui.see.you.around'),close),'tired');
     say('sana',t('repair.theory'),[primary(t('repair.help'),()=>{
       record('torch'); sfx('tools');
       say('sana',t('repair.thanks'),primary(t('ui.see.you.around'),close),'happy');
-    }),btn('sub',close,t('repair.leave'))],'tired');
+    }),btn('sub',()=>{ passed=true; close(); },t('repair.leave'))],'tired');
   }
   function keep(id) {
     if (remembers(s,id)) return;
@@ -283,9 +291,16 @@ export function game(initial,saveGame,mix,startOver) {
   }
   // The staging reports each beat as it lands. Only then does the save change.
   function tableReport(beat) {
+    if (beat==='place') {
+      placeReady=true;
+      host.append(btn('save-seat',reserve,img('prints/seat.webp'),text('span','',breakfastLabels.save)));
+    }
     if (beat==='cupTaken') s=seeCup(s);
     if (beat==='shared') s=sharePlace(s);
+    if (beat==='habit') s={...s,habitSeen:true};
     live.textContent=breakfastStatus[beat] ?? '';
+    if (beat==='saved') assistant.hide();
+    if (['shared','cupTaken','place'].includes(beat)) offer(beat==='shared'?3900:850);
     save();
   }
   // A written line gets time to be read. An empty one takes no time at all.
@@ -310,28 +325,28 @@ export function game(initial,saveGame,mix,startOver) {
     stage?.savePlace();
     root.focus({preventScroll:true});
   }
-  function focusGoal() {
-    const brief=briefing(s);
-    if (brief) return s.room==='office' ? briefTalk(brief) : go('office');
-    if (s.sat) {
-      if (!unfinished(s)) return;
-      if (s.room!=='kitchen') go('kitchen');
-      else reserve();
-      return;
-    }
-    if (s.room!=='kitchen') return say('wick',t('seat.invite'),
-      [primary(t('ui.head.to.breakfast'),()=>go('kitchen')),btn('sub',close,t('ui.in.a.minute'))],'happy');
-    if (nodes.has('wick')) savedSeat();
+  function offer(delay) {
+    if (mode || scene || residence || walking || saying || cued.length) return;
+    const next=lead();
+    if (next?.action==='file' && readSana) return;
+    assistant.show(next,delay);
   }
-  function goalCopy() {
-    const brief=briefing(s);
-    if (brief && (s.room==='kitchen' || (s.room==='office' && briefed===brief)))
-      return [rooms.office,t('ui.find.okafor')];
-    if (s.room==='office' && unfinished(s) && !briefing(s)) return [breakfastLabels.where,breakfastLabels.go];
-    if (s.sat || (s.room!=='kitchen' && !(s.room==='office' && s.met))) return null;
-    return [t('ui.wick.kitchen'),s.room==='kitchen' ? t('ui.sit.with.wick') : t('ui.i.saved.you.a.seat')];
+  function focusGoal() {
+    const next=lead();
+    if (!next || scene) return;
+    if (mode) close();
+    if (next.room && next.room!==s.room) return go(next.room);
+    if (next.action==='file') { readSana=true; return phone('sana'); }
+    if (next.action==='home') return visitHome();
+    if (next.action==='seat') return reserve();
+    if (next.action==='sit') return savedSeat();
+    if (next.action==='watch') return;
+    const key=next.action;
+    const node=nodes.get(key) ?? host.querySelector('[data-object="'+key+'"]');
+    if (node) approach(node,key);
   }
   function clearQuiet() {
+    assistant.hide();
     clearTimeout(talkTimer); stopVoice?.(); saying=false;
     world.querySelector('.op-exchange')?.remove();
     world.querySelector('[data-person=pim] .op-murmur')?.remove();
@@ -340,21 +355,20 @@ export function game(initial,saveGame,mix,startOver) {
   function ambient() {
     clearQuiet();
     if (mode || scene || residence || walking) return;
-    if (!s.met && !s.sat && s.room==='office' && !s.greeted) {
-      talkTimer=setTimeout(()=>{
-        if (!mode && root.isConnected && !document.hidden) okaforTalk();
-      },1850);
-      return;
-    }
+    const first=!s.met && !s.sat && s.room==='office' && !s.greeted;
     const brief=s.room==='office' ? briefing(s) : null;
-    if (brief && briefed!==brief) {
-      talkTimer=setTimeout(()=>{
-        if (!mode && root.isConnected && !document.hidden && nodes.has('okafor')) briefTalk(brief);
-      },1500);
+    if (first) {
+      const greet=()=>{
+        if (mode || !root.isConnected || !nodes.has('okafor')) return;
+        if (document.hidden) { talkTimer=setTimeout(greet,600); return; }
+        okaforTalk();
+      };
+      talkTimer=setTimeout(greet,1850);
       return;
     }
     const witness=aftermath(s,clock());
-    const lines=brief ? [] : conversation(s,nodes);
+    const opening=brief && briefed!==brief ? inProgress(brief,s) : null;
+    const lines=opening?.lines ?? (brief ? [] : conversation(s,nodes));
     if (witness?.room===s.room && witness.words && nodes.has(witness.who)) lines.unshift([witness.who,witness.words]);
     function next() {
       if (mode || scene || residence || !host.isConnected) return;
@@ -362,6 +376,8 @@ export function game(initial,saveGame,mix,startOver) {
       const cue=cued[0];
       const row=cue?.row ?? lines.find(([id,line])=>!spoken.has(id+'|'+line));
       if (!row) {
+        if (opening && briefing(s)===brief) return briefTalk(brief,opening.step);
+        offer();
         // Leave the invitation with the person, even after the subtitles go away.
         if (s.atTable && !remembers(s,'tiny')) {
           const pim=nodes.get('pim');
@@ -372,7 +388,9 @@ export function game(initial,saveGame,mix,startOver) {
       const [who,raw,mood='neutral',sound,addressed=false]=row, line=fill(raw);
       const b=nodes.get(who);
       if (!b?.isConnected) return;
-      spoken.add(who+'|'+raw); saying=true;
+      // A call or a walk can interrupt the notice. Resume from the last fully heard line.
+      if (!opening) spoken.add(who+'|'+raw);
+      saying=true;
       api.log.push({room:s.room,who,line,mood,addressed});
       let exchange=world.querySelector('.op-exchange');
       if (!exchange) {
@@ -424,6 +442,10 @@ export function game(initial,saveGame,mix,startOver) {
           if (document.hidden) { next(); return; }
           cued.shift();
           cue.done();
+        }
+        if (opening) {
+          if (document.hidden) { next(); return; }
+          spoken.add(who+'|'+raw);
         }
         stage?.listen(); saying=false;
         exchange.classList.remove('quiet');
@@ -482,10 +504,10 @@ export function game(initial,saveGame,mix,startOver) {
       if (!enter) backdrop.classList.add('same-room');
       world.replaceChildren(backdrop);
       // Only the habit outlives the moment. A cup already taken is not set out again.
+      placeReady=false;
       const phase = slug==='kitchen' ? table(s) : null;
-      const morning = phase && {phase,settled:s.gathering===true && gathered(s),cue:tableCue,report:tableReport,sfx};
+      const morning = phase && {phase,firstReturn:!s.habitSeen,settled:s.gathering===true && gathered(s),cue:tableCue,report:tableReport,sfx};
       stage = crewStage(host,s,nodes,position,{conflict:here,morning});
-      if (phase==='place') host.append(btn('save-seat',reserve,img('prints/seat.webp'),text('span','',breakfastLabels.save)));
       const screen = (key,content) => {
         if (!ROOM_SPOTS[slug][key]) return;
         const [,,w,h] = ROOM_SPOTS[slug][key], node = div('screen',content);
@@ -539,11 +561,11 @@ export function game(initial,saveGame,mix,startOver) {
     if (scene?.finishing()) return;
     world.querySelector('.op-hud')?.remove();
     syncScene();
-    const slug = s.room, goal = !scene && goalCopy(), hud = div('hud',
+    const slug = s.room, goal = !scene && !s.sat && slug==='kitchen', hud = div('hud',
       btn('where',showMap,icon('compass',21),rooms[slug],el('kbd',{},'M')),
       btn('device',() => phone(),orb(),t('ui.perfect.ai'),el('kbd',{},'P')),
       btn('return',visitHome,icon('home',18),el('span',{},t('ui.bunker')),el('kbd',{},'H')),
-      goal && btn('goal',focusGoal,briefing(s) ? face('okafor') : s.sat ? sticker('seat') : face('wick'),div('copy',label(goal[0]),el('strong',{},goal[1])),icon('arrow',20)));
+      goal && btn('goal',focusGoal,face('wick'),div('copy',label(t('ui.wick.kitchen')),el('strong',{},t('ui.sit.with.wick'))),icon('arrow',20)));
     for (const [,dx,dy,dir] of directions) {
       const dest = neighbour(slug,[dx,dy],() => true);
       if (!dest) continue;

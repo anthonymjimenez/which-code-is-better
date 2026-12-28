@@ -390,3 +390,78 @@
 /* A line the writer cut. The person acts, and only the answer is on the card. */
 .sol .speech.silent>p {display:none}
 .op .op-room button.op-actor[hidden] {display:none}
+
+/* A private line to the field unit. Leave the centre of the room to the crew. */
+.ai-dock {position:absolute;z-index:8;right:3vw;top:calc(clamp(13px,3vh,30px) + 53px);width:min(316px,92vw);display:grid;justify-items:end;pointer-events:none}
+.ai-dock > * {pointer-events:auto}
+.sol-cabin .ai-dock,.op-cabin .ai-dock {top:auto;bottom:4vh;right:4vw;width:min(345px,92vw)}
+.sol-reading .ai-dock,.op[data-panel] > .ai-dock,.op-cabin[inert] .ai-dock,.op.in-scene > .ai-dock,.op.on-mars > .ai-dock {display:none}
+.sol .ai-card,.sol button.ai-peek {
+ --signal:#ffdb85;--foam:#a4eedb;
+ background:radial-gradient(ellipse at 0 0,#553b67,transparent 75%),#282136;
+ border:1.5px solid #ffe3ab96;border-radius:17px 6px 17px 17px;
+ box-shadow:0 3px 0 #241529,0 8px 21px #210a2347;
+ color:#fff3da;text-align:left
+}
+.sol .ai-card {padding:9px 14px 13px;width:100%;box-sizing:border-box;position:relative}
+.sol .ai-card header,.sol button.ai-peek {display:flex;align-items:center;gap:9px}
+.sol .ai-card header strong {font:800 12px/1 var(--stencil);letter-spacing:.12em;text-transform:uppercase;color:var(--signal)}
+.sol .ai-card header i,.sol button.ai-peek i {display:block;background:url(img/prints/orb.webp) center/contain no-repeat;width:33px;height:33px;flex:none;filter:drop-shadow(0 0 6px #fe9b5559)}
+.sol .ai-card p,.sol .ai-card blockquote {margin:5px 0 0;color:#fff5de;font:500 16px/1.3 var(--head);overflow-wrap:anywhere}
+.sol .ai-card blockquote {margin:6px 0 9px;padding:8px 11px 9px;background:#171429aa;border-left:2px solid var(--foam);border-radius:2px 9px 9px 2px;font-size:15px;font-style:italic}
+.sol .ai-card blockquote small {display:block;color:var(--foam);font:650 10px/1.35 var(--mono);letter-spacing:.05em;margin-bottom:4px;text-transform:uppercase}
+.sol .ai-card button.ai-fold {margin:-5px -7px -5px auto;min-height:38px;width:38px;display:grid;place-items:center;padding:0;background:transparent;color:#f8ddbb;border-radius:50%}
+.sol .ai-card button.ai-fold:hover {background:#ffffff22}
+.sol .ai-card button.ai-follow {display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;margin-top:11px;padding:6px 12px;min-height:39px;border:0;border-radius:9px;background:var(--signal);color:#392438;font:750 14px/1.2 var(--body);box-shadow:0 2px #a36950}
+.sol .ai-card button.ai-follow:hover {background:#ffeabc}
+.sol button.ai-peek {width:max-content;max-width:100%;padding:4px 13px 4px 7px;font:700 14px var(--body)}
+.sol button.ai-peek i {width:26px;height:26px}
+.sol button.ai-peek svg {color:var(--signal)}
+.sol .ai-dock button:focus-visible {outline:3px solid var(--foam);outline-offset:2px}
+.sol .pai-app .ai-card {margin:10px 0 15px;padding-top:10px;border-radius:13px}
+.sol .pai-app .ai-card p {font-size:15px}
+@media (prefers-reduced-motion:no-preference) {
+ .ai-dock .ai-card,.ai-dock .ai-peek {animation:field-in .32s ease-out both;transform-origin:90% 0}
+ .ai-card header i {animation:field-talk .72s ease-out 2}
+ .op-device .orb,.ai-peek i {animation:field-float 4s ease-in-out infinite}
+}
+@keyframes field-in {from {opacity:0;transform:translateY(-6px) scale(.96)} to {opacity:1;transform:none}}
+@keyframes field-talk {0%,100% {transform:none} 30% {transform:rotate(-17deg) scale(1.12)} 55% {transform:translateY(-3px) rotate(12deg)}}
+@keyframes field-float {50% {transform:translateY(-2px) rotate(8deg)}}
+@media(max-width:620px) and (orientation:portrait) {
+ .sol .ai-dock {width:92vw;right:4vw;bottom:calc(4vh + 54px);top:auto}
+ .sol .sol-cabin .ai-dock,.sol .op-cabin .ai-dock {bottom:3vh}
+ .sol .ai-card {padding:7px 12px 11px}
+ .sol .ai-card p,.sol .ai-card blockquote {font-size:15px}
+}
+@media(max-height:550px) {
+ .sol .ai-dock {width:min(280px,43vw);right:3vw}
+ .sol .ai-card {padding:5px 10px 9px}
+ .sol .ai-card p,.sol .ai-card blockquote {font-size:14px;line-height:1.22}
+ .sol .ai-card header i {width:25px;height:25px}
+ .sol .ai-card button.ai-follow {margin-top:7px;min-height:34px}
+ .sol .ai-card blockquote {padding:5px 9px;margin:5px 0}
+ .sol .sol-cabin .ai-dock,.sol .op-cabin .ai-dock {bottom:3vh;right:auto;left:3vw;width:min(350px,51vw)}
+}
+@media(max-height:510px) and (orientation:landscape) {
+ .sol.op > .ai-dock {width:min(365px,51vw)}
+ .sol.op > .ai-dock .ai-card:has(blockquote) header {position:absolute;right:8px;top:6px}
+ .sol.op > .ai-dock .ai-card:has(blockquote) header :is(i,strong) {display:none}
+ .sol.op > .ai-dock .ai-card blockquote {padding-right:32px}
+ .sol .pai-app .ai-card {display:flex;flex-direction:column;margin:6px 0}
+ .sol .pai-app .ai-card blockquote {order:2}
+ .sol .pai-app .ai-card p {font-size:14px}
+}
+@media(max-width:420px) {
+ .op .op-mapfoot .orb {display:none}
+ .op .op-mapfoot .op-primary {max-width:55%;white-space:normal}
+}
+@media(min-width:761px) and (max-height:580px) {
+ .op .op-mapfoot {position:sticky;bottom:0;z-index:1;min-height:56px;padding:5px 12px}
+ .op .op-mapbar {position:sticky;top:0;z-index:1;background:#282233;padding:3px 12px}
+ .op .op-map {scroll-padding-block:55px 62px}
+}
+.sol .ai-card button.ai-route {background:#f9e6c1;justify-content:flex-start}
+.sol .ai-card button.ai-route svg:last-child {margin-left:auto}
+.op .speech.with-receipt .speech-name {flex-wrap:wrap}
+.op .op-receipt {display:inline-block;margin-left:auto;border:1.5px solid currentColor;border-radius:3px;padding:4px 7px;transform:rotate(-3deg);font:750 clamp(10px,1.2vw,14px)/1.2 var(--mono);color:#a03f21;letter-spacing:.04em;text-transform:uppercase}

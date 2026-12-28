@@ -1,9 +1,10 @@
 """Plays all three mornings through the real buttons. Optional: needs Playwright, and a running local game.
 
-    python3 tools/playthrough.py http://127.0.0.1:8771/ [chromium] [--out DIR] [--script FILE] [--flat] [--size 1440x900] [--detour]
+    python3 tools/playthrough.py http://127.0.0.1:8771/ [chromium] [--out DIR] [--script FILE] [--flat] [--size 1440x900] [--detour | --guided]
 
 It never looks for a caption, so it keeps working whatever the script says. --script plays another copy of the workbook,
 --out saves a screenshot and every word that reached the screen (transcript.txt), --detour skips everything skippable.
+--guided follows Perfect AI from the first morning to the return visit.
 """
 import argparse
 import json
@@ -21,6 +22,7 @@ WATCH = r"""(() => {
     if (text && !seen.has(id)) { seen.add(id); console.log('SEEN ' + kind + ' :: ' + text); }
   };
   addEventListener('DOMContentLoaded', () => setInterval(() => {
+    for (const e of document.querySelectorAll('.ai-card')) say('Perfect AI', e.innerText);
     for (const e of document.querySelectorAll('.sol-deck')) say('title', e.innerText);
     for (const e of document.querySelectorAll('.speech')) {
       say('speech', e.querySelector('.speech-name')?.innerText + ': ' + e.querySelector('p[aria-label]')?.getAttribute('aria-label'));
@@ -76,6 +78,13 @@ class Game:
         self.page.locator(button).first.click()
         self.wait(450)
 
+    def follow(self, lead):
+        card = f".ai-dock [data-lead='{lead}']"
+        self.page.locator(card).wait_for(timeout=45000)
+        self.wait(800)
+        self.shot(lead)
+        self.click(card + " .ai-follow")
+
     def briefing(self, memory, steps):
         for step in range(steps):
             self.page.locator(".op-layer .speech-replies button").first.wait_for()
@@ -99,11 +108,12 @@ class Game:
         self.page.locator(".op-pin").first.wait_for()
         order = self.page.evaluate("async () => Object.keys((await import('./js/sim.js')).rooms)")
         pin = self.page.locator(".op-pin").nth(order.index(room))
-        pin.click()
+        if pin.get_attribute("aria-pressed") != "true":
+            pin.click()
         self.click(".op-mapfoot .op-primary")
 
 
-def play(page, out, detour):
+def play(page, out, detour, guided=False):
     g = Game(page, out)
     g.mark("Sol 1: waking up")
     g.wait(1500)
@@ -115,19 +125,26 @@ def play(page, out, detour):
         g.wait(1300)
         g.shot(f"wake-{i + 1}")
         g.click(".sol-cards .speech-replies button")
-    if not detour:
+    if guided:
+        g.follow("welcome")
+    elif not detour:
         g.click(".sol-phone")
         g.wait(1500)
         g.shot("field-unit")
         g.click(".sol-cards .sol-next")
-    g.click(".sol-door")
+    if not guided:
+        g.click(".sol-door")
     g.mark("Sol 1: Codebase")
     page.locator(".op-layer .speech-replies button").first.wait_for()
     g.wait(1000)
     g.answer()
     g.wait(1500)
     g.shot("coffee")
-    g.answer()
+    if guided:
+        g.click(".op-layer .speech-replies .op-sub")
+        g.follow("wick")
+    else:
+        g.answer()
     g.mark("Sol 1: Kitchen")
     g.wait(6500 if detour else 23000)
     g.shot("kitchen")
@@ -136,7 +153,14 @@ def play(page, out, detour):
     g.wait(5000 if detour else 14000)
     g.shot("seat")
     assert g.state()["sat"], "sat with Wick"
-    if not detour:
+    if guided:
+        g.follow("pim")
+        g.answer()
+        g.follow("together")
+        g.answer()
+        g.click(".op-layer .speech-replies button:not(.op-primary)")
+        g.follow("wall")
+    elif not detour:
         g.press("[data-person=pim]")
         g.answer()
         g.mark("Sol 1: Crew quarters")
@@ -159,10 +183,15 @@ def play(page, out, detour):
         g.answer()
         g.until("s.memories.includes('torch')")
     g.mark("Sol 1: home, then sleep")
-    g.home()
+    if not guided:
+        g.home()
     if page.locator(".op-tray .op-primary").count():
         g.click(".op-tray .op-primary")
-    g.sleep(2)
+    if guided:
+        g.follow("knock")
+        g.click(".op-home .op-note .op-primary")
+    else:
+        g.sleep(2)
     g.mark("Sol 2: a visitor")
     page.locator(".op-welcome").wait_for()
     g.click(".op-welcome")
@@ -171,8 +200,11 @@ def play(page, out, detour):
     g.shot("visit")
     g.click(".op-home .speech-replies button")
     g.mark("Sol 2: Codebase")
-    g.click(".op-home-exit")
-    g.briefing("news", 4)
+    if guided:
+        g.follow("news")
+    else:
+        g.click(".op-home-exit")
+    g.briefing("news", 2)
     assert g.state()["noticeSol"] == 2 and "honest" not in g.state()["memories"]
     assert not page.locator(".op-save-seat").count(), "seat offered before the third morning"
     g.mark("Sol 2: Kitchen")
@@ -184,14 +216,33 @@ def play(page, out, detour):
         g.until("s.cupSeen === true")
         g.wait(3500)
         g.shot("cup-taken")
-    g.home()
-    g.sleep(3)
+    if guided:
+        g.follow("repair")
+        assert page.locator(".op-destination[aria-pressed=true]").count() == 1
+        g.shot("locate-sana")
+        g.click(".op-mapfoot .op-primary")
+        assert g.state()["room"] == "rover-bay"
+        g.follow("light")
+        g.answer()
+        g.answer()
+        g.follow("tomorrow")
+        g.follow("night")
+        g.click(".op-home .op-note .op-primary")
+        g.until("s.sol === 3")
+        g.wait(1700)
+    else:
+        g.home()
+        g.sleep(3)
     g.shot("countdown")
     g.mark("Sol 3: Codebase")
-    g.click(".op-home-exit")
-    g.briefing("honest", 3)
+    if guided:
+        g.follow("honest")
+    else:
+        g.click(".op-home-exit")
+    g.briefing("honest", 2)
     g.mark("Sol 3: Kitchen")
     g.wait(6500)
+    page.locator(".op-save-seat").wait_for()
     g.shot("place")
     wall = g.state()["wall"]
     assert not page.locator("[data-person=sana]").is_visible(), "Sana should arrive after the card"
@@ -204,11 +255,20 @@ def play(page, out, detour):
     g.wait(2500)
     g.shot("shared")
     g.mark("later: back in the Kitchen")
-    g.home()
-    g.click(".op-home-exit")
-    g.wait(1500)
-    g.map_to("kitchen")
-    g.wait(7000)
+    if guided:
+        g.follow("update")
+        page.locator(".pai-profile").wait_for()
+        g.shot("sana-file")
+        page.keyboard.press("Escape")
+        g.home()
+        g.click(".op-home-exit")
+        g.follow("again")
+    else:
+        g.home()
+        g.click(".op-home-exit")
+        g.wait(1500)
+        g.map_to("kitchen")
+    g.until("s.habitSeen === true", 60000)
     g.shot("habit")
     assert g.state()["memories"].count("company") == 1 and g.state()["wall"] == wall
     assert not page.locator(".op-save-seat").count(), "the crew now set the place"
@@ -231,7 +291,9 @@ def main():
     parser.add_argument("--out", type=pathlib.Path)
     parser.add_argument("--script", type=pathlib.Path)
     parser.add_argument("--flat", action="store_true")
-    parser.add_argument("--detour", action="store_true")
+    route = parser.add_mutually_exclusive_group()
+    route.add_argument("--detour", action="store_true")
+    route.add_argument("--guided", action="store_true")
     parser.add_argument("--size", default="1280x720")
     a = parser.parse_args()
     width, height = map(int, re.fullmatch(r"(\d+)x(\d+)", a.size).groups())
@@ -250,7 +312,7 @@ def main():
             body = a.script.read_bytes()
             page.route("**/docs/script/WORKBOOK.csv*", lambda route: route.fulfill(body=body, content_type="text/csv"))
         page.goto(a.url)
-        log = play(page, a.out, a.detour)
+        log = play(page, a.out, a.detour, a.guided)
         if a.out:
             (a.out / "transcript.txt").write_text("\n".join(log))
         assert not errors, errors

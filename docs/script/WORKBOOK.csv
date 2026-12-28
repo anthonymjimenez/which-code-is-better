@@ -6,8 +6,8 @@
 5,1,1,1.1 badge,wake.badge.reply0,You,reply,Short. A verb or a feeling.,,Take my badge,4,,,js/arrival-data.js
 6,1,1,1.1 badge,wake.leave,Wick,spoken,"Plant the seat, then leave the room quiet.",,Okafor’s through the orange door. I’ll save you a seat.,14,,,js/arrival-data.js
 7,1,1,1.1 badge,wake.leave.reply0,You,reply,Short. A verb or a feeling.,,"Thanks, Wick.",4,,,js/arrival-data.js
-8,1,1,1.1 badge,wake.phone0,Perfect AI,text,"Funny first, intrusive second.",Gossip first. Sinister only as a joke.,"Hello, boss. I read everyone’s messages. It saves them repeating themselves.",12,,,js/arrival-data.js
-9,1,1,1.1 badge,wake.phone1,Perfect AI,text,"Funny first, intrusive second.",Gossip first. Sinister only as a joke.,"Between us, they think Wick jams the signal home. Because alien. I do love a theory.",16,,,js/arrival-data.js
+8,1,1,1.1 badge,wake.phone0,Perfect AI,text,"Funny first, intrusive second.",Gossip first. Sinister only as a joke.,"Lost? Tap my little face. I always know where everyone is.",12,,,js/arrival-data.js
+9,1,1,1.1 badge,wake.phone1,Perfect AI,text,"Funny first, intrusive second.",Gossip first. Sinister only as a joke.,"Priya left me her inbox. And, somehow, everyone else’s. I do love a promotion.",16,,,js/arrival-data.js
 10,1,1,1.2 coffee,coffee.catch,Okafor,spoken,"Orders as usual, catches it, hands over the cup. Keep the name in the middle.",,"Two sugars, {name}— sorry. Force of habit. This one’s for you.",14,,,js/pages/game.js
 11,1,1,1.2 coffee,coffee.reply,You,reply,,,"Thanks, Okafor.",4,,,js/pages/game.js
 12,1,1,1.2 coffee,coffee.cleared,Okafor,spoken,"Warm, certain, and wrong. The doubt stays in the private message.","The over-promise, planted before it breaks on Sol 2.","Next ship, we all go home. I’ve promised. Sana’s fixing the rover. You go and eat.",16,,,js/pages/game.js
@@ -669,3 +669,57 @@
 668,5,any,interface,stance.stock,Interface,label,,,Taking stock,6,,,js/trust.js
 669,2,any,returning late,ui.find.okafor,Interface,label,After missing the notice or leaving mid-conversation.,,Talk to Okafor,4,,,js/pages/game.js
 670,2,any,returning late,lateCup.drives,Sana,spoken,The rover was already fixed when you heard the news.,,Rover’s fine. Tell Marcus to stop checking.,9,,,js/breakfast-script.js
+671,2,any,Perfect AI • on the station,guide.welcome,Perfect AI,aside,,,"Morning, {name}. I’m Perfect AI. You look after the crew. I read their messages. Let’s start with Okafor.",24,,,js/guidance.js
+672,2,any,Perfect AI • on the station,guide.first,Perfect AI,aside,,,Wick’s keeping a seat warm in the kitchen. You can smell the toast from Codebase.,24,,,js/guidance.js
+673,2,any,Perfect AI • on the station,guide.coffee,Perfect AI,aside,,,Okafor’s practising your promotion speech in Codebase. Catch him before he gets to the slides.,24,,,js/guidance.js
+674,2,any,Perfect AI • on the station,guide.wick,Perfect AI,aside,,,Wick’s in the kitchen. He’s checked the door eleven times. Twelve.,24,,,js/guidance.js
+675,2,any,Perfect AI • on the station,guide.pim,Perfect AI,aside,,,Pim wants to show you something. I’ve seen the measurements. It’s small.,24,,,js/guidance.js
+676,2,any,Perfect AI • on the station,guide.quarters,Perfect AI,aside,,,Pim keeps a second station in Crew quarters. His fits in a locker.,24,,,js/guidance.js
+677,2,any,Perfect AI • on the station,guide.locker,Perfect AI,aside,,,Pim’s locker still says PRIYA. I’m told the label is load-bearing.,24,,,js/guidance.js
+678,2,any,Perfect AI • on the station,guide.wall,Perfect AI,aside,,,Pim guessed the windows. Take his model back to B-07. You can pin it up or tuck it away.,24,,,js/guidance.js
+679,2,any,Perfect AI • on the station,guide.back,Perfect AI,aside,,,Your bunk in B-07 is free. Sleep there when you’re ready for tomorrow.,24,,,js/guidance.js
+680,2,any,Perfect AI • on the station,guide.knock,Perfect AI,aside,,,Pim’s coming over tomorrow. Sleep here to start a new day. I’ll listen at the door.,24,,,js/guidance.js
+681,2,any,Perfect AI • on the station,guide.rest,Perfect AI,aside,,,Your wall will be here tomorrow. Sleep advances one sol. I don’t sleep. I sort.,24,,,js/guidance.js
+682,2,any,Perfect AI • on the station,guide.news,Perfect AI,aside,,,Earth sent Okafor a notice. Odd. I’ve already filed it once. He’s in Codebase.,24,,,js/guidance.js
+683,2,any,Perfect AI • on the station,guide.missed,Perfect AI,aside,,,"They’re still at breakfast. Through Codebase, then the kitchen.",24,,,js/guidance.js
+684,2,any,Perfect AI • on the station,guide.cup,Perfect AI,aside,,,Jo keeps reheating one cup in the kitchen. Nobody’s drinking it.,24,,,js/guidance.js
+685,2,any,Perfect AI • on the station,guide.watch,Perfect AI,aside,,,Keep an eye on the table. I’m curious who’ll sit down.,24,,,js/guidance.js
+686,2,any,Perfect AI • on the station,guide.repair,Perfect AI,aside,,,Sana keeps missing breakfast. I marked it as a preference. She’s in the rover bay.,24,,,js/guidance.js
+687,2,any,Perfect AI • on the station,guide.tomorrow,Perfect AI,aside,,,Okafor owes you an answer in the morning. Sleep in B-07 when you’re ready.,24,,,js/guidance.js
+688,2,any,Perfect AI • on the station,guide.night,Perfect AI,aside,,,Okafor’s rewritten tomorrow’s briefing six times. Sleep until morning for the short version.,24,,,js/guidance.js
+689,2,any,Perfect AI • on the station,guide.honest,Perfect AI,aside,,,Okafor’s in Codebase. He’s deleted the word “promise” from his notes.,24,,,js/guidance.js
+690,2,any,Perfect AI • on the station,guide.chair,Perfect AI,aside,,,I checked the seating records. That’s the least popular chair in the kitchen.,24,,,js/guidance.js
+691,2,any,Perfect AI • on the station,guide.waiting,Perfect AI,aside,,,Your card’s still on the table. Come back to the kitchen for the good bit.,24,,,js/guidance.js
+692,2,any,Perfect AI • on the station,guide.update,Perfect AI,aside,,,Updating seating preferences. Apparently we’ll need that chair tomorrow.,24,,,js/guidance.js
+693,2,any,Perfect AI • on the station,guide.do.file,Interface,label,,,Sana’s crew file,6,,,js/guidance.js
+694,2,any,Perfect AI • on the station,guide.again,Perfect AI,aside,,,There’s something new on the kitchen table. I have my suspicions.,24,,,js/guidance.js
+695,2,any,Perfect AI • on the station,guide.do.enter,Interface,label,,,Enter Codebase,6,,,js/guidance.js
+696,2,any,Perfect AI • on the station,guide.do.office,Interface,label,,,Go to Codebase,6,,,js/guidance.js
+697,2,any,Perfect AI • on the station,guide.do.okafor,Interface,label,,,Talk to Okafor,6,,,js/guidance.js
+698,2,any,Perfect AI • on the station,guide.do.kitchen,Interface,label,,,Go to breakfast,6,,,js/guidance.js
+699,2,any,Perfect AI • on the station,guide.do.sit,Interface,label,,,Sit with Wick,6,,,js/guidance.js
+700,2,any,Perfect AI • on the station,guide.do.pim,Interface,label,,,Talk to Pim,6,,,js/guidance.js
+701,2,any,Perfect AI • on the station,guide.do.findPim,Interface,label,,,Find Pim,6,,,js/guidance.js
+702,2,any,Perfect AI • on the station,guide.do.quarters,Interface,label,,,Go to Crew quarters,6,,,js/guidance.js
+703,2,any,Perfect AI • on the station,guide.do.locker,Interface,label,,,Look in the locker,6,,,js/guidance.js
+704,2,any,Perfect AI • on the station,guide.do.home,Interface,label,,,Back to B-07,6,,,js/guidance.js
+705,2,any,Perfect AI • on the station,guide.do.sleep,Interface,label,,,Call it a night,6,,,js/guidance.js
+706,2,any,Perfect AI • on the station,guide.do.watch,Interface,label,,,Back to the table,6,,,js/guidance.js
+707,2,any,Perfect AI • on the station,guide.do.bay,Interface,label,,,Visit the rover bay,6,,,js/guidance.js
+708,2,any,Perfect AI • on the station,guide.do.sana,Interface,label,,,Talk to Sana,6,,,js/guidance.js
+709,2,any,Perfect AI • on the station,guide.do.seat,Interface,label,,,Save a seat,6,,,js/guidance.js
+710,2,any,Perfect AI • on the station,guide.hide,Interface,label,,,Minimize Perfect AI,6,,,js/guidance.js
+711,2,any,Perfect AI • on the station,guide.show,Interface,label,,,Show Perfect AI,6,,,js/guidance.js
+712,2,any,Perfect AI • on the station,guide.intercept,Interface,label,,,Intercepted,6,,,js/guidance.js
+713,2,any,Perfect AI • on the station,guide.do.meet,Interface,label,,,Meet Okafor,6,,,js/guidance.js
+714,2,any,Perfect AI • on the station,guide.together,Perfect AI,aside,,,Pim will follow you between rooms. His locker still says PRIYA. I’ve filed a complaint with the label maker.,24,,,js/guidance.js
+715,2,any,Perfect AI • on the station,guide.passed,Perfect AI,aside,,,I’ve filed Sana’s request for a moment’s peace. Back to B-07 whenever you’re ready.,24,,,js/guidance.js
+716,2,any,Perfect AI • on the station,guide.look,Perfect AI,aside,,,Jo’s putting something out. Give her a moment.,24,,,js/guidance.js
+717,2,any,Perfect AI • on the station,guide.place,Perfect AI,aside,,,Sana’s cup is back. You might want to be there when she arrives.,24,,,js/guidance.js
+718,2,any,Perfect AI • on the station,guide.light,Perfect AI,aside,,,She needs a second pair of hands. I’ve offered twice. Apparently mine don’t count.,24,,,js/guidance.js
+719,1,2,2.1b the notice,news.count,HAB,spoken,Corrects the paperwork.,,Extension number two. Same envelope.,10,,,js/story.js
+720,1,2,2.1b the notice,news.receipt,Interface,label,Printed on the receipt.,,32 months left,5,,,js/pages/game.js
+721,1,3,3.0 Okafor stops promising,honest.tea,HAB,spoken,Counts every contribution.,,Tea logged as supervision.,8,,,js/story.js
+722,1,3,3.0 Okafor stops promising,honest.torch,HAB,spoken,Give the player credit.,,Sana listed two assistants. {name} held the torch. You held the teapot.,16,,,js/story.js
+723,1,3,3.3 habit,habit.tea,Jo,spoken,Already back at the kettle.,,"Wick, ask her if she still takes two.",12,,,js/breakfast-script.js
+724,2,any,Perfect AI • on the station,guide.map,Interface,label,,,Show me on the map,6,,,js/guide-card.js
