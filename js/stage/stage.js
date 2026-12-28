@@ -193,10 +193,10 @@ class Room {
   }
   // nobody stands inside anybody else: overlapping people ease apart (never onto a blocked cell, never out of a bed or off a stool)
   separate(dt) {
-    const A = [...this.actors.values()].filter(a => !a.dead), k = Math.min(1, dt * 13);
+    const A = [...this.actors.values()].filter(a => !a.dead && a.root.visible), k = Math.min(1, dt * 13);
     for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
       const R = (A[i].prop ? .3 : .39) + (A[j].prop ? .3 : .39), p = A[i].root.position, q = A[j].root.position; let dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d >= R) continue;
-      if (d < 1e-3) { dx = Math.cos(i * 2.4 + j); dz = Math.sin(i * 2.4 + j); d = 1; }
+      if (d < 1e-3) { d=.001; dx=d*Math.cos(i*2.4+j); dz=d*Math.sin(i*2.4+j); }
       const pi = A[i].pose, pj = A[j].pose; if (pi && pj) continue;                                   // someone sitting or lying in a bed does not move: the other goes around
       // someone on their way somewhere has right of way: whoever is standing about steps aside, so a walker is never held up for good
       const wi = !!A[i].path, wj = !!A[j].path, one = wi !== wj && !pi && !pj;
@@ -282,8 +282,19 @@ class Actor {
     if (this.focused && !keep) { this.afterFocus = () => this.walkTo(to, then); return; }          // someone is talking to them: carry on afterwards
     if (!keep) this.cancelPlan?.();
     { const s = this.room.nav.snap([to[0], -to[1]]); to = [s[0], -s[1]]; }                  // never end up inside a prop
-    const from = [this.root.position.x, this.root.position.z]; if (Math.hypot(to[0] - from[0], to[1] - from[1]) < .2) { then?.(); return; }
-    const pts = this.room.nav.find([from[0], -from[1]], [to[0], -to[1]]).slice(1).map(p => [p[0], -p[1]]);
+    const from = [this.root.position.x, this.root.position.z];
+    if (Math.hypot(to[0]-from[0],to[1]-from[1]) < .11) {
+      if (this.path) { this.path=null; this.then=null; this.play('idle'); }
+      then?.(); return;
+    }
+    const people=[];
+    for (const a of this.room.actors.values()) {
+      if (a===this || a.dead || !a.root.visible || a.prop) continue;
+      const p=a.root.position;
+      people.push([p.x,-p.z]);
+      if (a.path) { const [x,z]=a.path.at(-1); people.push([x,-z]); }
+    }
+    const pts = this.room.nav.find([from[0], -from[1]], [to[0], -to[1]],people).slice(1).map(p => [p[0], -p[1]]);
     this.path = pts.length ? pts : [to]; this.then = then; this.play('walk'); this.heading?.(this.path[0][0] - from[0]);
   }
   // a body pose that moves the root: sit on a stool, lie on a bunk. p = { kind, to: [x, z], lift, yaw } or null to get up.

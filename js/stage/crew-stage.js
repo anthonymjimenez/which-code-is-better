@@ -1,9 +1,10 @@
 // Who stands where in a room, in real time. Falls back to the sprites if there is no 3D stage.
+import { beside, doorway, errands, partner } from './business.js';
 import { allResolved } from '../conflicts.js';
 import { person } from '../trust.js';
 import { stageFor } from './bridge.js';
 import { prop, raisePhone } from './bunker.js';
-import { POSTS, SEAT_LIFT } from '../codebase-data.js';
+import { PLAN, POSTS, SEAT_LIFT } from '../codebase-data.js';
 import { el } from '../ui.js';
 import { breakfastStage, tableMark, TABLE_ENTRY } from './breakfast.js';
 import { repairing } from '../story-rules.js';
@@ -18,19 +19,24 @@ const places = {
   meeting:{ okafor:[42,72], marcus:[28,73], jo:[55,72], sana:[15,82], wick:[69,72], pim:[84,81], hab:[8,68] },
 };
 const REPAIR = [52,81];
-export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
+export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals,staying} = {}) {
   const slug = s.room;
   const supper = slug === 'kitchen' && (s.resident || allResolved(s)) && (!s.sat || s.atTable || s.breakfast);
   let joining = !!s.atTable;
   const stool = (x,yaw) => ({x:x>1 ? x-.08 : x,z:x>1 ? .99 : .9,yaw,lift:x>1 ? .496 : .285,stand:[x,1.5]});
   const coffeeScene=slug==='office' && !s.met;
-  let coffee,accepted=false,house,houseTime,handling,disposed=false;
+  let jobs,tools,coffee,accepted=false,house,houseTime,handling,disposed=false;
+  const departing=new Set();
+  const entrySide=other=>PLAN[other]?.[0]<PLAN[slug][0] ? -1 : 1;
   function release() {
+    jobs=null; tools?.dispose(); tools=null;
     coffee?.dispose(); coffee=null;
     if (house) handling.releaseProp(house);
     house=null;
   }
   function afterActors() {
+    jobs?.frame(s,speaking || phone,overheard?.[0],departing);
+    tools?.frame(s,speaking?.[0] || overheard?.[0],phone);
     setting?.frame();
     coffee?.update();
     if (house && houseTime!=null) handling.showHouse(actors.get('pim'),house,stage.t-houseTime);
@@ -52,9 +58,9 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
     who === s.companion ? [Math.min(92,at[0]+12),Math.max(70,at[1]-3)] : places[slug]?.[who] ?? [22+others.indexOf(who)*14,78];
   const position = (node,[x,y]) => { node.style.left = x+'%'; node.style.top = y+'%'; };
   function routines() {
-    for (const [id,a] of actors) a.player = !!speaking || !!conflict || supper || !!morning || (underRover && id === 'sana') || id === 'hab' || id === s.companion || s.step !== 'open';
+    for (const [id,a] of actors) a.player = !!speaking || departing.has(id) || !!jobs?.owns(id) || !!conflict || supper || !!morning || (underRover && id === 'sana') || (slug==='office' && id==='okafor' && s.sol>=2 && s.sat) || (slug==='meeting' && s.memories.includes('news') && ['wick','marcus'].includes(id)) || id === 'hab' || id === s.companion || s.step !== 'open';
   }
-  function update(next) { s = next; if (stage) routines(); }
+  function update(next) { s = next; jobs?.update(s); if (stage) routines(); }
   position(flat,at);
   for (const [who,node] of nodes) position(node,point(who));
   const setting = morning && breakfastStage({...morning,host,nodes,still,withSana:s.companion==='sana'});
@@ -70,6 +76,9 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
       switch (kind) {
         case 'defend': return {arm:.93*arc(.42,.3),tilt:-.12*arc(.48,.35),nod:-.12*arc(.76,.32)};
         case 'insist': return {bend:.17*arc(.38,.25),arm:.76*arc(.37,.32),nod:.13*arc(.83,.24)};
+        case 'prepare': return {bend:.23*arc(.79,.4),nod:.18*arc(.6,.5),arm:1.2*arc(.76,.47)+.6*arc(1.5,.27)};
+        case 'tune': return {bend:.14*arc(.75,.36),nod:.25*arc(.68,.37),tilt:-.22*arc(1.4,.4)};
+        case 'repair': return {bend:.84*arc(1.12,.83),arm:.48*arc(1.1,.84)+.17*Math.sin(time*14)*arc(1.25,.57),nod:.17*arc(.96,.55)};
         case 'shim': return {bend:.73*arc(.66,.37),tilt:.18*arc(.46,.34),nod:.21*arc(.49,.32),arm:.7*arc(.65,.27)};
         case 'invite': return {tilt:.16*arc(.44,.35),arm:.88*arc(.48,.33)};
         case 'aside': return {bend:.2*arc(.64,.53),nod:.27*arc(.43,.33),tilt:.085*arc(.78,.35)};
@@ -83,10 +92,22 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
     if (speaking) return;
     overheard = who ? [who,line,mood,voice] : null;
     const source = actors.get(who);
-    if (me) me.lookAt=source ? source.root.position.clone().setY(1.15) : null;
+    const listener=source && !(supper && who==='wick') && partner(slug,who,actors,morning?.phase);
+    const eyes=a=>a.root.position.clone().add({x:0,y:['wick','pim'].includes(a.who) ? .63 : a.seated ? .95 : 1.18,z:0});
+    if (me) me.lookAt=source ? eyes(source) : null;
     for (const [id,a] of actors) {
       a.face = pair.includes(id) && !source ? 'angry' : person(s,id).mood;
-      a.lookAt = source && source !== a ? source.root.position.clone().setY(1.2) : null;
+      if (id===listener) {
+        a.lookAt=eyes(source);
+        if (!a.path && !a.pose) a.goalYaw=a.faceYaw=Math.atan2(a.lookAt.x-a.root.position.x,a.lookAt.z-a.root.position.z);
+        if (!a.path && !a.task) beat(a,'nod');
+      } else if (a===source) {
+        a.lookAt=listener ? eyes(actors.get(listener)) : eyes(me);
+        if (morning?.phase==='cup' && who==='sana' && !a.path) {
+          a.goalYaw=a.faceYaw=Math.atan2(a.lookAt.x-a.root.position.x,a.lookAt.z-a.root.position.z);
+        }
+      }
+      else if (!source && !morning) a.lookAt=null;
       if (a === source) {
         a.face=mood || a.face;
         a.say(line,32,voice);
@@ -116,6 +137,7 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
             beat(a,'shim');
           }
         }
+        if (slug==='quarters' && id==='pim' && s.showingModel) beat(a,'curious');
         if (supper && id==='wick') {
           if (!s.sat) a.react('wave',950);
           else {
@@ -143,6 +165,11 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
     for (const a of actors.values()) { a.lookAt = null; a.talk = null; a.face = 'neutral'; if (!a.path && !a.pose) a.play('idle'); }
     const a = actors.get(who);
     if (!a || !me) return;
+    if (a.path && !morning && !departing.has(who) && !coffee) {
+      a.path=null;
+      a.then=null;
+      a.play('idle');
+    }
     const p = a.root.position, q = me.root.position, side = Math.sign(q.x-p.x) || 1;
     a.lookAt = p.clone().set(p.x+side*.54,1.2,p.z+1.9);        // cheat toward the camera so the face stays visible
     a.face = mood; a.say(line,32,voice);
@@ -164,7 +191,7 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
       } else beat(a,'invite');
     }
     if (!coffee && (mood === 'surprised' || mood === 'angry')) a.react(mood === 'angry' ? 'point' : 'startle',850);
-    for (const [id,other] of actors) if (other !== a) { other.face = person(s,id).mood; other.lookAt = p.clone().setY(1.2); }
+    for (const [id,other] of actors) if (other !== a) { other.face = person(s,id).mood; if (other.root.position.distanceTo(p)<2.4 || id===partner(slug,who,actors)) other.lookAt=p.clone().setY(1.1); }
     me.lookAt=p.clone().setY(1.15);
     if (!me.seated) me.goalYaw = me.faceYaw = coffee && who==='okafor' ? .87 : Math.atan2(p.x-q.x,p.z-q.z);
     if (!a.seated) a.goalYaw = a.faceYaw = side*.35;
@@ -187,21 +214,35 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
     handset = prop(T,me,true); handset.visible = false;
     me.place(...stage.floorAt(at));
     for (const a of people) {
-      a.place(...stage.floorAt(point(a.who)));
+      const id=a.who;
+      const shoulder=id===s.companion && !(id==='pim' && s.showingModel);
+      const incoming=!conflict && !morning && !supper && !coffeeScene && !underRover &&
+        (arrivals?.[id] || (shoulder && fromRoom));
+      const target=stage.floorAt(point(id));
+      const here=staying?.get(id);
+      a.place(...(incoming ? stage.floorAt(doorway(slug,entrySide(incoming))) : here || target));
       a.node = nodes.get(a.who);
       actors.set(a.who,a);
       const post = POSTS[slug]?.[a.who];
       a.post = null;
-      if ((supper || morning) && a.who === 'wick') {
+      if (incoming) {
+        const {x,z}=a.root.position;
+        const others=people.filter(other=>other!==a).map(other=>[other.root.position.x,other.root.position.z]);
+        const to=shoulder ? beside(room.nav,[me.root.position.x,me.root.position.z],[x,z],others) : target;
+        a.faceYaw=a.goalYaw=0;
+        a.walkTo(to,()=>{
+          if (shoulder) a.lookAt=me.root.position.clone().setY(1.12);
+          else beat(a,'nod');
+        });
+      } else if ((supper || morning) && a.who === 'wick') {
         a.seatNow(stool(2.3,-.84)); a.mug(true); a.sip(true);
       } else if (!conflict && post?.sit && a.who !== s.companion && !(!s.met && a.who === 'okafor')) {
         a.seatNow({x:post.x,z:-post.y,yaw:post.face*Math.PI/2,stand:[post.x,-post.y+.72],lift:SEAT_LIFT});
         a.post = {...post,z:-post.y,yaw:post.face*Math.PI/2,lift:SEAT_LIFT,roam:post.roam && s.step === 'open'};
-        a.typing = 5;
+        a.typing = post.work ? 5 : 0;
       } else if (underRover && a.who === 'sana') {
-        // Bent over the front wheel, working. She stops for a moment when someone talks to her.
-        a.yaw = a.faceYaw = a.goalYaw = -1.75;
-        a.task = time => speaking ? {} : {bend:.78+.05*Math.sin(time*1.7),nod:.3,arm:.55+.3*Math.sin(time*6.5)};
+        a.place(.81,-.17);
+        a.yaw=a.faceYaw=a.goalYaw=-2.78;
       } else a.yaw = a.faceYaw = a.goalYaw = point(a.who)[0] > 50 ? -.5 : .5;
     }
     if (supper) {
@@ -221,6 +262,10 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
     if (joining) { me.seatNow(stool(.5,.84)); position(flat,[56,84]); }
     stage.setLights({mood:'day'});
     stage.mount(host);
+    if (!conflict) {
+      jobs=errands(room,actors,me,s,beat);
+      tools=props.workProps(room,actors,me,s);
+    }
     routines();
     setting?.start();
     room.afterActors=afterActors;
@@ -234,13 +279,11 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
       }
     }
     if (slug==='quarters' && s.showingModel && actors.has('pim')) {
+      // Start ahead of the player, on the locker side of the rug.
       const pim=actors.get('pim');
-      pim.faceYaw=-.62;
-      pim.walkTo([.49,-1.64],()=>{ if (!speaking) pim.react('point',800); });
+      pim.place(-.72,-.47); pim.faceYaw=pim.goalYaw=2.38;
     }
-    if (slug === 'kitchen' && !s.sat) {
-      actors.get('jo')?.carry('butter'); actors.get('sana')?.mug(true);
-    }
+    if (supper) actors.get('jo')?.carry('butter');
     if (phone) raisePhone(me,handset,true);
     if (speaking) speak(...speaking);
     else if (overheard && !overheard[3]?.cancelled) listen(...overheard);
@@ -259,6 +302,25 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
   if (stageFor(slug)) requestAnimationFrame(() => mount().catch(e => { console.warn('Using crew sprites',e); setting?.start(); }));
   else setting?.start();
   return {
+    positions() {
+      const list=new Map();
+      for (const [id,a] of actors) if (!a.pose && !departing.has(id)) list.set(id,[a.root.position.x,a.root.position.z]);
+      return list;
+    },
+    headingOut(next) {
+      if (!stage || conflict || morning || supper || coffeeScene || speaking || overheard) return;
+      for (const [id,a] of actors) {
+        const destination=next[id]?.[0];
+        if (!destination || destination===slug || id===s.companion || departing.has(id)) continue;
+        departing.add(id);
+        a.cancelPlan?.();
+        a.lookAt=null;
+        a.player=true;
+        a.walkTo(stage.floorAt(doorway(slug,entrySide(destination))),()=>{
+          a.goalYaw=a.faceYaw=entrySide(destination)*Math.PI/2;
+        });
+      }
+    },
     receiveCoffee(contact) {
       accepted=true;
       if (coffee) coffee.accept(contact);
@@ -288,7 +350,22 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
       const locker=slug==='quarters' && key==='locker';
       if (locker) at=[44,70];
       const follow = locker ? [54,65] : [at[0]+(at[0] < 20 ? 13 : -13),at[1]-3];
-      if (me) { me.walkTo(stage.floorAt(at),done); friend?.walkTo(stage.floorAt(follow)); }
+      if (me) {
+        me.lookAt=null;
+        me.walkTo(stage.floorAt(at),done);
+        if (friend && !departing.has(friend.who)) {
+          const dest=me.path?.at(-1) ?? [me.root.position.x,me.root.position.z];
+          const others=[...actors.values()].filter(a=>a!==friend && a.root.visible).map(a=>[a.root.position.x,a.root.position.z]);
+          const from=[friend.root.position.x,friend.root.position.z];
+          const to=locker ? [.02,-1.14] : beside(stage.nav,dest,from,others);
+          friend.walkTo(to,()=>{
+            if (speaking || overheard) return;
+            friend.lookAt=friend.root.position.clone().set(dest[0],1.12,dest[1]);
+            friend.goalYaw=friend.faceYaw=Math.atan2(dest[0]-to[0],dest[1]-to[1])*.7;
+            beat(friend,'curious');
+          });
+        }
+      }
       else {
         if (!conflict && s.companion && nodes.has(s.companion) && !(morning && tableMark(s.companion))) position(nodes.get(s.companion),follow);
         setTimeout(done,still ? 0 : 300);

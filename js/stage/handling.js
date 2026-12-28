@@ -1,6 +1,8 @@
 // Attach small props in world space after the skeleton has been evaluated.
 // A wrist can turn independently of a full cup. Keep the handle at the glove.
 import * as T from '../vendor/three.js';
+import { repairing } from '../story-rules.js';
+import { eased } from './performance.js';
 import { ease } from './contact.js';
 
 const point=(bone)=>bone.getWorldPosition(new T.Vector3());
@@ -181,4 +183,128 @@ export function tableSetting() {
     },
     dispose(){ ink.dispose(); releaseProp(group); },
   };
+}
+
+// A few shared, rig-sized props. Only the rooms that need them pay for them.
+// The glove is solved first so even an interrupted reach keeps hold of the object.
+export function workProps(stage,cast,me,s) {
+  const group=new T.Group(), tasks=[];
+  let last=stage.t,blend=0;
+  const paint=color=>ceramic(color);
+  const block=(g,c,w,h,d,x,y,z)=>piece(g,new T.BoxGeometry(w,h,d),paint(c),x,y,z);
+  const light=(g,c,r,x,y,z)=>piece(g,new T.SphereGeometry(r,8,6),new T.MeshBasicMaterial({color:c}),x,y,z);
+  const make=()=>{ const g=new T.Group(); group.add(g); return g; };
+  const attach=(a,g,goal)=>{
+    reach(a,'R',goal,1);
+    g.position.copy(point(a.bones.handR));
+    g.quaternion.copy(a.root.quaternion);
+  };
+  const marcus=cast.get('marcus'), wick=cast.get('wick'), sana=cast.get('sana');
+  if (s.room==='kitchen' && marcus?.bones.handR && (!s.sat || s.breakfast)) {
+    const set=make();
+    block(set,'#21303d',.152,.245,.105,0,.083,.065);
+    block(set,'#e17932',.165,.044,.115,0,.137,.065);
+    block(set,'#302938',.021,.205,.021,-.054,.295,.067);
+    for (let i=0;i<3;i++) block(set,'#708688',.092,.012,.007,0,.099-i*.027,.12);
+    const lamp=light(set,0x83ffb1,.018,.042,.178,.12);
+    let up=0;
+    tasks.push((state,speaker)=>{
+      const call=speaker==='marcus' || (!state.sat && !marcus.path && Math.sin(stage.t*.89)>.49);
+      up+=((call?1:0)-up)*blend;
+      attach(marcus,set,local(marcus,-.285,.82+.36*up,.29-.22*up));
+      set.rotateZ(.13+up*.18);
+      lamp.visible=!call || Math.sin(stage.t*18)>0;
+    });
+  }
+  if (s.room==='meeting' && s.memories.includes('news') && wick?.seated && marcus?.seated) {
+    const mic=make(), desk=make();
+    mic.position.set(1.31,.69,-.75);
+    piece(mic,new T.CylinderGeometry(.12,.16,.055,16),paint('#28333f'),0,.03,0);
+    block(mic,'#3a4151',.033,.24,.033,0,.14,0);
+    piece(mic,new T.CapsuleGeometry(.071,.081,5,12),paint('#273345'),0,.3,0).rotation.x=-.42;
+    const led=light(mic,0xff4e28,.027,0,.234,.052);
+    desk.position.set(-1.52,.692,-.82);
+    block(desk,'#26414b',.48,.11,.27,0,.055,0);
+    for (let i=0;i<4;i++) block(desk,'#f8b563',.046,.033,.09,.02+i*.054,.12,0);
+    const dial=light(desk,0x89f7cc,.033,-.13,.124,.022);
+    let on=0;
+    tasks.push((state,speaker)=>{
+      const live=speaker==='wick';
+      led.visible=live;
+      dial.visible=!live || Math.sin(stage.t*22)>.2;
+      on+=((live?1:0)-on)*blend;
+      if (wick.seated) reach(wick,'R',mic.position.clone().add({x:0,y:.09,z:-.04}),.25+.74*on);
+      if (marcus.seated) reach(marcus,'L',desk.position.clone().add({x:.11,y:.15,z:0}),.91-.2*on);
+    });
+  }
+  const commander=cast.get('okafor');
+  if (s.room==='office' && commander?.seated && s.sat && s.sol>=2) {
+    commander.typing=0;
+    const notice=make();
+    const tea=s.memories.includes('news') && s.sol>(s.noticeSol ?? 2);
+    if (tea) notice.add(cupModel());
+    else {
+      block(notice,'#ffefc9',.35,.41,.009,.154,.13,0);
+      block(notice,'#b14f35',.29,.06,.012,.154,.275,0);
+      for (let i=0;i<4;i++) block(notice,'#7f7772',.26-i*.018,.013,.014,.154,.2-i*.049,0);
+    }
+    let raise=0;
+    tasks.push((state,speaker)=>{
+      notice.visible=commander.seated;
+      if (!notice.visible) return;
+      raise+=((speaker==='okafor'?1:0)-raise)*blend;
+      commander.typing=0;
+      attach(commander,notice,local(commander,-.22,.63+.12*raise,.36));
+      notice.rotateX(tea?0:.56-.4*raise);
+      if (!tea) reach(commander,'L',notice.position.clone().add({x:.3,y:.02,z:0}),.94);
+    });
+  }
+  if (s.room==='rover-bay' && sana?.bones.handR && repairing(s)) {
+    const wrench=make();
+    block(wrench,'#f6b648',.054,.25,.052,0,.049,.017);
+    block(wrench,'#576275',.135,.075,.066,0,.18,.017);
+    for (const sign of [-1,1]) block(wrench,'#a6b1bf',.039,.08,.055,.05*sign,.235,.017);
+    const torch=make();
+    block(torch,'#393449',.085,.09,.23,0,0,.035);
+    block(torch,'#ef8b3a',.132,.13,.1,0,0,.149);
+    light(torch,0xfff2c5,.057,0,0,.201);
+    const pool=new T.Mesh(new T.CircleGeometry(.48,24),new T.MeshBasicMaterial({
+      color:0xffd98a,transparent:true,opacity:.3,depthWrite:false,blending:T.AdditiveBlending}));
+    pool.rotation.x=-Math.PI/2; group.add(pool);
+    tasks.push((state,speaker,phone)=>{
+      const work=!sana.path && !speaker && !!sana.task;
+      attach(sana,wrench,local(sana,-.22,work ? .51 : .77,work ? .55 : .22));
+      wrench.rotateX(work ? 1.19+.4*Math.sin(stage.t*11) : .45);
+      torch.visible=pool.visible=state.memories.includes('torch') && !me.path && !phone && !!me.bones.handR;
+      if (!torch.visible) return;
+      attach(me,torch,local(me,-.19,.87,.35));
+      pool.position.set(sana.root.position.x,.021,sana.root.position.z-.39);
+      pool.scale.set(1,.65,1);
+      torch.lookAt(pool.position);
+    });
+  }
+  if (tasks.length) stage.scene.add(group);
+  return {
+    frame(state,speaker,phone) {
+      blend=eased(stage.t-last,8);
+      last=stage.t;
+      for (const task of tasks) task(state,speaker,phone);
+    },
+    dispose(){ releaseProp(group); },
+  };
+}
+
+// Guide a single cup between the table and a hand. The hand travels out
+// before the cup lifts, and remains on the handle until it has landed.
+export function teaInHand(actor,cup,table,lift,grip) {
+  const rest=new T.Vector3(...table);
+  const palm=local(actor,-.2,actor.seated ? .68 : .86,.32);
+  const goal=rest.clone().lerp(palm,lift);
+  goal.y+=.12*Math.sin(lift*Math.PI);
+  const offset=new T.Vector3(-.08,0,.035).applyQuaternion(actor.root.quaternion);
+  reach(actor,'R',goal.clone().sub(offset),grip);
+  const hand=actor.bones.handR;
+  if (hand) goal.lerp(point(hand).add(offset),ease(0,.52,lift));
+  cup.position.copy(goal);
+  cup.rotation.y=-1.45*lift+actor.yaw*lift;
 }

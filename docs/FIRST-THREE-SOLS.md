@@ -93,6 +93,14 @@ Slide out the stool. Turn over a fresh scrap of paper. There’s a sun on it, sl
 
 *Watch for* the player checking the table again. Ask whose idea the new breakfast was. A good answer is “Mine, I think.”
 
+## Watch once with the sound off
+
+- **First morning.** Let Wick wait a moment. Jo should go back to the counter, Marcus should check his radio, and Pim should be low enough to see the wobbly leg. Follow Pim into quarters. Leave him room to get to the locker.
+- **Second morning.** Follow the same cup from Jo’s hand to the kettle, back to the table and out with Sana. At the rover, watch where the light lands when you help her.
+- **Third morning.** Watch Sana notice the card before she sits. Wick still braces the table. In the meeting room, check who reaches for the controls when Wick takes the mic.
+
+The [shift roster](../js/sim.js) chooses the room. [Everyday routines](../js/stage/business.js) run only in the visible room. A stop specifies where to stand, what to look at, how long to stay and a gesture. [Breakfast](../js/stage/breakfast.js) takes over for the shared scenes. Keep the timing of these actions independent of the wording, so changing a line or skipping a conversation leaves everyone free to carry on.
+
 ## If they go the other way
 
 | Detour | Keep it coherent |
