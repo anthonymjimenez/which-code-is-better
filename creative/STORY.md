@@ -6,7 +6,7 @@
 
 The first morning works if the player remembers **who saved the seat**. They can leave halfway through a conversation, stay home or take the long way round. The opening keeps people near familiar gathering places for about fifteen minutes. Breakfast will wait.
 
-The playable opening reaches Pim’s first visit. See [A seat at breakfast](../docs/FIRST-THREE-SOLS.md) for the later breakfast proposal.
+The opening runs through the shared breakfast on the third morning. See the [current script](../docs/script/READ-THROUGH.md) for the live dialogue. The examples below are earlier takes.
 
 ## One route through the morning
 
@@ -32,6 +32,10 @@ Wick sat on both chairs. His legs are asleep. If you sit, let the room go quiet 
 **Back home.** The place card has a sun where your title should be. The windows in the little house were punched out with a pencil. Both can go on the wall in B-07. If you missed one, the other still makes sense.
 
 **The next morning.** Pim comes to B-07. He notices his house, checks the real window if the model is stored, or finds another detail if you never went to the locker. He writes to Wick about what he saw. Rearranging things later never changes that note.
+
+**The notice.** Earth says 32 months remain. HAB has proof the senior staff knew before boarding. Jo still blames Wick. She keeps a cup warm for Sana, who has been up all night working on the rover.
+
+**The third morning.** Okafor comes clean. You can save the place next to Wick. Sana sits, Jo offers both of them tea, and the next time you visit the table someone has already set the place.
 
 ## Two views of a small kindness
 

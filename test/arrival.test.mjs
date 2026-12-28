@@ -15,7 +15,7 @@ test('every Wick conversation reaches free exploration with exactly one badge', 
     }
     assert(!prior.includes(key), 'dialogue loop at ' + key);
     const beat = beats[key];
-    assert(beat && beat.line && beat.replies.length && FACES[beat.mood], key);
+    assert(beat && typeof beat.line === 'string' && beat.replies.length && FACES[beat.mood], key);
     visited.add(key);
     for (const [label, to] of beat.replies) {
       assert(label.trim());

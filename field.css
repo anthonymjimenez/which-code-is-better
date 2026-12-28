@@ -113,6 +113,7 @@
 @media(max-width:760px),(max-height:650px) {
  .sol .speech,.op .op-layer .speech {padding:36px 17px 15px}
  .sol .speech p,.op .op-layer .speech p {font-size:18px;margin:4px 0 12px}
+ .sol .speech .speech-x {top:4px;right:8px}
  .sol .voice-coin {width:50px;height:50px}
  .sol .speech-name {top:-19px;left:13px}
  .sol .speech-name strong {font-size:11px}
@@ -353,7 +354,7 @@
 }
 @media(max-height:510px) and (orientation:landscape) {
  .op .op-home[data-look] .op-layer {justify-items:start;padding:0 1vw 2vh}
- .op .op-home[data-look] .speech {width:54vw;padding:26px 14px 10px}
+ .op .op-home[data-look] .speech {width:54vw;padding:34px 14px 10px}
  .op .op-home[data-look] .speech p {font-size:15px;margin:4px 0}
  .op .op-home[data-look] .speech-context {display:none}
  .op .op-home[data-look] .speech-name {scale:.72;transform-origin:left top}
@@ -372,3 +373,20 @@
  .op .speech.handoff .speech-foot {gap:5px}
  .op .speech.handoff .speech-replies button {padding:0 10px;font-size:14px}
 }
+
+/* The shared breakfast. Its props are live models, and these stand in when there is no stage. */
+.op .op-table-set,.op .op-table-set>* {position:absolute;pointer-events:none}
+.op .op-table-set {inset:0}
+.op .op-table-set [hidden],.op .stage-on .op-table-set {display:none}
+.op .op-late-cup {left:54.5%;top:62%;width:2%;aspect-ratio:.86;transform:translate(-50%,-50%);border-radius:8% 8% 34% 34%;background:#ffedbb;border-top:3px solid #ce4b26}
+.op .op-late-cup::after {content:'';position:absolute;left:92%;top:18%;width:38%;height:50%;box-sizing:border-box;border:2px solid #ffedbb;border-left:0;border-radius:0 45% 45% 0}
+.op .op-place-card {left:62.5%;top:62%;width:4.2%;transform:translate(-50%,-50%) rotate(7deg)}
+.sol.op button.op-save-seat {position:absolute;left:56.2%;top:75%;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 16px 5px 7px;border:var(--edge);border-radius:13px;background:var(--paper);color:var(--ink);font-family:var(--head);font-size:16px;white-space:nowrap;box-shadow:var(--press);cursor:pointer}
+.sol.op button.op-save-seat img {width:32px;height:32px;object-fit:contain}
+.sol.op button.op-save-seat span {color:var(--ink)}
+.sol.op button.op-save-seat:hover {background:#fff0c0}
+.sol.op button.op-save-seat:focus-visible {outline:3px solid var(--fire);outline-offset:4px}
+@media (max-width:560px) { .sol.op button.op-save-seat {gap:4px;padding:4px 10px 4px 5px;font-size:12px} .sol.op button.op-save-seat img {width:22px;height:22px} }
+/* A line the writer cut. The person acts, and only the answer is on the card. */
+.sol .speech.silent>p {display:none}
+.op .op-room button.op-actor[hidden] {display:none}

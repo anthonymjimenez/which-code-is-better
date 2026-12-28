@@ -2,9 +2,9 @@
 
 [Beat sheet](beats.csv) · [Three mornings](FIRST-THREE-SOLS.md) · [Current script samples](../creative/dialogue.csv) · [Sound cues](../creative/sound-cues.csv)
 
-Use the editable sheet as a rehearsal copy. One row describes a moment. The first columns hold its identity, situation, action, outcome and an alternative if interrupted. Edit the last three columns freely. Keep alternate takes in separate copies of the sheet. Only approved copy moves into the game later.
+**The [workbook](script/WORKBOOK.csv) is live.** Edit `YOUR_LINE`, keep the row ID and save as UTF-8 CSV. Reload to hear the change. A blank uses the placeholder. Use `(silent)` for an optional aside. Read the [guide](script/HOW-TO-REWRITE.md) and [scene outline](script/OUTLINE.md) before a full pass.
 
-**Today these CSVs are references. They are never loaded by the game.** The sheet IDs describe encounters, not new save keys. For example, `model` refers to a scene that awards the existing `tiny` memory. Keep `tiny` even if you rename the house.
+The [beat sheet](beats.csv) records actions and outcomes. The older creative dialogue sheets are reference takes. Save keys such as `tiny` remain stable across rewrites.
 
 ## A first exercise
 
@@ -26,20 +26,10 @@ Keep one take. Never stack all three. If an animation can replace the line, let 
 4. Read at two speeds. The game voices follow the letters. Test short and long names, wrapping on a narrow phone, a skipped line and a quiet aside. Leave the next action understandable when muted.
 5. Give the sound director the beat ID and a note if a line got longer, the pause moved or the speaker changed. Keep the door tap, stool and cup attached to physical actions through every take.
 
-## Where the current words live
+## Rehearsal
 
-| Material | Live source |
-| --- | --- |
-| Wick’s wake-up and badge | `js/arrival-data.js` · preserve the reply destinations |
-| Coffee, sitting with Wick, locker, companion actions, optional Power invitation | `js/pages/game.js` · some lines are embedded in action handlers |
-| Room conversations, memories, direct messages, wall labels and cues | `js/mornings.js` |
-| Later greetings, impressions and companions | `js/shift-lines.js`, `js/crew.js` |
-| Objects, bunker and outdoor copy | `js/rooms-data.js`, `js/pages/home.js`, `js/mars-data.js` |
-| Optional dispute | `slot` in `js/conflicts-data.js` · preserve old resolution keys |
-| Voice rhythm, mix and actions | `js/bubble.js`, `js/opening-audio.js`, `js/sfx.js` |
+Run `node tools/script.mjs` to check for missing IDs and refresh the [read-through](script/READ-THROUGH.md). Run `node --test` to check the scenes and their speakers. After editing JavaScript or CSS, run `node tools/stamp.mjs` before testing.
 
-## Before a wholesale rewrite
+For a browser rehearsal with Playwright and Chrome installed, run the local server in the README, then use `python3 tools/playthrough.py http://127.0.0.1:8771/ chrome --out /tmp/three-sols`. Add `--detour` to skip the model and miss the late cup. Use `--script path/to/copy.csv` to audition an alternate script without replacing the original.
 
-As each scene gets touched in a future build, give its individual lines stable keys such as `seat.aside`. Move the words out of click handlers into a small data table. Keep the trigger, pose, pause, contact sound and save effects in the scene. The current ambient speaker in `js/pages/game.js` remembers literal words in `spoken`. Switch it to line IDs so two people can both say “Morning.” without silencing each other. Check any tests and `tools/playthrough.py` that locate actions by their captions. Preserve accessible names when adding stable selectors.
-
-For each changed beat, try the original and a deliberately different take. The room, next available action, ownership, trust and later visit should match. Then test walking away and reloading. After a future code edit, run `node tools/stamp.mjs` and `node --test` from the game directory. Editing this sheet alone needs neither command.
+The timing and actions live in `js/pages/game.js`, `js/story.js` and `js/stage/breakfast.js`. Check the room, next action, trust and later visit after a rewrite. Try leaving and reloading mid-gesture.

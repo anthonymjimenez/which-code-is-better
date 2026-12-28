@@ -1,7 +1,7 @@
 // The Stage: a room drawn by one WebGL canvas. The picture of the room is the sum of light-group passes rendered in Blender (so lights can be turned
 // down, flicker or change colour), props are their own layers lit by the same sums, and the crew are real skinned characters that walk the room's
 // floor and stand behind its props (depth-only proxies). Loaded lazily: nothing here runs until a room asks for it.
-import { riseAt, ease, gait, heelContact } from './contact.js';
+import { riseAt, ease, gait, heelContact, frameStep } from './contact.js';
 import { cupModel, carryCup, releaseProp } from './handling.js';
 import { footfall } from '../sfx.js';
 import { Director } from './director.js';
@@ -128,6 +128,7 @@ class Room {
   }
   // ---- sizing and mounting
   mount(host, gone = []) {
+    this.slow = 0; // Judge the current visit, not frames from the last breakfast.
     this.host = host; this.setTaken(gone); host.classList.add('stage-on'); host.prepend(this.canvas); this.fridge?.attach(host); this.size(); if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame(t => this.tick(t)); }
   }
   // let go of a host (a mini stage on the hub or controls page): take the canvas away and retire anyone who was only there for display
@@ -172,7 +173,8 @@ class Room {
     if (!this.host?.isConnected) { this.running = false; return; }
     requestAnimationFrame(t => this.tick(t));
     if (document.hidden) { this.last = now; return; }
-    const raw = (now - this.last) / 1000, dt = Math.min(.05, raw); this.last = now; this.t += dt;
+    // A frame's timestamp can be earlier than the performance.now() taken at mount. Never run time backwards.
+    const raw = (now - this.last) / 1000, dt = frameStep(raw); this.last = now; this.t += dt;
     this.slow = raw > .055 ? (this.slow || 0) + 1 : Math.max(0, (this.slow || 0) - 2); if (this.slow > 120 && this.onSlow) { const f = this.onSlow; this.onSlow = null; f(); return; }
     if (this.canvas.clientWidth && Math.abs(this.canvas.width / this.renderer.getPixelRatio() - this.canvas.clientWidth) > 2) this.size();
     this.light(dt);

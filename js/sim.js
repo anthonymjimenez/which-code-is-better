@@ -1,3 +1,4 @@
+import { t } from './script.js';
 import { active, aftermath, allResolved, conflictById, resolve, upcoming } from './conflicts.js';
 import { COMPANIONS, crew, homes, pimRoute } from './crew.js';
 import { knownMoment, person, remember, remembers } from './trust.js';
@@ -5,8 +6,11 @@ import { HOME, PLACES, SIGHTS } from './mars-data.js';
 import { PLAN } from './codebase-data.js';
 import { pins, visited, observation } from './mornings.js';
 import { AVATARS } from './avatar.js';
+import { gathered, table, validTable } from './breakfast.js';
+import { briefing } from './story.js';
+import { repairing } from './story-rules.js';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export { crew };
 
 // Preserve old endings and trust. Never require a returning player to finish a dispute.
@@ -17,8 +21,8 @@ export function moveIn(s,now) {
 }
 export const newGame = ({name,who,greeting},now=Date.now()) => moveIn(remember({v:SAVE_VERSION,name,who,step:'okafor',room:'office',memories:[]},['human','late'].includes(greeting) ? greeting : null),now);
 export const rooms = {
-  office:'Codebase', meeting:'Meeting room', lounge:'Break room', kitchen:'Kitchen', quarters:'Crew quarters', medical:'Medical', 'cold-store':'Cold store',
-  water:'Water', power:'Power', fabrication:'Workshop', 'life-support':'Life support', pressure:'Pressure', oxygen:'Oxygen', 'rover-bay':'Rover bay', airlock:'Airlock', ship:'Ship',
+  office:t('room.name.office'), meeting:t('room.name.meeting'), lounge:t('room.name.lounge'), kitchen:t('room.name.kitchen'), quarters:t('room.name.quarters'), medical:t('room.name.medical'), 'cold-store':t('room.name.cold-store'),
+  water:t('room.name.water'), power:t('room.name.power'), fabrication:t('room.name.fabrication'), 'life-support':t('room.name.life-support'), pressure:t('room.name.pressure'), oxygen:t('room.name.oxygen'), 'rover-bay':t('room.name.rover-bay'), airlock:t('room.name.airlock'), ship:t('room.name.ship'),
 };
 export const allowed = (s,room) => Object.hasOwn(PLAN,room) && (s.step === 'open' || room === 'office' || (s.step === 'kitchen' && room === 'kitchen'));
 export const lockedWhy = s => s.step === 'okafor' ? 'Okafor is waiting for you here.' : 'Breakfast first. Everyone is waiting in the Kitchen.';
@@ -28,7 +32,7 @@ export function travel(s,room) {
   const moving = {...s,room};
   if (room !== s.room) delete moving.atTable;
   if (s.resident) {
-    if (room!=='kitchen') delete moving.breakfast;
+    if (room!=='kitchen') { delete moving.breakfast; delete moving.gathering; }
     if (room!=='quarters') delete moving.showingModel;
     if (room!=='power') delete moving.listening;
     return moving;
@@ -76,14 +80,13 @@ export function roster(s,now) {
     // A visit starts a memory that can bring people together elsewhere.
     const breakfast = !s.sat || s.breakfast;
     if (breakfast) put('wick','kitchen','Saving your seat');
-    if (morning && breakfast) {
+    if (breakfast) {
       put('marcus','kitchen','Levelling the table');
       put('jo','kitchen','Making toast');
     }
     if (breakfast && !remembers(s,'tiny')) put('pim','kitchen','Fixing a chair');
     if (morning && !breakfast) {
       put('wick','meeting','Folding a banner');
-      if (!remembers(s,'banner')) put('sana','meeting','Finding somewhere quiet');
       if (!remembers(s,'tiny')) put('pim','quarters','Making a model');
       if (remembers(s,'tiny') && !remembers(s,'rally')) {
         put('jo','lounge','Playing doubles'); put('marcus','lounge','Asking for a replay');
@@ -101,6 +104,18 @@ export function roster(s,now) {
     }
     const echo = aftermath(s,now);
     if (echo?.room===s.room) for (const id of [...echo.staying,echo.who]) put(id,s.room,'Hanging back');
+    // She is under the rover until it works. Everyone else has opinions about it.
+    if (repairing(s)) put('sana','rover-bay','Fixing the rover');
+    if (briefing(s)) { put('okafor','office','Holding a notice from Earth'); put('hab','office','Holding the receipt'); }
+    // Afterwards there is someone at the table to notice that they didn't set the place.
+    if (s.room==='kitchen' && !s.inBunk && table(s)==='habit') put('wick','kitchen','Looking at the spare place');
+    if (gathered(s)) {
+      // A clear sightline, and nobody to redraw the room halfway through the moment.
+      for (const [id,[room]] of Object.entries(on)) {
+        if (room==='kitchen') put(id,homes[id].find(x=>x!=='kitchen'),'On shift');
+      }
+      put('wick','kitchen','Eating breakfast'); put('jo','kitchen','Keeping a cup warm'); put('sana','kitchen','Coming off night shift');
+    }
     if (s.companion) put(s.companion,s.room,'With you');
     return on;
   }
@@ -130,7 +145,7 @@ export const COME = 50;
 export const canCompanion = who => Object.hasOwn(COMPANIONS,who);
 // Pim volunteers for his own repair. Once credited he follows the usual trust rule.
 export const pimOffer = s => s.step === 'open' && !remembers(s,'trip:pim') && !person(s,'pim').wary;
-export const willCome = (s,who) => canCompanion(who) && !person(s,who).wary &&
+export const willCome = (s,who) => canCompanion(who) && !(who === 'sana' && repairing(s)) && !person(s,who).wary &&
   ((who === 'pim' && pimOffer(s)) || person(s,who).trust >= COME);
 export const hasGuide = s => s.companion === 'pim' && pimOffer(s);
 export const guidedPlace = s => hasGuide(s) ? PLACES.find(p => p.id === pimRoute.place) : null;
@@ -174,10 +189,11 @@ export function answerPim(s) {
 const remembersBreakfast = s => conflictById('breakfast').resolutions.some(r => remembers(s,'breakfast:'+r.key));
 export function validGame(s) {
   return AVATARS.includes(s?.who) && typeof s.name === 'string' && !!s.name.trim() && ['okafor','kitchen','open'].includes(s.step) && Array.isArray(s.memories) &&
-    s.memories.every(knownMoment) && allowed(s,s.room) && ['found','sights','fog','readConflicts'].every(k => s[k] === undefined || Array.isArray(s[k])) &&
+    s.memories.every(knownMoment) && validTable(s) && allowed(s,s.room) && ['found','sights','fog','readConflicts'].every(k => s[k] === undefined || Array.isArray(s[k])) &&
     Object.values(s.ended ?? {}).every(Number.isFinite) && (s.resident === true
       ? s.step==='open' && Number.isFinite(s.movedIn) && Array.isArray(s.wall) && new Set(s.wall).size===s.wall.length && s.wall.every(id=>pins(s).includes(id)) &&
         (s.sol===undefined || (Number.isSafeInteger(s.sol) && s.sol>0)) &&
+        (s.noticeSol===undefined || (Number.isSafeInteger(s.noticeSol) && s.noticeSol>=2 && s.noticeSol<=s.sol && remembers(s,'news'))) &&
         (s.lastKnock===undefined || (Number.isSafeInteger(s.lastKnock) && s.lastKnock>=2 && s.lastKnock<=s.sol)) &&
         (s.inHand===undefined || (pins(s).includes(s.inHand) && !s.wall.includes(s.inHand))) &&
         (s.pimWaiting===undefined || s.pimWaiting===false || (s.pimWaiting===true && s.inBunk===true && s.sol>=2 && !visited(s)))
@@ -185,6 +201,8 @@ export function validGame(s) {
 }
 // Saves from older versions of the game keep the name, the badge and how breakfast ended, and rejoin the new game.
 function migrate(s,now) {
+  // Version 5 adds the shared breakfast. Everything it saves is absent on a morning that hasn't had one.
+  if (s?.v === 4) return {...s,v:SAVE_VERSION};
   if (s?.v === 3) {
     const {bank,lastSeen,...keep} = s;
     return {...keep,v:SAVE_VERSION};

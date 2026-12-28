@@ -6,7 +6,7 @@
 
 Yesterday you were the intern. Today your badge says Operations. You get to the kitchen expecting a speech and find Wick sitting on two stools. He’s been keeping one warm for you. A couple of mornings later, you catch yourself pulling out the other stool for somebody else.
 
-The prototype now reaches Pim’s first visit. The shared breakfast ritual is still a proposal.
+The three mornings are playable through the crew setting a place on their own. See the [story bible](script/STORY-BIBLE.md) for the extension and the [outline](script/OUTLINE.md) for the breakfast scenes.
 
 ## What gives a walk direction?
 
@@ -33,7 +33,7 @@ The station can keep moving in real time. **Only choosing sleep in B-07 changes 
 - **Trust.** Keep personal memories and the current private readings. Let a shared first experience count once. No points for overhearing, no penalty for walking away or storing a gift, no repeat rewards for clicking, no friendship minimum for the opening.
 - **Perfect AI.** A discreet eavesdropper with questionable boundaries. Open it after a visit to see a message between two people and its possibly misguided interpretation. The player should understand what happened with the phone closed. No daily feed, unread queue or route planning.
 - **Pastimes.** Let people enjoy their hobbies in the background. A playable activity is speculative. Nothing in the day depends on adding one.
-- **Distance from Earth.** Most of the morning is funny and ordinary. Priya’s borrowed rocket still says to bring it back. Nobody can give you a return date. Let one optional detail carry that thought. Keep the length of the stay, the fate of the ship and any larger story open for the rewrite.
+- **Distance from Earth.** Most of the morning is funny and ordinary. Priya’s borrowed rocket still says to bring it back. Earth says there are 32 months left. The receipt that HAB kept changes what the crew know about the people who left. Whether anyone believes the next promise is another question.
 
 ## People worth finding
 

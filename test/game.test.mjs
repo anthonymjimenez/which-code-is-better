@@ -7,11 +7,12 @@ import { CONFLICTS, aftermath, conflictById, stage, active, sceneFor, upcoming, 
 import { COMPANIONS, crew, homes, pimRoute } from '../js/crew.js';
 import { person, remember, remembers, yourStyle } from '../js/trust.js';
 import { allowed, travel, COME, creditPim, dismiss, guidedPlace, invite, loadGame, metOkafor, newGame, arrive, passSight, roster, rooms, SAVE_VERSION, settle, survey, surveyed, validGame, willCome, HOME } from '../js/sim.js';
-import { objects } from '../js/rooms-data.js';
+import { objects, extraSpots } from '../js/rooms-data.js';
 import { ROOM_SPOTS } from '../js/room-spots.js';
 import { PLACES, SIGHTS, W, H } from '../js/mars-data.js';
 
 const T = 1_000_000_000, MIN = 60000;
+const written = (...v) => v.every(x => typeof x === 'string');
 // Pre-move-in fixture for archived decisions and their save compatibility.
 const start = (who = 'you2') => ({v:SAVE_VERSION,who,name:'Ari',step:'okafor',room:'office',memories:[]});
 const kitchen = s => ({...metOkafor(s,'direct'),room:'kitchen'});
@@ -41,16 +42,16 @@ test('the opening is three steps: Okafor, the Kitchen, then the station is yours
 
 test('the script: every conflict has a summary, a hearing per person, and endings that cost someone',() => {
   CONFLICTS.forEach((c,i) => {
-    assert.ok(c.title && c.summary && c.intercept,c.id);
+    assert.ok(written(c.title,c.summary) && c.intercept,c.id);
     assert.deepEqual(Object.keys(c.hearings).sort(),[...c.parties].sort(),c.id);
     assert.equal(!!c.opening,i === 0);
     if (!c.opening) assert.ok(c.ripens > 0 && objects[c.room][c.prop],c.id);
-    for (const who of c.parties) for (const k of ['says','leftOut']) assert.ok(c.hearings[who][k],`${c.id}/${who}/${k}`);
+    for (const who of c.parties) for (const k of ['says','leftOut']) assert.ok(written(c.hearings[who][k]),`${c.id}/${who}/${k}`);
     assert.ok(c.resolutions.some(r => r.needs),`${c.id} rewards hearing people out`);
     assert.ok(c.resolutions.some(r => r.needsRead),`${c.id} tempts you with what Perfect AI read`);
     for (const r of c.resolutions) {
-      assert.ok(r.words && r.reply && crew[r.witness[0]] && r.witness[1] && r.stamp && r.echo && r.ai && crew[r.then[0]] && crew[r.speaker],`${c.id}/${r.key}`);
-      for (const [who,m] of Object.entries(reactions[c.id+':'+r.key])) assert.ok(crew[who] && crew[m.to] && m.said && m.read,`${c.id}/${r.key}/${who}`);
+      assert.ok(written(r.words,r.reply,r.witness[1],r.stamp,r.echo,r.ai) && crew[r.witness[0]] && crew[r.then[0]] && crew[r.speaker],`${c.id}/${r.key}`);
+      for (const [who,m] of Object.entries(reactions[c.id+':'+r.key])) assert.ok(crew[who] && crew[m.to] && written(m.said,m.read),`${c.id}/${r.key}/${who}`);
       assert.ok(Object.values(reactions[c.id+':'+r.key]).some(m => m.trust < 0),`${c.id}/${r.key} has no free best answer`);
     }
   });
@@ -89,18 +90,18 @@ test('everyone can always be found, in a real room, and moves on the clock',() =
 });
 
 test('Mars art and data agree: every place and sight is on the map and has a picture',() => {
-  for (const p of PLACES) { assert.ok(p.x > 0 && p.x < W && p.y > 0 && p.y < H && p.lead && p.text); assert.ok(existsSync(`img/spotted/world-${p.id}.jpg`),p.name); }
-  for (const x of SIGHTS) assert.ok(x.x > 0 && x.x < W && x.y > 0 && x.y < H && x.line && x.name);
+  for (const p of PLACES) { assert.ok(p.x > 0 && p.x < W && p.y > 0 && p.y < H && written(p.lead,p.text)); assert.ok(existsSync(`img/spotted/world-${p.id}.jpg`),p.name); }
+  for (const x of SIGHTS) assert.ok(x.x > 0 && x.x < W && x.y > 0 && x.y < H && written(x.line,x.name));
   for (let i = 0; i < 8; i++) assert.ok(existsSync(`img/rover/r${i}.png`));
   assert.ok(existsSync('img/world.jpg'));
-  for (const who of Object.keys(COMPANIONS)) { const c = COMPANIONS[who]; assert.ok(c.join && c.refuse && c.idle && c.road.length >= 3,who); assert.ok(existsSync(`img/crew-${who}.jpg`),who); }
+  for (const who of Object.keys(COMPANIONS)) { const c = COMPANIONS[who]; assert.ok(written(c.join,c.refuse,c.idle) && c.road.length >= 3,who); assert.ok(existsSync(`img/crew-${who}.jpg`),who); }
 });
 
 test('every room has its picture, and every object a place in it',() => {
   assert.deepEqual(Object.keys(objects).sort(),Object.keys(rooms).sort());
   for (const room of Object.keys(rooms)) {
     assert.ok(existsSync(`img/rooms/${room}.jpg`),room);
-    for (const key of Object.keys(objects[room])) assert.ok(ROOM_SPOTS[room][key],room+'/'+key);
+    for (const key of Object.keys(objects[room])) assert.ok(ROOM_SPOTS[room][key] ?? extraSpots[room]?.[key],room+'/'+key);
   }
   assert.ok(objects['rover-bay'].cab);
 });
@@ -193,7 +194,8 @@ test('every ending leaves different evidence and a trust change, even on re-entr
     assert.ok(keys(informed,c).includes('misuse'));
     assert.equal(readConflict(informed,c),informed);
     assert.equal(settle(ready,c,'misuse',T),ready);
-    assert.equal(new Set(c.resolutions.map(r => r.echo)).size,c.resolutions.length);
+    const echoes = c.resolutions.map(r => r.echo).filter(Boolean);
+    assert.equal(new Set(echoes).size,echoes.length);
     for (const r of c.resolutions.filter(x => !x.requires)) {
       const next = reload(settle(informed,c,r.key,T));
       assert.equal(endingOf(next,c),r);
@@ -201,7 +203,7 @@ test('every ending leaves different evidence and a trust change, even on re-entr
         assert.equal(person(next,who).trust,Math.min(100,person(informed,who).trust+m.trust));
       }
       assert.equal(trace(next,c.room,T+FOLLOW_UP).detail,r.echo);
-      assert.ok(yourStyle(next));
+      assert.ok(written(yourStyle(next)));
     }
     s = settle(ready,c,c.resolutions[0].key,T);
   }
@@ -280,8 +282,8 @@ test('all station choices keep their names, actors and memory data across the tw
   const ids = new Set();
   for (const c of CONFLICTS) {
     assert.ok(!ids.has(c.id)); ids.add(c.id);
-    assert.ok(c.catch && c.lead && c.intercept && crew[c.intercept.to]);
-    for (const who of c.parties) assert.ok(reactions[c.id+':hear:'+who][who]?.said);
+    assert.ok(written(c.catch,c.lead) && c.intercept && crew[c.intercept.to]);
+    for (const who of c.parties) assert.ok(written(reactions[c.id+':hear:'+who][who]?.said));
     const endings = new Set();
     for (const r of c.resolutions) {
       assert.ok(!endings.has(r.key)); endings.add(r.key);

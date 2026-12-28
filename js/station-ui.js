@@ -1,4 +1,5 @@
 // The map and the phone: the only menus there are.
+import { t } from './script.js';
 import { portraitPath } from './bubble.js';
 import { orb, perfect } from './perfect-ai.js';
 import { el, text } from './ui.js';
@@ -9,24 +10,24 @@ import { sfx, soundOn, setSound } from './sfx.js';
 import { now } from './clock.js';
 
 export const div = (c,...kids) => el('div',{className:'op-'+c},...kids);
-export const solLabel = s => 'Sol '+String(s.sol ?? 1).padStart(2,'0');
+export const solLabel = s => t('ui.sol')+' '+String(s.sol ?? 1).padStart(2,'0');
 export const label = t => text('span','sol-label',t);
 export const img = (src,alt='') => el('img',{src:'img/'+src,alt});
 export const face = id => { const photo = el('img',{src:portraitPath(id),alt:''}); photo.className = 'op-portrait'; photo.dataset.crew = id; return photo; };
 export const btn = (c,onclick,...kids) => el('button',{type:'button',className:'op-'+c,onclick},...kids);
 export const primary = (t,act) => btn('primary',act,t,icon('arrow'));
-export const closeKey = (act,name='Close') => { const b = btn('x',act,icon('close',20)); b.setAttribute('aria-label',name); return b; };
+export const closeKey = (act,name=t('ui.close')) => { const b = btn('x',act,icon('close',20)); b.setAttribute('aria-label',name); return b; };
 
 export function stationMap(s,target,go,close) {
   const staff = roster(s,now());
-  const board = div('plan',img('inside.jpg','Ares Station floor plan'));
+  const board = div('plan',img('inside.jpg',t('ui.ares.station.floor.plan')));
   const foot = div('mapfoot');
   const pins = new Map();
   function detail(id) {
     const open = allowed(s,id), names = Object.keys(staff).filter(k => staff[k][0] === id).map(k => crew[k][0]);
     for (const [k,b] of pins) b.setAttribute('aria-pressed',String(k === id));
-    foot.replaceChildren(icon(open ? 'pin' : 'lock',23),div('copy',el('strong',{},rooms[id]),text('small','',open ? names.join(', ') || 'Nobody here right now' : lockedWhy(s))),
-      ...(open ? [primary(id === s.room ? 'Back to room' : 'Go there',id === s.room ? close : () => go(id))] : []));
+    foot.replaceChildren(icon(open ? 'pin' : 'lock',23),div('copy',el('strong',{},rooms[id]),text('small','',open ? names.join(', ') || t('ui.nobody.here.right.now') : lockedWhy(s))),
+      ...(open ? [primary(id === s.room ? t('ui.back.to.room') : t('ui.go.there'),id === s.room ? close : () => go(id))] : []));
   }
   for (const [id,name] of Object.entries(rooms)) {
     const [x,y,w,h] = INSIDE[id].box, open = allowed(s,id);
@@ -43,7 +44,7 @@ export function stationMap(s,target,go,close) {
     board.append(pin); pins.set(id,pin);
   }
   detail(s.room);
-  return div('map',div('mapbar',img('prints/seal.webp'),el('strong',{},'Station map'),label('Ares · Deck plan'),closeKey(close)),board,foot);
+  return div('map',div('mapbar',img('prints/seal.webp'),el('strong',{},t('ui.station.map')),label(t('ui.ares.deck.plan')),closeKey(close)),board,foot);
 }
 
 export function phoneScreen(s,api,tab='ai') {
@@ -53,24 +54,24 @@ export function phoneScreen(s,api,tab='ai') {
     screen.replaceChildren();
     for (const b of bar.children) b.setAttribute('aria-pressed',String(b.dataset.key === (key === 'pim' ? 'ai' : key)));
     if (key === 'heard') {
-      screen.append(label('Heard · This visit'));
-      if (!api.log.length) screen.append(el('p',{},'Nothing yet. Linger near a conversation to catch a few lines.'));
+      screen.append(label(t('ui.heard.this.visit')));
+      if (!api.log.length) screen.append(el('p',{},t('ui.nothing.heard')));
       for (const item of api.log.slice().reverse()) {
         screen.append(div('logline',el('img',{src:portraitPath(item.who,item.mood),alt:''}),div('copy',label(crew[item.who][0]+' · '+rooms[item.room]+(item.addressed?' · To you':'')),text('p','',item.line))));
       }
     } else if (key !== 'station') screen.append(perfect(s,api,key === 'pim' ? 'pim' : null));
     else {
-      const sound = btn('route',() => { setSound(!soundOn()); sfx('take'); open('station'); },icon('signal'),soundOn() ? 'Sound on' : 'Sound off');
-      screen.append(label('Your station'),el('h2',{},s.name),el('p',{},'Acting Operations Lead'),sound,
-        btn('route',() => { if (confirm('Start over? This erases your game.')) api.startOver(); },icon('close'),'Start over'));
+      const sound = btn('route',() => { setSound(!soundOn()); sfx('take'); open('station'); },icon('signal'),soundOn() ? t('ui.sound.on') : t('ui.sound.off'));
+      screen.append(label(t('ui.your.station')),el('h2',{},s.name),el('p',{},t('ui.acting.operations.lead')),sound,
+        btn('route',() => { if (confirm(t('ui.start.over.confirm'))) api.startOver(); },icon('close'),t('ui.start.over')));
     }
     screen.scrollTop = 0;
   }
-  for (const [key,i,title] of [['ai',null,'Perfect AI'],['heard','book','Heard'],['station','signal','Settings']]) {
+  for (const [key,i,title] of [['ai',null,t('ui.perfect.ai')],['heard','book',t('ui.heard')],['station','signal',t('ui.settings')]]) {
     const b = btn('tab',() => { sfx('take'); open(key); },i ? icon(i,18) : orb(),title);
     b.dataset.key = key; bar.append(b);
   }
   open(tab);
-  return div('phone',div('bezel',icon('signal',16),label('ARES   •   07'),icon('battery',18)),
-    div('glass',div('phbar',label(solLabel(s)),closeKey(close,'Put away')),screen,bar),el('i'));
+  return div('phone',div('bezel',icon('signal',16),label(t('ui.phone.bezel')),icon('battery',18)),
+    div('glass',div('phbar',label(solLabel(s)),closeKey(close,t('ui.put.away'))),screen,bar),el('i'));
 }

@@ -2,7 +2,7 @@
 
 [Direction](DIRECTION.md) · [What to build first](ROADMAP.md) · [Beat sheet](beats.csv) · [Sound handoff](../creative/SOUND-WORKFLOW.md)
 
-**Design notes.** A sol is a day on Mars. Playable through the first visit in B-07. The table below describes the intended experience, including staging ideas. The late cup and the shared ritual are still proposals. These are staging notes for a prototype. All wording is disposable.
+**Design notes.** A sol is a day on Mars. All three mornings are playable. These notes include staging ideas for the prototype. See the [working script](script/READ-THROUGH.md) for the current lines.
 
 | Morning | What I’m wondering | What I can do | What stays |
 | --- | --- | --- | --- |
@@ -52,6 +52,8 @@ Wick’s sun is on a place card where a job title ought to be. Give the card at 
 
 Use the first matching row. Only the first two need testing in the first build. A plain door-measuring greeting covers any other save until the card version earns its place. No inventory scan spoken out loud. No reward for choosing the “right” decoration. His visit is complete when he reacts. Leave a way to step out together or let him carry on.
 
+**`news`** · Okafor has a notice from Earth. HAB kept the receipt. At home, B-07 now says how many months remain. If the player skipped breakfast, let Wick welcome them first. Date the notice from the morning the player hears the proof, even if they slept through several sols.
+
 **`lateCup`** · Go back to breakfast. Yesterday’s table is steady. Jo takes a cup off an empty place, warms it and puts it back. Sana passes through at the end of night shift just as the last person gets up. She takes it with her. No one has done anything unkind. They keep missing each other by a minute.
 
 Give that business one clean sightline. If staging the exit is expensive, start with Jo lifting the cooled cup and a glimpse of Sana at the door. One short remark can establish the shift. Let players who want to follow Sana find quiet in Medical. Keep the seat itself usable for an ordinary sit. No decision prompt.
@@ -65,6 +67,8 @@ Give that business one clean sightline. If staging the exit is expensive, start 
 ## Sol 3 · I make room for someone
 
 **Aim for quiet initiative.** If you’ve already seen Pim, nobody knocks. You know the way. Through the open door, the ordinary sound of breakfast. At the kitchen, the same angle as on the first morning. Wick is busy eating. One stool is tucked in. The cup from yesterday is back.
+
+**`honest`** · After a night with the news, Okafor owns up to his promise. Sana has the rover running. Breakfast is waiting, even if the player missed the late cup.
 
 **`place`** · The stool responds to focus or touch just as it did with Wick. The available action is *Save a seat*. If you missed the cup yesterday, Jo sets it down and mentions Sana’s shift as you approach. This happens in the room, without a recap. A person who hasn't yet sat with Wick gets his welcome first. On a later visit they can offer a place themselves.
 

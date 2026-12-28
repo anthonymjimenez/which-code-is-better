@@ -49,3 +49,5 @@ export function conversationFrame(player,speaker) {
   const origin=Math.max(0,Math.min(100,(center*scale-50)/(scale-1)));
   return {scale,origin};
 }
+// Seconds to advance in one frame. A negative step makes every eased value overshoot, which tears the rigs apart.
+export const frameStep = raw => Math.max(0,Math.min(.05,raw));

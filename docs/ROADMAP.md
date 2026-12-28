@@ -8,7 +8,7 @@ The original prototype put keepsakes on the wall automatically. Our question for
 
 ## Phase 2 · One night, one visitor
 
-**Implemented through Pim’s first visit.** Try pinning his house, then try storing it on a fresh run. He checks the wall or the real window. If you skipped the locker, he can notice Wick’s card or measure the door. A note to Wick keeps the observation in Perfect AI. There’s no additional authored day after this yet.
+**Implemented through Pim’s first visit.** Try pinning his house, then try storing it on a fresh run. He checks the wall or the real window. If you skipped the locker, he can notice Wick’s card or measure the door. A note to Wick keeps the observation in Perfect AI.
 
 | Step | Smallest change | What we learn and how to check it |
 | --- | --- | --- |
@@ -17,14 +17,15 @@ The original prototype put keepsakes on the wall automatically. Our question for
 | 2c · A visitor | One tap answers Pim. Show him at the door. Stage two looks, one toward a displayed house and one toward the real window. Allow a neutral greeting without the house. | Branch on the board at the moment of answering. Try it muted, with the copy replaced and with the wall empty. Someone watching should see what caught his eye. |
 | 2d · Listen together | Pim uses a light synthesized catch and tap. Compare with Wick’s knock in the [listening exercise](../creative/SOUND-WORKFLOW.md). A director’s take can replace it later. | Learn to line up a cue with contact and stop it on exit. Keep the existing sound if the change adds little. |
 
-**Stop here and watch someone play.** Can they tell that Pim is visiting their particular room? Did they have a reason to go home? If getting home was confusing, fix the gift and route. If they got home and shrugged, make Pim’s attention more specific. More objects won’t answer either question.
+**Playtest the visit.** Can they tell that Pim is visiting their particular room? Did they have a reason to go home? If getting home was confusing, fix the gift and route. If they got home and shrugged, make Pim’s attention more specific. More objects won’t answer either question.
 
 ## Phase 3 · One shared habit
 
-1. Give Jo a late cup and Sana a passing moment in the kitchen. Add the card-specific visit only if players regularly bring it home first.
-2. Reuse the breakfast staging to let the player save a seat. Stage Sana sitting down. Make the next kitchen visit show the crew setting out the card. Keep the player’s wall untouched.
-3. Let an existing private conversation reflect one observation. Play again with the phone closed. If the scene needs the explanation, move that information into the room.
-4. Try the interruptions in [the detour table](FIRST-THREE-SOLS.md#if-they-go-the-other-way). Put the cup on the table even if you cut the extra walk cycles. Keep the **visible return** if anything else has to go.
+**Implemented through the next visit to the kitchen.** The [script outline](script/OUTLINE.md) covers the second extension, the receipt, Sana’s repair and the way Jo treats Wick.
+
+- Check the ordinary route with the phone closed. Notice who leaves with their cup, who sits later and what the crew set out on their own.
+- Skip the locker, sleep early or walk out while the seat is being saved. The extension and Okafor’s follow-up should still land on different mornings. The card survives leaving. No one needs to visit Mars or settle an argument.
+- Check Sana’s message in Perfect AI after breakfast. Ask what changed before opening the phone.
 
 **Ready to move on** when a new player recognises the echo of Wick, acts without being assigned a task and points to a lasting change in the kitchen. A player who declines should still have a pleasant morning.
 

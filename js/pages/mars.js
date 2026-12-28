@@ -1,5 +1,6 @@
 // Out on Mars with a crew member. You pick a spot, the rover drives itself, your companion talks.
 // Out of signal range Perfect AI can't reach you: the only voice you have is the person beside you.
+import { t } from '../script.js';
 import { el, text } from '../ui.js';
 import { icon } from '../icons.js';
 import { portraitPath, roomVoice } from '../bubble.js';
@@ -18,7 +19,7 @@ export function mars(initial,save,leave,mix) {
   let stopVoice;
   let s = initial, x = HOME.x, y = HOME.y, h = 3, target = null, raf, last, said = 0, signal = false, carding = false, zoom = .3, view;
   const root = div('root'), map = div('map'), fog = el('canvas',{className:'mr-fog',width:W/10,height:H/10});
-  const rover = el('img',{className:'mr-rover',src:'img/rover/r3.png',alt:'The rover'});
+  const rover = el('img',{className:'mr-rover',src:'img/rover/r3.png',alt:t('ui.the.rover')});
   const pins = div('pins'), voice = div('voice'), top = div('top'), card = div('layer'), ink = fog.getContext('2d');
   const mark = div('target');
   const print = id => el('img',{src:'img/prints/'+id+'.webp',alt:''});
@@ -45,7 +46,7 @@ export function mars(initial,save,leave,mix) {
   }
   map.style.backgroundImage = 'url("img/world.jpg")';
   map.append(fog,pins,mark,rover);
-  const follow = 'Follow Pim to '+pimRoute.destination+'  →';
+  const follow = t('ui.follow.pim').replace('{place}',pimRoute.destination)+'  →';
   const route = el('button',{type:'button',className:'mr-guide',hidden:true,onclick:() => {
     const p = guidedPlace(s);
     if (p) goTo(p.x,p.y);
@@ -83,23 +84,23 @@ export function mars(initial,save,leave,mix) {
       pin.style.left = p.x+'px'; pin.style.top = p.y+'px';
       pins.append(pin);
     }
-    const bay = el('button',{type:'button',className:'mr-pin home',onclick: e => { e.stopPropagation(); goHome(); }},print('station'),text('span','','Rover bay'));
+    const bay = el('button',{type:'button',className:'mr-pin home',onclick: e => { e.stopPropagation(); goHome(); }},print('station'),text('span','',t('room.name.rover-bay')));
     bay.style.left = HOME.x+'px'; bay.style.top = HOME.y+'px';
     pins.append(bay);
   }
   function hud() {
     const guide = guidedPlace(s);
     route.hidden = !!target || carding || !guide;
-    if (!route.hidden) route.textContent = Math.hypot(guide.x-x,guide.y-y) < ARRIVE ? 'Review repair log' : follow;
+    if (!route.hidden) route.textContent = Math.hypot(guide.x-x,guide.y-y) < ARRIVE ? t('ui.review.repair.log') : follow;
     log.hidden = !!target || carding;
-    log.replaceChildren(text('strong','','Mars'),text('span','', 'Survey log · '+(s.found?.length ?? 0)+' / '+PLACES.length));
+    log.replaceChildren(text('strong','',t('ui.mars')),text('span','', t('ui.survey')+' '+(s.found?.length ?? 0)+' / '+PLACES.length));
     top.replaceChildren(
-      signal ? div('signal',icon('signal',16),'No signal. Perfect AI can’t hear you.') : div('signal on',icon('signal',16),'Perfect AI is listening'),
-      el('button',{type:'button',className:'op-primary',onclick:goHome},icon('door',18),x === HOME.x && y === HOME.y ? 'Back inside' : 'Head home'));
+      signal ? div('signal',icon('signal',16),t('ui.no.signal.perfect.ai.cant.hear.you')) : div('signal on',icon('signal',16),t('ui.perfect.ai.is.listening')),
+      el('button',{type:'button',className:'op-primary',onclick:goHome},icon('door',18),x === HOME.x && y === HOME.y ? t('ui.back.inside') : t('ui.head.home')));
   }
   const say = (line,sight) => {
     const me = s.companion;
-    if (!me) { voice.replaceChildren(); return; }
+    if (!me || !line) { voice.replaceChildren(); return; }
     stopVoice=roomVoice(me,line,'neutral',mix);
     voice.replaceChildren(el('img',{src:portraitPath(me),alt:''}),div('words',el('strong',{},crew[me][0]),text('p','',line)),
       ...(sight ? [el('img',{className:'mr-sighting',alt:sight.name,src:'img/spotted/sight-'+sight.i+'.jpg'})] : []));
@@ -198,7 +199,7 @@ export function mars(initial,save,leave,mix) {
     const entry = guided ? pimRoute.log : signed ? pimRoute.signed : '';
     const plate = div('plate',print(place.id),
       text('span','mr-number','ARES   /   '+place.id),
-      text('span','print-stamp',first ? 'First visit' : 'Revisited'));
+      text('span','print-stamp',first ? t('ui.first.visit') : t('ui.revisited')));
     card.replaceChildren(div('card',plate,
       div('entry',el('h2',{id:'plate-name'},place.name),
         entry && text('small','mr-gain',entry),
@@ -209,7 +210,7 @@ export function mars(initial,save,leave,mix) {
           commit(creditPim(s)); paintFog(); close(); goHome();
         }},pimRoute.action),
         el('button',{type:'button',className:guided?'op-sub':'op-primary',onclick:close},
-          guided ? 'Keep exploring' : 'Keep going',icon('arrow',18)))));
+          guided ? t('ui.keep.exploring') : t('ui.keep.going'),icon('arrow',18)))));
     card.querySelector('button').focus({preventScroll:true});
   }
   function finish() { root.dispose(); leave(s); }

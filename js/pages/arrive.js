@@ -1,3 +1,4 @@
+import { t, setPlayer } from '../script.js';
 import { bubble, portraitPath } from '../bubble.js';
 // Sol 1. The badge and the bunker share one cast. Redrawing the shell must never restart a conversation.
 import { el, text, button } from '../ui.js';
@@ -29,7 +30,7 @@ function stored() {
 function soundSwitch() {
   const b = button('', () => { setSound(!soundOn()); update(); sfx('take'); }, 'sol-sound');
   function update() {
-    b.replaceChildren(el('i', { 'aria-hidden': 'true' }, [0,1,2,3,4].map(() => el('b'))), soundOn() ? 'Sound on' : 'Sound off');
+    b.replaceChildren(el('i', { 'aria-hidden': 'true' }, [0,1,2,3,4].map(() => el('b'))), soundOn() ? t('ui.sound.on') : t('ui.sound.off'));
     b.setAttribute('aria-pressed', String(soundOn()));
   }
   update();
@@ -45,10 +46,10 @@ function prepare(who) {
 function registration(start) {
   let who = avatar() || AVATARS[0];
   const name = el('input', { id: 'arrive-name', type: 'text', value: myName(), required: true, maxLength: 24,
-    autocomplete: 'nickname', placeholder: 'Your name', oninput: () => name.setCustomValidity('') });
+    autocomplete: 'nickname', placeholder: t('ui.your.name'), oninput: () => name.setCustomValidity('') });
   prepare('wick');
   name.addEventListener('input',() => prepare(who),{once:true});
-  const picks = AVATARS.map((id, i) => el('button', { type: 'button', 'aria-label': 'Character ' + (i + 1),
+  const picks = AVATARS.map((id, i) => el('button', { type: 'button', 'aria-label': t('ui.character').replace('{n}',i + 1),
     'aria-pressed': String(who === id), onclick: () => {
       who = id;
       picks.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
@@ -56,21 +57,21 @@ function registration(start) {
     } }, portrait(id), icon('check', 15)));
   const form = el('form', { className: 'sol-form', onsubmit: e => {
     e.preventDefault();
-    if (!name.value.trim()) { name.setCustomValidity('What should Wick call you?'); name.reportValidity(); return; }
+    if (!name.value.trim()) { name.setCustomValidity(t('ui.what.should.wick.call.you')); name.reportValidity(); return; }
     sfx('knock');
     start({ name: name.value.trim(), who, beat: 'wake' });
   } },
-    el('div', { className: 'sol-strip' }, mark(), label('Ares Station · Crew ID'), text('span', '', 'HR / 01')),
+    el('div', { className: 'sol-strip' }, mark(), label(t('ui.ares.station.crew.id')), text('span', '', t('ui.hr.01'))),
     el('div', { className: 'sol-paper' },
-      el('h2', { textContent: 'Update your badge' }),
-      el('fieldset', {}, el('legend', { textContent: 'Choose your photo' }), el('div', { className: 'sol-picks' }, picks)),
-      el('label', { for: 'arrive-name', textContent: 'Name on your badge' }), name,
-      el('button', { className: 'sol-next', type: 'submit' }, 'That’s me', icon('arrow', 20))),
-    el('div', { className: 'sol-stub' }, el('i', { 'aria-hidden': 'true' }), label('BUNKER  /  B-07'),text('span','print-stamp','Promoted')));
+      el('h2', { textContent: t('ui.update.your.badge') }),
+      el('fieldset', {}, el('legend', { textContent: t('ui.choose.your.photo') }), el('div', { className: 'sol-picks' }, picks)),
+      el('label', { for: 'arrive-name', textContent: t('ui.name.on.your.badge') }), name,
+      el('button', { className: 'sol-next', type: 'submit' }, t('ui.thats.me'), icon('arrow', 20))),
+    el('div', { className: 'sol-stub' }, el('i', { 'aria-hidden': 'true' }), label(t('ui.badge.stub')),text('span','print-stamp',t('ui.promoted'))));
   return el('section', { className: 'sol-start' },
-    el('div', { className: 'sol-title' }, label('Sol 01   /   05:59   /   Ares Station'), el('h1', {}, 'The Last Crew ', el('br'), 'on Mars'), text('p','sol-deck','Yesterday you were the intern. They promoted you while you slept.')),
+    el('div', { className: 'sol-title' }, label(t('ui.title.time')), el('h1', {}, t('title.name.1')+' ', el('br'), t('title.name.2')), text('p','sol-deck',t('title.deck'))),
     el('div',{className:'sol-plate'},mark(),el('div',{},
-      label('Ares Station   /   Build 01'), el('strong',{},'Built on Earth by Anthony Jimenez')),el('i')),
+      label(t('ui.build')), el('strong',{},t('ui.credit'))),el('i')),
     el('div', { className: 'sol-file' }, form));
 }
 
@@ -108,16 +109,17 @@ export function arrive(_, onEnter, mix) {
 }
 
 function cabin(a, save, go, promoted, mix) {
+  setPlayer(a.name);
   const room = el('div', { className: 'rv-stage sol-room' },
-    el('img', { src: 'img/rooms/bunker.jpg', alt: 'Your bunk under a folded panel, a window onto Mars, and an orange door to Codebase.' }));
+    el('img', { src: 'img/rooms/bunker.jpg', alt: t('ui.bunker.alt') }));
   const scene = el('div', { className: 'sol-scene' }, room);
   const cards = el('div', { className: 'sol-cards', 'aria-live': 'polite' });
   const view = el('section', { className: 'sol-cabin', tabIndex: -1 }, scene, cards,
-    el('div', { className: 'sol-location' }, mark(), label('Bunker B-07  /  Sol 01')));
+    el('div', { className: 'sol-location' }, mark(), label(t('ui.bunker.location'))));
   const stage = bunkerStage(room, a.who, a.beat);
   let leaving = false;
   const badge = () => el('div', { className: 'sol-id' }, el('div', {}, portrait(a.who)),
-    el('div', {}, label('ARES   /   B-07'), text('strong', '', a.name), text('small', '', 'Acting Operations Lead')),text('span','print-stamp','Promoted'));
+    el('div', {}, label(t('ui.badge.id')), text('strong', '', a.name), text('small', '', t('ui.acting.operations.lead'))),text('span','print-stamp',t('ui.promoted')));
   function show(key) {
     a.beat = key;
     save();
@@ -143,7 +145,7 @@ function cabin(a, save, go, promoted, mix) {
       };
       return i ? button(words, answer, 'sol-other') : next(words, answer);
     });
-    const card=bubble('wick',line,replies,{mix,mood:beat.mood,context:'HR  /  '+(Object.keys(beats).indexOf(key)+1)+' of '+Object.keys(beats).length});
+    const card=bubble('wick',line,replies,{mix,mood:beat.mood,context:t('ui.hr.count').replace('{n}',Object.keys(beats).indexOf(key)+1).replace('{of}',Object.keys(beats).length)});
     stage.play(key,line,beat.mood,card.voice);
     cards.append(card);
     if (key === 'badge') cards.prepend(badge());
@@ -171,14 +173,14 @@ function cabin(a, save, go, promoted, mix) {
     room.inert = true;
     view.dataset.inspect = id;
     view.classList.add('sol-reading');
-    const done = next(id === 'phone' ? 'Put away' : 'Back to room', close);
+    const done = next(id === 'phone' ? t('ui.put.away') : t('ui.back.to.room'), close);
     if (id === 'phone') {
       mix?.focus(true);
       stage.phone(true);
       sfx('beep');
-      cards.replaceChildren(el('aside', { className: 'sol-phone', 'aria-label': 'Perfect AI' },
-        label('ARES   •   FIELD UNIT 07'), el('div', {}, label('06:00   /   PRIVATE'),
-          text('strong', '', 'Perfect AI'), note.map(line => text('p', '', line))), done));
+      cards.replaceChildren(el('aside', { className: 'sol-phone', 'aria-label': t('ui.perfect.ai') },
+        label(t('ui.phone.head')), el('div', {}, label(t('ui.phone.private')),
+          text('strong', '', t('ui.perfect.ai')), note.map(line => text('p', '', line))), done));
     } else {
       sfx(id === 'mars' ? 'sunrise' : id === 'panel' ? 'knock' : 'take');
       const [title, line] = finds[id];
@@ -195,11 +197,11 @@ function cabin(a, save, go, promoted, mix) {
     spots.set(id, node);
     room.append(node);
   }
-  spot('door', 'Enter Codebase', 78, 48, 79, 68);
-  spot('phone', 'Perfect AI', 47, 56, 39, 74);
-  spot('mars', 'Look outside', 55, 28, 53, 68);
-  spot('panel', 'Wall panel', 29, 38, 34, 77);
-  spot('rocket', 'Model rocket', 24.5, 20, 31, 76);
+  spot('door', t('ui.enter.codebase'), 78, 48, 79, 68);
+  spot('phone', t('ui.perfect.ai'), 47, 56, 39, 74);
+  spot('mars', t('ui.look.outside'), 55, 28, 53, 68);
+  spot('panel', t('ui.wall.panel'), 29, 38, 34, 77);
+  spot('rocket', t('ui.model.rocket'), 24.5, 20, 31, 76);
   room.addEventListener('click', e => {
     if (a.beat !== 'free' || leaving || room.inert || e.target.closest('button')) return;
     const r = room.getBoundingClientRect();
