@@ -12,6 +12,19 @@
 
 One table, one wall, two kinds of change. The wall belongs to the player. The table is something the crew can take over.
 
+## What changes while you wander
+
+Try a morning without following every suggestion. Pick a room you liked and go back tomorrow.
+
+| Follow | First morning | After the notice | After sharing breakfast |
+| --- | --- | --- | --- |
+| Wick’s sun | After you sit, two badge photos appear on the fridge. | Jo adds a cup when Sana takes her tea. | The crew fill out the picture. A copy is taped to the window in B-07. The player’s wall stays theirs. |
+| Pim’s model | Take the model home or leave it for later. | When Pim visits, he remembers the house, the window, the sun or the doorway. Look in the locker and the Workshop reject bin. | The model kitchen is spilling out onto the trunk in quarters. |
+| The old radio | Marcus has the dates in the rover bay. | Catch Marcus and Wick testing the meeting room mic. Check the speaker and the log in either order. | After the crew set the place themselves, listen on the way back through Codebase. Stop in Meeting to see who’s running the show. |
+| Priya’s note | Read what she left for her replacement in Life Support. | Try the coffee pot in Codebase. Okafor is trying to call her. | Go back after Okafor tells the truth. Find out who answered. |
+
+**The clock follows the story.** The notice, the cup and the shared seat can come late. The pictures wait for those moments. Missing the tea leaves no cup in the picture until someone sets a place. Anyone who slips past the radio conversation can still read the dates. Reading a note or hearing the broadcast leaves trust alone.
+
 ## Sol 1 · Someone made room for me
 
 **Aim for curiosity, then relief.** You wake up thinking you have to run this place. By the time you get to the table, your biggest concern is how long Wick has been sitting on both chairs.

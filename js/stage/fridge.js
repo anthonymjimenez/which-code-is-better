@@ -79,19 +79,23 @@ export class Fridge {
   }
   update(dt) {
     if (!this.proxy) this.findProxy(); if (this.proxy) this.proxy.visible = !(this.k > .02 || this.goal === 1);
+    const previous=this.k;
     this.k += (this.goal - this.k) * Math.min(1, dt * 4.2); if (Math.abs(this.k - this.goal) < .004) this.k = this.goal;
     this.root.visible = this.k > .01 || this.goal === 1; this.hinge.rotation.y = this.k * 1.4;
+    // A photo fixed to the closed door turns out of sight with the hinge.
+    if (this.layer && previous!==this.k)
+      this.layer.style.setProperty('--fridge-turn',this.k);
     for (const [id, t] of this.back) { if (t - dt <= 0) { this.back.delete(id); this.hot.get(id).visible = true; } else this.back.set(id, t - dt); }
     // the buttons the player can press: one over each thing that is in there, while the door is open
     if (this.layer) for (const [id, b] of this.btn) { const m = this.hot.get(id), on = this.k > .85 && m.visible; b.hidden = !on; if (on) { const p = this.room.screenOf(m.getWorldPosition(new T.Vector3()).setY(m.position.y + .1)); b.style.left = `${p[0]}%`; b.style.top = `${p[1]}%`; } }
   }
   attach(host) {
-    this.detach(); this.layer = host; this.btn = new Map();
+    this.detach(); this.layer = host; host.style.setProperty('--fridge-turn',this.k); this.btn = new Map();
     for (const f of FOOD) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'fr-item'; b.hidden = true; b.setAttribute('aria-label', `Take ${f.name}`); b.title = f.name;
       b.onclick = e => { e.stopPropagation(); const got = this.take(f.id); if (!got) return; const p = [parseFloat(b.style.left), parseFloat(b.style.top)]; this.room.onTake?.(got, p); };
       host.append(b); this.btn.set(f.id, b);
     }
   }
-  detach() { if (this.btn) for (const b of this.btn.values()) b.remove(); this.btn = null; this.layer = null; }
+  detach() { this.layer?.style.removeProperty('--fridge-turn'); if (this.btn) for (const b of this.btn.values()) b.remove(); this.btn = null; this.layer = null; }
 }

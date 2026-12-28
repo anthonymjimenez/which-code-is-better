@@ -1,3 +1,4 @@
+import { exchange } from './threads.js';
 import { t } from './script.js';
 import { table } from './breakfast-table.js';
 import { repairing } from './story-rules.js';
@@ -73,6 +74,8 @@ const toYou = (who,line,mood='neutral',sound) => [who,line,mood,sound,true];
 export function conversation(s,cast) {
   // The shared breakfast speaks through js/breakfast-script.js, or not at all.
   if (s.room === 'kitchen' && table(s)) return [];
+  const local=exchange(s,cast);
+  if (local) return local;
   const has = id => s.memories.includes(id);
   const lines = {
     office:has('honest') ? [['hab',t('office.honest.0')]] :
@@ -91,7 +94,7 @@ export function conversation(s,cast) {
     quarters:has('tiny') ? [toYou('pim',t('model.after.0')),['marcus',t('model.after.1')]] :
       [toYou('pim',t('model.before.0'),'thinking','tools'),['marcus',t('model.before.1')],toYou('pim',t('model.before.2'),'happy')],
     'rover-bay':repairing(s) ? [toYou('sana',t('room.rover-bay.0'),'tired','tools')] : [],
-    meeting:[toYou('wick',t('room.meeting.0')),toYou('wick',t('room.meeting.1'),'quiet','rustle')],
+    meeting:has('news') ? [] : [toYou('wick',t('room.meeting.0')),toYou('wick',t('room.meeting.1'),'quiet','rustle')],
     lounge:[['jo',t('room.lounge.0')],['marcus',t('room.lounge.1'),'annoyed','rally'],['jo',t('room.lounge.2')]],
     power:has('slot:marcus') ? [['marcus',t('room.power.fixed.0')]] : [['marcus',t('room.power.0'),'thinking'],['jo',t('room.power.1')]],
     medical:[toYou('sana',t('room.medical.0'),'quiet')],

@@ -154,6 +154,7 @@ def play(page, out, detour, guided=False):
     g.wait(5000 if detour else 14000)
     g.shot("seat")
     assert g.state()["sat"], "sat with Wick"
+    page.locator('.op-room > [data-print="pair"]').wait_for()
     if guided:
         g.follow("pim")
         g.answer()
@@ -219,6 +220,7 @@ def play(page, out, detour, guided=False):
         g.shot("blame")
         g.until("s.cupSeen === true")
         g.wait(3500)
+        page.locator('.op-room > [data-print="tea"]').wait_for()
         g.shot("cup-taken")
     if guided:
         g.follow("repair")
@@ -252,11 +254,13 @@ def play(page, out, detour, guided=False):
     assert not page.locator("[data-person=sana]").is_visible(), "Sana should arrive after the card"
     g.click(".op-save-seat")
     assert g.state()["place"] == "saved", "save on the gesture"
+    page.locator('.op-room > [data-print="saved"]').wait_for()
     g.mark("the player saves the seat")
     page.wait_for_timeout(9000)
     g.shot("saved")
     g.until("s.place === 'shared'", 240000)
     g.wait(2500)
+    page.locator('.op-room > [data-print="together"]').wait_for()
     g.shot("shared")
     g.mark("later: back in the Kitchen")
     if guided:
@@ -285,6 +289,19 @@ def play(page, out, detour, guided=False):
     row.click()
     g.wait(1500)
     g.shot("private-message")
+    if guided:
+        page.keyboard.press("Escape")
+        g.home()
+        g.click(".op-home .home-print")
+        page.locator('.look-card [data-print="together"]').wait_for()
+        g.shot("under-the-door")
+        g.click(".op-home-exit")
+        page.locator(".op-exchange[data-station]").wait_for()
+        g.shot("on-air")
+        g.map_to("meeting")
+        page.locator(".station-display.on-air").wait_for()
+        g.wait(1300)
+        g.shot("studio")
     return g.log
 
 

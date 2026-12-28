@@ -45,3 +45,11 @@ Run `node tools/script.mjs` to check for missing IDs and refresh the [read-throu
 For a browser rehearsal with Playwright and Chrome installed, run the local server in the README, then use `python3 tools/playthrough.py http://127.0.0.1:8771/ chrome --out /tmp/three-sols`. Add `--guided` to take Perfect AI’s suggestions through all three mornings, or `--detour` to skip the model and miss the late cup. Use `--script path/to/copy.csv` to audition an alternate script without replacing the original.
 
 The timing and actions live in `js/pages/game.js`, `js/story.js` and `js/stage/breakfast.js`. Check the room, next action, trust and later visit after a rewrite. Try leaving and reloading mid-gesture.
+
+## Writing a detail across rooms
+
+Search the [workbook](script/WORKBOOK.csv) for `trace.`. Read `trace.print.pair`, `trace.print.tea`, `trace.print.saved`, `trace.print.together` and `trace.home.copy` in sequence. Then skip the tea. Both versions should make sense. Keep the speaker’s words out of the object description when the speaker can walk away.
+
+The [room connections](../js/threads.js) choose the lines. Each `.reply` belongs to someone nearby, and `.a` and `.b` are overheard together. The one remote voice is `trace.broadcast`, delivered over the station speakers. Keep the six-week interval consistent between the speaker text and `trace.interval` on the glass in Meeting.
+
+For Pim, check each of `house`, `window`, `sun` and `door` across the original visit, `trace.visit`, `trace.model` and `trace.rejects`. His memory is of the room when you opened the door. He can remember a house you have since put away.

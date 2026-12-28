@@ -21,7 +21,7 @@
 20,1,1,1.3 seat,seat.banter.4,Wick,spoken,An argument already under way. Nobody needs a ruling.,,Over here! I saved you a seat.,10,,,js/mornings.js
 21,1,1,1.3 seat,seat.aside.0,Wick,spoken,THE line of Sol 1. Leave a breath before Pim.,"He is shunned, and does not accuse anyone.",I ate alone on my first day here.,10,,,js/mornings.js
 22,1,1,1.3 seat,seat.aside.1,Wick,spoken,THE line of Sol 1. Leave a breath before Pim.,He chose to do for you what nobody did for him.,I wanted someone here to welcome you.,10,,,js/mornings.js
-23,1,1,1.3 seat,seat.aside.2,Pim,spoken,THE line of Sol 1. Leave a breath before Pim.,,I made a tiny version of this kitchen.,10,,,js/mornings.js
+23,1,1,1.3 seat,seat.aside.2,Pim,spoken,THE line of Sol 1. Leave a breath before Pim.,,I copied Wick’s fridge picture for the kitchen in my locker.,12,,,js/mornings.js
 24,1,1,1.3 seat,seat.murmur,Pim,spoken,A nudge over the head.,,Want to see?,4,,,js/pages/game.js
 25,1,1,1.4 model,model.ask,Pim,spoken,"Hands first, words second.",,I built the whole station in my locker. Want to see it?,15,,,js/pages/game.js
 26,1,1,1.4 model,model.before.0,Pim,spoken,The room gets smaller. Music falls away.,,Open it slowly. The roof sticks.,10,,,js/mornings.js
@@ -690,7 +690,7 @@
 689,2,any,Perfect AI • on the station,guide.honest,Perfect AI,aside,,,Okafor’s in Codebase. He’s deleted the word “promise” from his notes.,24,,,js/guidance.js
 690,2,any,Perfect AI • on the station,guide.chair,Perfect AI,aside,,,I checked the seating records. That’s the least popular chair in the kitchen.,24,,,js/guidance.js
 691,2,any,Perfect AI • on the station,guide.waiting,Perfect AI,aside,,,Your card’s still on the table. Come back to the kitchen for the good bit.,24,,,js/guidance.js
-692,2,any,Perfect AI • on the station,guide.update,Perfect AI,aside,,,I’ve updated Sana’s seating preference. Apparently we’ll need that chair tomorrow.,24,,,js/guidance.js
+692,2,any,Perfect AI • on the station,guide.update,Perfect AI,aside,,,I’ve updated Sana’s seating preference. Wick left you a copy of the fridge picture by your window in B-07.,24,,,js/guidance.js
 693,2,any,Perfect AI • on the station,guide.do.file,Interface,label,,,Sana’s crew file,6,,,js/guidance.js
 694,2,any,Perfect AI • on the station,guide.again,Perfect AI,aside,,,There’s something new on the kitchen table. I have my suspicions.,24,,,js/guidance.js
 695,2,any,Perfect AI • on the station,guide.do.enter,Interface,label,,,Enter Codebase,6,,,js/guidance.js
@@ -749,3 +749,84 @@
 749,2,any,Things you notice,look.map,Interface,label,,,Open station map,5,,,js/pages/game.js
 750,2,any,Things you notice,look.jar.moon,Object,text,,,"Under the sweets is a paper moon. Sana left a note on it. “For your first night shift.”",22,,,js/inspection.js
 751,2,any,Things you notice,look.notes.flag,Object,text,,,"Wick pinned a tiny welcome flag to the minutes. Your name is on the back.",22,,,js/inspection.js
+752,2,1,Around the station,trace.print.title,Object,text,,,Wick’s fridge picture,24,,,js/threads.js
+753,2,1,Around the station,trace.print.pair,Object,text,,,Wick cut out your badge photo and sat you beside him. There’s the sun from your place card.,24,,,js/threads.js
+754,2,1,Around the station,trace.print.pair.reply,Wick,spoken,,,I had to borrow your head from last year’s fire drill.,19,,,js/threads.js
+755,2,2,Around the station,trace.print.tea,Object,text,,,There’s a paper cup beside Wick now. Jo wrote “Sana” on it in her best handwriting.,24,,,js/threads.js
+756,2,3,Around the station,trace.print.saved,Object,text,,,"Your sun is on the other side of Wick now, right beside Sana’s cup.",24,,,js/threads.js
+757,2,3,Around the station,trace.print.together,Object,text,,,"Sana’s in the picture. Someone squeezed Jo in behind you, still wearing her apron.",24,,,js/threads.js
+758,2,3,Around the station,trace.home.title,Object,text,,,A copy for B-07,24,,,js/threads.js
+759,2,3,Around the station,trace.home.copy,Object,text,,,"Wick left you a copy. On the back, Jo’s written “Same time tomorrow?” Sana’s already put “Yes.”",24,,,js/threads.js
+760,2,2,Around the station,trace.model.house,Object,text,,,Pim rebuilt your room. On the wall is a house the size of a breadcrumb.,24,,,js/threads.js
+761,2,2,Around the station,trace.model.house.reply,Pim,spoken,,,The one inside that one is mostly glue.,19,,,js/threads.js
+762,2,2,Around the station,trace.model.window,Object,text,,,A piece of clear sugar wrapper fills the new window. There’s a whole sunset behind it.,24,,,js/threads.js
+763,2,2,Around the station,trace.model.window.reply,Pim,spoken,,,Tilt your head. See? Now it’s morning.,19,,,js/threads.js
+764,2,2,Around the station,trace.model.sun,Object,text,,,Wick’s sun hangs over the little bed. Each ray is a single orange thread.,24,,,js/threads.js
+765,2,2,Around the station,trace.model.sun.reply,Pim,spoken,,,Wick sat right here and counted them with me.,19,,,js/threads.js
+766,2,2,Around the station,trace.model.door,Object,text,,,Pim’s cut a new door for B-07. A tiny paper version of you fits through it sideways.,24,,,js/threads.js
+767,2,2,Around the station,trace.model.door.reply,Pim,spoken,,,I measured you with your arms down.,19,,,js/threads.js
+768,2,2,Around the station,trace.visit.house,Pim,spoken,,,Remember the house on your wall? Come see how small I got it.,19,,,js/threads.js
+769,2,2,Around the station,trace.visit.window,Pim,spoken,,,I fixed your window. I had to eat six sweets to get the right colour.,19,,,js/threads.js
+770,2,2,Around the station,trace.visit.sun,Pim,spoken,,,Wick came by to see his sun. He asked if he could move in.,19,,,js/threads.js
+771,2,2,Around the station,trace.visit.door,Pim,spoken,,,I made all the doors your size. Now Marcus has to duck.,19,,,js/threads.js
+772,2,2,Around the station,trace.rejects.house,Object,text,,,A row of little paper houses gets smaller and smaller. The last one fits in a screw head.,24,,,js/threads.js
+773,2,2,Around the station,trace.rejects.house.reply,Pim,spoken,,,Marcus sneezed. We lost a whole street.,19,,,js/threads.js
+774,2,2,Around the station,trace.rejects.window,Object,text,,,"Six sweet wrappers, each a slightly different shade of Martian sky. One has a window cut out.",24,,,js/threads.js
+775,2,2,Around the station,trace.rejects.window.reply,Pim,spoken,,,Sana saved the orange ones for me.,19,,,js/threads.js
+776,2,2,Around the station,trace.rejects.sun,Object,text,,,A spool of orange thread sits in a tangle of tiny suns. Wick’s drawn an extra ray on each.,24,,,js/threads.js
+777,2,2,Around the station,trace.rejects.sun.reply,Pim,spoken,,,"Every time I counted, he added another one.",19,,,js/threads.js
+778,2,2,Around the station,trace.rejects.door,Object,text,,,"A pile of paper doors, sorted by width. The widest one has “Marcus in a coat” written across it.",24,,,js/threads.js
+779,2,2,Around the station,trace.rejects.door.reply,Pim,spoken,,,That coat needs its own locker.,19,,,js/threads.js
+780,2,3,Around the station,trace.trunk,Object,text,,,Pim’s cardboard kitchen has outgrown the locker. There’s a whole extra table on the trunk.,24,,,js/threads.js
+781,2,3,Around the station,trace.trunk.reply,Pim,spoken,,,Jo says the next person who comes in should get to sit down too.,19,,,js/threads.js
+782,2,1,Around the station,trace.butter,Object,text,,,Jo’s mashed the basil into the butter. A green thumbprint covers the question mark on the lid.,24,,,js/threads.js
+783,2,1,Around the station,trace.butter.reply,Jo,spoken,,,You get the first slice. HAB can smell it through the vents.,19,,,js/threads.js
+784,2,1,Around the station,trace.basil,Object,text,,,The emergency butter is down to half a block. Jo’s filled in the reason for use. “Basil emergency.”,24,,,js/threads.js
+785,2,1,Around the station,trace.basil.reply,Jo,spoken,,,That plant was about to go to seed. I stand by it.,19,,,js/threads.js
+786,2,3,Around the station,trace.sweets,Object,text,,,Three paper moons are tucked under the jar. Jo’s signed up to cover the next three breakfast breaks.,24,,,js/threads.js
+787,2,3,Around the station,trace.sweets.reply,Sana,spoken,,,I finished a cup of tea while it was hot. I’d forgotten how.,19,,,js/threads.js
+788,2,1,Around the station,trace.score,Object,text,,,Jo saved the score sheet from your game. Marcus has drawn a careful diagram of the ceiling.,24,,,js/threads.js
+789,2,1,Around the station,trace.score.reply,Marcus,spoken,,,Show me where it says the ceiling’s part of the table.,19,,,js/threads.js
+790,2,3,Around the station,trace.doubles,Object,text,,,There’s a new doubles sheet. Jo and Marcus have already written in Wick and Sana as their opponents.,24,,,js/threads.js
+791,2,3,Around the station,trace.doubles.reply,Marcus,spoken,,,Wick can reach over the net from either end. We may have made a mistake.,19,,,js/threads.js
+792,2,2,Around the station,trace.letter,Object,text,,,Priya dated this apology ten days before she left. The same date as the signatures on Earth’s notice.,24,,,js/threads.js
+793,2,2,Around the station,trace.letter.reply,Okafor,spoken,,,She kept calling me that week. I thought she wanted help packing.,19,,,js/threads.js
+794,2,2,Around the station,trace.number,Object,text,,,On the napkin under the pot is Priya’s Earth number. You recognise the handwriting from her note in Life Support.,24,,,js/threads.js
+795,2,2,Around the station,trace.number.reply,Okafor,spoken,,,I’ve dialled as far as the last digit three times.,19,,,js/threads.js
+796,2,3,Around the station,trace.call,Object,text,,,"Priya’s number is still here. Underneath, Okafor’s written “Call back after the kids are in bed.”",24,,,js/threads.js
+797,2,3,Around the station,trace.call.reply,Okafor,spoken,,,I had a speech ready. Her youngest answered and asked if we still had the duck.,19,,,js/threads.js
+798,2,2,Around the station,trace.dates,Object,text,,,Someone taped two dates to the speaker. The radio first went silent six weeks before Wick landed.,24,,,js/threads.js
+799,2,2,Around the station,trace.dates.reply,Marcus,spoken,,,I blamed him in front of everyone. I can at least read the dates out loud.,19,,,js/threads.js
+800,2,2,Around the station,trace.copy,Object,text,,,You recognise the circled date from Marcus’s radio log. Marcus has pencilled in “Read this to the whole station.”,24,,,js/threads.js
+801,2,2,Around the station,trace.copy.reply,Marcus,spoken,,,Wick wants to do the sound check. Fair enough.,19,,,js/threads.js
+802,2,2,Around the station,trace.amended,Object,text,,,The copy by the speaker was missing a line. Under “Suspected cause” Marcus has crossed out Wick’s name.,24,,,js/threads.js
+803,2,2,Around the station,trace.amended.reply,Sana,spoken,,,He asked me for a pen that wouldn’t rub off.,19,,,js/threads.js
+804,2,3,Around the station,trace.song,Object,text,,,"A strip of tape on the speaker reads “Breakfast radio”. Below it, Wick’s drawn the sun from your place card.",24,,,js/threads.js
+805,2,3,Around the station,trace.song.reply,Wick,spoken,,,Marcus asked me to test the microphone. I’ve got a whole show now.,19,,,js/threads.js
+806,2,3,Around the station,trace.requests,Object,text,,,"Wick booked the room for breakfast radio. The first request, in Marcus’s handwriting, is for Sana on nights.",24,,,js/threads.js
+807,2,3,Around the station,trace.requests.reply,Wick,spoken,,,I’m going to say her name very softly in case she’s asleep.,19,,,js/threads.js
+808,2,3,Around the station,trace.radio,Object,text,,,The toaster dial has a purple sun on it. Wick’s put the same mark on the volume knob in Meeting.,24,,,js/threads.js
+809,2,2,Around the station,trace.check.a,Marcus,spoken,,,"Wick, the radio was cutting out before you got here. I checked the dates.",19,,,js/threads.js
+810,2,2,Around the station,trace.check.b,Wick,spoken,,,Could you say that again with the microphone on?,19,,,js/threads.js
+811,2,2,Around the station,trace.proof.a,Marcus,spoken,,,"Sana showed me the log. I was wrong about you, Wick.",19,,,js/threads.js
+812,2,2,Around the station,trace.proof.b,Wick,spoken,,,"Hang on. If you’re going to say it, let me turn the speaker on.",19,,,js/threads.js
+813,2,3,Around the station,trace.duet.a,Marcus,spoken,,,You’re live in every room except Medical.,19,,,js/threads.js
+814,2,3,Around the station,trace.duet.b,Wick,spoken,,,"Good morning, Mars. This one’s for the night shift.",19,,,js/threads.js
+815,2,2,Around the station,trace.phone.a,HAB,spoken,,,Your call to Priya went to voicemail again.,19,,,js/threads.js
+816,2,2,Around the station,trace.phone.b,Okafor,spoken,,,What time is it where she is?,19,,,js/threads.js
+817,2,3,Around the station,trace.home.a,HAB,spoken,,,Priya called back. Her son wants photographic evidence of the duck.,19,,,js/threads.js
+818,2,3,Around the station,trace.home.b,Okafor,spoken,,,All right. Find the duck’s good side.,19,,,js/threads.js
+819,2,1,Around the station,trace.rematch.a,Jo,spoken,,,You took the patch. Marcus wants a rematch.,19,,,js/threads.js
+820,2,1,Around the station,trace.rematch.b,Marcus,spoken,,,As soon as we agree on what counts as a wall.,19,,,js/threads.js
+821,2,3,Around the station,trace.break,Sana,spoken,,,Jo’s taking my calls for ten minutes. I’m having a second breakfast.,19,,,js/threads.js
+822,2,2,Around the station,trace.plan.model,Interface,label,,,Rebuilding B-07,19,,,js/threads.js
+823,2,2,Around the station,trace.plan.wick,Interface,label,,,Testing the microphone,19,,,js/threads.js
+824,2,2,Around the station,trace.plan.log,Interface,label,,,Comparing dates with Wick,19,,,js/threads.js
+825,2,3,Around the station,trace.plan.song,Interface,label,,,Taking requests,19,,,js/threads.js
+826,2,3,Around the station,trace.plan.sound,Interface,label,,,Running breakfast radio,19,,,js/threads.js
+827,2,2,Around the station,trace.interval,Interface,label,,,6 weeks later,6,,,js/meeting-screen.js
+828,2,2,Around the station,trace.outage,Interface,label,,,Radio cuts out,6,,,js/meeting-screen.js
+829,2,2,Around the station,trace.landing,Interface,label,,,Wick lands,6,,,js/meeting-screen.js
+830,2,3,Around the station,trace.air,Interface,label,,,Breakfast radio,5,,,js/meeting-screen.js
+831,2,3,Around the station,trace.broadcast,Wick,spoken,Over the speakers after breakfast.,,"You’re listening to Breakfast Radio. Marcus says I can have the microphone until someone needs to land.",20,,,js/threads.js
+832,2,2,Around the station,trace.guide,Perfect AI,aside,Only when both are there.,,Marcus and Wick are testing the mic in the meeting room. Okafor owes you an answer after you sleep in B-07.,24,,,js/guidance.js

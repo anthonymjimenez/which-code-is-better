@@ -528,3 +528,80 @@
  .op .look-dock .op-slip {padding:7px 10px;line-height:1.16;font-size:14px;gap:6px}
  .op .look-dock .op-slip .voice-coin {width:32px;height:32px}
 }
+
+/* Wick's collage. The same proportions work at magnet size and in an aside. */
+.sol .breakfast-print {
+ position:relative;display:block;aspect-ratio:1.28;flex:none;pointer-events:none;
+ background:linear-gradient(125deg,#fffceb,#ffdfb6);border-radius:4% 3% 7% 2%;
+ box-shadow:0 2px 3px #411d2588,inset 0 0 0 1px #a66b4855;transform:rotate(-7deg)
+}
+.sol .breakfast-print:before {
+ content:"";position:absolute;z-index:2;top:-6%;left:29%;width:42%;height:15%;
+ transform:rotate(5deg);background:#ffcf74e6;box-shadow:0 1px 0 #683f252e;
+ clip-path:polygon(2% 0,100% 0,97% 28%,100% 59%,96% 100%,0 99%,3% 65%,0 44%)
+}
+.sol .print-sky {
+ position:absolute;inset:7% 5% 12%;overflow:hidden;border-radius:5% 6% 4% 6%;
+ background:radial-gradient(circle at 22% 20%,#fff7b9 0 8%,transparent 9%),linear-gradient(165deg,#517289,#9bc5bf 45%,#ffe3ab 70%)
+}
+.sol .print-sky img {position:absolute;object-fit:contain;filter:drop-shadow(0 1px 1px #49253277);margin:0;height:auto}
+.sol .print-sky .cut-you {width:48%;left:3%;bottom:10%;transform:rotate(-8deg)}
+.sol .print-sky .cut-wick {width:48%;left:45%;bottom:9%;transform:rotate(9deg)}
+.sol .print-sky .cut-jo {width:36%;left:23%;bottom:40%;transform:rotate(-7deg)}
+.sol .print-sky .cut-sana {width:39%;left:63%;bottom:15%;transform:rotate(12deg)}
+.sol [data-print=together] .cut-you {width:38%;left:-3%;bottom:11%}
+.sol [data-print=together] .cut-wick {width:40%;left:30%;bottom:6%;transform:rotate(-4deg)}
+.sol .print-table {position:absolute;inset:72% -8% -12%;background:linear-gradient(#da8556,#b34534);border-radius:50% 46% 0 0}
+.sol .print-sky .cut-sun {width:31%;left:34%;bottom:-4%;transform:rotate(6deg)}
+.sol [data-print=saved] .cut-sun {left:53%;transform:rotate(-8deg)}
+.sol .print-tea {position:absolute;bottom:6%;right:10%;width:12%;height:17%;border-radius:15% 15% 40% 40%;background:linear-gradient(90deg,#fff7df,#fbb647);box-shadow:0 1px 2px #773738}
+.sol .print-tea:after {content:"";position:absolute;top:9%;left:70%;width:60%;height:46%;border:1px solid #fcda88;border-radius:50%}
+.sol .look-card>.breakfast-print {width:30%;max-width:126px;margin:0 0 0 -4%;box-shadow:0 0 0 1px #53304188,1px 4px 6px #4a1e2555}
+.sol .op-room>.breakfast-print {position:absolute;z-index:2;width:8.2%;top:35.5%;left:81.2%}
+.sol .op-room:has(>.breakfast-print) [data-object=fridge] i {translate:0 1.75vw;width:9px;height:9px}
+.op .op-home .op-home-spot.home-print {width:11%;aspect-ratio:1.28;padding:0;left:60%;top:38%;border-radius:3px}
+.sol .home-print .breakfast-print {width:100%;transform:rotate(6deg)}
+@media (prefers-reduced-motion:no-preference) {
+ .sol .op-room>.breakfast-print,.sol .look-card>.breakfast-print {animation:stick-print .44s ease-out}
+ @keyframes stick-print {from {opacity:.3;scale:1.16;rotate:-12deg} 65% {scale:.96;rotate:3deg}}
+}
+.sol .op-room>.breakfast-print {
+ transform-origin:130% center;
+ transform:perspective(55vw) rotateY(calc(var(--fridge-turn,0)*90deg)) rotate(-7deg);
+ opacity:clamp(0,calc(1 - var(--fridge-turn,0)*1.8),1)
+}
+
+/* The black glass in Meeting takes the same coordinates in both renderers. */
+.op .op-room .station-display {
+ position:absolute;transform:translate(-50%,-50%);width:26.2%;height:20.9%;z-index:2;
+ container-type:inline-size;display:flex;flex-direction:column;justify-content:center;
+ background:radial-gradient(ellipse at 50% 110%,#235356,#172733);color:#ffedc5;
+ box-shadow:inset 0 0 9px #11101dbb;min-height:0;padding:0;gap:3%;border-radius:2%;
+ text-shadow:0 0 5px #ffe4b32a;font-family:var(--mono);text-transform:uppercase;overflow:hidden
+}
+.op .station-display:after {content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,#14152526 2px 3px);pointer-events:none}
+.op .station-display span {font:700 7cqw/1.15 var(--mono);letter-spacing:.04em}
+.op .station-display strong {font:800 7.5cqw/1.2 var(--stencil);letter-spacing:.045em}
+.op .air-log strong {color:#79e6d4;display:flex;align-items:center;justify-content:center;gap:4cqw;width:90%}
+.op .air-log strong:before,.op .air-log strong:after {content:"";width:12%;height:1px;background:currentColor}
+.op .op-room .station-display.on-air {background:radial-gradient(ellipse at 50% 110%,#783747,#2b1b39)}
+.op .on-air>img {width:20%;height:38%;object-fit:contain}
+.op .air-bars {display:flex;gap:1.3cqw;align-items:center;height:18%;width:65%;justify-content:center}
+.op .air-bars i {display:block;background:#ffba70;border-radius:30%;width:1.4cqw}
+@media (prefers-reduced-motion:no-preference) {
+ .broadcasting .air-bars i {animation:radio-level .52s ease-in-out infinite alternate}
+ @keyframes radio-level {from {scale:1 .17} to {scale:1 1.1}}
+}
+.op-exchange[data-station]::after {content:attr(data-station);background:#823c32;color:#fff3d5}
+
+/* Leave both the picture and the north exit clear at phone width. */
+@media (max-width:380px) {
+ .op .op-hud :is(.op-where,.op-device) {font-size:11px;padding:0 7px;gap:3px;max-width:40vw}
+ .op .op-hud .op-where svg {width:16px}
+ .op .op-hud .op-device .orb {--s:22px;margin:0 2px}
+}
+@media (max-aspect-ratio:1/1) {
+ .op .op-home .op-home-spot.home-print {left:62%;top:39%}
+ .op .op-cabin:has(.look-card) .op-home-id {visibility:hidden}
+ .sol .op-room:has(>.breakfast-print) [data-object=fridge] i {translate:-3vw 2.6vw}
+}

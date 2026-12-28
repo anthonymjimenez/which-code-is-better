@@ -1,3 +1,4 @@
+import { breakfastPrint } from '../breakfast-print.js';
 import { inspections, observation as inspectObject } from '../inspection.js';
 import { atHome } from '../guidance.js';
 import { guideChannel } from '../guide-card.js';
@@ -172,6 +173,20 @@ export function home(s,save,leave,mix) {
 
   welcome.hidden=true;
   host.append(wall,door,shelf,rest,welcome);
+  // A second print arrives under the door. The player's arrangement stays untouched.
+  if (s.place==='shared') {
+    const copy=btn('home-spot',()=>{
+      glance.clear();
+      stage.walk(62,72,()=>{
+        if (room.inert) return;
+        sfx('rustle');
+        glance.show({key:'fridge',title:t('trace.home.title'),line:t('trace.home.copy'),photo:'together',who:s.who},copy);
+      });
+    },breakfastPrint(s.who,'together'));
+    copy.classList.add('home-print');
+    copy.setAttribute('aria-label',t('trace.home.title'));
+    host.append(copy);
+  }
   paint();
   if (s.pimWaiting) later(1450,knock);
   for (const [id,x,y,title] of [['rocket',24,21,t('ui.model.rocket')],['mars',55,27,t('ui.look.outside')]]) {
