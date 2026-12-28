@@ -1,3 +1,4 @@
+import { t, fill } from './script.js';
 import { el, text } from './ui.js';
 import { voiceTrack } from './sfx.js';
 import { crew } from './crew.js';
@@ -49,6 +50,7 @@ export function cadence(line,who,mood) {
 // One foreground speaker. The same time stamps drive the ink, voice and face.
 let speaker;
 export function roomVoice(who,line,mood,mix,remote=false) {
+  line=fill(line);
   speaker?.();
   const beats=cadence(line,who,mood);
   const quiet=mood==='quiet', end=beats.at(-1)?.at ?? 0;
@@ -85,14 +87,16 @@ export function portraitPath(who,mood) {
 }
 export const coin = (who,mood) => el('img',{className:'voice-coin',src:portraitPath(who,mood),alt:''});
 
-export function bubble(who,line,actions,{mix,remote=false,onClose,anchor,mood,context='To you'}={}) {
+export function bubble(who,line,actions,{mix,remote=false,onClose,anchor,mood,context=t('ui.to.you')}={}) {
+  line = fill(line);
   const words = el('span');
+  // A cut line is silence. The answer still has to be there.
   const answers = el('div',{className:'speech-replies'},actions);
   const box = el('article',{className:'speech', 'data-voice':who,'data-mood':mood || 'neutral'},
     el('div',{className:'speech-name'},coin(who,mood),text('strong','',crew[who][0])),
-    onClose && el('button',{type:'button',className:'speech-x','aria-label':'Close',onclick:onClose},'×'),
+    onClose && el('button',{type:'button',className:'speech-x','aria-label':t('ui.close'),onclick:onClose},'×'),
     el('p',{'aria-label':line},el('span',{'aria-hidden':'true'},words)),
-    el('footer',{className:'speech-foot'},text('small','speech-context',remote?'Intercom · '+context:context),answers));
+    el('footer',{className:'speech-foot'},text('small','speech-context',remote?t('ui.intercom')+' '+context:context),answers));
   const quiet = mood === 'quiet';
   if (quiet) answers.inert = true;
   function ready() {
@@ -103,6 +107,7 @@ export function bubble(who,line,actions,{mix,remote=false,onClose,anchor,mood,co
       if (document.activeElement === box) answers.querySelector('button')?.focus({preventScroll:true});
     },1500);
   }
+  if (!line) box.classList.add('silent');
   const voice=box.voice=roomVoice(who,line,mood,mix,remote);
   const beats=voice.beats;
   let n = 0, raf;
@@ -139,7 +144,7 @@ export function bubble(who,line,actions,{mix,remote=false,onClose,anchor,mood,co
   box.classList.toggle('radio',remote);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     box.classList.add('speaking'); raf = requestAnimationFrame(type);
-  } else { finish(); rest.remove(); }
+  } else { finish(); rest.remove(); if (!beats.length) ready(); }
   if (anchor) {
     requestAnimationFrame(aim);
     // Follow the camera settling on the next speaker.

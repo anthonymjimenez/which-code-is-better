@@ -40,7 +40,6 @@ test('Wick addresses the player when the breakfast banter turns personal',()=>{
   const state={room:'kitchen',memories:[]};
   const crew=new Set(['wick','pim','jo','marcus']);
   const kitchen=conversation(state,crew);
-  assert.ok(!kitchen[0][4]);
-  assert.ok(kitchen.at(-1)[4]);
+  for (const [who,,,,toYou] of kitchen) assert.equal(!!toYou,who==='wick');
   assert.ok(conversation({...state,sat:true,atTable:true},crew).every(row=>row[4]));
 });

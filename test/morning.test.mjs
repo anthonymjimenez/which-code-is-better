@@ -6,6 +6,7 @@ import {conversation,keepsakes,pins,display,discover} from '../js/mornings.js';
 import {upcoming,active,hear} from '../js/conflicts.js';
 import {person,remember,yourStyle} from '../js/trust.js';
 import {cadence} from '../js/bubble.js';
+import {t} from '../js/script.js';
 
 const now=1e9;
 const start=()=>newGame({name:'Ari',who:'you2'},now);
@@ -27,10 +28,10 @@ test('the first seat changes trust and what Wick says, once',()=>{
   assert.deepEqual([...local(s)].sort(),['jo','marcus','pim','wick']);
   assert.equal(active(s,now),null);
   const sat=discover(remember({...s,sat:true,atTable:true,breakfast:true},'seat'),'seat');
-  assert.match(yourStyle(sat),/Wick/);
+  assert.equal(yourStyle(sat),t('summary.seat'));
   assert.equal(person(sat,'wick').trust,person(s,'wick').trust+7);
   assert.equal(remember(sat,'seat'),sat);
-  assert.ok(conversation(sat,local(sat)).some(([who,,mood])=>who==='wick' && mood==='quiet'));
+  if (t('seat.aside.0')) assert.ok(conversation(sat,local(sat)).some(([who,,mood])=>who==='wick' && mood==='quiet'));
   assert.deepEqual(local({...sat,atTable:false}),local(sat));
   const walk=travel(invite(sat,'pim'),'quarters');
   assert.ok(local(walk).has('pim'));

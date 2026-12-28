@@ -10,7 +10,7 @@ import { STAGE_CREW } from '../js/stage/rooms.js';
 test('everyone with a post has a body, a place in the picture and something to say for themselves', () => {
   for (const [room, posts] of Object.entries(POSTS)) for (const [who, p] of Object.entries(posts)) {
     assert.ok(STAGE_CREW.includes(who), `${who} in ${room} has a 3D body`);
-    assert.ok(who === 'biscuit' || HELLO[who], `${who} has a line`);
+    assert.ok(who === 'biscuit' || typeof HELLO[who] === 'string', `${who} has a line`);
     const [x, y] = project([p.x, p.y, 1], room);
     assert.ok(x > 2 && x < 98 && y > 2 && y < 98, `${who} is in the ${room} picture (${x.toFixed(0)}, ${y.toFixed(0)})`);
   }

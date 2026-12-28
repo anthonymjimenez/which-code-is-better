@@ -1,11 +1,12 @@
 // Small DOM helpers. All content goes in as text, never as HTML.
+import { fill } from './script.js';
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (k.startsWith('aria-') || k.startsWith('data-') || k === 'role' || k === 'for') node.setAttribute(k, v);
-    else node[k] = v;
+    else node[k] = k === 'value' ? v : fill(v);
   }
-  node.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
+  node.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false).map(fill));
   return node;
 }
 export const text = (tag, className, textContent) => el(tag, { className, textContent });

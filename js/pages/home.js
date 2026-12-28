@@ -1,3 +1,4 @@
+import { t } from '../script.js';
 import { el, text } from '../ui.js';
 import { icon } from '../icons.js';
 import { sfx } from '../sfx.js';
@@ -6,20 +7,21 @@ import { display, keepsakes, observation, pins, visits } from '../mornings.js';
 import { sleep, answerPim, invite, willCome } from '../sim.js';
 import { bunkerStage } from '../stage/bunker.js';
 import { finds } from '../arrival-data.js';
+import { remembers } from '../trust.js';
 import { btn, closeKey, div, img, label, primary, solLabel } from '../station-ui.js';
 
 export const sticker = id => img('prints/'+id+'.webp',keepsakes[id][0]);
 
 // The wall stays in view during placement, the morning knock and Pim’s visit.
 export function home(s,save,leave,mix) {
-  const host = el('div',{className:'sol-room rv-stage'},img('rooms/bunker.jpg','Bunker B-07'));
+  const host = el('div',{className:'sol-room rv-stage'},img('rooms/bunker.jpg',t('ui.bunker.b.07')));
   const stage = bunkerStage(host,s.who,'free');
   const wall = btn('wall',openWall);
-  wall.setAttribute('aria-label','Arrange keepsakes');
-  const door = btn('home-exit',leave,icon('door',18),'Codebase',icon('arrow',16));
-  const shelf = btn('shelf',openWall,icon('book',18),'Keepsakes');
-  const rest = btn('rest',bedtime,icon('moon',18),'Sleep');
-  const welcome = btn('welcome',answer,coin('pim','happy'),el('span',{},'Answer Pim'),icon('arrow',16));
+  wall.setAttribute('aria-label',t('ui.arrange.keepsakes'));
+  const door = btn('home-exit',leave,icon('door',18),t('room.name.office'),icon('arrow',16));
+  const shelf = btn('shelf',openWall,icon('book',18),t('ui.keepsakes'));
+  const rest = btn('rest',bedtime,icon('moon',18),t('ui.sleep'));
+  const welcome = btn('welcome',answer,coin('pim','happy'),el('span',{},t('ui.answer.pim')),icon('arrow',16));
   const caption = div('home-id');
   const tray = div('tray');
   const layer = div('layer');
@@ -45,7 +47,7 @@ export function home(s,save,leave,mix) {
     shelf.focus({preventScroll:true});
   }
   function paint() {
-    caption.replaceChildren(icon('home',16),el('span',{},s.name+' · B-07'),label(solLabel(s)));
+    caption.replaceChildren(icon('home',16),el('span',{},s.name+' · B-07'),label(solLabel(s)+(remembers(s,'news') ? ' · '+t('ui.remaining') : '')));
     wall.replaceChildren(...s.wall.map(sticker));
     tray.replaceChildren();
     if (s.inHand) {
@@ -53,8 +55,8 @@ export function home(s,save,leave,mix) {
       const preview=sticker(id);
       preview.className='preview';
       wall.append(preview);
-      tray.append(sticker(id),div('copy',label('For your wall'),el('strong',{},keepsakes[id][0])),
-        primary('Pin it up',()=>setItem(id)),btn('sub',()=>setItem(null),'Tuck away'));
+      tray.append(sticker(id),div('copy',label(t('ui.for.your.wall')),el('strong',{},keepsakes[id][0])),
+        primary(t('ui.pin.it.up'),()=>setItem(id)),btn('sub',()=>setItem(null),t('ui.tuck.away')));
     } else if (!s.wall.length) wall.append(label('B-07'));
     wall.classList.toggle('few',wall.childElementCount<=3);
   }
@@ -71,12 +73,12 @@ export function home(s,save,leave,mix) {
   function paper(title,...parts) {
     returnFocus=document.activeElement;
     room.inert=true;
-    layer.replaceChildren(div('note',div('paperhead',label('Bunker B-07'),closeKey(close)),el('h2',{},title),...parts));
+    layer.replaceChildren(div('note',div('paperhead',label(t('ui.bunker.b.07')),closeKey(close)),el('h2',{},title),...parts));
     layer.querySelector('button').focus({preventScroll:true});
   }
   function openWall() {
     const grid=div('pins');
-    const story=el('p',{'aria-live':'polite'},pins(s).length ? 'Tap a keepsake to put it up or tuck it away.' : 'A blank panel. Wick’s saved you something in the kitchen.');
+    const story=el('p',{'aria-live':'polite'},pins(s).length ? t('home.wall.full') : t('home.wall.empty'));
     for (const id of pins(s)) {
       const b=btn('pin-item',()=>{
         commit(display(s,id)); paint();
@@ -87,14 +89,14 @@ export function home(s,save,leave,mix) {
       b.setAttribute('aria-pressed',String(s.wall.includes(id)));
       grid.append(b);
     }
-    paper('My keepsakes',grid,story,primary('Done',close));
+    paper(t('ui.my.keepsakes'),grid,story,primary(t('ui.done'),close));
   }
 
   function bedtime() {
     if (view.classList.contains('night')) return;
-    paper('Call it a day?',el('p',{},s.inHand ? keepsakes[s.inHand][0]+' will be safe in Keepsakes.' :
-      'You can pick up where you left off in the morning.'),
-      primary('Sleep until morning',()=>{
+    paper(t('home.sleep.title'),el('p',{},s.inHand ? t('home.safe').replace('{thing}',keepsakes[s.inHand][0]) :
+      t('home.sleep')),
+      primary(t('ui.sleep.until.morning'),()=>{
         close();
         commit(sleep(s));
         room.inert=true;
@@ -111,14 +113,14 @@ export function home(s,save,leave,mix) {
           shelf.focus({preventScroll:true});
           if (s.pimWaiting) later(1550,knock);
         });
-      }),btn('sub',close,'Stay up'));
+      }),btn('sub',close,t('ui.stay.up')));
   }
   function knock() {
     if (!s.pimWaiting || ringing) return;
     if (room.inert || document.hidden) return later(400,knock);
     ringing=true;
     welcome.hidden=false;
-    status.textContent='Pim is at the door.';
+    status.textContent=t('ui.pim.is.at.the.door');
     if (s.lastKnock===s.sol) return;
     commit({...s,lastKnock:s.sol});
     sfx('finger');
@@ -147,9 +149,9 @@ export function home(s,save,leave,mix) {
         leave();
       };
       const actions=(!s.companion && willCome(s,'pim'))
-        ? [btn('sub',close,'See you later'),primary('Walk out together',walk)]
-        : primary('See you later',close);
-      const card=bubble('pim',line,actions,{mix,mood:'happy',context:'B-07 · Morning visit',onClose:close});
+        ? [btn('sub',close,t('ui.see.you.later')),primary(t('ui.walk.out.together'),walk)]
+        : primary(t('ui.see.you.later'),close);
+      const card=bubble('pim',line,actions,{mix,mood:'happy',context:t('ui.b.07.morning.visit'),onClose:close});
       layer.replaceChildren(card);
       voice=card.voice;
       stage.chat(line,voice);
@@ -161,11 +163,11 @@ export function home(s,save,leave,mix) {
   host.append(wall,door,shelf,rest,welcome);
   paint();
   if (s.pimWaiting) later(1450,knock);
-  for (const [id,x,y,title] of [['rocket',24,21,'Model rocket'],['mars',55,27,'Look outside']]) {
+  for (const [id,x,y,title] of [['rocket',24,21,t('ui.model.rocket')],['mars',55,27,t('ui.look.outside')]]) {
     const b=btn('home-spot',()=>{stage.walk(x,72,()=>{
       if (room.inert) return;
       sfx(id==='mars'?'kettle':'rustle');
-      paper(finds[id][0],el('p',{},finds[id][1]),primary('Back to room',close));
+      paper(finds[id][0],el('p',{},finds[id][1]),primary(t('ui.back.to.room'),close));
     });},el('i'));
     b.style.left=x+'%'; b.style.top=y+'%'; b.setAttribute('aria-label',title);
     host.append(b);

@@ -1,4 +1,5 @@
 // One speaker at a time. The player can leave, listen again or ask for Perfect AI's version.
+import { t } from '../script.js';
 import { el } from '../ui.js';
 import { roomVoice, coin } from '../bubble.js';
 import { sfx } from '../sfx.js';
@@ -54,7 +55,7 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
     stage()?.listen(who,line,mood,stopVoice);
     if (line===c.hearings.marcus?.says && c.id==='slot') foley=setTimeout(()=>sfx('filter'),1230);
   }
-  function whisper(line,by='Perfect AI') {
+  function whisper(line,by=t('ui.perfect.ai')) {
     aside.replaceChildren(orb(),div('hint',el('strong',{},by),el('p',{},line)));
   }
   function argue(i=0) {
@@ -85,26 +86,26 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
     const i = c.intercept;
     privateLine = true;
     setState(readConflict(getState(),c));
-    whisper('“'+i.said+'”','Perfect AI · Private · '+name(i.who)+' to '+name(i.to));
+    whisper('“'+i.said+'”',t('ui.private.between').replace('{from}',name(i.who)).replace('{to}',name(i.to)));
     mix?.speak(.85); sfx('perfect'); draw();
   }
   function actions() {
     const s = getState(), choices = [], listening = c.parties.some(who => heard(s,c,who));
-    for (const who of c.parties) if (!heard(s,c,who)) choices.push(['Hear '+name(who),() => hearOut(who),'hear']);
+    for (const who of c.parties) if (!heard(s,c,who)) choices.push([t('ui.hear').replace('{who}',name(who)),() => hearOut(who),'hear']);
     if (listening) for (const r of available(s,c)) {
       if (!r.suggested) choices.push([r.words,() => finish(r),r.needs ? 'together' : 'decision',r]);
     }
     if (privateLine) {
       choices.length = 0;
       const r = available(s,c).find(r => r.suggested);
-      if (r) choices.push(['Keep private',() => {
+      if (r) choices.push([t('ui.keep.private'),() => {
         if (!listening) return replay();
         privateLine = false;
         whisper(c.parties.every(id => heard(s,c,id)) ? c.catch : c.summary);
         draw();
-      },'ask'],['Quote in public',() => finish(r),'private']);
-    } else choices.push(['Ask Perfect AI',consult,'ask']);
-    choices.push(['Step away',ended,'leave']);
+      },'ask'],[t('ui.quote.in.public'),() => finish(r),'private']);
+    } else choices.push([t('ui.ask.perfect.ai'),consult,'ask']);
+    choices.push([t('ui.step.away'),ended,'leave']);
     return choices;
   }
   function draw() {
@@ -116,13 +117,13 @@ export function conflictScene(c,{root,nodes,stage,mix,getState,setState,now,ende
         el('kbd',{},String(i+1)),words);
       if (r) {
         const side=r.needs || [r.speaker];
-        b.prepend(div('sides',side.map(who=>coin(who,'thinking')),r.needs?'A third way':'With '+name(r.speaker)));
-        b.append(el('small',{},({jo:'The filter waits until seven.',marcus:'Night shift gets a cold breakfast.',split:'Sana loses half an hour of sleep.'})[r.key]));
+        b.prepend(div('sides',side.map(who=>coin(who,'thinking')),r.needs?t('ui.a.third.way'):t('ui.with').replace('{who}',name(r.speaker))));
+        b.append(el('small',{},({jo:t('slot.jo.cost'),marcus:t('slot.marcus.cost'),split:t('slot.split.cost')})[r.key]));
         row.append(b);
       } else more.append(b);
     }
     verbs.replaceChildren();
-    if (row.children.length) verbs.append(div('optional','Lead’s call · Optional'),row);
+    if (row.children.length) verbs.append(div('optional',t('ui.leads.call')),row);
     verbs.append(more);
     if (focused) {
       const safe = verbs.querySelector('.hear,.ask');

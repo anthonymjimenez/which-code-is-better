@@ -142,3 +142,43 @@ export function presentBadge(actor,badge,beat,t) {
   badge.position.x-=.09; badge.position.y+=.034*lift-.032; badge.position.z+=.056;
   badge.rotation.set(-.09,.22,.13-.24*lift);
 }
+
+// Breakfast for whoever comes late: a cup that can steam, and a folded scrap with Wick's sun copied onto it.
+export function tableSetting() {
+  const group=new T.Group(), cup=cupModel(), card=new T.Group(), puffs=[];
+  cup.scale.setScalar(1.2);
+  const ink=new T.TextureLoader().load(new URL('../../img/prints/seat.webp',import.meta.url).href);
+  ink.colorSpace=T.SRGBColorSpace;
+  const sun=piece(card,new T.PlaneGeometry(.3,.3),new T.MeshBasicMaterial({map:ink,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false}),0,.07,0);
+  sun.rotation.z=-.13;                                   // slightly worse than Wick's
+  card.rotation.x=-.2;
+  for (let i=0;i<4;i++) {
+    const puff=piece(cup,new T.SphereGeometry(.032,8,6),new T.MeshBasicMaterial({color:'#fff5de',transparent:true,opacity:0,depthWrite:false}),0,.1,0);
+    puffs.push(puff);
+  }
+  group.add(cup,card);
+  let warmAt, flipAt, warming=false, flipping=false;
+  return {
+    group,cup,card,
+    warm(){ warming=true; warmAt=null; },
+    flip(){ flipping=true; flipAt=null; },
+    tick(t) {
+      if (warming) {
+        warmAt??=t;
+        puffs.forEach((puff,i)=>{
+          const k=((t-warmAt)*.55+i/4)%1;
+          puff.position.set(.035*Math.sin(k*7+i),.1+.3*k,0);
+          puff.scale.setScalar(.6+k);
+          puff.material.opacity=.3*Math.sin(Math.PI*k);
+        });
+      }
+      if (flipping) {
+        flipAt??=t;
+        const k=ease(0,.65,t-flipAt);
+        card.rotation.y=Math.PI*(1-k);
+        if (k>=1) flipping=false;
+      }
+    },
+    dispose(){ ink.dispose(); releaseProp(group); },
+  };
+}

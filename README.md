@@ -12,7 +12,7 @@
 
 Wick got most of “INTERN” off your badge. Okafor cleared your morning. There’s a place saved for you at breakfast.
 
-**Play through Pim’s first visit.** The opening now runs through a night in B-07 and a visitor the following morning. [A seat at breakfast](docs/FIRST-THREE-SOLS.md) also sketches the later scenes still in planning.
+**Three playable mornings.** The first time you eat here, Wick saves you a seat. Come back through Codebase after each night in B-07. Watch what Jo does with an extra cup, then see who turns up at breakfast when you save a place. The crew remember on your next visit.
 
 ## Spend a morning on the station
 
@@ -70,7 +70,7 @@ node tools/stamp.mjs && node --test
 - **The Stage.** Rooms and crew render in real time with [three.js](https://threejs.org/) (vendored in `js/vendor/`). Anything that cannot run it falls back to pre-rendered pictures and sprites.
 - **The crew.** Rigged models live in `img/crew3/`. Run `node render/pack_cast.mjs` after changing a GLB. Browsers can fall back to the full file.
 - **Printed art.** [Portraits, souvenirs and destinations](creative/README.md#art-direction) share five sheets. Run `node render/prints.mjs` with cwebp installed after changing one. See [Delivery](creative/DELIVERY.md) for the rig and print workflows.
-- **Writing.** Everyday exchanges live in `js/mornings.js`. Several interactive scenes still include lines in `js/pages/game.js`. Other scripts include `js/conflicts-data.js`, `js/crew.js`, `js/arrival-data.js`, `js/mars-data.js`, `js/rooms-data.js`.
+- **Writing.** Edit `YOUR_LINE` in the [live workbook](docs/script/WORKBOOK.csv) and reload. Run `node tools/script.mjs` to check the lines and refresh the [read-through](docs/script/READ-THROUGH.md). The [outline](docs/script/OUTLINE.md) explains the intent of each scene.
 - **Saves store memories.** Shared time, finds and an optional disagreement can change trust. A separate list keeps track of your wall.
 
 See the [direction](docs/DIRECTION.md), [roadmap](docs/ROADMAP.md), [how to rewrite a scene](docs/SCRIPT-REWRITE.md).

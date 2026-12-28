@@ -1,4 +1,5 @@
 // Private observations and the relationship change from each unique memory.
+import { t } from './script.js';
 export const reactions = {
   'locker:worsened': {
     marcus: { to: 'jo', said: 'The reader is locked. I know it’s a lot for some toast. I know.', read: 'He has stopped waiting for you to make the call.', trust: -4, strain: 1 },
@@ -98,22 +99,22 @@ export const reactions = {
     marcus: { to: 'jo', said: 'Someone asked what the test is actually for. I had a diagram ready. I’ve had it ready for a while.', read: 'You let him explain the risk.', trust: 4, strain: -1 },
   },
   'slot:jo': {
-    jo: { to: 'sana', said: 'We keep six. You’ll be awake for breakfast and asleep for everything else.', read: 'You backed her crew.', trust: 8, strain: -1 },
-    marcus: { to: 'okafor', said: 'Test moved to seven at the lead’s request. I have spelled the lead’s name correctly.', read: 'He did what you asked, and filed it under your name.', trust: -6, strain: 1 },
+    jo: { to: 'sana', said: t('slot.jo.jo.said'), read: t('slot.jo.jo.read'), trust: 8, strain: -1 },
+    marcus: { to: 'okafor', said: t('slot.jo.marcus.said'), read: t('slot.jo.marcus.read'), trust: -6, strain: 1 },
   },
   'slot:marcus': {
-    marcus: { to: 'jo', said: 'Filter three gets its test. For the record, I’d like some toast later.', read: 'You put the air ahead of the queue.', trust: 10, strain: -1 },
-    jo: { to: 'sana', said: 'Seven o’clock. I’ll keep yours warm. You’ll be asleep. I’ll keep it warm anyway.', read: 'She took it, and she is counting plates.', trust: -7, strain: 2 },
-    sana: { to: 'jo', said: 'I’ve prescribed myself a sandwich.', read: 'Night shift paid for this one.', trust: -3, strain: 1 },
+    marcus: { to: 'jo', said: t('slot.marcus.marcus.said'), read: t('slot.marcus.marcus.read'), trust: 10, strain: -1 },
+    jo: { to: 'sana', said: t('slot.marcus.jo.said'), read: t('slot.marcus.jo.read'), trust: -7, strain: 2 },
+    sana: { to: 'jo', said: t('slot.marcus.sana.said'), read: t('slot.marcus.sana.read'), trust: -3, strain: 1 },
   },
   'slot:split': {
-    jo: { to: 'marcus', said: 'You get six. I get half five. If you tell anyone this was easy I’ll deny it.', read: 'You used what they both told you.', trust: 5, strain: -1 },
-    marcus: { to: 'jo', said: 'Half five is a terrible time for toast. Thank you.', read: 'He got his test, and Jo still speaks to him.', trust: 5, strain: -1 },
-    sana: { to: 'jo', said: 'My whole shift just lost half an hour so two people could stop glaring. I’ll write that on the chart.', read: 'The peace came out of her shift.', trust: -5, strain: 1 },
+    jo: { to: 'marcus', said: t('slot.split.jo.said'), read: t('slot.split.jo.read'), trust: 5, strain: -1 },
+    marcus: { to: 'jo', said: t('slot.split.marcus.said'), read: t('slot.split.marcus.read'), trust: 5, strain: -1 },
+    sana: { to: 'jo', said: t('slot.split.sana.said'), read: t('slot.split.sana.read'), trust: -5, strain: 1 },
   },
   'slot:misuse': {
-    marcus: { to: 'okafor', said: 'Did you tell the lead what I wrote you? Never mind. I’ll come and say it in person from now on. Everything. In person.', read: 'He is choosing his words for the phone now. I consider this a loss of data.', trust: -14, strain: 3 },
-    jo: { to: 'sana', said: 'We got six. Marcus won’t look at anyone. I don’t know what the boss said to him.', read: 'She got what she wanted, and doesn’t like how.', trust: 2, strain: 1 },
+    marcus: { to: 'okafor', said: t('slot.misuse.marcus.said'), read: t('slot.misuse.marcus.read'), trust: -14, strain: 3 },
+    jo: { to: 'sana', said: t('slot.misuse.jo.said'), read: t('slot.misuse.jo.read'), trust: 2, strain: 1 },
   },
   'letter:hear:okafor': {
     okafor: { to: 'sana', said: 'The new lead asked what I’m afraid of. Not in those words. I answered anyway.', read: 'He told you more than he meant to.', trust: 6, strain: -1 },

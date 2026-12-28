@@ -1,3 +1,4 @@
+import { t, scriptProblem, setPlayer } from './script.js';
 import { openingMix } from './opening-audio.js';
 import { game } from './pages/game.js';
 import { arrive } from './pages/arrive.js';
@@ -11,7 +12,7 @@ const mix = openingMix();
 
 const saveGame = next => {
   try { localStorage.setItem(KEY,JSON.stringify(next)); }
-  catch { banner.hidden = false; banner.textContent = 'Storage unavailable. Reloading will lose this game.'; }
+  catch { banner.hidden = false; banner.textContent = t('ui.storage'); }
 };
 function startOver() {
   main.firstElementChild?.dispose?.();
@@ -19,9 +20,11 @@ function startOver() {
   location.reload();
 }
 function play(state) {
+  setPlayer(state.name);
   saveGame(state);
   main.replaceChildren(game(state,saveGame,mix,startOver));
 }
+if (scriptProblem()) { banner.hidden = false; banner.textContent = scriptProblem(); }
 let saved = null;
 try {
   const raw = localStorage.getItem(KEY), loaded = loadGame(raw,now());

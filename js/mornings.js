@@ -1,25 +1,28 @@
+import { t } from './script.js';
+import { table } from './breakfast-table.js';
+import { repairing } from './story-rules.js';
 // Shared memories count once. Walking into a room or overhearing a line carries no score.
 // The observation belongs to the visit, even if the player changes the wall later.
 export const visits = {
   house: {
-    line:'You put my house up! Hang on. Now I have to put a smaller one inside it.',
-    said:'Wick. It’s on the wall. I need a smaller pencil.',
-    read:'He’s trying to draw his own work inside his own work.',
+    line:t('visit.house'),
+    said:t('visit.house.said'),
+    read:t('visit.house.read'),
   },
   window: {
-    line:'Oh. Your window goes that far over? I owe tiny you a much better view.',
-    said:'I gave them about half the sky they’re entitled to. I can fix it.',
-    read:'He came to measure a window and stayed for the view.',
+    line:t('visit.window'),
+    said:t('visit.window.said'),
+    read:t('visit.window.read'),
   },
   sun: {
-    line:'That’s Wick’s sun! Hold still. I’m trying to get the number of rays right.',
-    said:'How many lines on your suns? I’m doing the wall in B-07.',
-    read:'He asked Wick for an original drawing. There are now twelve.',
+    line:t('visit.sun'),
+    said:t('visit.sun.said'),
+    read:t('visit.sun.read'),
   },
   door: {
-    line:'Could you stand there a second? Good. I’ve made every door on the station one you wide.',
-    said:'I measured the new boss. The doors in my model should work now.',
-    read:'You’ve become a unit of measurement.',
+    line:t('visit.door'),
+    said:t('visit.door.said'),
+    read:t('visit.door.read'),
   },
 };
 const visitMemories = Object.fromEntries(Object.entries(visits).map(([key,{said,read}]) =>
@@ -33,26 +36,26 @@ export function observation(s) {
 
 export const mornings = {
   ...visitMemories,
-  coffee:{okafor:{to:'wick',trust:5,said:'We stood by the pot for a minute. I nearly made a speech. Very close call.',read:'First time today he’s put his notes down.'}},
-  seat:{wick:{to:'jo',trust:7,said:'They sat with me. You can put the spare chair away. Yes, both spare chairs.',read:'He was prepared to move the whole table to find you.'},
-    jo:{to:'sana',trust:4,said:'Sat down and ate while it was hot. Miracles happen.',read:'The first thing she wants to know is whether you’ve eaten.'}},
-  tiny:{pim:{to:'wick',trust:9,said:'We looked at all my little rooms. Even the one with no roof yet.',read:'He’s been waiting for someone to look inside his locker.'}},
-  rally:{jo:{to:'marcus',trust:5,said:'Finally. A witness to your illegal serve.',read:'She’s counting you in for doubles.'},marcus:{to:'jo',trust:6,said:'Someone actually checked the line. Rematch?',read:'He’s already found you a spare paddle.'}},
-  banner:{wick:{to:'sana',trust:5,said:'We kept the little flag. My spelling was right this time.',read:'Someone noticed what he made.'}},
-  quietHour:{sana:{to:'jo',trust:9,strain:-1,said:'They saw my note and closed the door quietly. Send them the good sweets.',read:'She remembers who protects her mornings.'}},
-  duck:{hab:{to:'okafor',trust:4,said:'Desk bird acknowledged. I am updating the seating chart.',read:'It has been waiting to file this.'}},
-  herbs:{jo:{to:'pim',trust:4,said:'Someone noticed the basil. One more leaf and we can have pesto. For one.',read:'She grows a little bit of Earth here.'}},
-  filter:{marcus:{to:'jo',trust:5,said:'They stopped to listen. You can hear the loose screw from the door.',read:'He rarely gets company down here.'}},
+  coffee:{okafor:{to:'wick',trust:5,said:t('message.coffee.okafor'),read:t('message.coffee.okafor.read')}},
+  seat:{wick:{to:'jo',trust:7,said:t('message.seat.wick'),read:t('message.seat.wick.read')},
+    jo:{to:'sana',trust:4,said:t('message.seat.jo'),read:t('message.seat.jo.read')}},
+  tiny:{pim:{to:'wick',trust:9,said:t('message.tiny.pim'),read:t('message.tiny.pim.read')}},
+  rally:{jo:{to:'marcus',trust:5,said:t('message.rally.jo'),read:t('message.rally.jo.read')},marcus:{to:'jo',trust:6,said:t('message.rally.marcus'),read:t('message.rally.marcus.read')}},
+  banner:{wick:{to:'sana',trust:5,said:t('message.banner.wick'),read:t('message.banner.wick.read')}},
+  quietHour:{sana:{to:'jo',trust:9,strain:-1,said:t('message.quietHour.sana'),read:t('message.quietHour.sana.read')}},
+  duck:{hab:{to:'okafor',trust:4,said:t('message.duck.hab'),read:t('message.duck.hab.read')}},
+  herbs:{jo:{to:'pim',trust:4,said:t('message.herbs.jo'),read:t('message.herbs.jo.read')}},
+  filter:{marcus:{to:'jo',trust:5,said:t('message.filter.marcus'),read:t('message.filter.marcus.read')}},
 };
 
 export const keepsakes = {
-  seat:['Wick’s place card','He drew a little sun where your title should go.'],
-  tiny:['Pim’s paper house','The windows are punched out with the tip of a pencil.'],
-  banner:['Welcome pennant','Wick left the last letter loose in case you change your name.'],
-  duck:['Deputy duck','The office duck had a spare badge. Naturally.'],
-  herbs:['Pressed basil','Jo tucked a leaf between two sheets of ration paper.'],
-  rally:['Doubles club','A faded club patch, recovered from under the net.'],
-  quietHour:['Night shift moon','Sana slips these under the doors of people who let her sleep.'],
+  seat:[t('keep.seat.title'),t('keep.seat')],
+  tiny:[t('keep.tiny.title'),t('keep.tiny')],
+  banner:[t('keep.banner.title'),t('keep.banner')],
+  duck:[t('keep.duck.title'),t('keep.duck')],
+  herbs:[t('keep.herbs.title'),t('keep.herbs')],
+  rally:[t('keep.rally.title'),t('keep.rally')],
+  quietHour:[t('keep.quietHour.title'),t('keep.quietHour')],
 };
 export const findsByRoom = {'office/duck':'duck','lounge/pingpong':'rally','meeting/notes':'banner','oxygen/algae':'herbs','medical/sweets':'quietHour'};
 export const pins = s => s.memories.filter(id=>Object.hasOwn(keepsakes,id));
@@ -68,39 +71,44 @@ export const discover = (s,id) => pins(s).includes(id) && !s.wall.includes(id) ?
 // A fifth field marks spontaneous lines meant for the player. These never wait for a reply.
 const toYou = (who,line,mood='neutral',sound) => [who,line,mood,sound,true];
 export function conversation(s,cast) {
+  // The shared breakfast speaks through js/breakfast-script.js, or not at all.
+  if (s.room === 'kitchen' && table(s)) return [];
   const has = id => s.memories.includes(id);
   const lines = {
-    office:has('coffee') ? [['hab','Cup count unchanged.'],['okafor','I’ve switched to a larger cup.']] : [],
+    office:has('honest') ? [['hab',t('office.honest.0')]] :
+      has('news') ? [['hab',t('office.news.0')],['okafor',t('office.news.1')]] : has('coffee') ? [['hab',t('coffee.after.0')],['okafor',t('coffee.after.1')]] : [],
     kitchen:!s.sat ? [
-      ['jo','Marcus. That’s my good knife.','annoyed'],
-      ['marcus','The table wobbles. I needed a shim.'],
-      ['pim','Try this.','happy','tools'],
-      ['marcus','Oh. A shorter table leg.'],
-      toYou('wick','Over here! I saved you a seat.','happy','cup'),
+      ['jo',t('seat.banter.0'),'annoyed'],
+      ['marcus',t('seat.banter.1'),'thinking','radio'],
+      ['jo',t('seat.banter.2'),'annoyed'],
+      ['pim',t('seat.banter.3'),'thinking','tools'],
+      toYou('wick',t('seat.banter.4'),'happy','cup'),
     ] : s.atTable ? [
-      toYou('wick','Nobody came to my first day.','quiet'),
-      toYou('wick','I thought I’d get here early for yours.','happy'),
-      ...(!has('tiny') ? [toYou('pim','I made this room. Smaller. It’s in my locker.','happy')] : []),
-    ] : [['jo','Two slices?'],['pim','One. I like to see it jump.','happy','toast']],
-    quarters:has('tiny') ? [toYou('pim','I put your little chair by the little window.'),['marcus','He even got the wobble right.']] :
-      [toYou('pim','Mind the roof.','thinking','tools'),['marcus','In a locker?'],toYou('pim','It’s the whole station. Come look!','happy')],
-    meeting:[['sana','Wick. Some of us are sleeping.','tired'],['wick','I’ve cancelled the balloons.'],['sana','Thank you.'],['wick','I’ll whisper the surprise.','quiet','rustle']],
-    lounge:[['jo','Eleven ten.'],['marcus','That bounced off the ceiling.','annoyed','rally'],['jo','It’s an indoor sport.']],
-    power:has('slot:marcus') ? [['marcus','There. Just air.']] : [['marcus','Hear that? Filter three.','thinking'],['jo','I thought it was your knee.']],
-    medical:[toYou('sana','Pull the door to, would you? Night shift.','quiet')],
-    oxygen:[['jo','That’s basil. HAB thinks it’s a colleague.'],['hab','It contributes.']],
-    water:[toYou('marcus','If it drips twice, that’s normal.','thinking','drips')],
-    fabrication:[toYou('pim','Stand there. You’re the right height for shade.','happy','tools')],
-    'cold-store':[toYou('jo','He gets a new carrot every Friday.')],
+      toYou('wick',t('seat.aside.0'),'quiet'),
+      toYou('wick',t('seat.aside.1'),'happy'),
+      ...(!has('tiny') ? [toYou('pim',t('seat.aside.2'),'happy')] : []),
+    ] : [['jo',t('seat.return.0')],['pim',t('seat.return.1'),'happy','toast']],
+    quarters:has('tiny') ? [toYou('pim',t('model.after.0')),['marcus',t('model.after.1')]] :
+      [toYou('pim',t('model.before.0'),'thinking','tools'),['marcus',t('model.before.1')],toYou('pim',t('model.before.2'),'happy')],
+    'rover-bay':repairing(s) ? [toYou('sana',t('room.rover-bay.0'),'tired','tools')] : [],
+    meeting:[toYou('wick',t('room.meeting.0')),toYou('wick',t('room.meeting.1'),'quiet','rustle')],
+    lounge:[['jo',t('room.lounge.0')],['marcus',t('room.lounge.1'),'annoyed','rally'],['jo',t('room.lounge.2')]],
+    power:has('slot:marcus') ? [['marcus',t('room.power.fixed.0')]] : [['marcus',t('room.power.0'),'thinking'],['jo',t('room.power.1')]],
+    medical:[toYou('sana',t('room.medical.0'),'quiet')],
+    oxygen:[['jo',t('room.oxygen.0')],['hab',t('room.oxygen.1')]],
+    water:[toYou('marcus',t('room.water.0'),'thinking','drips')],
+    fabrication:[toYou('pim',t('room.fabrication.0'),'happy','tools')],
+    'cold-store':[toYou('jo',t('room.cold-store.0'))],
   }[s.room] ?? [];
   if (s.room==='kitchen' && !s.sat && !['jo','marcus','pim'].every(id=>cast.has(id))) {
-    return [toYou('wick','Over here! I saved you a seat.','happy','cup')].filter(([id])=>cast.has(id));
+    return [toYou('wick',t('seat.banter.4'),'happy','cup')].filter(([id])=>cast.has(id));
   }
   if (s.room==='quarters' && !cast.has('pim')) return [];
   if (s.room==='kitchen' && s.sat && !s.atTable && !(cast.has('jo') && cast.has('pim'))) return [];
   if (s.room==='power' && cast.has('marcus') && !cast.has('jo')) return lines.slice(0,1);
   if (['meeting','lounge','oxygen','power'].includes(s.room) && !lines.every(([id])=>cast.has(id))) return [];
-  return lines.filter(([id])=>cast.has(id));
+  // A line the writer cut is silence, not an empty caption.
+  return lines.filter(([id,line])=>cast.has(id) && line);
 }
 
 export const roomTone = {

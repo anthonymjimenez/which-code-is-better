@@ -22,7 +22,7 @@ export function stamped(html = read('index.html')) {
 
 
 export function stampedBench(html = read('sound/index.html')) {
-  const imports = Object.fromEntries(['opening-audio','sfx','bubble','crew','ui'].map(name => {
+  const imports = Object.fromEntries(['opening-audio','sfx','bubble','crew','ui','script'].map(name => {
     const path = 'js/'+name+'.js';
     return ['../'+path,'../'+at(path)];
   }));

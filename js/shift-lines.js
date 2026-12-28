@@ -1,5 +1,7 @@
 // Short callbacks between scenes. These change what people say, never what the save contains.
+import { t } from './script.js';
 import { HELLO } from './arrival-data.js';
+import { repairing } from './story-rules.js';
 import { remembers } from './trust.js';
 
 // Later conversations pick up details the player actually caused.
@@ -32,22 +34,25 @@ export const savedSeatLine = s => remembers(s,'locker:misuse') ? 'I saved your s
   'Your seat. As promised. Pim’s fixed the wobble. You’re welcome.';
 
 export function greetingFor(s,who) {
-  if (who==='wick' && remembers(s,'banner')) return 'I kept the offcuts. Birthdays sneak up on you here.';
-  if (who==='jo' && remembers(s,'herbs')) return 'That smell on your sleeve? That’s what summer used to smell like.';
-  if (who==='marcus' && remembers(s,'tiny')) return 'I’m in Pim’s kitchen, holding a knife under the table. He works fast.';
-  if (who==='pim' && remembers(s,'tiny')) return 'Next I’m making a little me making a little you.';
-  if (who==='sana' && remembers(s,'quietHour')) return 'I slept through an entire breakfast. Best one I’ve had.';
-  if (who==='hab' && remembers(s,'duck')) return 'The deputy has declined all meetings. By example.';
-  if (who==='okafor' && remembers(s,'coffee')) return 'I was going to show you around. Then I remembered who showed me around.';
+  if (who==='sana' && repairing(s)) return t('repair.busy');
+  if (remembers(s,'company') && ['wick','jo','sana','okafor'].includes(who)) return t('callback.company.'+who);
+  if (who==='okafor' && remembers(s,'news') && !remembers(s,'honest')) return t('callback.okafor.news');
+  if (who==='wick' && remembers(s,'banner')) return t('callback.wick');
+  if (who==='jo' && remembers(s,'herbs')) return t('callback.jo');
+  if (who==='marcus' && remembers(s,'tiny')) return t('callback.marcus');
+  if (who==='pim' && remembers(s,'tiny')) return t('callback.pim');
+  if (who==='sana' && remembers(s,'quietHour')) return t('callback.sana');
+  if (who==='hab' && remembers(s,'duck')) return t('callback.hab');
+  if (who==='okafor' && remembers(s,'coffee')) return t('callback.okafor');
 
   if (who === 'pim' && remembers(s,'locker:log')) return 'Jo asked how I like my eggs. I didn’t know I got to pick.';
   if (who === 'pim' && remembers(s,'locker:both')) return 'Marcus gave me the tiny screwdriver. I’m the only one who can turn it.';
   if (who === 'jo' && remembers(s,'quiet:both')) return 'I’m still pulling glitter out of the butter.';
-  if (who === 'sana' && remembers(s,'slot:split')) return 'Half five. I’d be angrier if I had the energy.';
+  if (who === 'sana' && remembers(s,'slot:split')) return t('callback.sana.split');
   if (who === 'marcus' && remembers(s,'locker:both')) return 'Pim’s better at soldering than I am. Don’t tell him. Actually, tell him.';
-  if (who === 'wick' && s.sat) return 'You can sit here tomorrow, too.';
+  if (who === 'wick' && s.sat) return t('callback.wick.sat');
   if (who === 'hab' && remembers(s,'letter:both')) return 'Would you like to hear the commander say “huh” again?';
-  if (who === 'hab' && s.step === 'open') return 'The station is still here. I check often.';
+  if (who === 'hab' && s.step === 'open') return t('callback.hab.open');
   return HELLO[who];
 }
 

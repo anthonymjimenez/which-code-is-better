@@ -5,17 +5,20 @@ import { stageFor } from './bridge.js';
 import { prop, raisePhone } from './bunker.js';
 import { POSTS, SEAT_LIFT } from '../codebase-data.js';
 import { el } from '../ui.js';
+import { breakfastStage, tableMark, TABLE_ENTRY } from './breakfast.js';
+import { repairing } from '../story-rules.js';
 
 const places = {
   office:{ jo:[16,74], sana:[10,88], okafor:[37,72], wick:[81,73], marcus:[61,70], hab:[71,64], pim:[63,84] },
   kitchen:{ wick:[88,74], jo:[28,75], marcus:[50,76], pim:[17,84], okafor:[10,71], sana:[81,88], hab:[90,83] },
   quarters:{ okafor:[38,70], marcus:[25,74], pim:[62,77], wick:[11,79], sana:[90,69], jo:[75,85] },
-  lounge:{jo:[55,75],marcus:[26,75],sana:[72,83],wick:[40,82]},
+  lounge:{jo:[55,75],marcus:[26,75],sana:[90,86],wick:[14,87]},
   medical:{ sana:[51,78] },
   power:{ jo:[30,76], marcus:[66,78], sana:[14,82], hab:[85,75] },
   meeting:{ okafor:[42,72], marcus:[28,73], jo:[55,72], sana:[15,82], wick:[69,72], pim:[84,81], hab:[8,68] },
 };
-export function crewStage(host,s,nodes,entry,{conflict} = {}) {
+const REPAIR = [52,81];
+export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
   const slug = s.room;
   const supper = slug === 'kitchen' && (s.resident || allResolved(s)) && (!s.sat || s.atTable || s.breakfast);
   let joining = !!s.atTable;
@@ -28,6 +31,7 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
     house=null;
   }
   function afterActors() {
+    setting?.frame();
     coffee?.update();
     if (house && houseTime!=null) handling.showHouse(actors.get('pim'),house,stage.t-houseTime);
   }
@@ -35,23 +39,25 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
   const flat = el('img',{className:'op-player',src:'img/avatar/'+s.who+'.png',alt:''});
   host.append(flat);
   let stage, me, handset, pending, phone = false, speaking, overheard;
-  let at = entry || (supper ? [34,92] : slug === 'kitchen' && s.step === 'kitchen' ? [40,87] : slug === 'office' && !s.met ? [24,88] : [50,88]);
+  const underRover = slug==='rover-bay' && repairing(s) && nodes.has('sana');
+  let at = entry || (underRover ? [27,90] : morning ? TABLE_ENTRY : supper ? [34,92] : slug === 'kitchen' && s.step === 'kitchen' ? [40,87] : slug === 'office' && !s.met ? [24,88] : [50,88]);
   const actors = new Map();
   const pair = conflict?.parties ?? [];
   const others = [...nodes.keys()].filter(w => !pair.includes(w));
   // The kitchen table occupies the right half of the floor. Leave the aisle open.
   const cast = {hab:[8,84],jo:[27,74],marcus:[50,76],pim:[17,87],wick:[87,82],sana:[9,73],okafor:[91,71]};
-  const point = who => supper && who === 'wick' ? [76,84] :
+  const point = who => underRover && who === 'sana' ? REPAIR : morning && tableMark(who) ? tableMark(who) : supper && who === 'wick' ? [76,84] :
     supper && who === 'pim' ? [43,77] : supper && who === 'jo' ? [17,76] : supper && who==='marcus' ? [32,72] : conflict?.opening ? cast[who] : pair.includes(who) ? [[35,77],[65,77]][pair.indexOf(who)] :
     conflict ? [[14,78],[86,76],[21,90],[79,90],[8,89]][others.indexOf(who)] :
     who === s.companion ? [Math.min(92,at[0]+12),Math.max(70,at[1]-3)] : places[slug]?.[who] ?? [22+others.indexOf(who)*14,78];
   const position = (node,[x,y]) => { node.style.left = x+'%'; node.style.top = y+'%'; };
   function routines() {
-    for (const [id,a] of actors) a.player = !!speaking || !!conflict || supper || id === 'hab' || id === s.companion || s.step !== 'open';
+    for (const [id,a] of actors) a.player = !!speaking || !!conflict || supper || !!morning || (underRover && id === 'sana') || id === 'hab' || id === s.companion || s.step !== 'open';
   }
   function update(next) { s = next; if (stage) routines(); }
   position(flat,at);
   for (const [who,node] of nodes) position(node,point(who));
+  const setting = morning && breakfastStage({...morning,host,nodes,still,withSana:s.companion==='sana'});
   function stop() { pending = null; if (me) { me.path = me.then = null; me.play('idle'); } }
   // Everyday gestures return to rest by themselves, even if the next line
   // is skipped. The limb offsets are blended over the seated and walking clips.
@@ -173,12 +179,16 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
       actors.set(a.who,a);
       const post = POSTS[slug]?.[a.who];
       a.post = null;
-      if (supper && a.who === 'wick') {
+      if ((supper || morning) && a.who === 'wick') {
         a.seatNow(stool(2.3,-.84)); a.mug(true); a.sip(true);
       } else if (!conflict && post?.sit && a.who !== s.companion && !(!s.met && a.who === 'okafor')) {
         a.seatNow({x:post.x,z:-post.y,yaw:post.face*Math.PI/2,stand:[post.x,-post.y+.72],lift:SEAT_LIFT});
         a.post = {...post,z:-post.y,yaw:post.face*Math.PI/2,lift:SEAT_LIFT,roam:post.roam && s.step === 'open'};
         a.typing = 5;
+      } else if (underRover && a.who === 'sana') {
+        // Bent over the front wheel, working. She stops for a moment when someone talks to her.
+        a.yaw = a.faceYaw = a.goalYaw = -1.75;
+        a.task = time => speaking ? {} : {bend:.78+.05*Math.sin(time*1.7),nod:.3,arm:.55+.3*Math.sin(time*6.5)};
       } else a.yaw = a.faceYaw = a.goalYaw = point(a.who)[0] > 50 ? -.5 : .5;
     }
     if (supper) {
@@ -190,10 +200,16 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
       if (pim) { pim.place(-.8,-.35); pim.faceYaw=pim.goalYaw=.46;
         pim.walkTo([-.23,.28],()=>{ pim.face='thinking'; }); }
     }
+    if (setting) {
+      const mug=host.querySelector('[data-object="mug"]');
+      if (mug) { mug.style.top='52%'; mug.style.left='72%'; }
+      setting.attach({stage,me,actors,props,seat:stool(.5,.84)});
+    }
     if (joining) { me.seatNow(stool(.5,.84)); position(flat,[56,84]); }
     stage.setLights({mood:'day'});
     stage.mount(host);
     routines();
+    setting?.start();
     room.afterActors=afterActors;
     if (coffeeScene) {
       const o = actors.get('okafor');
@@ -218,12 +234,17 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
     else listen();
     room.onSlow = () => {
       for (const a of actors.values()) a.cancelPlan?.();
-      release(); room.unmount(); me = stage = null; actors.clear();
-      for (const [who,node] of nodes) position(node,point(who));
+      for (const [who,node] of nodes) {
+        delete node._at;
+        node.style.removeProperty('--sh'); node.style.removeProperty('--sw');
+        position(node,point(who));
+      }
+      setting?.detach(); release(); room.unmount(); me = stage = null; actors.clear();
       pending?.();
     };
   }
-  if (stageFor(slug)) requestAnimationFrame(() => mount().catch(e => console.warn('Using crew sprites',e)));
+  if (stageFor(slug)) requestAnimationFrame(() => mount().catch(e => { console.warn('Using crew sprites',e); setting?.start(); }));
+  else setting?.start();
   return {
     receiveCoffee(contact) {
       accepted=true;
@@ -232,6 +253,7 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
       if (me) beat(me,'nod');
     },
     stop, speak, listen, update, position:() => me ? stage.screenOf(me.root.position) : at,
+    savePlace() { setting?.save(); },
     takeSeat(contact) {
       joining = true; at = [56,84]; position(flat,at);
       if (!me) return contact();
@@ -249,13 +271,13 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
       position(flat,at);
       const done = () => { if (pending !== done || !host.isConnected) return; pending = null; then?.(); };
       pending = done;
-      const friend = !conflict && s.companion ? actors.get(s.companion) : null;
+      const friend = !conflict && s.companion && !(morning && tableMark(s.companion)) ? actors.get(s.companion) : null;
       const locker=slug==='quarters' && key==='locker';
       if (locker) at=[44,70];
       const follow = locker ? [54,65] : [at[0]+(at[0] < 20 ? 13 : -13),at[1]-3];
       if (me) { me.walkTo(stage.floorAt(at),done); friend?.walkTo(stage.floorAt(follow)); }
       else {
-        if (!conflict && s.companion && nodes.has(s.companion)) position(nodes.get(s.companion),follow);
+        if (!conflict && s.companion && nodes.has(s.companion) && !(morning && tableMark(s.companion))) position(nodes.get(s.companion),follow);
         setTimeout(done,still ? 0 : 300);
       }
       setTimeout(done,2800);
@@ -271,6 +293,7 @@ export function crewStage(host,s,nodes,entry,{conflict} = {}) {
     motion(key) { stage?.moveProp(key); if (key === 'fridge') stage?.fridge?.toggle(); },
     dispose() {
       disposed=true;
+      setting?.dispose();
       release();
       stop();
       if (stage?.host === host) {
