@@ -101,6 +101,14 @@ Slide out the stool. Turn over a fresh scrap of paper. There’s a sun on it, sl
 
 The [shift roster](../js/sim.js) chooses the room. [Everyday routines](../js/stage/business.js) run only in the visible room. A stop specifies where to stand, what to look at, how long to stay and a gesture. [Breakfast](../js/stage/breakfast.js) takes over for the shared scenes. Keep the timing of these actions independent of the wording, so changing a line or skipping a conversation leaves everyone free to carry on.
 
+### Come back through the same door
+
+Leave the studio and walk back in. Sometimes Marcus checks the levels and Wick leans in. Sometimes Wick tries the mic first and Marcus gives him a nod. Open the phone halfway through. The exchange can end there. Neither person owes you anything.
+
+[Quiet exchanges](../js/stage/idle.js) live alongside the walking routines. Each one needs an instigator, an action, and, when someone else is available, a response. Only play a sound at the point of contact. A hand on the radio is enough reason for static. An empty meeting room can stay quiet.
+
+The crew remember their last work spot for the current sol during a play session. A conversation, companion invitation or shift change takes priority. No exchange changes the save, trust, Perfect AI guidance or which rooms are open.
+
 ## If they go the other way
 
 | Detour | Keep it coherent |

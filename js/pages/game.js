@@ -53,6 +53,7 @@ export function game(initial,saveGame,mix,startOver) {
   root.append(assistant.dock,glance.dock);
   const api = {go,close,startOver,log:[],suggestion:()=>scene ? null : lead(),follow:focusGoal};
   const spoken = new Set();
+  const habits=new Map(); // Short-term room memory. Never written to the save.
   let holdingCard=false;
   let residence, listening=false, stopVoice, saying=false, walking=false, nextSound=0, audioIndex=0;
   const record = id => { s=remember(s,id); save(); };
@@ -339,6 +340,7 @@ export function game(initial,saveGame,mix,startOver) {
     if (beat==='cupTaken') s=seeCup(s);
     if (beat==='shared') s=sharePlace(s);
     if (beat==='habit') s={...s,habitSeen:true};
+    if (['cupTaken','shared','habit'].includes(beat)) stage?.update(s);
     updatePrint();
     live.textContent=breakfastStatus[beat] ?? '';
     if (beat==='saved') assistant.hide();
@@ -518,7 +520,12 @@ export function game(initial,saveGame,mix,startOver) {
     talkTimer=setTimeout(next,s.atTable ? 1450 : 850);
   }
   function sounds() {
-    if (saying || scene || clock()<nextSound) return;
+    if (saying || scene || cued.length || clock()<nextSound) return;
+    const activity=stage?.lull();
+    if (activity) {
+      nextSound=clock()+(activity==='busy' ? 2200 : 12500+Math.random()*12000);
+      return;
+    }
     const effects=roomTone[s.room];
     nextSound=clock()+12000+Math.random()*16000;
     if (!effects || (s.room==='power' && remembers(s,'slot:marcus'))) return;
@@ -526,7 +533,7 @@ export function game(initial,saveGame,mix,startOver) {
   }
   function refresh() { draw(false); }
   function draw(enter) {
-    if (enter) { holdingCard=false; walking=false; nextSound=clock()+(s.room==='power'?17500:7300); audioIndex=0; }
+    if (enter) { holdingCard=false; walking=false; nextSound=clock()+(s.room==='power' ? 17500 : 4200+Math.random()*2300); audioIndex=0; }
     const slug = s.room, c = current(), here = c?.room === slug ? c : null;
     const place = (key,node) => { const [x,y] = ROOM_SPOTS[slug][key] ?? extraSpots[slug][key]; node.style.left = x+'%'; node.style.top = y+'%'; host.append(node); };
     seen = viewKey();
@@ -568,7 +575,8 @@ export function game(initial,saveGame,mix,startOver) {
       placeReady=false;
       const phase = slug==='kitchen' ? table(s) : null;
       const morning = phase && {phase,firstReturn:!s.habitSeen,settled:s.gathering===true && gathered(s),cue:tableCue,report:tableReport,sfx};
-      stage = crewStage(host,s,nodes,position,{conflict:here,morning,fromRoom,arrivals,staying});
+      stage = crewStage(host,s,nodes,position,{conflict:here,morning,fromRoom,arrivals,staying,habits,
+        sound:sfx,blocked:()=>mode || scene || walking || glance.active || saying || cued.length});
       const screen = (key,content) => {
         if (!ROOM_SPOTS[slug][key]) return;
         const [,,w,h] = ROOM_SPOTS[slug][key], node = div('screen',content);

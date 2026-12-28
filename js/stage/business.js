@@ -22,6 +22,13 @@ const kitchen = {
     [[-.88,-.12],'wick',4,'nod'],
   ],
 };
+// Once Sana's scene has finished, Jo can go back to work. The place
+// stays set. She never takes over either of the occupied stools.
+const clearing=[
+  [[-1.93,-1.32],[-1.9,1.1,-2.3],5.6,'prepare'],
+  [[-2.88,-.53],[-3,.96,-2],4.4,'aside'],
+  [[-1.36,-.08],'wick',3.1,'curious'],
+];
 const chores = {
   'quarters/pim':[
     [[.01,-1.14],[.44,.62,-1.96],4.1,'prepare'],
@@ -67,7 +74,11 @@ const chores = {
 export function routeFor(s,id) {
   if (!s.resident || s.listening) return;
   if (id===s.companion && !(s.showingModel && id==='pim' && !s.memories?.includes('tiny'))) return;
-  if (s.room==='kitchen') return (!s.sat || s.breakfast) ? kitchen[id] : undefined;
+  if (s.room==='kitchen') {
+    if (!s.sat || s.breakfast) return kitchen[id];
+    if (id==='jo' && (s.gathering || s.habitSeen)) return clearing;
+    return;
+  }
   if (s.room==='rover-bay' && !repairing(s)) return;
   if (s.room==='office' && !s.met) return;
   if (s.room==='quarters' && id==='marcus' && !s.showingModel) return;
@@ -88,8 +99,32 @@ export function partner(room,who,cast,phase) {
   }
 }
 
-export function errands(room,actors,me,s,beat) {
+function available([[x,z],focus],actors,me,worker) {
+  if (typeof focus==='string' && focus!=='you' && !actors.get(focus)?.root.visible) return false;
+  function clear(a) {
+    if (!a || a===worker || a.dead || !a.root.visible) return true;
+    const p=a.root.position, goal=a.path?.at(-1);
+    return Math.hypot(x-p.x,z-p.z)>.76 && (!goal || Math.hypot(x-goal[0],z-goal[1])>.76);
+  }
+  return clear(me) && [...actors.values()].every(clear);
+}
+
+// A short memory shared by visits in one game. Keep the first mark for a
+// story entrance. Later, favour work over conversation and avoid an occupied
+// mark. A blocked route gets another chance instead of displacing the player.
+export function chooseStop(route,last,actors,me,worker,random) {
+  const options=route.filter(stop=>available(stop,actors,me,worker));
+  if (!last && options.includes(route[0])) return route[0];
+  const pool=options.filter(stop=>stop!==last);
+  if (!pool.length) return;
+  const work=pool.filter(([,focus])=>Array.isArray(focus));
+  const picks=work.length && random()<.55 ? work : pool;
+  return picks[Math.floor(random()*picks.length)];
+}
+
+export function errands(room,actors,me,s,beat,memory=new Map(),random=Math.random) {
   const jobs=new Map();
+  let nextPassing=room.t+2;
   function update(state) {
     // Joining and leaving the player can both happen without changing rooms.
     for (const [id,a] of actors) {
@@ -103,7 +138,13 @@ export function errands(room,actors,me,s,beat) {
         a.lookAt=null;
         jobs.delete(id);
       }
-      if (route && !a.seated) jobs.set(id,{a,route,index:0,next:room.t+(id==='marcus' ? .64 : .14)});
+      if (route && !a.seated) {
+        const key=state.room+'/'+id;
+        const prior=memory.get(key);
+        const last=prior?.sol===state.sol ? prior.stop : null;
+        jobs.set(id,{a,route,key,last:route.includes(last) ? last : null,
+          next:room.t+(id==='marcus' ? .48 : .1)+random()*.42});
+      }
     }
   }
   update(s);
@@ -125,18 +166,46 @@ export function errands(room,actors,me,s,beat) {
   }
   return {
     update,
+    // Come back to a room already in use. No walking from a spawn point
+    // when the crew are still at the counter you just left them at.
+    resume() {
+      for (const job of jobs.values()) {
+        const {a,last}=job;
+        if (!last || a.path || a.pose || !available(last,actors,me,a)) continue;
+        const [[x,z],focus]=last;
+        const [u,v]=room.nav.snap([x,-z]);
+        if (Math.hypot(u-x,v+z)>.34) continue;
+        a.place(u,-v);
+        look(a,focus);
+        a.yaw=a.faceYaw;
+        job.focus=focus;
+        job.next=room.t+1.25+random()*2.4;
+      }
+    },
     owns:id=>jobs.has(id),
-    frame(state,busy,speaker,departing) {
+    frame(state,busy,speaker,departing,occupied) {
       for (const [id,job] of jobs) {
         const {a,route}=job;
-        if (departing.has(id) || a.dead || a.path || a.pose || busy || a.talk || a.reacting || speaker===id ||
+        if (occupied?.has(id) || !a.root.visible || departing.has(id) || a.dead || a.path || a.pose || busy || a.talk || a.reacting || speaker===id ||
             (speaker && partner(state.room,speaker,actors)===id)) continue;
+        // If someone passes close enough, glance up from work. Only one
+        // person notices, and the walker never has to stop for a greeting.
+        if (!speaker && !occupied && !job.reply && !a.task && job.focus &&
+            room.t>=nextPassing && job.next-room.t>1.1) {
+          for (const [who,walker] of actors) {
+            if (!walker.path || !walker.root.visible || walker.dead || who===job.focus) continue;
+            if (a.root.position.distanceTo(walker.root.position)>1.55) continue;
+            job.reply={to:who,at:room.t,passing:true};
+            nextPassing=room.t+8+random()*6;
+            break;
+          }
+        }
         if (job.reply && room.t>=job.reply.at) {
-          const {to,at}=job.reply;
-          const other=jobs.get(to)?.a;
-          if (room.t-at<1.1 && other?.root.visible && !other.path && !departing.has(to)) {
+          const {to,at,passing}=job.reply;
+          const other=actors.get(to);
+          if (room.t-at<1.1 && other?.root.visible && (passing || (!other.path && !departing.has(to)))) {
+            look(a,to);
             if (!job.reply.nodded) {
-              look(a,to);
               beat(a,'nod');
               job.reply.nodded=true;
             }
@@ -149,13 +218,16 @@ export function errands(room,actors,me,s,beat) {
           if (job.focus && (!a.lookAt || actors.has(job.focus))) look(a,job.focus);
           continue;
         }
-        const [to,focus,hold,gesture]=route[job.index];
-        job.index=(job.index+1)%route.length;
+        const stop=chooseStop(route,job.last,actors,me,a,random);
+        if (!stop) { job.next=room.t+1.3; continue; }
+        const [to,focus,hold,gesture]=stop;
         job.focus=null;
         a.lookAt=null;
         job.arrive=()=>{
           if (jobs.get(id)!==job) return;
-          job.next=room.t+hold;
+          job.last=stop;
+          memory.set(job.key,{sol:state.sol,stop});
+          job.next=room.t+hold*(.83+random()*.61);
           job.focus=focus;
           if (!a.talk && !a.dead) {
             look(a,focus);
