@@ -1,3 +1,4 @@
+import { inspections, observation } from '../inspection.js';
 import { introduction } from '../guidance.js';
 import { guideChannel } from '../guide-card.js';
 import { t, setPlayer } from '../script.js';
@@ -8,7 +9,7 @@ import { icon } from '../icons.js';
 import { myName } from '../identity.js';
 import { AVATARS, avatar } from '../avatar.js';
 import { sfx, soundOn, setSound } from '../sfx.js';
-import { beats, finds, note } from '../arrival-data.js';
+import { beats, note } from '../arrival-data.js';
 import { stageFor } from '../stage/bridge.js';
 import { bunkerStage } from '../stage/bunker.js';
 
@@ -121,7 +122,8 @@ function cabin(a, save, go, promoted, mix) {
   const stage = bunkerStage(room, a.who, a.beat);
   let leaving = false;
   const assistant=guideChannel(()=>spots.get('door').click());
-  view.append(assistant.dock);
+  const glance=inspections();
+  view.append(assistant.dock,glance.dock);
   const badge = () => el('div', { className: 'sol-id' }, el('div', {}, portrait(a.who)),
     el('div', {}, label(t('ui.badge.id')), text('strong', '', a.name), text('small', '', t('ui.acting.operations.lead'))),text('span','print-stamp',t('ui.promoted')));
   function show(key) {
@@ -176,26 +178,24 @@ function cabin(a, save, go, promoted, mix) {
       view.classList.add('sol-out');
       return setTimeout(()=>{ stage.dispose(); go(); }, still() ? 0 : 610);
     }
+    if (id !== 'phone') {
+      sfx(id === 'mars' ? 'sunrise' : id === 'panel' ? 'knock' : 'take');
+      return glance.show(observation({room:'bunker'},id),spots.get(id));
+    }
     room.inert = true;
     view.dataset.inspect = id;
     view.classList.add('sol-reading');
-    const done = next(id === 'phone' ? t('ui.put.away') : t('ui.back.to.room'), close);
-    if (id === 'phone') {
-      mix?.focus(true);
-      stage.phone(true);
-      sfx('beep');
-      cards.replaceChildren(el('aside', { className: 'sol-phone', 'aria-label': t('ui.perfect.ai') },
-        label(t('ui.phone.head')), el('div', {}, label(t('ui.phone.private')),
-          text('strong', '', t('ui.perfect.ai')), note.map(line => text('p', '', line))), done));
-    } else {
-      sfx(id === 'mars' ? 'sunrise' : id === 'panel' ? 'knock' : 'take');
-      const [title, line] = finds[id];
-      cards.replaceChildren(el('article', { className: 'sol-talk' }, label(title), text('p', '', line), done));
-    }
+    const done = next(t('ui.put.away'),close);
+    mix?.focus(true);
+    stage.phone(true);
+    sfx('beep');
+    cards.replaceChildren(el('aside', { className: 'sol-phone', 'aria-label': t('ui.perfect.ai') },
+      label(t('ui.phone.head')), el('div', {}, label(t('ui.phone.private')),
+        text('strong', '', t('ui.perfect.ai')), note.map(line => text('p', '', line))), done));
     done.focus({ preventScroll: true });
   }
   function spot(id, title, x, y, walkX, walkY) {
-    const node = button('', () => stage.walk(walkX, walkY, () => inspect(id)), 'sol-target sol-' + id);
+    const node = button('', () => { glance.clear(); stage.walk(walkX, walkY, () => inspect(id)); }, 'sol-target sol-' + id);
     node.style.left = x + '%'; node.style.top = y + '%';
     node.setAttribute('aria-label', title);
     node.append(id === 'door' ? icon('door', 19) : el('i'), text('span', '', title));
@@ -210,12 +210,13 @@ function cabin(a, save, go, promoted, mix) {
   spot('rocket', t('ui.model.rocket'), 24.5, 20, 31, 76);
   room.addEventListener('click', e => {
     if (a.beat !== 'free' || leaving || room.inert || e.target.closest('button')) return;
+    glance.clear();
     const r = room.getBoundingClientRect();
     stage.walk(100 * (e.clientX - r.left) / r.width, Math.max(68, 100 * (e.clientY - r.top) / r.height));
   });
   view.addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
-    if (e.key === 'Escape' && room.inert) close();
+    if (e.key === 'Escape') room.inert ? close() : glance.clear();
     if (e.key.toLowerCase() === 'p' && a.beat === 'free') room.inert ? close() : spots.get('phone').click();
   });
   requestAnimationFrame(() => {

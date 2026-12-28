@@ -1,3 +1,4 @@
+import { inspections, observation as inspectObject } from '../inspection.js';
 import { atHome } from '../guidance.js';
 import { guideChannel } from '../guide-card.js';
 import { t } from '../script.js';
@@ -8,7 +9,6 @@ import { bubble, coin } from '../bubble.js';
 import { display, keepsakes, observation, pins, visits } from '../mornings.js';
 import { sleep, answerPim, invite, willCome } from '../sim.js';
 import { bunkerStage } from '../stage/bunker.js';
-import { finds } from '../arrival-data.js';
 import { remembers } from '../trust.js';
 import { btn, closeKey, div, img, label, primary, solLabel } from '../station-ui.js';
 
@@ -31,7 +31,8 @@ export function home(s,save,leave,mix) {
   const status=el('span',{className:'op-live',role:'status'});
   const view = div('home',room,status,layer);
   const assistant=guideChannel(()=>atHome(s)?.action==='sleep' ? bedtime() : leave());
-  room.append(assistant.dock);
+  const glance=inspections();
+  room.append(assistant.dock,glance.dock);
   const timers = new Set();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let guest, voice, ringing=false, returnFocus;
@@ -77,6 +78,7 @@ export function home(s,save,leave,mix) {
     (returnFocus?.isConnected && !returnFocus.hidden ? returnFocus : shelf).focus({preventScroll:true});
   }
   function paper(title,...parts) {
+    glance.clear();
     returnFocus=document.activeElement;
     room.inert=true;
     layer.replaceChildren(div('note',div('paperhead',label(t('ui.bunker.b.07')),closeKey(close)),el('h2',{},title),...parts));
@@ -125,6 +127,7 @@ export function home(s,save,leave,mix) {
   function knock() {
     if (!s.pimWaiting || ringing) return;
     if (room.inert || document.hidden) return later(400,knock);
+    glance.clear();
     ringing=true;
     welcome.hidden=false;
     status.textContent=t('ui.pim.is.at.the.door');
@@ -140,6 +143,7 @@ export function home(s,save,leave,mix) {
     status.textContent='';
     room.inert=true;
     returnFocus=door;
+    glance.clear();
     guest=observation(s);
     commit(answerPim(s));
     paint();
@@ -174,20 +178,23 @@ export function home(s,save,leave,mix) {
     const b=btn('home-spot',()=>{stage.walk(x,72,()=>{
       if (room.inert) return;
       sfx(id==='mars'?'kettle':'rustle');
-      paper(finds[id][0],el('p',{},finds[id][1]),primary(t('ui.back.to.room'),close));
+      glance.show(inspectObject({...s,room:'bunker'},id),b);
     });},el('i'));
     b.style.left=x+'%'; b.style.top=y+'%'; b.setAttribute('aria-label',title);
     host.append(b);
   }
   host.onclick=e=>{
     if (e.target.closest('button')) return;
+    glance.clear();
     const r=host.getBoundingClientRect();
     stage.walk((e.clientX-r.left)*100/r.width,Math.max(68,(e.clientY-r.top)*100/r.height));
   };
   view.back=()=>{
+    if (glance.active) return glance.clear();
     if (!view.classList.contains('night')) room.inert ? close() : leave();
   };
   view.dispose=()=>{
+    glance.clear();
     assistant.hide();
     for (const timer of timers) clearTimeout(timer);
     voice?.();

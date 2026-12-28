@@ -15,7 +15,7 @@
 }
 .sol :is(button,.sol-label) { font-family:var(--body) }
 .sol .sol-label,.sol .speech-context,.op .op-where,.op .op-device,.op .op-return {font-family:var(--mono)}
-.sol .sol-form,.sol .sol-id,.op .op-note,.sol .sol-talk,.sol .sol-phone,.op .op-map {
+.sol .sol-form,.sol .sol-id,.op .op-note,.sol .sol-phone,.op .op-map {
   border:var(--edge); box-shadow:var(--press),0 18px 45px #20192347; border-radius:15px; background:var(--stock)
 }
 .sol .station-seal,.op .op-mapbar img {width:38px;height:38px;flex:none}
@@ -182,7 +182,7 @@
 .op .op-display>.sol-label {color:var(--amber)}
 .op .pai-app .pai-profile img,.op .pai-row img {border:2px solid #f5e3bf}
 .op .pai-track i {background:linear-gradient(90deg,#709cda,#96ddc6)}
-.sol .op-note .op-gift,.sol .op-note .op-pin-item {border:1px solid #7c645b}
+.sol .op-note .op-pin-item {border:1px solid #7c645b}
 .op .op-home .op-pin-item[aria-pressed=true] {background:#ffdf98;border:var(--edge);box-shadow:2px 3px var(--ink)}
 .sol.op .op-note .op-pins+p {font:600 23px/1.23 Caveat,cursive}
 .op .sc-bark {display:flex;align-items:center;gap:10px;background:var(--stock);border:var(--edge);box-shadow:var(--press);border-radius:12px;font:500 18px/1.28 var(--head)}
@@ -465,3 +465,66 @@
 .sol .ai-card button.ai-route svg:last-child {margin-left:auto}
 .op .speech.with-receipt .speech-name {flex-wrap:wrap}
 .op .op-receipt {display:inline-block;margin-left:auto;border:1.5px solid currentColor;border-radius:3px;padding:4px 7px;transform:rotate(-3deg);font:750 clamp(10px,1.2vw,14px)/1.2 var(--mono);color:#a03f21;letter-spacing:.04em;text-transform:uppercase}
+
+/* Room discoveries use the same ink and type as the crew's asides. */
+.sol .look-dock {
+ position:absolute;z-index:9;top:max(80px,13vh);left:6vw;width:min(375px,44vw);
+ pointer-events:none;--wash:#ffe1a1;--print:#873723;--paper-tint:#fff1ce
+}
+.sol .look-dock.look-right {left:auto;right:6vw}
+.sol .look-card:is([data-item=fridge],[data-item=coffee],[data-item=algae],[data-item=chorechart],[data-item=panel],[data-item=fan],[data-item=sofa],[data-item=glove],[data-item=quietHour]) {--wash:#8edcca;--print:#175651;--paper-tint:#e6f6e9}
+.sol .look-card:is([data-item=mars],[data-item=rocket],[data-item=toaster],[data-item=cat],[data-item=notes],[data-item=cbradio],[data-item=meter],[data-item=boots],[data-item=sweets]) {--wash:#ffa689;--print:#8e3028;--paper-tint:#ffe9d8}
+.sol .look-card:is([data-item=locker],[data-item=album],[data-item=starchart],[data-item=window],[data-item=skeleton],[data-item=earthsign],[data-item=priyanote],[data-item=puck],[data-item=snowman]) {--wash:#c4b8fb;--print:#533282;--paper-tint:#f2edff}
+.sol .look-card {
+ position:relative;display:flex;align-items:center;gap:11px;isolation:isolate;
+ background:linear-gradient(108deg,var(--wash) -33%,var(--paper-tint) 38%,#fffae9 104%);
+ border:2px solid var(--ink);border-radius:24px 13px 21px 14px;box-shadow:0 3px var(--ink),0 8px 16px #28163333,inset 0 0 0 2px #fff9;
+ padding:15px 18px 15px 8px;color:#302237;text-align:left;transform:rotate(-.7deg)
+}
+.sol .look-right .look-card {transform:rotate(.7deg)}
+.sol .look-art {
+ display:grid;place-items:center;flex:none;width:83px;height:83px;margin:-9px 0 -7px -17px;
+ border-radius:50%;background:radial-gradient(circle at 39% 25%,#fff8 0%,transparent 62%),var(--wash);
+ box-shadow:inset 0 0 0 3px #fff2d9,0 0 0 2px var(--ink),0 4px var(--ink);transform:rotate(-8deg)
+}
+.sol .look-art>i,.sol .look-art>img {display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(1px 3px 1px #38140d55)}
+.sol .look-art>i {background-image:url(img/prints/objects.webp);background-repeat:no-repeat}
+.sol .look-copy {flex:1;min-width:0;overflow-wrap:anywhere}
+.sol .look-copy strong {display:block;font:850 12px/1.2 var(--stencil);letter-spacing:.07em;text-transform:uppercase;color:var(--print)}
+.sol .look-copy p {margin:4px 0 0;font:530 clamp(16px,1.32vw,19px)/1.27 var(--head);text-wrap:pretty}
+.sol .look-copy small {display:block;color:var(--print);font:650 12px/1.28 var(--body);margin-top:6px}
+.sol .look-action {pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--print);color:white;border-radius:11px;font:740 14px/1.2 var(--body);padding:8px 13px;min-height:38px;margin:9px 0 -3px;box-shadow:0 2px var(--ink)}
+.sol .look-action:is(:focus-visible,:hover) {outline:2px solid var(--print);outline-offset:2px}
+.sol .examined>i {outline:3px solid #ffda68;outline-offset:3px}
+.sol .examined .op-tag,.sol .examined.sol-target span {opacity:0}
+.sol :is(.sol-cabin,.op-cabin):has(.look-card)>.ai-dock {visibility:hidden}
+@media(prefers-reduced-motion:no-preference) {
+ .sol .look-card {animation:look-pop .26s cubic-bezier(.22,.86,.4,1.2) both}
+ .sol .look-art {animation:look-spin .46s ease-out}
+ @keyframes look-pop {from{opacity:0;translate:0 9px;scale:.94}}
+ @keyframes look-spin {from{transform:rotate(-22deg) scale(.88)} 54%{transform:rotate(4deg) scale(1.05)}}
+}
+@media(max-width:740px) and (orientation:portrait){
+ .sol .look-dock,.sol .look-dock.look-right {left:6vw;right:auto;width:89vw;top:max(74px,11dvh)}
+ .sol .look-card {padding:11px 13px 12px 7px;gap:9px}
+ .sol .look-art {width:65px;height:65px;margin-left:-13px}
+ .sol .look-copy p {font-size:15px}
+}
+@media(max-height:520px){
+ .sol .look-dock {top:57px;left:4vw;width:min(350px,45vw)}
+ .sol .look-dock.look-right {right:4vw}
+ .sol .look-card {padding:9px 11px 10px 6px;gap:8px}
+ .sol .look-art {height:55px;width:55px;margin-left:-10px}
+ .sol .look-copy p {font-size:14px;line-height:1.2}
+ .sol .look-copy strong {font-size:11px}
+ .sol .look-action {min-height:32px;margin-top:6px}
+}
+.op .look-dock .op-slip {--age:0;width:fit-content;max-width:95%;margin:10px 0 0 auto;gap:8px;transform:rotate(.4deg);font-size:16px}
+.op .look-dock .op-slip .voice-coin {width:37px;height:37px}
+@media(prefers-reduced-motion:no-preference) {
+ .op .look-dock .op-slip {animation:look-pop .2s ease-out}
+}
+@media(max-height:600px),(max-width:420px) {
+ .op .look-dock .op-slip {padding:7px 10px;line-height:1.16;font-size:14px;gap:6px}
+ .op .look-dock .op-slip .voice-coin {width:32px;height:32px}
+}

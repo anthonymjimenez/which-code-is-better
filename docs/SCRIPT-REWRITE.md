@@ -30,6 +30,14 @@ Keep one take. Never stack all three. If an animation can replace the line, let 
 
 Search the workbook for `guide.`. Each aside should point to something the player can notice. Perfect AI reads the crew’s messages and sometimes gets the reason wrong. Try the missing cup on the second morning, then read `guide.update` after Sana sits down. The intercepted messages come from the crew files, so edit each message once at its source. Keep `guide.do.` labels short and literal. They’re also the player’s directions when the aside is folded.
 
+## Writing a room
+
+Start with something visible. The coffee pot has a mark on it. Its owner can tell you who used to stay up late. Each line should still make sense if the player walks away before the second one.
+
+- Edit `object.` for the first look, `find.` for the bunker and `look.` for return visits and crew remarks. Start with `object.office.coffee` and `look.coffee.okafor`.
+- A crew member can speak once per visit to the game if present. A new inspection or leaving the room clears the remark. Try it without the speaker, too.
+- The timing, conditions and illustration coordinates live in [inspection.js](../js/inspection.js). The [object sheet](../img/prints/objects.webp) uses transparent margins. Check both the picture and text on a narrow screen.
+
 ## Rehearsal
 
 Run `node tools/script.mjs` to check for missing IDs and refresh the [read-through](script/READ-THROUGH.md). Run `node --test` to check the scenes and their speakers. After editing JavaScript or CSS, run `node tools/stamp.mjs` before testing.

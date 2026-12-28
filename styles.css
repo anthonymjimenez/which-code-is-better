@@ -88,11 +88,8 @@ body.opening #main:has(.sol) { margin:0; padding:0; min-height:100dvh; width:100
 .sol-location .sol-mark::after { inset:5px -5px }
 .sol-cards { display:flex; flex-direction:column; align-items:center; position:absolute; z-index:4; left:4vw; right:4vw; bottom:4.3%; gap:14px; pointer-events:none }
 .sol-cards>* { pointer-events:auto }
-.sol-talk { background:var(--paper); color:var(--night); width:min(625px,100%); padding:19px 25px 22px; border-radius:20px; box-shadow:0 4px #ccaa8c,0 18px 44px #1f10275c; animation:sol-enter .24s ease-out }
 .sol-by { display:flex; align-items:center; gap:10px; color:#5d337d; font:900 19px var(--head) }
 .sol-by img { width:38px; height:38px; border-radius:50%; box-shadow:0 0 0 2px #b891cd }
-.sol-talk .sol-label { color:#725556; font-size:11px }
-.sol-talk p { margin:9px 0 15px; font:600 clamp(16px,1.32vw,20px)/1.4 var(--body); overflow-wrap:anywhere }
 .sol-replies { display:flex; flex-wrap:wrap; gap:11px }
 .sol .sol-id { display:flex; gap:17px; align-items:center; background:var(--paper); color:var(--night); border-radius:13px; border-top:12px solid var(--fire); padding:14px 24px 14px 14px; box-shadow:0 5px 20px #0006; transform:rotate(-4deg); animation:sol-badge .6s ease-out }
 .sol-id img { background:#efceb1; border-radius:7px; width:72px; height:88px; object-fit:contain }
@@ -130,8 +127,6 @@ body.opening #main:has(.sol) { margin:0; padding:0; min-height:100dvh; width:100
 
   .sol .sol-file { max-width:405px }
   .sol-room .sol-door { font-size:13px; gap:4px; padding:0 9px }
-  .sol .sol-talk { padding:13px 16px 18px }
-  .sol-talk p { font-size:15px }
   .sol-location .sol-label { font-size:10px }
   .sol .sol-cabin:not(.sol-free), .sol-welcome .sol-cabin { align-items:start; padding-top:max(68px,calc(50dvh - 46vw)) }
   .sol-by { font-size:16px }
@@ -143,8 +138,6 @@ body.opening #main:has(.sol) { margin:0; padding:0; min-height:100dvh; width:100
   .sol-free .sol-room { transform:none }
 }
 @media(max-height:620px) {
-  .sol .sol-talk { padding:10px 16px 14px }
-  .sol .sol-talk p { font-size:15px; margin:6px 0 10px }
   .sol-cards { bottom:3%; gap:8px }
   .sol .sol-id { padding:8px; border-top-width:7px }
   .sol .sol-id img { height:57px; width:50px }
@@ -155,14 +148,9 @@ body.opening #main:has(.sol) { margin:0; padding:0; min-height:100dvh; width:100
 }
 .sol .sol-cards[hidden],.sol-welcome .cb-tag,.sol-welcome .cb-you,.sol-welcome .cb-door span { display:none }
 .sol .sol-out .sol-target { visibility:hidden }
-.sol .sol-cabin[data-inspect=mars] .sol-room { transform-origin:56% 30%; transform:scale(1.7) }
-.sol .sol-cabin[data-inspect=panel] .sol-room { transform-origin:29% 43%; transform:scale(1.42) }
-.sol .sol-cabin[data-inspect=rocket] .sol-room { transform-origin:25% 25%; transform:scale(1.85) }
 .sol .sol-cabin[data-inspect=phone] .sol-room { transform-origin:58% 60%; transform:scale(1.25) }
 @media(min-width:741px) {
   .sol .sol-cabin:not(.sol-free) .sol-cards { left:auto; right:4vw; width:min(41vw,540px); bottom:8% }
-  .sol .sol-cabin:not(.sol-free) .sol-talk { position:relative }
-  .sol .sol-cabin:not(.sol-free) .sol-talk::before { content:''; position:absolute; left:-16px; top:32px; border:10px solid transparent; border-right:10px solid var(--paper) }
   .sol .sol-cabin:not(.sol-free) .sol-room { transform-origin:34% 60%; transform:scale(1.38) }
 }
 @media(max-width:740px) and (min-height:650px) {
@@ -182,7 +170,6 @@ body.opening #main:has(.sol) { margin:0; padding:0; min-height:100dvh; width:100
   .sol .sol-cabin { min-height:380px }
   .sol .sol-cabin:not(.sol-free) { padding-top:0; align-items:center }
   .sol .sol-cabin:not(.sol-free) .sol-cards { width:44%; left:auto; bottom:4%; right:3% }
-  .sol .sol-cabin:not(.sol-free) .sol-talk p { font-size:14px }
   .sol .sol-cabin:not(.sol-free) .sol-by img { width:24px; height:24px }
   .sol .sol-cabin:not(.sol-free) .sol-scene { aspect-ratio:16/9 }
   .sol .sol-cabin:not(.sol-free) .sol-room { top:0; transform-origin:30% 60%; transform:scale(1.18) }
@@ -208,7 +195,6 @@ body.opening #main:has(.sol) { margin:0; padding:0; min-height:100dvh; width:100
 }
 @media (min-width:741px) and (max-aspect-ratio:5/6) {
   .sol .sol-cabin:not(.sol-free) .sol-cards { width:min(625px,92%); left:4vw; right:4vw; margin:auto; bottom:4% }
-  .sol .sol-cabin:not(.sol-free) .sol-talk::before { display:none }
 }
 @media (max-width:740px) and (max-height:720px) and (orientation:portrait) {
   .sol .sol-cabin[data-beat=badge] .sol-scene { translate:0 -19vh }
