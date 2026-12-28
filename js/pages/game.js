@@ -1,3 +1,6 @@
+import { meetingScreen } from '../meeting-screen.js';
+import { hangPrint } from '../breakfast-print.js';
+import { notice, broadcast } from '../threads.js';
 import { inspections, observation } from '../inspection.js';
 // A morning at Ares. Room conversations run around the player, never ahead of them.
 import { t } from '../script.js';
@@ -154,9 +157,11 @@ export function game(initial,saveGame,mix,startOver) {
   function inspect(item,key=item.key) {
     if (mode) close();
     clearQuiet();
+    const next=notice(s,key);
+    if (next!==s) { s=next; save(); }
     const anchor=host.querySelector('[data-object="'+key+'"]');
     const [who,words]=item.reply ?? [];
-    const reply=words && nodes.has(who) && !spoken.has(who+'|'+words) &&
+    const reply=words && nodes.has(who) && !nodes.get(who).hidden && !spoken.has(who+'|'+words) &&
       !table(s) && !briefing(s) && !scene && !cued.length;
     glance.show(item,anchor,ambient,reply ? ()=>{
       spoken.add(who+'|'+words);
@@ -198,6 +203,7 @@ export function game(initial,saveGame,mix,startOver) {
     say('wick',t('seat.held'),
       primary(t('ui.sit.with.wick'),()=>{
         s={...s,sat:true,atTable:true,breakfast:true}; keep('seat'); save();
+        updatePrint();
         holdingCard=true;
         stage?.takeSeat(()=>sfx('stool')); close();
       }),'happy');
@@ -319,6 +325,12 @@ export function game(initial,saveGame,mix,startOver) {
     world.replaceChildren(residence);
   }
   // The staging reports each beat as it lands. Only then does the save change.
+  function updatePrint() {
+    if (s.room!=='kitchen' || !hangPrint(host,s)) return;
+    const door=host.querySelector('[data-object=fridge]');
+    door.setAttribute('aria-label',t('trace.print.title'));
+    door.querySelector('.op-tag').textContent=t('trace.print.title');
+  }
   function tableReport(beat) {
     if (beat==='place') {
       placeReady=true;
@@ -327,6 +339,7 @@ export function game(initial,saveGame,mix,startOver) {
     if (beat==='cupTaken') s=seeCup(s);
     if (beat==='shared') s=sharePlace(s);
     if (beat==='habit') s={...s,habitSeen:true};
+    updatePrint();
     live.textContent=breakfastStatus[beat] ?? '';
     if (beat==='saved') assistant.hide();
     if (['shared','cupTaken','place'].includes(beat)) offer(beat==='shared'?3900:850);
@@ -351,6 +364,7 @@ export function game(initial,saveGame,mix,startOver) {
     clearQuiet(); walking=false; stage?.stop();
     s=next; save();
     host.querySelector('.op-save-seat')?.remove();
+    updatePrint();
     stage?.savePlace();
     root.focus({preventScroll:true});
   }
@@ -380,20 +394,24 @@ export function game(initial,saveGame,mix,startOver) {
     clearTimeout(talkTimer); stopVoice?.(); saying=false;
     world.querySelector('.op-exchange')?.remove();
     world.querySelector('[data-person=pim] .op-murmur')?.remove();
+    host?.classList.remove('broadcasting');
     stage?.listen();
   }
   // A reaction and a passing conversation share the same voice, expression and timing.
-  function roomLine([who,raw,mood='neutral',sound,addressed=false]) {
+  function roomLine([who,raw,mood='neutral',sound,addressed=false,remote=false]) {
     const line=fill(raw), quiet=mood==='quiet';
     saying=true;
+    if (s.room==='meeting' && (who==='wick' || who==='marcus')) host.classList.add('broadcasting');
     api.log.push({room:s.room,who,line,mood,addressed});
     const words=text('span','',line);
     const slip=div('slip',coin(who,mood),div('copy',el('strong',{},crew[who][0]),words));
     slip.dataset.voice=who;
     if (quiet) slip.dataset.quiet='true';
-    stopVoice=roomVoice(who,line,mood,mix);
-    stage?.listen(who,line,mood,stopVoice);
-    stage?.act(who,{face:mood});
+    stopVoice=roomVoice(who,line,mood,mix,remote);
+    if (!remote) {
+      stage?.listen(who,line,mood,stopVoice);
+      stage?.act(who,{face:mood});
+    }
     if (sound) sfx(sound);
     const beats=stopVoice.beats;
     const length=beats.at(-1)?.at ?? 0;
@@ -431,7 +449,9 @@ export function game(initial,saveGame,mix,startOver) {
     }
     const witness=aftermath(s,clock());
     const opening=brief && briefed!==brief ? inProgress(brief,s) : null;
-    const lines=opening?.lines ?? (brief ? [] : conversation(s,nodes));
+    const radio=broadcast(s,staff);
+    const tuneIn=radio && !witness && !spoken.has(radio[0]+'|'+radio[1]);
+    const lines=opening?.lines ?? (brief ? [] : tuneIn ? [radio] : conversation(s,nodes));
     if (witness?.room===s.room && witness.words && nodes.has(witness.who)) lines.unshift([witness.who,witness.words]);
     function next() {
       if (mode || scene || residence || !host.isConnected) return;
@@ -448,8 +468,8 @@ export function game(initial,saveGame,mix,startOver) {
         }
         return;
       }
-      const [who,raw,mood='neutral',,addressed=false]=row;
-      const b=nodes.get(who);
+      const [who,raw,mood='neutral',,addressed=false,remote=false]=row;
+      const b=remote ? host : nodes.get(who);
       if (!b?.isConnected) return;
       // A call or a walk can interrupt the notice. Resume from the last fully heard line.
       if (!opening) spoken.add(who+'|'+raw);
@@ -462,6 +482,7 @@ export function game(initial,saveGame,mix,startOver) {
       const quiet=mood==='quiet';
       if (exchange.dataset.audience !== String(addressed)) exchange.replaceChildren();
       exchange.dataset.audience=String(addressed);
+      if (remote) exchange.dataset.station=t('trace.air'); else delete exchange.dataset.station;
       exchange.classList.toggle('quiet',quiet);
       const {slip,length}=roomLine(row);
       exchange.append(slip);
@@ -483,6 +504,7 @@ export function game(initial,saveGame,mix,startOver) {
           if (document.hidden) { next(); return; }
           spoken.add(who+'|'+raw);
         }
+        host.classList.remove('broadcasting');
         stage?.listen(); saying=false;
         exchange.classList.remove('quiet');
         if (s.atTable && who==='wick' && !quiet && s.inHand==='seat') {
@@ -559,11 +581,16 @@ export function game(initial,saveGame,mix,startOver) {
         b.setAttribute('aria-label',here?.prop === key ? t('ui.replay') : local()?.prop === key ? t('ui.inspect').replace('{what}',local().stamp) : name); b.dataset.object = key;
         place(key,b);
       }
+      if (slug==='meeting' && remembers(s,'news')) {
+        const puck=host.querySelector('[data-object=puck]');
+        place('screen',meetingScreen(s,()=>approach(puck,'puck')));
+      }
       for (const [key,href] of Object.entries(DOORS[slug] || {})) {
         const dest = href.slice(2), b = btn('door',() => go(dest),icon(allowed(s,dest) ? 'door' : 'lock',16),text('span','op-tag',rooms[dest]));
         b.setAttribute('aria-label',rooms[dest]); place(key,b);
       }
     }
+    updatePrint();
     host.querySelector('.op-trace')?.remove();
     const mark = local();
     if (mark) {

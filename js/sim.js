@@ -1,3 +1,4 @@
+import { comparingDates, validDetails, visit } from './threads.js';
 import { t } from './script.js';
 import { active, aftermath, allResolved, conflictById, resolve, upcoming } from './conflicts.js';
 import { COMPANIONS, crew, homes, pimRoute } from './crew.js';
@@ -94,6 +95,18 @@ export function roster(s,now) {
       if (remembers(s,'rally') && !remembers(s,'herbs')) {
         put('jo','oxygen','Watering basil'); put('hab','oxygen','Counting leaves');
       }
+    }
+    // Shift work fits around the crew’s own plans. The table and companions take priority.
+    if (s.sat && !breakfast && visit(s) && !remembers(s,'honest')) {
+      put('pim','quarters',t('trace.plan.model'));
+    }
+    if (comparingDates(s) && s.sol===(s.noticeSol ?? 2)) {
+      put('wick','meeting',t('trace.plan.wick'));
+      put('marcus','meeting',t('trace.plan.log'));
+    }
+    if (s.habitSeen && s.sol===(s.noticeSol ?? 2)+1) {
+      put('wick','meeting',t('trace.plan.song'));
+      put('marcus','meeting',t('trace.plan.sound'));
     }
     if (s.showingModel && !remembers(s,'tiny')) {
       put('marcus','quarters','Looking at the model');
@@ -192,7 +205,7 @@ export function answerPim(s) {
 const remembersBreakfast = s => conflictById('breakfast').resolutions.some(r => remembers(s,'breakfast:'+r.key));
 export function validGame(s) {
   return AVATARS.includes(s?.who) && typeof s.name === 'string' && !!s.name.trim() && ['okafor','kitchen','open'].includes(s.step) && Array.isArray(s.memories) &&
-    s.memories.every(knownMoment) && validTable(s) && allowed(s,s.room) && ['found','sights','fog','readConflicts'].every(k => s[k] === undefined || Array.isArray(s[k])) &&
+    s.memories.every(knownMoment) && validTable(s) && validDetails(s) && allowed(s,s.room) && ['found','sights','fog','readConflicts'].every(k => s[k] === undefined || Array.isArray(s[k])) &&
     Object.values(s.ended ?? {}).every(Number.isFinite) && (s.resident === true
       ? s.step==='open' && Number.isFinite(s.movedIn) && Array.isArray(s.wall) && new Set(s.wall).size===s.wall.length && s.wall.every(id=>pins(s).includes(id)) &&
         (s.sol===undefined || (Number.isSafeInteger(s.sol) && s.sol>0)) &&

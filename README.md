@@ -18,7 +18,7 @@ Wick got most of “INTERN” off your badge. Okafor cleared your morning. There
 
 Choose your badge, meet Wick and head through the orange door. Take your coffee to the kitchen, go for a walk with Pim or explore on your own. The crew have plans of their own. Listen to a whole exchange or drift away halfway through.
 
-Tap an object for a quick illustrated look. Keep walking to move on, or linger to hear what someone nearby has to say. Try the radio log before and after the news from Earth.
+Tap an object for a quick illustrated look. Keep walking to move on, or linger to hear what someone nearby has to say. Watch the fridge after you sit with Wick. Take a look at the radio log in the rover bay, then visit the meeting room after the news from Earth.
 
 Click a person to talk. At Pim’s locker, choose **Look inside**, then **See it at home**. Pin up the house or tuck it away. Open **Keepsakes** anytime to change the wall.
 

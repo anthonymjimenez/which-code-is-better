@@ -1,5 +1,7 @@
 // The field illustrations are cut from one transparent print. Coordinates are
 // [left, top, right, bottom] in the 1254px sheet, including its uneven gutters.
+import { detail } from './threads.js';
+import { breakfastPrint } from './breakfast-print.js';
 import { el, text } from './ui.js';
 import { t } from './script.js';
 import { icon } from './icons.js';
@@ -30,10 +32,12 @@ export function illustration(key) {
   return el('i',{style});
 }
 
-// Let a return visit reveal what actually changed. Reading these never changes a save.
+// Describe the room without mutating it. Only a completed inspection can record a detail.
 export function observation(s,key) {
   const room=s.room;
   const [title,original]=(room==='bunker' ? finds : objects[room])[key];
+  const local=detail(s,key);
+  if (local) return {key,title,...local,who:s.who};
   const has=id=>s.memories?.includes(id);
   let line=original, reply;
   switch (room+'/'+key) {
@@ -96,12 +100,12 @@ export function inspections() {
     source=null;
     dock.replaceChildren();
   }
-  function show({key,title,line,action,tag},anchor,done,react) {
+  function show({key,title,line,action,tag,photo,who},anchor,done,react) {
     clear();
     source=anchor;
     source?.classList.add('examined');
     dock.classList.toggle('look-right',(source?.getBoundingClientRect().left ?? 0)<innerWidth/2);
-    const art=el('span',{className:'look-art','aria-hidden':'true'},illustration(key));
+    const art=photo ? breakfastPrint(who,photo) : el('span',{className:'look-art','aria-hidden':'true'},illustration(key));
     const follow=action && el('button',{type:'button',className:'look-action',onclick:()=>{
       clear(); action.run();
     }},action.label,icon('arrow',15));

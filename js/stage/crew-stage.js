@@ -95,6 +95,14 @@ export function crewStage(host,s,nodes,entry,{conflict,morning} = {}) {
           if (other) a.lookAt=other.root.position.clone().setY(1.2);
           if (id==='okafor') beat(a,mood==='happy' ? 'insist' : 'aside');
         }
+        if (slug==='meeting' && s.memories.includes('news') && (id==='marcus' || id==='wick')) {
+          const other=actors.get(id==='marcus' ? 'wick' : 'marcus');
+          if (other) {
+            a.lookAt=other.root.position.clone().setY(1.16);
+            beat(a,id==='marcus' ? 'aside' : 'invite');
+            beat(other,'nod');
+          }
+        }
         if (supper && !s.sat) {
           const partner=actors.get(id==='jo' ? 'marcus' : 'jo');
           if ((id==='jo' || id==='marcus') && partner) {

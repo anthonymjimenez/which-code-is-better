@@ -56,7 +56,8 @@ export function suggestion(s,staff,{placeReady=true,passed=false}={}) {
   if (s.cupSeen) {
     if (passed && !has('torch')) return lead('passed','home');
     if (repairing(s) && !has('torch')) return toward(here==='rover-bay' ? 'light' : 'repair','rover-bay','bay','sana');
-    return lead('tomorrow','home',null,{message:torch});
+    const together=here!=='meeting' && staff.marcus?.[0]==='meeting' && staff.wick?.[0]==='meeting';
+    return lead('tomorrow','home',null,{message:torch,line:together ? t('trace.guide') : t('guide.tomorrow')});
   }
   if (!has('tiny') && !visited(s)) {
     if (here==='quarters') return lead(s.companion==='pim' ? 'together' : 'locker','locker','quarters');
