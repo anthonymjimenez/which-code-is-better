@@ -449,7 +449,7 @@ export function game(initial,saveGame,mix,startOver) {
     }
     const witness=aftermath(s,clock());
     const opening=brief && briefed!==brief ? inProgress(brief,s) : null;
-    const radio=broadcast(s,staff);
+    const radio=broadcast(s,roster(s,clock()));
     const tuneIn=radio && !witness && !spoken.has(radio[0]+'|'+radio[1]);
     const lines=opening?.lines ?? (brief ? [] : tuneIn ? [radio] : conversation(s,nodes));
     if (witness?.room===s.room && witness.words && nodes.has(witness.who)) lines.unshift([witness.who,witness.words]);
@@ -524,17 +524,20 @@ export function game(initial,saveGame,mix,startOver) {
     if (!effects || (s.room==='power' && remembers(s,'slot:marcus'))) return;
     sfx(effects[audioIndex++ % effects.length]);
   }
-  function refresh() { staff = roster(s,clock()); draw(false); }
+  function refresh() { draw(false); }
   function draw(enter) {
     if (enter) { holdingCard=false; walking=false; nextSound=clock()+(s.room==='power'?17500:7300); audioIndex=0; }
     const slug = s.room, c = current(), here = c?.room === slug ? c : null;
     const place = (key,node) => { const [x,y] = ROOM_SPOTS[slug][key] ?? extraSpots[slug][key]; node.style.left = x+'%'; node.style.top = y+'%'; host.append(node); };
     seen = viewKey();
     mix?.room(slug);
-    if (enter || !staff) staff = roster(s,clock());
+    const previous=staff, fromRoom=activeRoom;
+    staff = roster(s,clock());
     const inRoom = Object.keys(staff).filter(w => staff[w][0] === slug);
     if (enter || activeRoom !== slug || staged !== here?.id || inRoom.join() !== [...nodes.keys()].join()) {
       const position = !enter && stage?.position();
+      const staying=!enter && !here && staged==null ? stage?.positions() : null;
+      const arrivals=staying && previous ? Object.fromEntries(inRoom.filter(id=>!nodes.has(id)).map(id=>[id,previous[id]?.[0]])) : null;
       clearQuiet(); stage?.dispose();
       cued.length=0; live.textContent='';
       staged = here?.id;
@@ -565,7 +568,7 @@ export function game(initial,saveGame,mix,startOver) {
       placeReady=false;
       const phase = slug==='kitchen' ? table(s) : null;
       const morning = phase && {phase,firstReturn:!s.habitSeen,settled:s.gathering===true && gathered(s),cue:tableCue,report:tableReport,sfx};
-      stage = crewStage(host,s,nodes,position,{conflict:here,morning});
+      stage = crewStage(host,s,nodes,position,{conflict:here,morning,fromRoom,arrivals,staying});
       const screen = (key,content) => {
         if (!ROOM_SPOTS[slug][key]) return;
         const [,,w,h] = ROOM_SPOTS[slug][key], node = div('screen',content);
@@ -678,8 +681,10 @@ export function game(initial,saveGame,mix,startOver) {
   const tick = setInterval(() => {
     if (!root.isConnected || residence || walking || glance.active || s.step !== 'open' || document.hidden || mode || scene || root.classList.contains('on-mars')) return;
     sounds();
-    const currentStaff = roster(s,clock());
-    if (viewKey() !== seen || Object.keys(currentStaff).some(who => currentStaff[who][0] !== staff[who]?.[0])) refresh();
+    const time=clock(), currentStaff=roster(s,time);
+    if (!saying && !cued.length) stage?.headingOut(roster(s,time+4200));
+    if (viewKey() !== seen || Object.keys(currentStaff).some(who =>
+      (currentStaff[who][0]===s.room)!==(staff[who]?.[0]===s.room))) refresh();
   },1000);
   root.dispose = () => { layer.querySelector('.speech')?.voice?.(); root.querySelector('.mr-root')?.dispose(); clearInterval(tick); residence?.dispose(); mix?.stop(); clearQuiet(); removeEventListener('keydown',keys,true); scene?.dispose(); stage?.dispose(); };
   if (s.inBunk) visitHome(); else draw(true);

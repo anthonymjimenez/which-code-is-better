@@ -31,7 +31,7 @@ export function makeNav({ floor, foot = [], cell = .3, margin = .32, wing = 6, k
     for (let k = 0; k <= n; k++) { const t = n ? k / n : 0, [i, j] = cellOf([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); if (!free(i, j)) return false; }
     return true;
   };
-  function find(from, to) {
+  function route(from, to) {
     const s = nearest(cellOf(from)), g = nearest(cellOf(to)), key = (i, j) => j * W + i;
     const open = [[0, s[0], s[1]]], cost = new Map([[key(...s), 0]]), prev = new Map(), done = new Set();
     const h = (i, j) => { const dx = Math.abs(i - g[0]), dy = Math.abs(j - g[1]); return Math.max(dx, dy) + .414 * Math.min(dx, dy); };
@@ -53,6 +53,27 @@ export function makeNav({ floor, foot = [], cell = .3, margin = .32, wing = 6, k
     let at = 0;
     while (at < pts.length - 1) { let far = pts.length - 1; while (far > at + 1 && !seen(pts[at], pts[far])) far--; out.push(pts[far]); at = far; }
     return out;
+  }
+  // Treat bodies as temporary obstacles while planning, never as permanent
+  // scenery. Keep the start and end clear for hand-offs and narrow aisles.
+  function find(from,to,people=[]) {
+    if (!people.length) return route(from,to);
+    const fixed=grid;
+    grid=grid.slice();
+    try {
+      for (const [x,y] of people) {
+        const radius=Math.min(.74,Math.hypot(from[0]-x,from[1]-y)-.09,Math.hypot(to[0]-x,to[1]-y)-.09);
+        if (radius<.3) continue;
+        const [l,b]=cellOf([x-radius,y-radius]), [r,t]=cellOf([x+radius,y+radius]);
+        for(let i=l;i<=r;i++) for(let j=b;j<=t;j++) {
+          const p=pointOf(i,j);
+          if (Math.hypot(p[0]-x,p[1]-y)<radius) grid[j*W+i]=1;
+        }
+      }
+      const detour=route(from,to);
+      if (detour.length>2 || seen(from,to)) return detour;
+    } finally { grid=fixed; }
+    return route(from,to);
   }
   return { find, setOpen(id, open) { open ? off.add(id) : off.delete(id); build(); }, bounds: { x: [x0, x1], y: [y0, y1] }, free: p => { const [i, j] = cellOf(p); return free(i, j); },
     snap: p => { const c = cellOf(p); if (free(c[0], c[1])) return p; const [i, j] = nearest(c); return pointOf(i, j); } };   // a point that is not inside a prop

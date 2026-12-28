@@ -1,5 +1,6 @@
 // Staging for the shared breakfast. It has no words of its own and has to read with the sound off.
 // The same sequence drives the live stage and the flat pictures, so a slow machine still finishes the moment.
+import { ease } from './contact.js';
 import { el } from '../ui.js';
 
 // Floor units, [x, z], measured against render/rooms.py: the table top spans x .2..2.6 and z -.7..0.5.
@@ -8,7 +9,7 @@ const AT = {
   sanaIn:[-4.6,.9], sanaLook:[-.75,1.3], sanaTake:[-.4,.75], sanaOut:[-4.7,1.2],
   stool:[.5,1.5], aside:[3.5,1.3],
 };
-const CUP = [.43,.985,.27], CARD = [.98,.965,.36], STEADY = [1.96,.93,.45];
+const CUP = [.315,.985,.27], CARD = [.98,.965,.36], STEADY = [1.96,.93,.45];
 // The same marks as percentages of the picture, for the flat fallback.
 const FLAT = {
   jo:[40,77], joAside:[17,74], kettle:[31,70], sanaIn:[8,78], sanaLook:[37,83], sanaTake:[42,81], sanaOut:[7,80],
@@ -83,7 +84,33 @@ export function breakfastStage({host,phase,firstReturn,settled,nodes,cue,report,
     const a = actor(who);
     if (a) a.lookAt = at ? a.root.position.clone().set(...at) : null;
   }
-  const hold = (who,on) => actor(who)?.mug(on);
+  // One owner at a time. Losing WebGL mid-transfer restores the corresponding
+  // sprite state. No animation completion is needed to resume a saved breakfast.
+  let carrying,transfer,cardAt;
+  function hold(who) {
+    carrying=who;
+    set('cup',!who);
+    if (live) {
+      live.cup.visible=true;
+      if (!who) { live.cup.position.set(...CUP); live.cup.rotation.y=0; }
+    }
+  }
+  async function moveCup(who,take) {
+    if (!live) { hold(take ? who : null); return; }
+    transfer={who,take,start:performance.now()};
+    await pause(720);
+    if (disposed) return;
+    transfer=null;
+    hold(take ? who : null);
+  }
+  function hands() {
+    const who=transfer?.who || carrying;
+    const a=actor(who);
+    if (!a) return;
+    const t=transfer ? (performance.now()-transfer.start)/720 : 1;
+    const progress=transfer && !transfer.take ? 1-t : t;
+    live.props.teaInHand(a,live.cup,CUP,ease(.38,1,progress),ease(0,.38,progress));
+  }
   function seat(now) {
     showSana(true);
     marks.set('sana','seat');
@@ -102,13 +129,13 @@ export function breakfastStage({host,phase,firstReturn,settled,nodes,cue,report,
     await cue('lateCup.defence');
     face('jo',CUP); look('jo',CUP);
     await pause(1100);
-    set('cup',false); hold('jo',true); sfx('cup');
+    await moveCup('jo',true); sfx('cup');
     await cue('lateCup.warm');
     await walk('jo','kettle');
-    face('jo',[-1.93,-2.4]); sfx('kettle');
+    face('jo',[-1.93,-2.4]); look('jo',[-1.93,1.15,-2.4]); sfx('kettle');
     await pause(1700);
     await walk('jo','jo');
-    face('jo',CUP); hold('jo',false); set('cup',true); sfx('cup');
+    face('jo',CUP); look('jo',CUP); await moveCup('jo',false); sfx('cup');
     live?.warm();
     report('cup');
     await pause(900);
@@ -116,34 +143,37 @@ export function breakfastStage({host,phase,firstReturn,settled,nodes,cue,report,
     await Promise.all([walk('jo','joAside'),walk('sana','sanaTake')]);
     face('sana',CUP); look('sana',CUP);
     await pause(1100);
-    set('cup',false); hold('sana',true); sfx('cup');
+    await moveCup('sana',true); sfx('cup');
     await cue('lateCup.take');
     await walk('sana','sanaOut');
     showSana(false);
+    carrying=null;
+    set('cup',false);
     report('cupTaken');
   }
   async function setOut() {
-    hold('jo',true);
+    hold('jo');
     await pause(900);
     if (saved) return;
     face('jo',CUP);
     await pause(700);
     if (saved) return;
-    hold('jo',false); set('cup',true); sfx('cup');
+    await moveCup('jo',false); sfx('cup');
     await cue('place.notice');
     if (saved) return;
     await walk('jo','joAside');
     if (!saved) report('place');
   }
   async function company(tapped) {
-    hold('jo',false); set('cup',true);
+    hold(null);
     if (tapped) {
       await walk('you','stool');
-      face('you',CUP); sfx('stool');
+      face('you',CARD); look('you',CARD); cardAt=live?.stage.t; sfx('stool');
       await pause(950);
       set('card',true); sfx('rustle');
       live?.flip();
       await pause(800);
+      look('you',null);
       await Promise.all([walk('you','aside'),walk('jo','joAside')]);
       face('you',CUP);
       await cue('place.saved');
@@ -154,14 +184,17 @@ export function breakfastStage({host,phase,firstReturn,settled,nodes,cue,report,
     await pause(1500);
     await cue('company.pause');
     await walk('sana','stool');
-    set('cup',false); hold('sana',true);
-    seat(false); sfx('stool');
+    face('sana',CUP);
+    seat(false);
+    await pause(620);
+    await moveCup('sana',true); sfx('stool');
     await pause(1300);
+    look('sana',[2.2,1.12,.99]);
     look('wick',STEADY);
     steadyAt = live?.stage.t;
     await pause(1200);
     // The cup lands after Sana sits, and this time the table holds.
-    hold('sana',false); set('cup',true); sfx('cup');
+    await moveCup('sana',false); sfx('cup');
     await cue('company.sit');
     await pause(1100);
     await cue('company.steady');
@@ -184,9 +217,9 @@ export function breakfastStage({host,phase,firstReturn,settled,nodes,cue,report,
   const returning = phase==='habit' && firstReturn && !settled;
   async function refill() {
     await pause(750);
-    face('jo',CUP); hold('jo',true);
+    face('jo',CUP); hold('jo');
     await pause(900);
-    hold('jo',false); set('cup',true); sfx('cup');
+    await moveCup('jo',false); sfx('cup');
     live?.warm();
     await walk('jo','kettle');
     face('jo',[-1.93,-2.4]);
@@ -221,6 +254,13 @@ export function breakfastStage({host,phase,firstReturn,settled,nodes,cue,report,
       stage.scene.add(made.group);
       made.cup.position.set(...CUP); made.card.position.set(...CARD);
       live = {...made,stage,me,actors,seat:post,props};
+      // The sprite mark is too far from the edge for Jo to reach the handle.
+      // Reloading after the card is saved finds her already out of Sana's way.
+      if (!started) {
+        const serving=!settled && (phase==='place' || phase==='cup' || returning);
+        actor('jo')?.place(...(serving ? AT.jo : AT.joAside));
+        face('jo',CUP);
+      }
       showSana(!nodes.get('sana')?.hidden);
       set('cup',shown('cup')); set('card',shown('card'));
     },
@@ -228,6 +268,12 @@ export function breakfastStage({host,phase,firstReturn,settled,nodes,cue,report,
     frame() {
       if (!live) return;
       live.tick(live.stage.t);
+      hands();
+      if (cardAt!=null) {
+        const time=live.stage.t-cardAt;
+        live.props.reach(live.me,'R',live.card.position,ease(.16,.86,time)*(1-ease(1.15,1.69,time)));
+        if (time>=1.69) cardAt=null;
+      }
       const w = actor('wick');
       if (!w || steadyAt == null) return;
       const t = live.stage.t-steadyAt;
