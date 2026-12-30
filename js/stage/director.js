@@ -19,11 +19,19 @@ const SITES = {
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 
 export class Director {
+  streams = new Map();
   constructor(room) { this.room = room; this.mood = 'neutral'; this.greeted = new Set(); this.t = 0; this.taken = new Map(); this.waved = new Map(); this.nextGroup = 18 + Math.random() * 20; }
+  // The room is cached between visits, but its actors are rebuilt. Keep
+  // the stream, never an old actor, so a return doesn't replay the same plan.
+  habits(key) {
+    if (!this.streams.has(key)) this.streams.set(key,rng(hash(this.room.slug+key)));
+    const r=this.streams.get(key);
+    return {r,wait:2+r()*4,hold:0,spoke:0};
+  }
   setMood(mood, alarm) { this.mood = moodFace(mood, alarm); }
   pos(a) { return [a.root.position.x, a.root.position.z]; }
   free(a) { return !a.dead && !a.plan && !a.path && !a.reacting && !a.talk && !a.pose && !a.dhold; }
-  clear(pt, but) { return this.room.nav.free([pt[0], -pt[1]]) && [...this.room.actors.values()].every(b => b === but || b.dead || dist(this.pos(b), pt) > .9 && !(b.path && dist(b.path.at(-1), pt) < .9)); }
+  clear(pt, but) { return this.room.nav.free([pt[0], -pt[1]]) && [...this.room.actors.values()].every(b => b === but || b.dead || !b.root.visible || dist(this.pos(b), pt) > .9 && !(b.path && dist(b.path.at(-1), pt) < .9)); }
   at(px, py) { const f = this.room.floorAt([px, py]), s = this.room.nav.snap([f[0], -f[1]]); return [s[0], -s[1]]; }       // a floor point, moved off any prop
   raw(px, py) { return this.room.floorAt([px, py]); }
 
@@ -147,7 +155,7 @@ export class Director {
     const head = x => new x.root.position.constructor(x.root.position.x, 1, x.root.position.z), bd = b.dir;
     a.typing = 0; b.typing = 0; a.lookAt = head(b); b.lookAt = head(a); d.lookFor = 5; if (bd) { bd.lookFor = 5.5; bd.wait = 6; }
     const line = () => CHAT[Math.floor(d.r() * CHAT.length)];
-    a.say(line()); d.hold = 4.5; d.scene = 'happy'; setTimeout(() => { if (!b.dead && !a.dead && !b.talk) b.say(line()); }, 2400);
+    a.say(line()); d.hold = 4.5; d.scene = 'happy'; setTimeout(() => { if (!b.dead && !a.dead && !b.player && !a.player && b.root.visible && a.root.visible && !b.talk && !b.path) b.say(line()); }, 2400);
   }
   errandFrom(a, d, all) {
     const coffee = this.room.coffee, pals = all.filter(b => b !== a && b.post?.visit && !b.plan && b.seated), r = d.r;
@@ -159,9 +167,9 @@ export class Director {
   }
 
   update(dt) {
-    this.t += dt; const room = this.room, all = [...room.actors.values()].filter(a => !a.dead && !a.prop && !a.player && !a.talk?.voice);       // you are yours to move
+    this.t += dt; const room = this.room, all = [...room.actors.values()].filter(a => !a.dead && a.root.visible && !a.prop && !a.player && !a.talk?.voice);       // you are yours to move
     for (const a of all) {
-      const d = a.dir ??= { r: rng(hash(room.slug + a.key)), wait: 2 + (hash(a.key) % 40) / 10, hold: 0, spoke: 0 };
+      const d = a.dir ??= this.habits(a.key);
       a.home ??= this.pos(a);
       // face: what the plan asks, else the room's mood, a smile when the pointer is near
       const near = room.pointerWorld && Math.hypot(room.pointerWorld.x - a.root.position.x, room.pointerWorld.z - a.root.position.z) < 1.3;

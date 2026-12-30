@@ -11,7 +11,7 @@ export const gathered = s => s.room === 'kitchen' && !s.inBunk && (unfinished(s)
 
 const here = (s,phase) => s.room === 'kitchen' && !s.inBunk && table(s) === phase;
 export const seeCup = s => here(s,'cup') ? {...s,cupSeen:true,gathering:true} : s;
-// The place is saved on the tap, so leaving during the stool pull loses nothing.
+// Wick signals at the window. Keep the existing 'saved' checkpoint for returning players.
 export const savePlace = s => here(s,'place') ? {...s,place:'saved'} : s;
 export const sharePlace = s => here(s,'company') ? remember({...s,place:'shared',gathering:true},'company') : s;
 

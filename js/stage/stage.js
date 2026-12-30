@@ -336,7 +336,7 @@ class Actor {
   acting(dt) {
     if (this.typing > 0) this.typing -= dt;
     if (this.gesture) { this.gesture.t += dt; if (this.gesture.t > this.gesture.len) this.gesture = null; }
-    if (this.sipT > 0) this.sipT -= dt;
+    if (this.sipT > 0) this.sipT = Math.max(0,this.sipT-dt);
     if (this.path || this.who === 'biscuit') return;
     if (this.seated) { const k = this.gesture ? `sit_${this.gesture.kind}` : this.sipT > 0 ? 'sit_sip' : this.talk ? 'sit_talk' : this.typing > 0 ? 'sit_type' : 'sit'; this.play(this.clips[k] ? k : 'sit', .25); }
     else if (!this.pose) { if (this.sipT > 0) this.play('sip', .25); else if (this.clip === 'sip') this.play(this.talk ? 'talk' : 'idle'); }

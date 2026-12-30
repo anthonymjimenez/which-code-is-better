@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, loadGame, travel, roster, sleep, validGame, SAVE_VERSION } from '../js/sim.js';
 import { table, unfinished, gathered, seeCup, savePlace, sharePlace } from '../js/breakfast.js';
-import { lines, message } from '../js/breakfast-script.js';
+import { lines, message, greeting } from '../js/breakfast-script.js';
 import { conversation } from '../js/mornings.js';
 import { person, remember } from '../js/trust.js';
 import { frameStep } from '../js/stage/contact.js';
@@ -49,7 +49,7 @@ test('the cup is seen once, and missing it never blocks the third morning',() =>
   assert.equal(table(travel(out,'kitchen')),null);
   assert.equal(table(morning(3)),'place');
 });
-test('the place saves on the tap and survives walking out',() => {
+test('Wick’s signal survives walking out',() => {
   const saved = reload(savePlace(kitchen(3)));
   assert.equal(saved.place,'saved');
   const back = reload(travel(travel(saved,'power'),'kitchen'));
@@ -132,5 +132,18 @@ test('Jo and Wick are both present to set the table without a second invitation'
     }
     assert.equal(state.memories.filter(id=>id==='company').length,1);
     assert.equal(savePlace(state),state);
+  }
+});
+
+test('night signals and repair credit carry over independently and never gate breakfast',()=>{
+  for (const signalled of [undefined,true]) for (const helped of [true,false]) {
+    const start={...kitchen(3),signalled,photoOffered:true,wall:['seat']};
+    const s=reload(helped ? remember(start,'torch') : start);
+    assert.equal(greeting(s,'place.saved'),signalled ? 'place.blink' : 'place.saved');
+    assert.equal(greeting(s,'company.pause'),helped ? 'company.beam' : 'company.pause');
+    const shared=reload(sharePlace(savePlace(s)));
+    assert.equal(shared.place,'shared');
+    assert.deepEqual(shared.wall,['seat']);
+    assert.equal(shared.memories.includes('torch'),helped);
   }
 });

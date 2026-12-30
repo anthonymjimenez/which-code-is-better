@@ -1,3 +1,6 @@
+import { specimens } from '../fieldwork.js';
+import { fieldBook, stone } from './fieldwork.js';
+import { flashlight } from './flashlight.js';
 import { meetingScreen } from '../meeting-screen.js';
 import { hangPrint } from '../breakfast-print.js';
 import { notice, broadcast } from '../threads.js';
@@ -32,7 +35,7 @@ import { allowed, canCompanion, dismiss, invite, lockedWhy, roster, rooms, trave
 import { btn, closeKey, div, face, img, label, phoneScreen, primary, stationMap } from '../station-ui.js';
 
 import { table, gathered, unfinished, seeCup, savePlace, sharePlace } from '../breakfast.js';
-import { lines as breakfastLines, labels as breakfastLabels, status as breakfastStatus } from '../breakfast-script.js';
+import { greeting, lines as breakfastLines, status as breakfastStatus } from '../breakfast-script.js';
 
 const directions = [['ArrowLeft',-1,0,'left'],['ArrowRight',1,0,'right'],['ArrowUp',0,-1,'up'],['ArrowDown',0,1,'down']];
 
@@ -46,13 +49,14 @@ export function game(initial,saveGame,mix,startOver) {
   let briefed = '';
   const save = () => saveGame(s);
   const clock = () => now();
-  let placeReady=false, passed=false, readSana=false;
-  const lead = () => suggestion(s,roster(s,clock()),{placeReady,passed});
+  let passedSol, readSana=false;
+  const lead = () => suggestion(s,roster(s,clock()),{passed:passedSol===s.sol});
   const assistant=guideChannel(()=>lead()?.onMap ? showMap() : focusGoal());
   const glance=inspections();
   root.append(assistant.dock,glance.dock);
   const api = {go,close,startOver,log:[],suggestion:()=>scene ? null : lead(),follow:focusGoal};
   const spoken = new Set();
+  const habits=new Map(); // Short-term room memory. Never written to the save.
   let holdingCard=false;
   let residence, listening=false, stopVoice, saying=false, walking=false, nextSound=0, audioIndex=0;
   const record = id => { s=remember(s,id); save(); };
@@ -65,17 +69,19 @@ export function game(initial,saveGame,mix,startOver) {
     clearQuiet(); walking=false; stage?.stop();
     if (!mode) lastFocus = document.activeElement;
     if (mode === 'phone' && kind !== 'phone') stage?.phone(false);
+    if (mode === 'light') layer.firstElementChild?.dispose();
     if (mode === 'talk') { layer.querySelector('.speech')?.voice?.(); stage?.speak(null); }
-    mix?.focus(kind === 'talk' || kind === 'phone');
+    mix?.focus(kind === 'light' || kind === 'talk' || kind === 'phone');
     mode = kind; root.dataset.panel = kind; world.inert = true;
     scene?.pause(true);
     layer.replaceChildren(panel);
     layer.setAttribute('role','dialog');
-    layer.setAttribute('aria-label',({talk:t('ui.conversation'),note:t('ui.note'),map:t('ui.station.map'),phone:t('ui.perfect.ai')})[kind]);
+    layer.setAttribute('aria-label',({light:t('repair.help'),talk:t('ui.conversation'),note:t('ui.note'),map:t('ui.station.map'),phone:t('ui.perfect.ai')})[kind]);
     (panel.querySelector('.speech-replies[inert]') ? panel : panel.querySelector('.speech-replies button,.op-primary') || panel.querySelector('button'))?.focus({preventScroll:true});
   }
   function close() {
     if (mode === 'phone') stage?.phone(false);
+    if (mode === 'light') layer.firstElementChild?.dispose();
     if (mode === 'talk') { layer.querySelector('.speech')?.voice?.(); stage?.speak(null); }
     mix?.focus(false);
     mode = ''; delete root.dataset.panel;
@@ -146,9 +152,12 @@ export function game(initial,saveGame,mix,startOver) {
   function repairTalk() {
     if (remembers(s,'torch')) return say('sana',t('repair.busy'),primary(t('ui.see.you.around'),close),'tired');
     say('sana',t('repair.theory'),[primary(t('repair.help'),()=>{
-      record('torch'); sfx('tools');
-      say('sana',t('repair.thanks'),primary(t('ui.see.you.around'),close),'happy');
-    }),btn('sub',()=>{ passed=true; close(); },t('repair.leave'))],'tired');
+      show('light',flashlight(mix,()=>{ passedSol=s.sol; close(); },()=>{
+        record('torch');
+        say('sana',t('repair.thanks'),[primary(rideLabel(),depart),
+          btn('sub',()=>{passedSol=s.sol; close();},t('field.later'))],'happy');
+      }));
+    }),btn('sub',()=>{ passedSol=s.sol; close(); },t('repair.leave'))],'tired');
   }
   function keep(id) {
     if (remembers(s,id)) return;
@@ -191,9 +200,11 @@ export function game(initial,saveGame,mix,startOver) {
     if (!nodes.has('pim')) return souvenir('tiny',t('model.alone'),'locker');
     keep('tiny');
     const inviteHome = !visited(s);
-    say('pim',inviteHome ? t('model.gift')
+    const outing=s.sol===1 && !s.field && s.sat;
+    say('pim',outing ? t('model.outing') : inviteHome ? t('model.gift')
       : t('model.gift.later'),
-      [btn('sub',close,t('ui.stay.here')),primary(t('ui.see.it.at.home'),visitHome)],'happy');
+      outing ? [btn('sub',close,t('ui.stay.here')),primary(t('field.toBay'),()=>go('rover-bay'))]
+        : [btn('sub',close,t('ui.stay.here')),primary(t('ui.see.it.at.home'),visitHome)],'happy');
     const box=layer.querySelector('.speech');
     box.querySelector('.speech-context').replaceChildren(sticker('tiny'), t('ui.yours.to.keep'));
     box.classList.add('handoff');
@@ -238,6 +249,16 @@ export function game(initial,saveGame,mix,startOver) {
   }
 
   // ---------------------------------------------------------------- the rover
+  const rideLabel=()=>s.companion ? t('look.drive') : willCome(s,'pim') ? pimRoute.invitation : t('ui.see.whod.come');
+  function depart() {
+    if (!roverFixed(s)) return board();
+    if (!s.companion) {
+      s=invite(s,'pim');
+      if (!s.companion) return phone();
+      save();
+    }
+    drive();
+  }
   function board() {
     const item=observation(s,'cab');
     sfx('latch');
@@ -245,9 +266,21 @@ export function game(initial,saveGame,mix,startOver) {
       if (nodes.has('sana')) item.action={label:t('guide.do.sana'),run:repairTalk};
     } else if (!s.companion || roster(s,clock())[s.companion][0] !== s.room) {
       item.line=t('rover.rule');
-      item.action={label:t('ui.see.whod.come'),run:()=>phone()};
+      item.action={label:rideLabel(),run:depart};
     } else item.action={label:t('look.drive'),run:drive};
     inspect(item);
+  }
+  function journal() {
+    const title=t('field.case')+'  ·  '+s.field.case.length+' / '+specimens.length;
+    note(title,fieldBook(s,next=>{
+      s=next; save();
+    },action=>{
+      close();
+      if (action==='gift' || action==='case') {
+        const line=action==='gift' ? t('field.sent') : t('field.added');
+        glance.show({key:'locker',title:t('field.book'),line},host.querySelector('.op-exhibit'),ambient);
+      }
+    }));
   }
   function drive() {
     close();
@@ -255,7 +288,7 @@ export function game(initial,saveGame,mix,startOver) {
     world.replaceChildren();
     mix?.room('rover');
     const view = mars(s,next => { s = next; save(); },next => {
-      s = next;
+      s = next; passedSol=s.sol;
       save(); view.remove(); root.classList.remove('on-mars'); draw(true);
     },mix);
     root.classList.add('on-mars');
@@ -287,6 +320,7 @@ export function game(initial,saveGame,mix,startOver) {
     }
     if (nodes.has(key)) return crewTalk(key);
     if (key === 'cab') return board();
+    if (key==='rock' && s.room==='rover-bay' && s.field) return journal();
     if (s.room === 'office' && key === 'board') {
       sfx('take');
       return inspect({...observation(s,key),action:{label:t('look.map'),run:showMap}});
@@ -317,9 +351,12 @@ export function game(initial,saveGame,mix,startOver) {
     const {gathering,...rest}=s;
     s={...rest,inBunk:true,atTable:false,breakfast:false,listening:false}; save();
     mix?.room('bunker'); sfx('latch');
-    residence=home(s,next=>{s=next;save();},()=>{
+    residence=home(s,next=>{s=next;save();},destination=>{
+      const bay=destination==='rover-bay';
       residence.dispose(); residence.remove(); residence=null;
-      s={...travel(s,'office'),inBunk:false,pimWaiting:false}; save(); sfx('latch'); draw(true);
+      s={...travel(s,bay?'rover-bay':'office'),inBunk:false,pimWaiting:false};
+      save(); sfx('latch'); draw(true);
+      if (bay) board();
     },mix);
     world.style.setProperty('--place','url("img/rooms/bunker.jpg")');
     world.replaceChildren(residence);
@@ -332,41 +369,30 @@ export function game(initial,saveGame,mix,startOver) {
     door.querySelector('.op-tag').textContent=t('trace.print.title');
   }
   function tableReport(beat) {
-    if (beat==='place') {
-      placeReady=true;
-      host.append(btn('save-seat',reserve,img('prints/seat.webp'),text('span','',breakfastLabels.save)));
-    }
+    if (beat==='saved') s=savePlace(s);
     if (beat==='cupTaken') s=seeCup(s);
     if (beat==='shared') s=sharePlace(s);
     if (beat==='habit') s={...s,habitSeen:true};
+    if (['cupTaken','shared','habit'].includes(beat)) stage?.update(s);
     updatePrint();
     live.textContent=breakfastStatus[beat] ?? '';
     if (beat==='saved') assistant.hide();
-    if (['shared','cupTaken','place'].includes(beat)) offer(beat==='shared'?3900:850);
+    if (['shared','cupTaken'].includes(beat)) offer(beat==='shared'?3900:850);
     save();
   }
   // A written line gets time to be read. An empty one takes no time at all.
   function tableCue(id) {
     if (id==='lateCup.take' && !repairing(s)) id='lateCup.drives';
+    id=greeting(s,id);
     const {who,mood,line}=breakfastLines[id];
     if (!line.trim() || !nodes.has(who)) return;
-    // Only these two are said to the player. The rest is the crew talking to each other.
+    // Only these lines are said to the player. The rest is the crew talking to each other.
     // Keep the line pending through a phone or map interruption. The actors wait for
     // the actual last syllable and reading pause, even after a script rewrite.
     return new Promise(done=>{
-      cued.push({row:[who,line,mood,null,id==='place.saved' || id==='habit.notice'],done});
+      cued.push({row:[who,line,mood,null,['company.beam','place.blink','habit.notice'].includes(id)],done});
       if (!saying && !mode && !walking && !glance.active) ambient();
     });
-  }
-  function reserve() {
-    const next=savePlace(s);
-    if (next===s) return;
-    clearQuiet(); walking=false; stage?.stop();
-    s=next; save();
-    host.querySelector('.op-save-seat')?.remove();
-    updatePrint();
-    stage?.savePlace();
-    root.focus({preventScroll:true});
   }
   function offer(delay) {
     if (mode || scene || residence || walking || saying || cued.length || glance.active) return;
@@ -381,7 +407,7 @@ export function game(initial,saveGame,mix,startOver) {
     if (next.room && next.room!==s.room) return go(next.room);
     if (next.action==='file') { readSana=true; return phone('sana'); }
     if (next.action==='home') return visitHome();
-    if (next.action==='seat') return reserve();
+    if (next.action==='cab') return board();
     if (next.action==='sit') return savedSeat();
     if (next.action==='watch') return;
     const key=next.action;
@@ -518,7 +544,12 @@ export function game(initial,saveGame,mix,startOver) {
     talkTimer=setTimeout(next,s.atTable ? 1450 : 850);
   }
   function sounds() {
-    if (saying || scene || clock()<nextSound) return;
+    if (saying || scene || cued.length || clock()<nextSound) return;
+    const activity=stage?.lull();
+    if (activity) {
+      nextSound=clock()+(activity==='busy' ? 2200 : 12500+Math.random()*12000);
+      return;
+    }
     const effects=roomTone[s.room];
     nextSound=clock()+12000+Math.random()*16000;
     if (!effects || (s.room==='power' && remembers(s,'slot:marcus'))) return;
@@ -526,7 +557,7 @@ export function game(initial,saveGame,mix,startOver) {
   }
   function refresh() { draw(false); }
   function draw(enter) {
-    if (enter) { holdingCard=false; walking=false; nextSound=clock()+(s.room==='power'?17500:7300); audioIndex=0; }
+    if (enter) { holdingCard=false; walking=false; nextSound=clock()+(s.room==='power' ? 17500 : 4200+Math.random()*2300); audioIndex=0; }
     const slug = s.room, c = current(), here = c?.room === slug ? c : null;
     const place = (key,node) => { const [x,y] = ROOM_SPOTS[slug][key] ?? extraSpots[slug][key]; node.style.left = x+'%'; node.style.top = y+'%'; host.append(node); };
     seen = viewKey();
@@ -565,10 +596,10 @@ export function game(initial,saveGame,mix,startOver) {
       if (!enter) backdrop.classList.add('same-room');
       world.replaceChildren(backdrop);
       // Only the habit outlives the moment. A cup already taken is not set out again.
-      placeReady=false;
       const phase = slug==='kitchen' ? table(s) : null;
       const morning = phase && {phase,firstReturn:!s.habitSeen,settled:s.gathering===true && gathered(s),cue:tableCue,report:tableReport,sfx};
-      stage = crewStage(host,s,nodes,position,{conflict:here,morning,fromRoom,arrivals,staying});
+      stage = crewStage(host,s,nodes,position,{conflict:here,morning,fromRoom,arrivals,staying,habits,
+        sound:sfx,blocked:()=>mode || scene || walking || glance.active || saying || cued.length});
       const screen = (key,content) => {
         if (!ROOM_SPOTS[slug][key]) return;
         const [,,w,h] = ROOM_SPOTS[slug][key], node = div('screen',content);
@@ -592,6 +623,21 @@ export function game(initial,saveGame,mix,startOver) {
         const dest = href.slice(2), b = btn('door',() => go(dest),icon(allowed(s,dest) ? 'door' : 'lock',16),text('span','op-tag',rooms[dest]));
         b.setAttribute('aria-label',rooms[dest]); place(key,b);
       }
+    }
+    host.querySelector('.op-exhibit')?.remove();
+    if (slug==='rover-bay' && s.field) {
+      const exhibit=btn('exhibit',journal,...s.field.case.map(stone));
+      if (!s.field.case.length) exhibit.append(t('field.book'));
+      exhibit.setAttribute('aria-label',t('field.book'));
+      host.append(exhibit);
+    }
+    if (slug==='quarters' && remembers(s,'windows') && !host.querySelector('.op-glass-house')) {
+      const house=btn('glass-house',()=>{
+        sfx('paperHouse');
+        inspect({...observation(s,'locker'),title:t('field.fitted')});
+      },sticker('tiny'),el('i'),el('i'));
+      house.setAttribute('aria-label',t('field.fitted'));
+      host.append(house);
     }
     updatePrint();
     host.querySelector('.op-trace')?.remove();
@@ -686,7 +732,7 @@ export function game(initial,saveGame,mix,startOver) {
     if (viewKey() !== seen || Object.keys(currentStaff).some(who =>
       (currentStaff[who][0]===s.room)!==(staff[who]?.[0]===s.room))) refresh();
   },1000);
-  root.dispose = () => { layer.querySelector('.speech')?.voice?.(); root.querySelector('.mr-root')?.dispose(); clearInterval(tick); residence?.dispose(); mix?.stop(); clearQuiet(); removeEventListener('keydown',keys,true); scene?.dispose(); stage?.dispose(); };
+  root.dispose = () => { layer.firstElementChild?.dispose?.(); layer.querySelector('.speech')?.voice?.(); root.querySelector('.mr-root')?.dispose(); clearInterval(tick); residence?.dispose(); mix?.stop(); clearQuiet(); removeEventListener('keydown',keys,true); scene?.dispose(); stage?.dispose(); };
   if (s.inBunk) visitHome(); else draw(true);
   return root;
 }

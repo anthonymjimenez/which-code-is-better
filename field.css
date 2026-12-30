@@ -381,12 +381,6 @@
 .op .op-late-cup {left:54.5%;top:62%;width:2%;aspect-ratio:.86;transform:translate(-50%,-50%);border-radius:8% 8% 34% 34%;background:#ffedbb;border-top:3px solid #ce4b26}
 .op .op-late-cup::after {content:'';position:absolute;left:92%;top:18%;width:38%;height:50%;box-sizing:border-box;border:2px solid #ffedbb;border-left:0;border-radius:0 45% 45% 0}
 .op .op-place-card {left:62.5%;top:62%;width:4.2%;transform:translate(-50%,-50%) rotate(7deg)}
-.sol.op button.op-save-seat {position:absolute;left:56.2%;top:75%;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 16px 5px 7px;border:var(--edge);border-radius:13px;background:var(--paper);color:var(--ink);font-family:var(--head);font-size:16px;white-space:nowrap;box-shadow:var(--press);cursor:pointer}
-.sol.op button.op-save-seat img {width:32px;height:32px;object-fit:contain}
-.sol.op button.op-save-seat span {color:var(--ink)}
-.sol.op button.op-save-seat:hover {background:#fff0c0}
-.sol.op button.op-save-seat:focus-visible {outline:3px solid var(--fire);outline-offset:4px}
-@media (max-width:560px) { .sol.op button.op-save-seat {gap:4px;padding:4px 10px 4px 5px;font-size:12px} .sol.op button.op-save-seat img {width:22px;height:22px} }
 /* A line the writer cut. The person acts, and only the answer is on the card. */
 .sol .speech.silent>p {display:none}
 .op .op-room button.op-actor[hidden] {display:none}
@@ -604,4 +598,119 @@
  .op .op-home .op-home-spot.home-print {left:62%;top:39%}
  .op .op-cabin:has(.look-card) .op-home-id {visibility:hidden}
  .sol .op-room:has(>.breakfast-print) [data-object=fridge] i {translate:-3vw 2.6vw}
+}
+
+/* Two short flashes from B-07. Wick borrows the signal at breakfast. */
+.sol .op-wall .breakfast-print {width:21%}
+.sol .op-wall.few .breakfast-print {width:32%}
+.sol .op-wall .breakfast-print.preview {opacity:.75}
+.sol .op-tray>.breakfast-print,.sol .op-pin-item>.breakfast-print {width:52px;margin:auto}
+.sol .op-home .breakfast-print .print-sky img {height:auto}
+.sol .op-signal {position:absolute;z-index:14;top:10%;left:56%;transform:translateX(-50%);background:#ffdf91;color:var(--ink);border:var(--edge);border-radius:18px;font:700 16px var(--head);padding:10px 16px;box-shadow:var(--press);white-space:nowrap}
+.sol .op-signal[hidden] {display:none}
+.sol .op-beacon,.sol .op-bed-light,.sol .op-window-light {position:absolute;z-index:5;pointer-events:none;width:20%;aspect-ratio:1;left:60%;top:50%;background:radial-gradient(circle,#fffdd7 1%,#ffd0788a 15%,transparent 65%)}
+.sol .op-window-light {left:45%;top:10%;opacity:0}
+.sol .op-bed-light {left:33%;top:34%;opacity:0}
+.sol .op-beacon,.sol .goodnight .op-bed-light {animation:wick-call .52s 2}
+.sol .goodnight .op-window-light {animation:wick-call .52s 1.3s 2}
+@keyframes wick-call {0%,100%{opacity:0} 24%,58%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.sol .op-beacon,.sol .goodnight .op-window-light,.sol .goodnight .op-bed-light {animation:none;opacity:.65}}
+
+/* The wheel inspection uses the actual rover bay plate, cropped at its axle. */
+.sol.op[data-panel=light]>.op-layer {background:#12111de8;padding:0;overflow:hidden}
+.sol .op-light {position:relative;width:min(100vw,172dvh,1180px);color:var(--paper);isolation:isolate}
+.sol .op-axle {position:relative;aspect-ratio:16/9;overflow:hidden;touch-action:none;cursor:crosshair;user-select:none;background:#221829 url(img/rooms/rover-bay.jpg) 34% 80% / 210% auto;border-radius:16px;box-shadow:0 12px 50px #0d0815}
+.op-spill {position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),#ffffcd55,#ffdf930d 11%,#1a152878 17%,#160e22bb 44%,#110d1ad9)}
+.op-cone {position:absolute;left:66%;bottom:-6%;height:var(--reach);width:23%;transform-origin:50% 100%;transform:translateX(-50%) rotate(var(--turn));background:linear-gradient(transparent,#ffe6a629 28%,#fffad7ad);clip-path:polygon(0 0,100% 0,58% 98%,42% 98%)}
+.sol .op-axle .op-hub,.op-checked {position:absolute;transform:translate(-50%,-50%);width:14%;aspect-ratio:1;border-radius:50%;padding:0;border:0;background:none;cursor:crosshair}
+.op-hub:before {content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffda76 var(--lit),#ffedc17d 0);mask:radial-gradient(closest-side,transparent 90%,black 92%)}
+.op-hub:after {content:'';position:absolute;left:41%;top:-20%;width:18%;height:15%;background:#ffda76;clip-path:polygon(0 0,100% 0,50% 100%)}
+.op-hub:focus-visible {outline:2px dashed #fff;outline-offset:3px}
+.op-checked {top:51%;box-shadow:0 0 0 2px #b9ffd9a6,inset 0 0 12px #87ffdb5c;pointer-events:none}
+.op-grip {position:absolute;bottom:-6%;left:66%;width:7%;height:26%;background:linear-gradient(90deg,#251c29,#524853,#242131);transform-origin:50% 100%;transform:translateX(-50%) rotate(var(--turn));border-radius:30%;pointer-events:none;box-shadow:0 1px 5px #140b21}
+.op-grip i,.op-grip b,.op-grip span {position:absolute;display:block}
+.op-grip i {inset:0 -18% 68%;border-radius:17%;background:linear-gradient(90deg,#873b24,#ffb94b 30%,#e47430 78%,#994122);box-shadow:0 -4px 0 #fffbc4,0 -7px 24px #ffe583,0 4px 0 #231929}
+.op-grip b {inset:39% 34% 50%;border-radius:50%;background:#fbb450;box-shadow:0 2px 0 #984322}
+.op-grip span {inset:54% -73% -45% -26%;border-radius:48% 45% 10% 20%;background:linear-gradient(116deg,#fcf3cb,#c7b599 48%,#665671);border:2px solid #30273e}
+.op-grip span:before {content:'';position:absolute;left:-14%;top:-13%;width:44%;height:57%;transform:rotate(32deg);border-radius:46%;background:linear-gradient(90deg,#f8eccc,#ac9884);box-shadow:2px 2px 4px #372c3e88}
+.sol .op-coach {position:absolute;left:50%;transform:translateX(-50%);top:4%;display:flex;align-items:center;gap:12px;width:min(93%,590px);border:var(--edge);border-radius:20px;padding:8px 12px;background:var(--stock);box-shadow:var(--press);color:var(--ink)}
+.sol.op .op-coach p {margin:0;flex:1;font:650 clamp(15px,2vw,19px)/1.26 var(--body)}
+.op-coach .voice-coin {width:52px;height:52px;object-fit:contain}
+.sol .op-coach .op-x {position:static;flex:none}
+.op-aim {position:absolute;left:3%;bottom:5%;max-width:39%;font:650 14px/1.4 var(--body);text-shadow:0 2px 3px #140e1d}
+@media (max-width:760px) and (orientation:portrait) {
+ .sol .op-coach {top:auto;bottom:108%;padding:10px}
+ .sol .op-aim {top:109%;left:6%;max-width:88%;width:100%;text-align:center}
+}
+@media (max-height:510px) {
+ .sol .op-coach {padding:4px 8px;top:1%;gap:6px}
+ .sol.op .op-coach p,.sol .op-aim {font-size:13px}
+ .sol .op-coach .voice-coin {width:36px;height:36px}
+}
+.op-split {position:absolute;top:44.8%;left:74.4%;width:2.2%;height:6%;opacity:0;background:#2b1823;clip-path:polygon(65% 0,88% 0,50% 41%,79% 49%,10% 100%,0 100%,54% 53%,32% 44%)}
+.found .op-split {opacity:1}
+.sol .op-room.breakfast-dawn:after {content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(148deg,#ffde8f6b,transparent 61%);mix-blend-mode:screen}
+@media (prefers-reduced-motion:no-preference) {
+ .sol .op-room.breakfast-dawn:after {animation:breakfast-sunrise 4s ease-out}
+}
+@keyframes breakfast-sunrise {from {opacity:0}}
+
+/* The field journal uses the same prints, torch and paper as the room scenes. */
+.sol .mr-root .searching {overflow:hidden;isolation:isolate;touch-action:none;cursor:crosshair;border-radius:7px;user-select:none}
+.sol .mr-root .mr-plate>img {width:100%;height:auto;object-fit:cover;pointer-events:none}
+.op-lantern {position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),#fff2b657,transparent 13%,#23112373 23%,#180f22ad)}
+.sol .mr-root .op-glint {position:absolute;transform:translate(-50%,-50%);width:max(15%,48px);padding:0;aspect-ratio:1;border:0;border-radius:50%;background:none;cursor:crosshair}
+.sol .mr-root .op-glint img {width:100%;max-height:none;opacity:0;transform:scale(.3);transition:transform .8s,opacity .5s;filter:drop-shadow(0 3px 3px #190e32a6)}
+.sol .op-glint i {position:absolute;inset:27%;background:#fff6ca;clip-path:polygon(50% 0,59% 39%,100% 50%,59% 57%,50% 100%,41% 57%,0 50%,41% 39%)}
+.sol .op-glint:after {content:"";position:absolute;inset:17%;border:1px dashed #fff2beaa;border-radius:50%}
+.sol .op-glint.lit i,.sol .op-glint.lit:after {opacity:0}
+.sol .mr-root .op-glint.lit img {opacity:1;transform:none}
+.sol .mr-root .op-glint:focus-visible {outline:2px solid #ffda7d}
+@media (prefers-reduced-motion:no-preference) {
+ .sol .op-glint:not(.lit) i {animation:glimmer 1.8s ease-in-out infinite}
+ .sol .mr-recovered img {animation:unearth .44s ease-out}
+}
+@keyframes glimmer {50% {transform:scale(.58) rotate(45deg);opacity:.6}}
+@keyframes unearth {from {transform:translateY(30%) rotate(-12deg) scale(.6)}}
+.sol .mr-recovered {position:absolute;inset:0;background:radial-gradient(#ffde88a6,#21122eaa);display:grid;place-items:center}
+.sol .mr-recovered img {width:41%;filter:drop-shadow(0 5px 6px #30152994)}
+.sol .mr-card .mr-entry {gap:10px}
+.sol .mr-entry .mr-said p {font:650 17px/1.27 var(--body)}
+.sol .mr-entry .mr-said {margin:0;padding:8px;background:#b4593210}
+.sol .mr-pin.searched:not(:focus,:hover) {opacity:.62}
+.sol .mr-pin.found:not(.shortcut,:hover,:focus-visible) span {opacity:0}
+.sol .op-stand,.sol .op-exhibit,.sol .op-glass-house {position:absolute;z-index:12;transform:translate(-50%,-50%);cursor:pointer;padding:0;border:none}
+.sol .op-stand {left:49%;top:39%;width:7%;min-width:32px;aspect-ratio:1;background:#2d243bc4;box-shadow:0 2px 0 #e5ac62;border-radius:50%}
+.sol .op-stand[hidden] {display:none}
+.sol .op-stand:has(img) {background:transparent;border-radius:5%;box-shadow:none}
+.sol .op-stand img,.sol .op-glass-house img {width:100%;height:auto;filter:drop-shadow(0 2px 3px #2e193799)}
+.sol .op-exhibit {left:46%;top:13%;min-width:10%;max-width:26%;display:flex;align-items:center;justify-content:center;background:#25313b;border:3px solid #c98850;border-radius:5px;box-shadow:inset 0 4px 9px #141524,0 4px 6px #47211788;padding:4px 7px;font:700 clamp(11px,1.25vw,18px) var(--head);color:var(--paper);white-space:nowrap}
+.sol .op-exhibit img {min-width:0;width:3.3vw}
+.sol .op-glass-house {left:54.2%;top:34%;transform:translate(-50%,-100%);width:7.4%;min-width:36px;background:transparent}
+.sol .op-glass-house img {display:block}
+.sol .op-glass-house i {position:absolute;left:24%;top:55%;width:19%;height:22%;background:linear-gradient(90deg,transparent 41%,#e4c09c 42% 58%,transparent 59%),linear-gradient(#75edff 40%,#f0c498 41% 57%,#38bfdf 58%);box-shadow:inset 0 1px 2px #154a6b,0 0 7px #54e0ff}
+.sol .op-glass-house i:last-child {transform:skewY(-15deg);left:62%;top:56%;width:13.5%;height:19%}
+.sol .op-note:has(.op-journal) {width:min(450px,94vw);color:var(--night)}
+.sol .op-journal {display:grid;gap:12px}
+.sol .op-samples {display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sol .op-sample {position:relative;display:grid;place-items:center;border:1px solid #85593561;border-radius:10px;background:#9b713215;min-height:42px;color:#936651;font:700 21px var(--head);padding:3px;cursor:pointer}
+.sol .op-sample[aria-pressed=true] {background:#fce1a4;box-shadow:inset 0 0 0 2px #b45131}
+.sol .op-sample i {position:absolute;right:3px;bottom:3px;color:var(--jade);font-size:15px}
+.sol .op-sample img {height:clamp(36px,6vh,56px)}
+.sol .op-specimen {display:grid;grid-template-columns:26% 1fr;gap:7px 12px;align-items:center}
+.sol .op-specimen>img,.sol .op-unknown {grid-row:1/4;width:100%;font:800 52px var(--head);text-align:center}
+.sol .op-specimen h3 {margin:0;font:800 23px var(--head)}
+.sol.op .op-specimen p {margin:0;font:550 16px/1.32 var(--body)}
+.sol .op-specimen button {grid-column:1/-1;justify-content:center;min-height:42px}
+@media(max-width:620px){
+ .sol .mr-root .mr-top {top:10px;left:10px;right:10px}
+ .sol .mr-root .mr-signal {font-size:11px;padding:8px}
+ .sol .mr-root .mr-guide:not([hidden]) {font-size:15px;padding:11px}
+ .sol .mr-root .mr-log {top:16%;left:6%}
+ .sol .mr-root .mr-voice {left:5%;max-width:90%;align-items:end}
+ .sol .mr-root .mr-words p {font-size:15px}
+ .sol .mr-root .mr-voice img {width:44px;height:44px}
+ .sol .mr-plate .op-glint img {height:auto}
+ .sol .op-exhibit {min-height:32px;max-width:28%}
+ .sol .op-stand {left:49%;top:40%}
 }

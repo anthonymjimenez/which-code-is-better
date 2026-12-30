@@ -1,4 +1,5 @@
 // Who stands where in a room, in real time. Falls back to the sprites if there is no 3D stage.
+import { idleScenes, opportunities } from './idle.js';
 import { beside, doorway, errands, partner } from './business.js';
 import { allResolved } from '../conflicts.js';
 import { person } from '../trust.js';
@@ -19,24 +20,25 @@ const places = {
   meeting:{ okafor:[42,72], marcus:[28,73], jo:[55,72], sana:[15,82], wick:[69,72], pim:[84,81], hab:[8,68] },
 };
 const REPAIR = [52,81];
-export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals,staying} = {}) {
+export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals,staying,habits=new Map(),sound,blocked} = {}) {
   const slug = s.room;
   const supper = slug === 'kitchen' && (s.resident || allResolved(s)) && (!s.sat || s.atTable || s.breakfast);
   let joining = !!s.atTable;
   const stool = (x,yaw) => ({x:x>1 ? x-.08 : x,z:x>1 ? .99 : .9,yaw,lift:x>1 ? .496 : .285,stand:[x,1.5]});
   const coffeeScene=slug==='office' && !s.met;
-  let jobs,tools,coffee,accepted=false,house,houseTime,handling,disposed=false;
+  let jobs,idle,tools,coffee,accepted=false,house,houseTime,handling,disposed=false;
   const departing=new Set();
   const entrySide=other=>PLAN[other]?.[0]<PLAN[slug][0] ? -1 : 1;
   function release() {
-    jobs=null; tools?.dispose(); tools=null;
+    idle?.stop(); idle=null; jobs=null; tools?.dispose(); tools=null;
     coffee?.dispose(); coffee=null;
     if (house) handling.releaseProp(house);
     house=null;
   }
   function afterActors() {
-    jobs?.frame(s,speaking || phone,overheard?.[0],departing);
-    tools?.frame(s,speaking?.[0] || overheard?.[0],phone);
+    const moment=idle?.frame(s,speaking || phone || overheard || blocked?.(),departing);
+    jobs?.frame(s,speaking || phone,overheard?.[0],departing,moment?.occupied);
+    tools?.frame(s,speaking?.[0] || overheard?.[0],phone,moment);
     setting?.frame();
     coffee?.update();
     if (house && houseTime!=null) handling.showHouse(actors.get('pim'),house,stage.t-houseTime);
@@ -46,7 +48,7 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
   host.append(flat);
   let stage, me, handset, pending, phone = false, speaking, overheard;
   const underRover = slug==='rover-bay' && repairing(s) && nodes.has('sana');
-  let at = entry || (underRover ? [27,90] : morning ? TABLE_ENTRY : supper ? [34,92] : slug === 'kitchen' && s.step === 'kitchen' ? [40,87] : slug === 'office' && !s.met ? [24,88] : [50,88]);
+  let at = entry || (slug==='quarters' && s.showingModel ? [66,89] : underRover ? [27,90] : morning ? TABLE_ENTRY : supper ? [34,92] : slug === 'kitchen' && s.step === 'kitchen' ? [40,87] : slug === 'office' && !s.met ? [24,88] : [50,88]);
   const actors = new Map();
   const pair = conflict?.parties ?? [];
   const others = [...nodes.keys()].filter(w => !pair.includes(w));
@@ -60,7 +62,7 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
   function routines() {
     for (const [id,a] of actors) a.player = !!speaking || departing.has(id) || !!jobs?.owns(id) || !!conflict || supper || !!morning || (underRover && id === 'sana') || (slug==='office' && id==='okafor' && s.sol>=2 && s.sat) || (slug==='meeting' && s.memories.includes('news') && ['wick','marcus'].includes(id)) || id === 'hab' || id === s.companion || s.step !== 'open';
   }
-  function update(next) { s = next; jobs?.update(s); if (stage) routines(); }
+  function update(next) { idle?.stop(); s = next; jobs?.update(s); if (stage) routines(); }
   position(flat,at);
   for (const [who,node] of nodes) position(node,point(who));
   const setting = morning && breakfastStage({...morning,host,nodes,still,withSana:s.companion==='sana'});
@@ -78,6 +80,7 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
         case 'insist': return {bend:.17*arc(.38,.25),arm:.76*arc(.37,.32),nod:.13*arc(.83,.24)};
         case 'prepare': return {bend:.23*arc(.79,.4),nod:.18*arc(.6,.5),arm:1.2*arc(.76,.47)+.6*arc(1.5,.27)};
         case 'tune': return {bend:.14*arc(.75,.36),nod:.25*arc(.68,.37),tilt:-.22*arc(1.4,.4)};
+        case 'stretch': return {bend:-.18*arc(.85,.62),tilt:.13*arc(1.22,.36),nod:-.22*arc(.88,.44),arm:1.43*arc(.9,.58)};
         case 'repair': return {bend:.84*arc(1.12,.83),arm:.48*arc(1.1,.84)+.17*Math.sin(time*14)*arc(1.25,.57),nod:.17*arc(.96,.55)};
         case 'shim': return {bend:.73*arc(.66,.37),tilt:.18*arc(.46,.34),nod:.21*arc(.49,.32),arm:.7*arc(.65,.27)};
         case 'invite': return {tilt:.16*arc(.44,.35),arm:.88*arc(.48,.33)};
@@ -87,8 +90,10 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
       }
       return {};
     };
+    a.task.kind=kind;
   }
   function listen(who,line,mood,voice) {
+    if (who) idle?.stop();
     if (speaking) return;
     overheard = who ? [who,line,mood,voice] : null;
     const source = actors.get(who);
@@ -156,6 +161,7 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
     }
   }
   function speak(who,line,mood = 'happy',voice) {
+    idle?.stop();
     overheard=null;
     if (me) me.lookAt=null;
     speaking = who ? [who,line,mood,voice] : null;
@@ -235,7 +241,8 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
           else beat(a,'nod');
         });
       } else if ((supper || morning) && a.who === 'wick') {
-        a.seatNow(stool(2.3,-.84)); a.mug(true); a.sip(true);
+        a.seatNow(stool(2.3,-.84)); a.mug(true);
+        if (habits.get('wick/sip')!==s.sol) { a.sip(true); habits.set('wick/sip',s.sol); }
       } else if (!conflict && post?.sit && a.who !== s.companion && !(!s.met && a.who === 'okafor')) {
         a.seatNow({x:post.x,z:-post.y,yaw:post.face*Math.PI/2,stand:[post.x,-post.y+.72],lift:SEAT_LIFT});
         a.post = {...post,z:-post.y,yaw:post.face*Math.PI/2,lift:SEAT_LIFT,roam:post.roam && s.step === 'open'};
@@ -251,7 +258,7 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
       if (mug) { mug.style.top='52%'; mug.style.left='72%'; }
       const pim=actors.get('pim');
       // Work beside the near leg, clear of the table's depth mask.
-      if (pim) { pim.place(-.8,-.35); pim.faceYaw=pim.goalYaw=.46;
+      if (pim && habits.get('kitchen/pim')?.sol!==s.sol) { pim.place(-.8,-.35); pim.faceYaw=pim.goalYaw=.46;
         pim.walkTo([-.23,.28],()=>{ pim.face='thinking'; }); }
     }
     if (setting) {
@@ -263,7 +270,8 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
     stage.setLights({mood:'day'});
     stage.mount(host);
     if (!conflict) {
-      jobs=errands(room,actors,me,s,beat);
+      jobs=errands(room,actors,me,s,beat,habits);
+      idle=idleScenes(room,actors,habits,beat,sound);
       tools=props.workProps(room,actors,me,s);
     }
     routines();
@@ -284,6 +292,7 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
       pim.place(-.72,-.47); pim.faceYaw=pim.goalYaw=2.38;
     }
     if (supper) actors.get('jo')?.carry('butter');
+    if (!staying) jobs?.resume();
     if (phone) raisePhone(me,handset,true);
     if (speaking) speak(...speaking);
     else if (overheard && !overheard[3]?.cancelled) listen(...overheard);
@@ -302,6 +311,15 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
   if (stageFor(slug)) requestAnimationFrame(() => mount().catch(e => { console.warn('Using crew sprites',e); setting?.start(); }));
   else setting?.start();
   return {
+    lull() {
+      if (!idle || !stage || !s.resident) return;
+      // Breakfast owns the room and its sounds until the last gesture.
+      if (morning && !s.gathering && !s.habitSeen) return 'quiet';
+      if (!opportunities(s)) return;
+      if (speaking || phone || overheard || blocked?.()) return 'busy';
+      if (idle.start(s,departing)) return 'started';
+      return idle.waiting ? 'busy' : 'quiet';
+    },
     positions() {
       const list=new Map();
       for (const [id,a] of actors) if (!a.pose && !departing.has(id)) list.set(id,[a.root.position.x,a.root.position.z]);
@@ -312,6 +330,7 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
       for (const [id,a] of actors) {
         const destination=next[id]?.[0];
         if (!destination || destination===slug || id===s.companion || departing.has(id)) continue;
+        if (idle?.active?.occupied.has(id)) idle.stop();
         departing.add(id);
         a.cancelPlan?.();
         a.lookAt=null;
@@ -328,7 +347,6 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
       if (me) beat(me,'nod');
     },
     stop, speak, listen, update, position:() => me ? stage.screenOf(me.root.position) : at,
-    savePlace() { setting?.save(); },
     takeSeat(contact) {
       joining = true; at = [56,84]; position(flat,at);
       if (!me) return contact();

@@ -12,7 +12,7 @@
 
 Wick got most of “INTERN” off your badge. Okafor cleared your morning. There’s a place saved for you at breakfast.
 
-**Three playable mornings.** The first time you eat here, Wick saves you a seat. Come back through Codebase after each night in B-07. Watch what Jo does with an extra cup, then see who turns up at breakfast when you save a place. The crew remember on your next visit.
+**Take a friend outside.** Help Sana check the wheels and you can leave on the first morning. Shine the flashlight on a glint in the landscape. Take a find home, give Pim a piece of blue glass or contribute to the crew case. See [the first expedition](docs/FIELDWORK.md) for controls and all eight discoveries.
 
 ## Spend a morning on the station
 
@@ -20,7 +20,7 @@ Choose your badge, meet Wick and head through the orange door. Take your coffee 
 
 Tap an object for a quick illustrated look. Keep walking to move on, or linger to hear what someone nearby has to say. Watch the fridge after you sit with Wick. Take a look at the radio log in the rover bay, then visit the meeting room after the news from Earth.
 
-Click a person to talk. At Pim’s locker, choose **Look inside**, then **See it at home**. Pin up the house or tuck it away. Open **Keepsakes** anytime to change the wall.
+Click a person to talk. At Pim’s locker, choose **Look inside**, then **To the rover bay**. After a trip, open the Field journal by your window or in Keepsakes. You can pin the miniature and the breakfast picture separately.
 
 Choose **Sleep** in B-07 when you’re ready. Your wall will be there in the morning. You can rearrange it before you answer the door. Missed the visit? Sleep again whenever you like. A sol only passes when you choose to sleep.
 

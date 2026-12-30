@@ -33,6 +33,13 @@ Filter the `pass` column.
 
 `direction` says what the line is for. `canon` says what from your story it carries. `max_words` is advice, and nothing breaks if you go over.
 
+## Write both versions of the morning
+
+- On the first night, the photo, window action and reply use `home.wick`, `home.signal` and `home.reply`.
+- Keep the directions in `beam.rear`, `beam.middle` and `beam.front` clear. Sana needs to guide someone looking at the wheels. The order is left, middle, right.
+- On the third morning, Wick calls Sana over. Write `place.blink` for a player who used the window light, `place.saved` for everyone else. The old ID still works with earlier saves.
+- Sana uses `company.beam` after all three wheels or `company.pause` otherwise. Both paths lead to `company.sit`. Leave space for her to choose the company herself.
+
 ## To see it in the game
 
 In the project folder:

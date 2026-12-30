@@ -1,3 +1,4 @@
+import { validField } from './fieldwork.js';
 import { comparingDates, validDetails, visit } from './threads.js';
 import { t } from './script.js';
 import { active, aftermath, allResolved, conflictById, resolve, upcoming } from './conflicts.js';
@@ -192,6 +193,11 @@ export const passSight = (s,i) => s.sights?.includes(i) ? s : {...s,sights:[...(
 export function sleep(s) {
   if (!s.inBunk) return s;
   const next = {...s,sol:(s.sol ?? 1)+1,pimWaiting:!visited(s),inHand:undefined};
+  // Sleep puts away anything still on the unpacking tray.
+  if (s.field?.latest) {
+    const {latest,...field}=s.field;
+    next.field=field;
+  }
   // Pim has finished the locker walk. He knocks as a guest in the morning.
   if (next.pimWaiting && next.companion==='pim') delete next.companion;
   return next;
@@ -205,12 +211,13 @@ export function answerPim(s) {
 const remembersBreakfast = s => conflictById('breakfast').resolutions.some(r => remembers(s,'breakfast:'+r.key));
 export function validGame(s) {
   return AVATARS.includes(s?.who) && typeof s.name === 'string' && !!s.name.trim() && ['okafor','kitchen','open'].includes(s.step) && Array.isArray(s.memories) &&
-    s.memories.every(knownMoment) && validTable(s) && validDetails(s) && allowed(s,s.room) && ['found','sights','fog','readConflicts'].every(k => s[k] === undefined || Array.isArray(s[k])) &&
+    s.memories.every(knownMoment) && validTable(s) && validDetails(s) && validField(s) && allowed(s,s.room) && ['found','sights','fog','readConflicts'].every(k => s[k] === undefined || Array.isArray(s[k])) &&
     Object.values(s.ended ?? {}).every(Number.isFinite) && (s.resident === true
       ? s.step==='open' && Number.isFinite(s.movedIn) && Array.isArray(s.wall) && new Set(s.wall).size===s.wall.length && s.wall.every(id=>pins(s).includes(id)) &&
         (s.sol===undefined || (Number.isSafeInteger(s.sol) && s.sol>0)) &&
         (s.noticeSol===undefined || (Number.isSafeInteger(s.noticeSol) && s.noticeSol>=2 && s.noticeSol<=s.sol && remembers(s,'news'))) &&
         (s.lastKnock===undefined || (Number.isSafeInteger(s.lastKnock) && s.lastKnock>=2 && s.lastKnock<=s.sol)) &&
+        [undefined,true].includes(s.photoOffered) && [undefined,true].includes(s.signalled) &&
         (s.inHand===undefined || (pins(s).includes(s.inHand) && !s.wall.includes(s.inHand))) &&
         (s.pimWaiting===undefined || s.pimWaiting===false || (s.pimWaiting===true && s.inBunk===true && s.sol>=2 && !visited(s)))
       : !s.resident && (s.step !== 'open' || remembersBreakfast(s))) && (!s.companion || canCompanion(s.companion));

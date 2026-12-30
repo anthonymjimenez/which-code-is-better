@@ -200,6 +200,14 @@ export function workProps(stage,cast,me,s) {
     g.quaternion.copy(a.root.quaternion);
   };
   const marcus=cast.get('marcus'), wick=cast.get('wick'), sana=cast.get('sana');
+  if (s.room==='quarters' && cast.has('pim') && cast.has('marcus')) {
+    const house=paperHouse();
+    group.add(house);
+    tasks.push((state,speaker,phone,moment)=>{
+      house.visible=moment?.name==='roof';
+      if (house.visible) showHouse(moment.a,house,Math.min(moment.elapsed,(moment.delay+2.55-moment.elapsed)*1.4));
+    });
+  }
   if (s.room==='kitchen' && marcus?.bones.handR && (!s.sat || s.breakfast)) {
     const set=make();
     block(set,'#21303d',.152,.245,.105,0,.083,.065);
@@ -208,8 +216,8 @@ export function workProps(stage,cast,me,s) {
     for (let i=0;i<3;i++) block(set,'#708688',.092,.012,.007,0,.099-i*.027,.12);
     const lamp=light(set,0x83ffb1,.018,.042,.178,.12);
     let up=0;
-    tasks.push((state,speaker)=>{
-      const call=speaker==='marcus' || (!state.sat && !marcus.path && Math.sin(stage.t*.89)>.49);
+    tasks.push((state,speaker,phone,moment)=>{
+      const call=speaker==='marcus' || moment?.name==='static';
       up+=((call?1:0)-up)*blend;
       attach(marcus,set,local(marcus,-.285,.82+.36*up,.29-.22*up));
       set.rotateZ(.13+up*.18);
@@ -228,8 +236,8 @@ export function workProps(stage,cast,me,s) {
     for (let i=0;i<4;i++) block(desk,'#f8b563',.046,.033,.09,.02+i*.054,.12,0);
     const dial=light(desk,0x89f7cc,.033,-.13,.124,.022);
     let on=0;
-    tasks.push((state,speaker)=>{
-      const live=speaker==='wick';
+    tasks.push((state,speaker,phone,moment)=>{
+      const live=speaker==='wick' || moment?.name==='mic' || (moment?.name==='level' && moment.elapsed>=moment.delay);
       led.visible=live;
       dial.visible=!live || Math.sin(stage.t*22)>.2;
       on+=((live?1:0)-on)*blend;
@@ -249,10 +257,10 @@ export function workProps(stage,cast,me,s) {
       for (let i=0;i<4;i++) block(notice,'#7f7772',.26-i*.018,.013,.014,.154,.2-i*.049,0);
     }
     let raise=0;
-    tasks.push((state,speaker)=>{
+    tasks.push((state,speaker,phone,moment)=>{
       notice.visible=commander.seated;
       if (!notice.visible) return;
-      raise+=((speaker==='okafor'?1:0)-raise)*blend;
+      raise+=((speaker==='okafor' || moment?.name==='notice' ? 1 : 0)-raise)*blend;
       commander.typing=0;
       attach(commander,notice,local(commander,-.22,.63+.12*raise,.36));
       notice.rotateX(tea?0:.56-.4*raise);
@@ -271,8 +279,8 @@ export function workProps(stage,cast,me,s) {
     const pool=new T.Mesh(new T.CircleGeometry(.48,24),new T.MeshBasicMaterial({
       color:0xffd98a,transparent:true,opacity:.3,depthWrite:false,blending:T.AdditiveBlending}));
     pool.rotation.x=-Math.PI/2; group.add(pool);
-    tasks.push((state,speaker,phone)=>{
-      const work=!sana.path && !speaker && !!sana.task;
+    tasks.push((state,speaker,phone,moment)=>{
+      const work=!sana.path && !speaker && sana.task?.kind==='repair';
       attach(sana,wrench,local(sana,-.22,work ? .51 : .77,work ? .55 : .22));
       wrench.rotateX(work ? 1.19+.4*Math.sin(stage.t*11) : .45);
       torch.visible=pool.visible=state.memories.includes('torch') && !me.path && !phone && !!me.bones.handR;
@@ -285,10 +293,10 @@ export function workProps(stage,cast,me,s) {
   }
   if (tasks.length) stage.scene.add(group);
   return {
-    frame(state,speaker,phone) {
+    frame(state,speaker,phone,moment) {
       blend=eased(stage.t-last,8);
       last=stage.t;
-      for (const task of tasks) task(state,speaker,phone);
+      for (const task of tasks) task(state,speaker,phone,moment);
     },
     dispose(){ releaseProp(group); },
   };

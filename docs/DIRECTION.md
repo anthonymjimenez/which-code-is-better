@@ -4,13 +4,13 @@
 
 **Make a home on Mars with the people who are still here.**
 
-Yesterday you were the intern. Today your badge says Operations. You get to the kitchen expecting a speech and find Wick sitting on two stools. He’s been keeping one warm for you. A couple of mornings later, you catch yourself pulling out the other stool for somebody else.
+Yesterday you were the intern. Today you’re running Operations. You have 32 months to spend on Mars, friends to take outside and a room to make your own.
 
-The three mornings are playable through the crew setting a place on their own. See the [story bible](script/STORY-BIBLE.md) for the extension and the [outline](script/OUTLINE.md) for the breakfast scenes.
+**Go out, find something and bring it home.** The first [expedition](FIELDWORK.md) starts with a tiny house that needs glass. The station changes because of what you bring back. The [story bible](script/STORY-BIBLE.md) covers the lives unfolding alongside the trips.
 
 ## What gives a walk direction?
 
-Give the player **somewhere to come back to, someone to look for and a reason to wonder about tomorrow**. The strongest version of the game fits between the bunk and the breakfast table.
+Give the player **somewhere to come back to, someone to look for and a reason to wonder about tomorrow**. Breakfast gives you a friend to go out with. The window in your bunk gives you a reason to bring something back.
 
 1. **Start at home.** See the last thing you chose to keep out. Hear one familiar person or notice one trace of their routine. Make it easy to leave.
 2. **Follow your curiosity.** Walk toward company, linger on the edge of a conversation, or take a companion somewhere quieter. Let people finish doing things together even if you never click them.
@@ -32,7 +32,7 @@ The station can keep moving in real time. **Only choosing sleep in B-07 changes 
 - **Company.** The crew have habits, friendships and places they gravitate to. Let us join an existing activity and leave freely. Give a friend a different way to behave in a room we already know. Reuse the existing companion walk for longer outings.
 - **Trust.** Keep personal memories and the current private readings. Let a shared first experience count once. No points for overhearing, no penalty for walking away or storing a gift, no repeat rewards for clicking, no friendship minimum for the opening.
 - **Perfect AI.** A discreet eavesdropper with questionable boundaries. Open it after a visit to see a message between two people and its possibly misguided interpretation. The player should understand what happened with the phone closed. No daily feed, unread queue or route planning.
-- **Pastimes.** Let people enjoy their hobbies in the background. A playable activity is speculative. Nothing in the day depends on adding one.
+- **Pastimes.** Let people enjoy their hobbies in the background. The flashlight is the first experiment. Listen to a friend, aim at something real and see what they discover. A player who leaves early still gets breakfast.
 - **Distance from Earth.** Most of the morning is funny and ordinary. Priya’s borrowed rocket still says to bring it back. Earth says there are 32 months left. The receipt that HAB kept changes what the crew know about the people who left. Whether anyone believes the next promise is another question.
 
 ## People worth finding
@@ -59,7 +59,7 @@ The [room library](../creative/ROOMS.md) shows the actual props and all seven ke
 | --- | --- |
 | **Bunker B-07** | Arrange the wall, answer a visitor at the door, rest. See your choices when you wake. |
 | **Codebase** | The way into the station. Take coffee with Okafor, check the map, greet the desk duck. |
-| **Kitchen** | Find a familiar face. Accept a seat, then learn to save one. |
+| **Kitchen** | Accept Wick’s invitation. See who else answers the same welcome. |
 | **Crew quarters** | See Pim’s locker, take in the small details, watch Biscuit sleep. |
 | Break room | Hear Jo and Marcus competing and decide for yourself who won. |
 | Meeting room | Catch the preparation for a surprise and a quiet objection from next door. |
@@ -72,7 +72,7 @@ The [room library](../creative/ROOMS.md) shows the actual props and all seven ke
 | Life support | Find a predecessor’s handwriting among everyday repairs. |
 | Pressure | Pause by the rocket on the way out. Give the station a quiet edge. |
 | Airlock | Hear the seal and feel the distance between a kitchen and a planet. |
-| Rover bay | Choose company for a longer walk outside when you feel ready. |
+| Rover bay | Help Sana, choose company and head out on Sol 1. Return to see the crew collection grow. |
 | Ship | Look through the album or out the window. Leave room for homesickness. |
 
 ## What we are setting aside

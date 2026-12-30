@@ -8,7 +8,7 @@ The [beat sheet](beats.csv) records actions and outcomes. The older creative dia
 
 ## A first exercise
 
-Try `seat` three times. The player sits voluntarily. A stool makes contact. Wick lets the joke drop for a moment. The place card belongs to the player. Leave room before Pim speaks. Now change the writing.
+Try `seat` three times. The player sits voluntarily. A stool makes contact. Wick lets the joke drop for a moment. The player gets a copy of the picture. Leave room before Pim speaks. Now change the writing.
 
 | Take | Wick, after the stool settles | What to watch |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Try `seat` three times. The player sits voluntarily. A stool makes contact. Wick
 | Comic | “I’ve got feeling back in my left foot. Big morning.” | Does the movement land before the joke? |
 | A little further from home | “First week here, I ate standing up. Didn’t know which seats were taken.” | Can a new player hear the kindness without knowing any history? |
 
-Keep one take. Never stack all three. If an animation can replace the line, let it. On the last morning the player gets to answer Wick by moving a chair.
+Keep one take. On the first evening the player can flash a light to Wick. On the last morning he uses it to call Sana over.
 
 ## A later writing pass
 
@@ -44,7 +44,7 @@ Run `node tools/script.mjs` to check for missing IDs and refresh the [read-throu
 
 For a browser rehearsal with Playwright and Chrome installed, run the local server in the README, then use `python3 tools/playthrough.py http://127.0.0.1:8771/ chrome --out /tmp/three-sols`. Add `--guided` to take Perfect AI’s suggestions through all three mornings, or `--detour` to skip the model and miss the late cup. Use `--script path/to/copy.csv` to audition an alternate script without replacing the original.
 
-The timing and actions live in `js/pages/game.js`, `js/story.js` and `js/stage/breakfast.js`. Check the room, next action, trust and later visit after a rewrite. Try leaving and reloading mid-gesture.
+The timing and actions live in `js/pages/game.js`, `js/pages/flashlight.js`, `js/story.js` and `js/stage/breakfast.js`. Check the room, next action, trust and later visit after a rewrite. Try leaving and reloading mid-gesture.
 
 ## Writing a detail across rooms
 

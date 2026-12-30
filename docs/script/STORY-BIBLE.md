@@ -19,13 +19,13 @@ Three kinds of thing are kept apart here. **Canon** is what the director said. *
 
 ## What follows
 
-**There are two stories at one table.** On top, a kind game about saving someone a seat. Underneath, people who were abandoned twice by those in charge have found it easier to blame the alien at breakfast.
+**Two stories at one table.** A window signal between neighbours becomes an invitation to breakfast. Underneath, a crew abandoned twice by senior staff have found it easier to blame Wick.
 
 **"Nobody came to my first day" is now evidence.** The player first hears a lonely joke. A player who knows the rest hears someone describe being shunned without accusing anybody.
 
 **Sitting with Wick is a public act.** On Sol 1 Wick is the only one seated, and everyone else stands. The player sits without knowing what it means.
 
-**The ending is bigger than it was.** The place you save is beside Wick. When Sana sits, the most reliable person on the station has sat down next to the scapegoat in front of Jo. Nobody has to mention it. When the crew later set that place themselves, the shunning has started to end.
+**Sana chooses the company.** Wick signals from the kitchen. Sana sits next to the person everyone blames, in front of Jo. Jo helps them see the sunrise. The next time the cups are already out. Helping in the bay changes what Sana says to you. Her choice to sit with Wick is her own.
 
 **The player has inherited the senior job.** It is the job whose last holders left without a word. The crew have a reason to watch the new lead that has nothing to do with competence.
 
@@ -57,9 +57,9 @@ Nothing here needs new art.
 | Was | Now |
 |---|---|
 | "Priya's replacement missed the ship" was simply true | The official story. Wick is made to read it out |
-| The rover drove from the first minute | It's up on the jack until Sol 3, and Sana is under it |
+| The rover drove from the first minute | Help Sana for a Sol 1 departure. Otherwise she finishes by Sol 3. |
 | Marcus had the wrench | He has the manual and the opinions |
-| Sana was only night shift | She's found at the rover on Sols 1 and 2 |
+| Sana was only night shift | She works in the bay until the wheel check is complete. |
 | Sana started "Guarded" | She starts at 52 trust, and will walk with you once the rover works |
 | Nobody mentioned being stranded | The notice and the proof are on the main route |
 | "HOW WE SHIP" and "NO DEPLOYS ON FRIDAY" are painted in the Meeting room | **Still there.** They need a Blender re-render |
@@ -91,7 +91,7 @@ One Earth month is about 29.6 sols.
 ## Open
 
 - [x] 32 months is what remains.
-- [x] When the rover is fixed: the night of Sol 2.
+- [x] The wheel check can finish on Sol 1. The original overnight timing is the fallback.
 - [x] What Okafor is: an over-promiser, truly invested.
 - [ ] Why was the mission extended? Both cold readers noticed nobody says. It may be stronger unsaid.
 - [ ] What was the first extension? The rocket's placeholder says 26 months, from your older draft.

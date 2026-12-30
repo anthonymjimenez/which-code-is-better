@@ -2,7 +2,7 @@
 
 [Creative library](README.md) · [Cast](CAST.md) · [Room guide](ROOMS.md) · [Writing guide](../docs/SCRIPT-REWRITE.md)
 
-<img src="../img/prints/seat.webp" alt="Wick’s place card" width="62"> <img src="../img/prints/tiny.webp" alt="Pim’s paper house" width="62">
+<img src="../img/prints/seat.webp" alt="Wick’s paper sun" width="62"> <img src="../img/prints/tiny.webp" alt="Pim’s paper house" width="62">
 
 The first morning works if the player remembers **who saved the seat**. They can leave halfway through a conversation, stay home or take the long way round. The opening keeps people near familiar gathering places for about fifteen minutes. Breakfast will wait.
 
@@ -29,13 +29,15 @@ Wick sat on both chairs. His legs are asleep. If you sit, let the room go quiet 
 
 **Crew quarters.** Pim has already made a smaller version of the kitchen. Lift the roof off his model in the locker. He made a second one for you. Later, Marcus notices his tiny self holding a knife under the table.
 
-**Back home.** The place card has a sun where your title should be. The windows in the little house were punched out with a pencil. Both can go on the wall in B-07. If you missed one, the other still makes sense.
+**Back home.** Hang the picture with Wick beside Pim’s model or store it in Keepsakes. The window lets you flash twice. Look for the reply across the hall.
 
 **The next morning.** Pim comes to B-07. He notices his house, checks the real window if the model is stored, or finds another detail if you never went to the locker. He writes to Wick about what he saw. Rearranging things later never changes that note.
 
 **The notice.** Earth says 32 months remain. HAB has proof the senior staff knew before boarding. Jo still blames Wick. She keeps a cup warm for Sana, who has been up all night working on the rover.
 
-**The third morning.** Okafor comes clean. You can save the place next to Wick. Sana sits, Jo offers both of them tea, and the next time you visit the table someone has already set the place.
+**The first drive.** This can happen before the first night. Help Sana with the wheel check, borrow the flashlight and take Pim outside. The old rover’s lights are his work. Glass in the dust fits his miniature. Look for blue windows on top of his locker after a gift.
+
+**The third morning.** Okafor comes clean. Jo spots Sana passing the door. Wick flashes twice and Sana comes in to watch the sunrise. If you helped, she greets her flashlight crew. Jo offers to move the kettle.
 
 ## Two views of a small kindness
 

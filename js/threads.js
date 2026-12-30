@@ -32,6 +32,7 @@ export function detail(s,key) {
         title:t('trace.print.title'),photo:phase};
       break;
     case 'quarters/locker':
+      if (has('windows')) return item('glass','pim','happy');
       if (has('tiny') && seen) return item('model.'+seen,'pim','happy');
       break;
     case 'quarters/trunk':

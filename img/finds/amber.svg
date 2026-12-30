@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs><linearGradient id="gem" x2=".3" y2="1"><stop offset="0.0" stop-color="#fcdf78"/><stop offset="0.5" stop-color="#e88732"/><stop offset="1.0" stop-color="#8c392b"/></linearGradient></defs>
+<ellipse cx="51" cy="84" rx="37" ry="6" fill="#422240" opacity=".23"/>
+<path fill="url(#gem)" d="M18 65Q9 48 29 23L57 13Q74 9 83 39L87 56 67 82 39 85Z"/><path fill="#ffeda3" d="M18 48Q27 13 63 16L40 27Z"/><path fill="#983426" d="m31 53 16-12 16-3-10 12 14 12-20-6-13 10 6-12Z"/><circle cx="67" cy="30" r="4" fill="#ffe695"/><circle cx="29" cy="60" r="3" fill="#ffdc68"/>
+</svg>

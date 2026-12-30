@@ -6,7 +6,7 @@
 5,1,1,1.1 badge,wake.badge.reply0,You,reply,Short. A verb or a feeling.,,Take my badge,4,,,js/arrival-data.js
 6,1,1,1.1 badge,wake.leave,Wick,spoken,"Plant the seat, then leave the room quiet.",,Okafor’s through the orange door. I’ll save you a seat at breakfast.,14,,,js/arrival-data.js
 7,1,1,1.1 badge,wake.leave.reply0,You,reply,Short. A verb or a feeling.,,"Thanks, Wick.",4,,,js/arrival-data.js
-8,1,1,1.1 badge,wake.phone0,Perfect AI,text,"Funny first, intrusive second.",Gossip first. Sinister only as a joke.,"Lost? Tap my little face. I always know where everyone is.",12,,,js/arrival-data.js
+8,1,1,1.1 badge,wake.phone0,Perfect AI,text,"Funny first, intrusive second.",Gossip first. Sinister only as a joke.,Lost? Tap my little face. I always know where everyone is.,12,,,js/arrival-data.js
 9,1,1,1.1 badge,wake.phone1,Perfect AI,text,"Funny first, intrusive second.",Gossip first. Sinister only as a joke.,"Priya left me her inbox. And, somehow, everyone else’s. I do love a promotion.",16,,,js/arrival-data.js
 10,1,1,1.2 coffee,coffee.catch,Okafor,spoken,"Orders as usual, catches it, hands over the cup. Keep the name in the middle.",,"Two sugars, {name}? Sorry, that’s how Priya liked hers.",14,,,js/pages/game.js
 11,1,1,1.2 coffee,coffee.reply,You,reply,,,"Thanks, Okafor.",4,,,js/pages/game.js
@@ -15,7 +15,7 @@
 14,1,1,1.3 seat,seat.invite,Wick,spoken,Only if the player is lost.,,Your seat’s still here. Shall I put the kettle on?,14,,,js/pages/game.js
 15,1,1,1.3 seat,seat.held,Wick,spoken,"The joke, before the admission.",Nobody wanted the chair next to Wick.,I’ve been sitting on both stools. Yours should be nice and warm.,14,,,js/pages/game.js
 16,1,1,1.3 seat,seat.banter.0,Jo,spoken,An argument already under way. Nobody needs a ruling.,,"Marcus, did you get through to Earth?",10,,,js/mornings.js
-17,1,1,1.3 seat,seat.banter.1,Marcus,spoken,An argument already under way. Nobody needs a ruling.,The signal fear.,"Just static. I had the radio working last night.",10,,,js/mornings.js
+17,1,1,1.3 seat,seat.banter.1,Marcus,spoken,An argument already under way. Nobody needs a ruling.,The signal fear.,Just static. I had the radio working last night.,10,,,js/mornings.js
 18,1,1,1.3 seat,seat.banter.2,Jo,spoken,An argument already under way. Nobody needs a ruling.,"The blame and its reason, out loud. Sets up ""aliens can fake dates"".",Funny how that happens whenever Wick’s around.,10,,,js/mornings.js
 19,1,1,1.3 seat,seat.banter.3,Pim,spoken,An argument already under way. Nobody needs a ruling.,The first piece of evidence. Nobody answers it.,The radio was broken before Wick got here.,10,,,js/mornings.js
 20,1,1,1.3 seat,seat.banter.4,Wick,spoken,An argument already under way. Nobody needs a ruling.,,Over here! I saved you a seat.,10,,,js/mornings.js
@@ -28,18 +28,25 @@
 27,1,1,1.4 model,model.before.1,Marcus,spoken,The room gets smaller. Music falls away.,,You fit all of Mars in there?,10,,,js/mornings.js
 28,1,1,1.4 model,model.before.2,Pim,spoken,The room gets smaller. Music falls away.,,Just the station. I ran out of menus.,10,,,js/mornings.js
 29,1,1,1.4 model,model.show,Pim,spoken,Someone has imagined you living here.,Pim has noticed the shunning.,I made the whole station out of old menus. See who’s sitting next to Wick?,17,,,js/pages/game.js
-30,1,1,1.4 model,model.gift,Pim,spoken,Gives sleep a purpose.,,"Here, keep this model of your room. Can I measure your windows tomorrow?",14,,,js/pages/game.js
-31,1,1-2,1.5 rover,room.rover-bay.0,Sana,spoken,"From under the rover, without looking up.",She works while others talk.,"Careful, the rover’s still up on the jack.",10,,,js/mornings.js
-32,1,1-2,1.5 rover,repair.theory,Sana,spoken,Overworked and not bitter.,"Her contrast with the rest of the crew, in one line.",The rover’s got a cracked bearing. Could you hold the torch for me?,14,,,js/pages/game.js
-33,1,1-2,1.5 rover,repair.help,You,reply,,,Hold the torch,4,,,js/pages/game.js
-34,1,1-2,1.5 rover,repair.leave,You,reply,,,I’ll leave you to it,6,,,js/pages/game.js
-35,1,1-2,1.5 rover,repair.thanks,Sana,spoken,,,Thanks. Everyone else who came by just told me how to fix it.,14,,,js/pages/game.js
-36,1,1-2,1.5 rover,repair.busy,Sana,spoken,,,I should have it running by morning. Okafor will tell you it’s a guarantee.,14,,,js/shift-lines.js
-37,1,1-2,1.5 rover,repair.note.title,Object,title,,,Up on the jack,4,,,js/pages/game.js
-38,1,1-2,1.5 rover,repair.note,Object,text,,,One wheel is off. A note in Sana’s writing says “No opinions past this line.”,18,,,js/pages/game.js
+30,1,1,1.4 model,model.gift,Pim,spoken,The model still belongs to you on a late visit.,,Keep this model of your room. Can I measure your windows tomorrow?,24,,,js/pages/game.js
+30.1,1,1,1.5 goodnight,home.wick,Wick,label,"The second copy of the breakfast print, offered at home.",,From Wick,4,,,js/pages/home.js
+30.2,1,1,1.5 goodnight,home.signal,You,label,Optional window action after pinning the print. Sleep is always available.,,Flash twice for Wick,6,,,js/pages/home.js
+30.3,1,1,1.5 goodnight,home.reply,Wick,text,Give the reply time to land before the sleep suggestion.,,"Two flashes back from across the hall. On the photo, Wick wrote “Now you know which window is mine.”",21,,,js/pages/home.js
+31,1,1-2,1.6 rover,room.rover-bay.0,Sana,spoken,"From under the rover, without looking up.",She works while others talk.,"Careful, the rover’s still up on the jack.",10,,,js/mornings.js
+32,1,1-2,1.6 rover,repair.theory,Sana,spoken,Ask for a second pair of hands. Stay here if they leave.,Helping gets the keys early. Sana finishes before Sol 3 either way.,One of these wheels clicks. Can you shine this flashlight while I turn them?,15,,,js/pages/game.js
+33,1,1-2,1.6 rover,repair.help,You,reply,,,Take the flashlight,4,,,js/pages/game.js
+33.1,1,1-2,1.6 rover,beam.aim,Interface,label,No timer or penalty. Enter centres the beam.,,Tap or drag the light. Keep it steady on the ring. Arrow keys work too.,17,,,js/pages/flashlight.js
+33.2,1,1-2,1.6 rover,beam.rear,Sana,spoken,Wait for steady light before moving on.,,Start on the left. See the silver cap? Hold the light there.,14,,,js/pages/flashlight.js
+33.3,1,1-2,1.6 rover,beam.middle,Sana,spoken,Second wheel. Let her work while she speaks.,,That one’s fine. Try the middle. I can feel the click in my teeth.,16,,,js/pages/flashlight.js
+33.4,1,1-2,1.6 rover,beam.front,Sana,spoken,A split washer on the last wheel. Sana can fix it on the spot.,,"There it is again. A little farther right, under the cab.",13,,,js/pages/flashlight.js
+34,1,1-2,1.6 rover,repair.leave,You,reply,,,I’ll leave you to it,6,,,js/pages/game.js
+35,1,1-2,1.6 rover,repair.thanks,Sana,spoken,,,Got it! Just a split washer. Here are the keys. Take the flashlight too.,24,,,js/pages/game.js
+36,1,1-2,1.6 rover,repair.busy,Sana,spoken,,,"Keys are in the cab. If it clicks again, give me a shout.",24,,,js/shift-lines.js
+37,1,1-2,1.6 rover,repair.note.title,Object,title,,,Up on the jack,4,,,js/pages/game.js
+38,1,1-2,1.6 rover,repair.note,Object,text,,,"Someone taped a note to the jack. “If you have a theory, grab a wrench.”",18,,,js/pages/game.js
 39,1,2,2.1 visit,visit.house,Pim,spoken,"His house is on the wall. Look first, speak second.",,You hung up my model! Now I need a smaller one for the wall inside it.,17,,,js/mornings.js
 40,1,2,2.1 visit,visit.window,Pim,spoken,"You own the house and stored it. Never reproach. Look first, speak second.",,Your window’s twice that size. I owe tiny you a much better view.,15,,,js/mornings.js
-41,1,2,2.1 visit,visit.sun,Pim,spoken,"No house. Wick’s card is up. Look first, speak second.",,That’s Wick’s sun! Hold still. I’m trying to get the number of rays right.,14,,,js/mornings.js
+41,1,2,2.1 visit,visit.sun,Pim,spoken,No model on the board. Wick’s breakfast picture is up.,,That’s Wick’s sun! Hold still. I’m trying to get the number of rays right.,14,,,js/mornings.js
 42,1,2,2.1 visit,visit.door,Pim,spoken,"Nothing to notice, so he measures you. Look first, speak second.",,Stand in the doorway a second? Good. Every door in my model is exactly one you wide.,17,,,js/mornings.js
 43,1,2,2.1b the notice,news.read,Okafor,spoken,Reads it exactly as printed.,32 months left.,Earth just extended our stay again. We’ve got another thirty-two months on Mars.,14,,,js/story.js
 44,1,2,2.1b the notice,news.again,You,reply,,It is the second time.,Again?,4,,,js/story.js
@@ -54,8 +61,8 @@
 53,1,2,2.2 late cup,lateCup.blame,Jo,spoken,"Said over a plate, at Wick and not to Wick.","The proof is known, and the blame survives it.","Wick, did you change the date on that notice?",9,,,js/breakfast-script.js
 54,1,2,2.2 late cup,lateCup.defence,Wick,spoken,The whole defence. Small.,,"Jo, I can barely work the toaster.",9,,,js/breakfast-script.js
 55,1,2,2.2 late cup,lateCup.warm,Jo,spoken,She picks up a cold cup from an empty place. She may not know you are watching.,Jo can blame and care in the same minute.,Sana worked all night. I’ll warm her tea again.,9,,,js/breakfast-script.js
-56,1,2,2.2 late cup,lateCup.take,Sana,spoken,Passing through at the end of a night. Nobody has been unkind.,Tired and useful. She has been fixing the rover.,"Thanks, Jo. I’ll have the rover running by morning.",9,,,js/breakfast-script.js
-57,1,3,3.0 Okafor stops promising,honest.rover,Okafor,spoken,,"The rover is fixed, and Sana did it.",Sana fixed the rover at four this morning. I stayed up making tea.,14,,,js/story.js
+56,1,2,2.2 late cup,lateCup.take,Sana,spoken,Passing through at the end of a night. Nobody has been unkind.,Tired and useful. She has been fixing the rover.,"Thanks, Jo. I still need a hand with that wheel.",24,,,js/breakfast-script.js
+57,1,3,3.0 Okafor stops promising,honest.rover,Okafor,spoken,,The rover is ready. The check may have happened on the first morning.,Sana’s signed off on the rover. I stayed up making tea.,24,,,js/story.js
 58,1,3,3.0 Okafor stops promising,honest.ask,You,reply,,,And the thirty months?,5,,,js/story.js
 59,1,3,3.0 Okafor stops promising,honest.stop,Okafor,spoken,,,We’re here for thirty-two months. I shouldn’t have promised you thirty.,14,,,js/story.js
 60,1,3,3.0 Okafor stops promising,honest.and,You,reply,,,So what do we do?,6,,,js/story.js
@@ -63,19 +70,18 @@
 62,1,3,3.0 Okafor stops promising,honest.go,You,reply,,,Go to breakfast,4,,,js/story.js
 63,1,3,3.0 Okafor stops promising,message.honest.okafor,Okafor,message to HAB,,,Please delete everything I said about thirty. Keep the bit about looking after them.,16,,,js/trust.js
 64,1,3,3.0 Okafor stops promising,message.honest.okafor.read,Perfect AI,reading,,,Honesty. I give it until lunch.,14,,,js/trust.js
-65,1,3,3.1 place,breakfast.label.save,Interface,label,Functional. Keep short.,,Save a seat,4,,,js/breakfast-script.js
-66,1,3,3.1 place,breakfast.label.where,Interface,label,Functional. Keep short.,,Kitchen,4,,,js/breakfast-script.js
-67,1,3,3.1 place,breakfast.label.go,Interface,label,Functional. Keep short.,,Go to breakfast,4,,,js/breakfast-script.js
-68,1,3,3.1 place,place.notice,Jo,spoken,"Establish that someone is missing. No recap, and no instruction to the player.",States the social cost. Does not tell the player what to do.,Sana’s off duty. The only free seat is by Wick.,10,,,js/breakfast-script.js
-69,1,3,3.1 place,place.saved,Wick,spoken,He recognises his own gesture. Consider leaving empty.,Wick expects to be refused.,People usually leave that seat empty.,9,,,js/breakfast-script.js
-70,1,3,3.2 company,company.pause,Sana,spoken,She sees the place. The pause is already staged. Consider leaving empty.,She sees whose table it is.,Did you save that for me?,9,,,js/breakfast-script.js
-71,1,3,3.2 company,company.sit,Sana,spoken,THE line of Sol 3. It answers Wick on Sol 1 without quoting him.,"DIRECTOR’S LINE. Write this one first. Sitting says it, so the line must not.","Move over a bit, Wick. I’ve been standing all night.",10,,,js/breakfast-script.js
-72,1,3,3.2 company,company.steady,Wick,spoken,"Hand on the table, and it holds. An ordinary line works best here.",Has company. Does not thank her.,Pim fixed the wobble for us.,9,,,js/breakfast-script.js
-73,1,3,3.2 company,company.witness,Jo,spoken,A long beat first. The second name is the thaw.,The accuser includes the scapegoat. No apology in this episode.,"Sana, would you like tea? Wick, you too?",9,,,js/breakfast-script.js
-74,1,3,3.3 habit,habit.notice,Wick,spoken,"Wonder, held in.",The crew made it theirs. The shunning is ending.,That’s the first time someone else set that place.,9,,,js/breakfast-script.js
-75,1,3,3.3 habit,company.said,Sana,message to Wick,What she would never say at the table.,"To Wick, privately. She can be braver here.","I saw when they signed it, Wick. I know it wasn’t you. Same seat tomorrow?",15,,,js/breakfast-script.js
-76,1,3,3.3 habit,company.read,Perfect AI,reading,It sees the data and misses the point.,A gossip reading. Who sat with whom.,She’s asked to sit beside him again. I may need to lie down.,14,,,js/breakfast-script.js
-77,1,3,3.3 habit,company.summary,Perfect AI,summary,"The last word, for anyone who opens the phone.",The last word is gossip.,"Sana sat with Wick. On purpose. With Jo watching. I’ve told absolutely no one, individually, all morning.",20,,,js/breakfast-script.js
+68,1,3,3.1 two flashes,place.notice,Jo,spoken,Jo spots Sana passing the door. The player can watch or wander off.,,"Sana’s walking right past us again. Wick, can she see you from there?",14,,,js/breakfast-script.js
+69,1,3,3.1 two flashes,place.saved,Wick,spoken,"Without a first-night reply, Wick explains the old signal as he uses it.",,Two flashes mean come in. We used to do it through the windows on night shift.,17,,,js/breakfast-script.js
+69.1,1,3,3.1 two flashes,place.blink,Wick,spoken,Only after flashing back from B-07.,,Recognize that? Our little window trick. Let’s see if Sana remembers.,13,,,js/breakfast-script.js
+70,1,3,3.2 company,company.pause,Sana,spoken,Sana arrives of her own accord. Use this line if the player never finished the wheel check.,,"I saw you from the hall, Wick. Give me a second to get these boots off.",17,,,js/breakfast-script.js
+70.1,1,3,3.2 company,company.beam,Sana,spoken,Only if all three hubs were checked. She chooses to sit with Wick.,,"Hey, flashlight crew. I finished early enough to eat with you today.",14,,,js/breakfast-script.js
+71,1,3,3.2 company,company.sit,Sana,spoken,She sits next to Wick and makes herself comfortable.,,"Wick, slide over. I want to see the sunrise for once.",12,,,js/breakfast-script.js
+72,1,3,3.2 company,company.steady,Wick,spoken,"A small, practical obstacle. Wick wants her to stay.",,You’ll have to lean left. The kettle’s in the way.,11,,,js/breakfast-script.js
+73,1,3,3.2 company,company.witness,Jo,spoken,Jo joins them without an apology speech.,,"Here, I’ll move it. How do you both take your tea?",12,,,js/breakfast-script.js
+74,1,3,3.3 habit,habit.notice,Wick,spoken,"Wonder, held in.",The crew made it theirs. The shunning is ending.,"Jo put our cups out together. Look, she even remembered my spoon.",13,,,js/breakfast-script.js
+75,1,3,3.3 habit,company.said,Sana,message to Wick,What she would never say at the table.,"To Wick, privately. She can be braver here.","I know you didn’t change that date, Wick. Same time tomorrow? I’ll bring the toast.",16,,,js/breakfast-script.js
+76,1,3,3.3 habit,company.read,Perfect AI,reading,It sees the data and misses the point.,A gossip reading. Who sat with whom.,Sana’s moved her shift back ten minutes. She’s made time for breakfast.,14,,,js/breakfast-script.js
+77,1,3,3.3 habit,company.summary,Perfect AI,summary,"The last word, for anyone who opens the phone.",The last word is gossip.,Sana and Wick watched the sunrise. Jo moved the kettle so they could see. She says it needed cleaning.,20,,,js/breakfast-script.js
 78,1,2,Perfect AI,summary.news,Perfect AI,summary,,,Senior staff signed the extension before they left. I sent Jo the date. She still blames Wick.,20,,,js/trust.js
 79,1,3,Perfect AI,summary.honest,Perfect AI,summary,,,Okafor finally told the truth. I’ve saved a copy in case he wants to try it again.,20,,,js/trust.js
 80,1,any,who they are,priority.wick,Wick,profile,What they want. Write this before their lines.,Now also: to stop being the reason.,"He wants to be remembered for the welcome, and not for the rumour.",20,,,js/crew.js
@@ -97,8 +103,8 @@
 96,2,1,1.4 model,model.alone,Object,text,If Pim is out.,,"Inside is a paper model of your room, right down to the rocket. The tag says “For B-07.”",22,,,js/pages/game.js
 97,2,1,1.4 model,model.after.0,Pim,spoken,After you have looked inside.,,I put your little chair by the little window.,10,,,js/mornings.js
 98,2,1,1.4 model,model.after.1,Marcus,spoken,After you have looked inside.,,He even got the wobble right.,10,,,js/mornings.js
-99,2,1-2,1.5 rover,message.torch.sana,Sana,message to Jo,,,The new lead held the torch and didn’t have a theory. Keep them.,16,,,js/trust.js
-100,2,1-2,1.5 rover,message.torch.sana.read,Perfect AI,reading,,,She likes people who help. It’s a very short list.,14,,,js/trust.js
+99,2,1-2,1.6 rover,message.torch.sana,Sana,message to Jo,,,They kept the light steady through all three wheels. No advice. Can we keep them?,16,,,js/trust.js
+100,2,1-2,1.6 rover,message.torch.sana.read,Perfect AI,reading,,,Sana added your name to the repair log. She usually just signs her initials.,15,,,js/trust.js
 101,2,2,2.1 visit,visit.house.said,Pim,message to Wick,What he tells a friend.,,Wick. It’s on the wall. I need a smaller pencil.,14,,,js/mornings.js
 102,2,2,2.1 visit,visit.house.read,Perfect AI,reading,Nearly right.,,He’s trying to draw his own work inside his own work.,14,,,js/mornings.js
 103,2,2,2.1 visit,visit.window.said,Pim,message to Wick,What he tells a friend.,,I gave them about half the sky they’re entitled to. I can fix it.,14,,,js/mornings.js
@@ -147,7 +153,7 @@
 146,2,3,greetings,callback.company.wick,Wick,spoken,,,Two people have said morning to me. I’m keeping count.,16,,,js/shift-lines.js
 147,2,3,greetings,callback.company.jo,Jo,spoken,,,Three plates at that end now. Don’t make a thing of it.,16,,,js/shift-lines.js
 148,2,3,greetings,callback.company.sana,Sana,spoken,,,I sat down. That’s all I did. Everyone should try it.,16,,,js/shift-lines.js
-149,2,3,greetings,callback.company.okafor,Okafor,spoken,,,I saw the table. I’d promised myself I’d fix that. You got there first.,16,,,js/shift-lines.js
+149,2,3,greetings,callback.company.okafor,Okafor,spoken,,,Sana came to breakfast? Good. She’s been eating in the bay for weeks.,16,,,js/shift-lines.js
 150,2,any,first impressions,first.you1.jo,Jo,message to Marcus,Per badge photo.,,Looks like a walking jar of mustard. I love mustard.,20,,,js/crew.js
 151,2,any,first impressions,first.you1.marcus,Marcus,message to Jo,Per badge photo.,,That yellow is the exact colour of a caution sticker. I’m already tense.,20,,,js/crew.js
 152,2,any,first impressions,first.you2.jo,Jo,message to Marcus,Per badge photo.,,Six months in that blue suit. Still counts croutons.,20,,,js/crew.js
@@ -162,7 +168,7 @@
 161,2,any,first impressions,first.okafor.read,Perfect AI,reading,,,Okafor tells Earth one thing and the crew a nicer one. I get to read both.,16,,,js/crew.js
 162,2,any,first impressions,first.wick.said,Wick,message to Okafor,The doubt they keep private.,,I’ve saved {name} a seat. If they don’t use it that’s all right. People don’t.,18,,,js/crew.js
 163,2,any,first impressions,first.wick.read,Perfect AI,reading,,,He assumes you’ve heard it’s his fault. I could have told you myself.,14,,,js/crew.js
-164,2,any,first impressions,first.sana.said,Sana,message to Jo,The doubt they keep private.,"Reliable, not guarded.",New lead. Fine. If they can hold a torch they’ll be the best help I’ve had.,20,,,js/crew.js
+164,2,any,first impressions,first.sana.said,Sana,message to Jo,The doubt they keep private.,"Reliable, not guarded.","If the new lead can hold a flashlight, we’ll get along.",20,,,js/crew.js
 165,2,any,first impressions,first.sana.read,Perfect AI,reading,,"Reliable, not guarded.",She’s been asking for help for weeks. They’ve sent her opinions.,14,,,js/crew.js
 166,2,any,first impressions,first.hab.said,HAB,message to Wick,The doubt they keep private.,,Badge {name} fits on one line. I feel cautiously optimistic.,20,,,js/crew.js
 167,2,any,first impressions,first.hab.read,Perfect AI,reading,,,Excellent use of the available label width.,14,,,js/crew.js
@@ -192,8 +198,8 @@
 191,2,any,messages,message.herbs.jo.read,Perfect AI,reading,,,She grows a little bit of Earth here.,14,,,js/mornings.js
 192,2,any,messages,message.filter.marcus,Marcus,message to Jo,"After ""filter"".",,They stopped to listen. You can hear the loose screw from the door.,16,,,js/mornings.js
 193,2,any,messages,message.filter.marcus.read,Perfect AI,reading,,,He rarely gets company down here.,14,,,js/mornings.js
-194,2,any,keepsakes,keep.seat.title,Object,title,Keep the id.,,Wick’s place card,4,,,js/mornings.js
-195,2,any,keepsakes,keep.seat,Object,text,,,He drew a little sun where your title should go.,16,,,js/mornings.js
+194,2,any,keepsakes,keep.seat.title,Object,title,Keep the id.,,Breakfast with Wick,4,,,js/mornings.js
+195,2,any,keepsakes,keep.seat,Object,text,,,Wick made two copies. There’s a tiny sun in the corner of mine.,16,,,js/mornings.js
 196,2,any,keepsakes,keep.tiny.title,Object,title,Keep the id.,,Pim’s paper house,4,,,js/mornings.js
 197,2,any,keepsakes,keep.tiny,Object,text,,,The windows are punched out with the tip of a pencil.,16,,,js/mornings.js
 198,2,any,keepsakes,keep.banner.title,Object,title,Keep the id.,,Welcome pennant,4,,,js/mornings.js
@@ -341,9 +347,9 @@
 340,3,1,companions,companion.ask,You,reply,,,Take a walk with me?,5,,,js/pages/game.js
 341,3,1,companions,rover.rule,Object,text,Shown when you try to drive alone.,,Nobody drives alone. Ask a crew member to come with you before you take the rover out.,18,,,js/pages/game.js
 342,3,any,Rover Zero,rover.pitch,Pim,spoken,His name on his own work.,"Rover Zero, and not the rover Sana fixed. Keep them distinct.",I fixed Rover Zero. The log credits “Automatic”.,12,,,js/crew.js
-343,3,any,Rover Zero,rover.map,Pim,spoken,His name on his own work.,,North. See the tracks? Those are mine.,12,,,js/crew.js
+343,3,any,Rover Zero,rover.map,Pim,spoken,His name on his own work.,,I fixed those headlights up north. See the trail? Let’s follow it.,24,,,js/crew.js
 344,3,any,Rover Zero,rover.response,Pim,spoken,His name on his own work.,,Automatic got employee of the month.,12,,,js/crew.js
-345,3,any,Rover Zero,rover.home,Pim,spoken,His name on his own work.,,I printed the log. Twice. One’s for my mum.,12,,,js/crew.js
+345,3,any,Rover Zero,rover.home,Pim,spoken,His name on his own work.,,"Look at that. My name in the log, and my fingerprints on every window.",24,,,js/crew.js
 346,3,any,Rover Zero,rover.log,Object,spoken,His name on his own work.,,LIGHTS RESTORED · AUTOMATIC,12,,,js/crew.js
 347,3,any,Rover Zero,rover.signed,Object,spoken,His name on his own work.,,LIGHTS RESTORED · PIM,12,,,js/crew.js
 348,3,any,Rover Zero,rover.said,Pim,message to Wick,,,It says “Maintenance: Pim”. I’ve never seen my name in that font.,16,,,js/crew.js
@@ -434,9 +440,8 @@
 433,3,any,Mars,sight.17.name,Object,title,,,Standing stones,4,,,js/mars-data.js
 434,3,3,accessibility,breakfast.status.cup,Screen reader,description,"Say what happens, plainly.",,Jo warms a cup that was left for Sana.,16,,,js/breakfast-script.js
 435,3,3,accessibility,breakfast.status.cupTaken,Screen reader,description,"Say what happens, plainly.",,Sana takes the cup.,16,,,js/breakfast-script.js
-436,3,3,accessibility,breakfast.status.place,Screen reader,description,"Say what happens, plainly.",,There is a cup at the empty place. You can save a seat.,16,,,js/breakfast-script.js
-437,3,3,accessibility,breakfast.status.saved,Screen reader,description,"Say what happens, plainly.",,You saved the seat.,16,,,js/breakfast-script.js
-438,3,3,accessibility,breakfast.status.shared,Screen reader,description,"Say what happens, plainly.",,"Sana sits in the place you saved, beside Wick.",16,,,js/breakfast-script.js
+437,3,3,accessibility,breakfast.status.saved,Screen reader,description,"Say what happens, plainly.",,Wick flashes the light twice to call Sana over.,16,,,js/breakfast-script.js
+438,3,3,accessibility,breakfast.status.shared,Screen reader,description,"Say what happens, plainly.",,Sana sits beside Wick to watch the sunrise. Jo moves the kettle.,16,,,js/breakfast-script.js
 439,3,3,accessibility,breakfast.status.habit,Screen reader,description,"Say what happens, plainly.",,Someone has set the spare place beside Wick.,16,,,js/breakfast-script.js
 440,4,any,optional Power dispute,slot.summary,Perfect AI,whisper,Optional. No verdict is needed.,,One outlet at six.,9,,,js/conflicts-data.js
 441,4,any,optional Power dispute,slot.argument0,Jo,spoken,Optional. No verdict is needed.,,My crew eats at six.,9,,,js/conflicts-data.js
@@ -678,19 +683,18 @@
 677,2,any,Perfect AI • on the station,guide.locker,Perfect AI,aside,,,Pim’s locker still says PRIYA. I’m told the label is load-bearing.,24,,,js/guidance.js
 678,2,any,Perfect AI • on the station,guide.wall,Perfect AI,aside,,,Take Pim’s model back to your room in B-07. You can put it on the wall or keep it somewhere safe.,24,,,js/guidance.js
 679,2,any,Perfect AI • on the station,guide.back,Perfect AI,aside,,,I’ve saved you the best bunk in B-07. It’s also the only bunk. Sleep there when you’re ready.,24,,,js/guidance.js
-680,2,any,Perfect AI • on the station,guide.knock,Perfect AI,aside,,,Pim’s coming over tomorrow. Sleep here to start a new day. I’ll listen at the door.,24,,,js/guidance.js
+680,2,any,Perfect AI • on the station,guide.knock,Perfect AI,aside,,,Pim’s coming over in the morning. You can sleep here whenever you’re ready.,24,,,js/guidance.js
 681,2,any,Perfect AI • on the station,guide.rest,Perfect AI,aside,,,Your wall will be here tomorrow. Sleep advances one sol. I don’t sleep. I sort.,24,,,js/guidance.js
 682,2,any,Perfect AI • on the station,guide.news,Perfect AI,aside,,,"Okafor’s in Codebase with a new message from Earth. Funny, I’m sure I’ve filed that one before.",24,,,js/guidance.js
 683,2,any,Perfect AI • on the station,guide.missed,Perfect AI,aside,,,They’re still having breakfast in the kitchen. Head through Codebase to get there.,24,,,js/guidance.js
 684,2,any,Perfect AI • on the station,guide.cup,Perfect AI,aside,,,Jo keeps reheating one cup in the kitchen. Nobody’s drinking it.,24,,,js/guidance.js
 685,2,any,Perfect AI • on the station,guide.watch,Perfect AI,aside,,,Keep an eye on the table. I’m curious who’ll sit down.,24,,,js/guidance.js
-686,2,any,Perfect AI • on the station,guide.repair,Perfect AI,aside,,,Sana keeps missing breakfast. I marked it as a preference. She’s in the rover bay.,24,,,js/guidance.js
+686,2,any,Perfect AI • on the station,guide.repair,Perfect AI,aside,,,We could be outside today. Sana needs a hand with the last wheel.,24,,,js/guidance.js
 687,2,any,Perfect AI • on the station,guide.tomorrow,Perfect AI,aside,,,Okafor owes you an answer in the morning. Sleep in B-07 when you’re ready.,24,,,js/guidance.js
 688,2,any,Perfect AI • on the station,guide.night,Perfect AI,aside,,,Okafor’s rewritten tomorrow’s briefing six times. Sleep until morning for the short version.,24,,,js/guidance.js
 689,2,any,Perfect AI • on the station,guide.honest,Perfect AI,aside,,,Okafor’s in Codebase. He’s deleted the word “promise” from his notes.,24,,,js/guidance.js
-690,2,any,Perfect AI • on the station,guide.chair,Perfect AI,aside,,,I checked the seating records. That’s the least popular chair in the kitchen.,24,,,js/guidance.js
-691,2,any,Perfect AI • on the station,guide.waiting,Perfect AI,aside,,,Your card’s still on the table. Come back to the kitchen for the good bit.,24,,,js/guidance.js
-692,2,any,Perfect AI • on the station,guide.update,Perfect AI,aside,,,I’ve updated Sana’s seating preference. Wick left you a copy of the fridge picture by your window in B-07.,24,,,js/guidance.js
+691,2,any,Perfect AI • on the station,guide.waiting,Perfect AI,aside,,,Wick’s flashing the kitchen light. I think he’s trying to get Sana’s attention.,24,,,js/guidance.js
+692,2,any,Perfect AI • on the station,guide.update,Perfect AI,aside,,,Sana changed her shift. I found out why. Wick left a new picture by your window in B-07.,24,,,js/guidance.js
 693,2,any,Perfect AI • on the station,guide.do.file,Interface,label,,,Sana’s crew file,6,,,js/guidance.js
 694,2,any,Perfect AI • on the station,guide.again,Perfect AI,aside,,,There’s something new on the kitchen table. I have my suspicions.,24,,,js/guidance.js
 695,2,any,Perfect AI • on the station,guide.do.enter,Interface,label,,,Enter Codebase,6,,,js/guidance.js
@@ -707,20 +711,19 @@
 706,2,any,Perfect AI • on the station,guide.do.watch,Interface,label,,,Back to the table,6,,,js/guidance.js
 707,2,any,Perfect AI • on the station,guide.do.bay,Interface,label,,,Visit the rover bay,6,,,js/guidance.js
 708,2,any,Perfect AI • on the station,guide.do.sana,Interface,label,,,Talk to Sana,6,,,js/guidance.js
-709,2,any,Perfect AI • on the station,guide.do.seat,Interface,label,,,Save a seat,6,,,js/guidance.js
 710,2,any,Perfect AI • on the station,guide.hide,Interface,label,,,Minimize Perfect AI,6,,,js/guidance.js
 711,2,any,Perfect AI • on the station,guide.show,Interface,label,,,Show Perfect AI,6,,,js/guidance.js
 712,2,any,Perfect AI • on the station,guide.intercept,Interface,label,,,Intercepted,6,,,js/guidance.js
 713,2,any,Perfect AI • on the station,guide.do.meet,Interface,label,,,Meet Okafor,6,,,js/guidance.js
 714,2,any,Perfect AI • on the station,guide.together,Perfect AI,aside,,,Pim’s using Priya’s old locker. Look for the one marked PRIYA. I’ve filed a complaint with the label maker.,24,,,js/guidance.js
 715,2,any,Perfect AI • on the station,guide.passed,Perfect AI,aside,,,I’ll let Sana get on with the repair. You can turn in for the night in B-07.,24,,,js/guidance.js
-716,2,any,Perfect AI • on the station,guide.look,Perfect AI,aside,,,Jo’s putting something out. Give her a moment.,24,,,js/guidance.js
-717,2,any,Perfect AI • on the station,guide.place,Perfect AI,aside,,,Sana’s cup is back. You might want to be there when she arrives.,24,,,js/guidance.js
-718,2,any,Perfect AI • on the station,guide.light,Perfect AI,aside,,,Sana needs someone to hold a torch. I’ve offered twice. Apparently you need hands.,24,,,js/guidance.js
+716,2,any,Perfect AI • on the station,guide.look,Perfect AI,aside,,,Wick’s trying to catch Sana before she heads back to the bay.,24,,,js/guidance.js
+717,2,any,Perfect AI • on the station,guide.place,Perfect AI,aside,,,Sana’s finished her shift. Jo’s put the kettle on in the kitchen.,24,,,js/guidance.js
+718,2,any,Perfect AI • on the station,guide.light,Perfect AI,aside,,,Sana needs someone to aim a flashlight. I offered my cursor. She said to send you.,24,,,js/guidance.js
 719,1,2,2.1b the notice,news.count,HAB,spoken,Corrects the paperwork.,,"That makes two extensions, Mr. Okafor.",10,,,js/story.js
 720,1,2,2.1b the notice,news.receipt,Interface,label,Printed on the receipt.,,32 months left,5,,,js/pages/game.js
 721,1,3,3.0 Okafor stops promising,honest.tea,HAB,spoken,Counts every contribution.,,I’ve logged the tea as supervision.,8,,,js/story.js
-722,1,3,3.0 Okafor stops promising,honest.torch,HAB,spoken,Give the player credit.,,Sana credited {name} for holding the torch. You’re down for tea.,16,,,js/story.js
+722,1,3,3.0 Okafor stops promising,honest.torch,HAB,spoken,Only after all three wheels. Sana still does the repair.,,"Sana put {name} in the repair log. Under “Crew,” not “Equipment.”",16,,,js/story.js
 723,1,3,3.3 habit,habit.tea,Jo,spoken,Already back at the kettle.,,"Wick, ask her if she still takes two.",12,,,js/breakfast-script.js
 724,2,any,Perfect AI • on the station,guide.map,Interface,label,,,Show me on the map,6,,,js/guide-card.js
 725,2,any,Things you notice,look.mars.news,Object,text,,,Priya already knew you’d be here another thirty-two months when she waved goodbye.,24,,,js/inspection.js
@@ -734,10 +737,10 @@
 733,2,any,Things you notice,look.mug.shared,Object,text,,,Marcus moved his mug over. There’s room on the hook rail for Wick’s and Sana’s now.,24,,,js/inspection.js
 734,2,any,Things you notice,look.mug.cup,Object,text,,,Marcus’s mug is cold. Jo keeps reheating the one beside it for Sana.,24,,,js/inspection.js
 735,2,any,Things you notice,look.mug.wick,Wick,spoken,,,I broke that handle once. Marcus broke it the other time.,24,,,js/inspection.js
-736,2,any,Things you notice,look.locker.first,Object,text,,,"Pim built a tiny kitchen inside Priya’s old locker. A paper version of you sits next to Wick.",24,,,js/inspection.js
+736,2,any,Things you notice,look.locker.first,Object,text,,,Pim built a tiny kitchen inside Priya’s old locker. A paper version of you sits next to Wick.,24,,,js/inspection.js
 737,2,any,Things you notice,look.locker.gone,Object,text,,,There’s a gap in the model where your room used to be. A little arrow points to B-07.,24,,,js/inspection.js
 738,2,any,Things you notice,look.chart.shared,Object,text,,,Jo pencilled a breakfast break into Sana’s shift. Somebody went over it in ink.,24,,,js/inspection.js
-739,2,any,Things you notice,look.chart.torch,Object,text,,,Sana added your name to the night shift. Under “Tools returned” she’s ticked off the torch.,24,,,js/inspection.js
+739,2,any,Things you notice,look.chart.torch,Object,text,,,"Three circles, one for each wheel. Sana drew a tiny flashlight beside your name.",24,,,js/inspection.js
 740,2,any,Things you notice,look.cat.pim,Pim,spoken,,,He sat on the model for an hour. That’s why the roof comes off.,24,,,js/inspection.js
 741,2,any,Things you notice,look.radio.news,Object,text,,,Someone circled the first outage in the log. Wick was still on his way to Mars when it happened.,24,,,js/inspection.js
 742,2,any,Things you notice,look.radio.sana,Sana,spoken,,,I showed Marcus that page. He asked if I was sure about the date.,24,,,js/inspection.js
@@ -747,14 +750,14 @@
 746,2,any,Things you notice,look.album.pim,Pim,spoken,,,That’s me in the middle. I drew the badge before I even had a job.,24,,,js/inspection.js
 748,2,any,Things you notice,look.board,Object,text,,,The little faces on the map move with the crew. Tap a room to see who’s there.,20,,,js/inspection.js
 749,2,any,Things you notice,look.map,Interface,label,,,Open station map,5,,,js/pages/game.js
-750,2,any,Things you notice,look.jar.moon,Object,text,,,"Under the sweets is a paper moon. Sana left a note on it. “For your first night shift.”",22,,,js/inspection.js
-751,2,any,Things you notice,look.notes.flag,Object,text,,,"Wick pinned a tiny welcome flag to the minutes. Your name is on the back.",22,,,js/inspection.js
+750,2,any,Things you notice,look.jar.moon,Object,text,,,Under the sweets is a paper moon. Sana left a note on it. “For your first night shift.”,22,,,js/inspection.js
+751,2,any,Things you notice,look.notes.flag,Object,text,,,Wick pinned a tiny welcome flag to the minutes. Your name is on the back.,22,,,js/inspection.js
 752,2,1,Around the station,trace.print.title,Object,text,,,Wick’s fridge picture,24,,,js/threads.js
 753,2,1,Around the station,trace.print.pair,Object,text,,,Wick cut out your badge photo and sat you beside him. There’s the sun from your place card.,24,,,js/threads.js
 754,2,1,Around the station,trace.print.pair.reply,Wick,spoken,,,I had to borrow your head from last year’s fire drill.,19,,,js/threads.js
 755,2,2,Around the station,trace.print.tea,Object,text,,,There’s a paper cup beside Wick now. Jo wrote “Sana” on it in her best handwriting.,24,,,js/threads.js
-756,2,3,Around the station,trace.print.saved,Object,text,,,"Your sun is on the other side of Wick now, right beside Sana’s cup.",24,,,js/threads.js
-757,2,3,Around the station,trace.print.together,Object,text,,,"Sana’s in the picture. Someone squeezed Jo in behind you, still wearing her apron.",24,,,js/threads.js
+756,2,3,Around the station,trace.print.saved,Object,text,,,Two pencil lines above Wick’s little sun. They look like flashes of light.,24,,,js/threads.js
+757,2,3,Around the station,trace.print.together,Object,text,,,Wick put all four of you in the picture. Jo’s holding the kettle out of the way.,24,,,js/threads.js
 758,2,3,Around the station,trace.home.title,Object,text,,,A copy for B-07,24,,,js/threads.js
 759,2,3,Around the station,trace.home.copy,Object,text,,,"Wick left you a copy. On the back, Jo’s written “Same time tomorrow?” Sana’s already put “Yes.”",24,,,js/threads.js
 760,2,2,Around the station,trace.model.house,Object,text,,,Pim rebuilt your room. On the wall is a house the size of a breadcrumb.,24,,,js/threads.js
@@ -828,5 +831,62 @@
 828,2,2,Around the station,trace.outage,Interface,label,,,Radio cuts out,6,,,js/meeting-screen.js
 829,2,2,Around the station,trace.landing,Interface,label,,,Wick lands,6,,,js/meeting-screen.js
 830,2,3,Around the station,trace.air,Interface,label,,,Breakfast radio,5,,,js/meeting-screen.js
-831,2,3,Around the station,trace.broadcast,Wick,spoken,Over the speakers after breakfast.,,"You’re listening to Breakfast Radio. Marcus says I can have the microphone until someone needs to land.",20,,,js/threads.js
+831,2,3,Around the station,trace.broadcast,Wick,spoken,Over the speakers after breakfast.,,You’re listening to Breakfast Radio. Marcus says I can have the microphone until someone needs to land.,20,,,js/threads.js
 832,2,2,Around the station,trace.guide,Perfect AI,aside,Only when both are there.,,Marcus and Wick are testing the mic in the meeting room. Okafor owes you an answer after you sleep in B-07.,24,,,js/guidance.js
+840,2,any,Field journal,find.glass,Object,text,,,Blue glass,24,,,js/pages/fieldwork.js
+841,2,any,Field journal,notes.glass,Object,text,,,Hold it to the light. Even the dust looks like a little ocean.,24,,,js/pages/fieldwork.js
+842,2,any,Field journal,field.hint.glass,Object,text,,,Check the tyre tracks by Rover Zero.,24,,,js/pages/fieldwork.js
+843,2,any,Field journal,find.amber,Object,text,,,Honey stone,24,,,js/pages/fieldwork.js
+844,2,any,Field journal,notes.amber,Object,text,,,A six-legged silhouette floats inside. Pim insists it waved.,24,,,js/pages/fieldwork.js
+845,2,any,Field journal,field.hint.amber,Object,text,,,Look beneath the balancing rock.,24,,,js/pages/fieldwork.js
+846,2,any,Field journal,find.coil,Object,text,,,Sun coil,24,,,js/pages/fieldwork.js
+847,2,any,Field journal,notes.coil,Object,text,,,A strip of copper that still gets warm at dawn.,24,,,js/pages/fieldwork.js
+848,2,any,Field journal,field.hint.coil,Object,text,,,Try the listening dish.,24,,,js/pages/fieldwork.js
+849,2,any,Field journal,find.shell,Object,text,,,Spiral fossil,24,,,js/pages/fieldwork.js
+850,2,any,Field journal,notes.shell,Object,text,,,The ridges fit your thumb so neatly it feels like someone made it for you.,24,,,js/pages/fieldwork.js
+851,2,any,Field journal,field.hint.shell,Object,text,,,Search the dig site.,24,,,js/pages/fieldwork.js
+852,2,any,Field journal,find.star,Object,text,,,Frost star,24,,,js/pages/fieldwork.js
+853,2,any,Field journal,notes.star,Object,text,,,It stays cold even in your pocket. Jo wants one for the icebox.,24,,,js/pages/fieldwork.js
+854,2,any,Field journal,field.hint.star,Object,text,,,Search the ice cave.,24,,,js/pages/fieldwork.js
+855,2,any,Field journal,find.rose,Object,text,,,Stone rose,24,,,js/pages/fieldwork.js
+856,2,any,Field journal,notes.rose,Object,text,,,"A whole flower made of salt. It closes up in the rain, apparently.",24,,,js/pages/fieldwork.js
+857,2,any,Field journal,field.hint.rose,Object,text,,,Try the arch.,24,,,js/pages/fieldwork.js
+858,2,any,Field journal,find.key,Object,text,,,Key No. 4,24,,,js/pages/fieldwork.js
+859,2,any,Field journal,notes.key,Object,text,,,It says “return to reception.” Nobody remembers having a reception.,24,,,js/pages/fieldwork.js
+860,2,any,Field journal,field.hint.key,Object,text,,,Check the observatory.,24,,,js/pages/fieldwork.js
+861,2,any,Field journal,find.eye,Object,text,,,Blink stone,24,,,js/pages/fieldwork.js
+862,2,any,Field journal,notes.eye,Object,text,,,It has one gold eye. Put it on the shelf facing away from your bed.,24,,,js/pages/fieldwork.js
+863,2,any,Field journal,field.hint.eye,Object,text,,,Look near the black slab.,24,,,js/pages/fieldwork.js
+864,2,any,Field journal,field.book,Interface,label,,,Field journal,24,,,js/pages/fieldwork.js
+865,2,any,Field journal,field.shine,Interface,label,,,Shine the light on the glint,24,,,js/pages/fieldwork.js
+866,2,any,Field journal,field.bag,Interface,label,,,In your bag,24,,,js/pages/fieldwork.js
+867,2,any,Field journal,field.store,Interface,label,,,Pack away,24,,,js/pages/fieldwork.js
+868,2,any,Field journal,field.display,Interface,label,,,Set by window,24,,,js/pages/fieldwork.js
+869,2,any,Field journal,field.gift,Interface,label,,,Give Pim the blue glass,24,,,js/pages/fieldwork.js
+870,2,any,Field journal,field.case,Interface,label,,,Crew collection,24,,,js/pages/fieldwork.js
+871,2,any,Field journal,field.donate,Interface,label,,,Put one in the crew case,24,,,js/pages/fieldwork.js
+872,2,any,Field journal,field.onShow,Interface,label,,,On exhibit,24,,,js/pages/fieldwork.js
+873,2,any,Field journal,field.fitted,Interface,label,,,Pim’s blue windows,24,,,js/pages/fieldwork.js
+874,2,any,Field journal,field.unknown,Interface,label,,,Undiscovered,24,,,js/pages/fieldwork.js
+875,2,any,Field journal,field.next,Interface,label,,,Explore,24,,,js/pages/fieldwork.js
+876,2,any,Field journal,field.pass,Interface,label,,,Leave it here,24,,,js/pages/fieldwork.js
+877,2,any,Field journal,field.home,Interface,label,,,Back to the station,24,,,js/pages/fieldwork.js
+878,2,any,Field journal,field.toBay,Interface,label,,,To the rover bay,24,,,js/pages/fieldwork.js
+879,2,any,Field journal,field.later,Interface,label,,,Stay here,24,,,js/pages/fieldwork.js
+880,1,1,Field journal,field.pim,Pim,spoken,,,There! Hold your light on that sparkle in the dust.,24,,,js/pages/mars.js
+881,1,1,Field journal,field.first,Pim,spoken,,,My name’s in the repair log! And that blue glass is just the right size for my little windows.,24,,,js/pages/mars.js
+882,2,any,Field journal,field.thanks,Pim,text,,,"Wick, you can see the sun through both windows now. Even the little one in the bathroom.",24,,,js/pages/mars.js
+883,2,any,Field journal,field.sent,Station,text,,,Pim fitted the glass into his model. Look on top of his locker in Crew quarters.,24,,,js/pages/mars.js
+884,2,any,Field journal,field.search,Station,spoken,,,Sweep the picture with your light. Let it rest on the sparkle.,24,,,js/pages/mars.js
+885,2,any,Field journal,field.spent,Station,text,,,You’ve searched this spot today. The wind will uncover more by morning.,24,,,js/pages/mars.js
+886,2,any,Field journal,field.added,Station,text,,,It’s in the crew case on the rover bay wall. Everyone gets to see it there.,24,,,js/pages/mars.js
+887,2,any,Field journal,field.read,Perfect AI,text,,,Pim has sent six photos of the same window. I kept all six.,24,,,js/pages/mars.js
+888,2,any,Field journal,guide.outing,Perfect AI,aside,,,Pim knows a spot for blue glass. Help Sana with the rover and you can go today.,24,,,js/guidance.js
+889,2,any,Field journal,guide.depart,Perfect AI,aside,,,The rover is ready. Open the cab and pick a spot on Mars.,24,,,js/guidance.js
+890,2,any,Field journal,guide.outside,Perfect AI,aside,,,Fresh dust overnight. The crew case in the rover bay could use a discovery or two.,24,,,js/guidance.js
+891,2,any,Field journal,guide.unpack,Perfect AI,aside,,,You brought a piece of Mars inside. I know a good spot by your window in B-07.,24,,,js/guidance.js
+892,2,any,Field journal,guide.do.cab,Perfect AI,aside,,,Open the cab,24,,,js/guidance.js
+893,2,any,Field journal,trace.glass,Object,text,,,Pim cut two panes from your blue glass. Sunlight falls across the tiny kitchen floor.,24,,,js/threads.js
+894,2,any,Field journal,trace.glass.reply,Pim,spoken,,,I measured the sunbeam. It reaches the toaster at exactly breakfast.,24,,,js/threads.js
+895,1,2,2.1 visit,field.visit,Pim,spoken,Only when the glass is on the windowsill.,Never demand the gift.,Look at that blue light! My little kitchen could have its own sky.,18,,,js/pages/home.js
+896,1,1,1.4 model,model.outing,Pim,spoken,Invite the player to look for blue glass.,Leave the option of going home.,Keep this one. It needs windows. There’s blue glass out by Rover Zero. Come with me?,20,,,js/pages/game.js

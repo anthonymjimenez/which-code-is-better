@@ -203,6 +203,14 @@ img/home-day.jpg,reference,station view,home-day,jpg,2400,700,RGB,,,,200009,
 img/home-dusk.jpg,reference,station view,home-dusk,jpg,2400,700,RGB,,,,210868,
 img/home-storm.jpg,reference,station view,home-storm,jpg,2400,700,RGB,,,,116213,
 img/inside.jpg,current,map,inside,jpg,2400,1350,RGB,,,,350814,
+img/finds/amber.svg,current,finds,amber,svg,100,100,,,,,635,viewBox units
+img/finds/coil.svg,current,finds,coil,svg,100,100,,,,,894,viewBox units
+img/finds/eye.svg,current,finds,eye,svg,100,100,,,,,640,viewBox units
+img/finds/glass.svg,current,finds,glass,svg,100,100,,,,,763,viewBox units
+img/finds/key.svg,current,finds,key,svg,100,100,,,,,717,viewBox units
+img/finds/rose.svg,current,finds,rose,svg,100,100,,,,,948,viewBox units
+img/finds/shell.svg,current,finds,shell,svg,100,100,,,,,641,viewBox units
+img/finds/star.svg,current,finds,star,svg,100,100,,,,,826,viewBox units
 img/keepsakes/banner.svg,reference,keepsakes,banner,svg,64,64,,,,,308,viewBox units
 img/keepsakes/duck.svg,reference,keepsakes,duck,svg,64,64,,,,,374,viewBox units
 img/keepsakes/herbs.svg,reference,keepsakes,herbs,svg,64,64,,,,,307,viewBox units
