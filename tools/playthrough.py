@@ -22,6 +22,7 @@ WATCH = r"""(() => {
     if (text && !seen.has(id)) { seen.add(id); console.log('SEEN ' + kind + ' :: ' + text); }
   };
   addEventListener('DOMContentLoaded', () => setInterval(() => {
+    for (const e of document.querySelectorAll('.op-coach p')) say('Sana', e.innerText);
     for (const e of document.querySelectorAll('.look-card')) say('object', e.innerText);
     for (const e of document.querySelectorAll('.ai-card')) say('Perfect AI', e.innerText);
     for (const e of document.querySelectorAll('.sol-deck')) say('title', e.innerText);
@@ -79,12 +80,37 @@ class Game:
         self.page.locator(button).first.click()
         self.wait(450)
 
+    def wheels(self):
+        self.shot("beam")
+        for index in range(3):
+            assert "torch" not in self.state()["memories"]
+            self.click(".op-hub")
+            self.page.wait_for_function("n => document.querySelectorAll('.op-checked').length > n || !document.querySelector('.op-light')", arg=index)
+        self.until("s.memories.includes('torch')")
+
     def follow(self, lead):
         card = f".ai-dock [data-lead='{lead}']"
+        # A slow capture can outlast the expanded hint. Reopen it as a player would.
+        folded = self.page.locator(".ai-dock .ai-peek")
+        self.page.locator(card).or_(folded).first.wait_for(timeout=45000)
+        if folded.is_visible():
+            folded.click()
         self.page.locator(card).wait_for(timeout=45000)
         self.wait(800)
         self.shot(lead)
+        if folded.is_visible():
+            folded.click()
         self.click(card + " .ai-follow")
+
+    def expedition(self):
+        self.click(".mr-guide")
+        self.page.locator(".op-glint").wait_for()
+        self.shot("search")
+        self.click(".op-glint")
+        self.page.locator(".mr-recovered").wait_for()
+        self.shot("find")
+        self.click(".mr-entry .op-primary")
+        self.page.locator(".op-return").wait_for()
 
     def briefing(self, memory, steps):
         for step in range(steps):
@@ -164,7 +190,18 @@ def play(page, out, detour, guided=False):
         g.shot("inspect-locker")
         g.click(".look-action")
         g.click(".op-layer .speech-replies button:not(.op-primary)")
-        g.follow("wall")
+        g.follow("outing")
+        g.click(".op-mapfoot .op-primary")
+        g.follow("light")
+        g.answer()
+        g.wheels()
+        g.answer()
+        g.expedition()
+        assert g.state()["field"]["bag"]["glass"] == 1
+        assert "trip:pim" in g.state()["memories"]
+        g.follow("unpack")
+        g.click(".op-tray .op-primary")
+        assert g.state()["field"]["stand"] == "glass"
     elif not detour:
         g.press("[data-person=pim]")
         g.answer()
@@ -184,14 +221,20 @@ def play(page, out, detour, guided=False):
         g.wait(2000)
         g.shot("repair-talk")
         g.answer()
-        g.wait(2000)
-        g.answer()
+        g.wheels()
+        g.click(".op-layer .speech-replies:not([inert]) .op-sub")
         g.until("s.memories.includes('torch')")
     g.mark("Sol 1: home, then sleep")
     if not guided:
         g.home()
-    if page.locator(".op-tray .op-primary").count():
-        g.click(".op-tray .op-primary")
+    for _ in range(2):
+        if page.locator(".op-tray .op-primary").count():
+            g.click(".op-tray .op-primary")
+    if page.locator(".op-signal").is_visible():
+        g.click(".op-signal")
+        g.wait(2600)
+        assert g.state()["signalled"]
+        g.shot("goodnight")
     if guided:
         g.follow("knock")
         g.click(".op-home .op-note .op-primary")
@@ -223,15 +266,16 @@ def play(page, out, detour, guided=False):
         page.locator('.op-room > [data-print="tea"]').wait_for()
         g.shot("cup-taken")
     if guided:
-        g.follow("repair")
-        assert page.locator(".op-destination[aria-pressed=true]").count() == 1
-        g.shot("locate-sana")
+        assert "windows" in g.state()["memories"]
+        g.follow("outside")
         g.click(".op-mapfoot .op-primary")
-        assert g.state()["room"] == "rover-bay"
-        g.follow("light")
-        g.answer()
-        g.answer()
-        g.follow("tomorrow")
+        g.follow("depart")
+        g.click(".look-action")
+        g.expedition()
+        g.click(".op-exhibit")
+        g.click(".op-specimen .op-sub")
+        assert len(g.state()["field"]["case"]) == 1
+        g.home()
         g.follow("night")
         g.click(".op-home .op-note .op-primary")
         g.until("s.sol === 3")
@@ -248,16 +292,11 @@ def play(page, out, detour, guided=False):
     g.briefing("honest", 2)
     g.mark("Sol 3: Kitchen")
     g.wait(6500)
-    page.locator(".op-save-seat").wait_for()
-    g.shot("place")
     wall = g.state()["wall"]
-    assert not page.locator("[data-person=sana]").is_visible(), "Sana should arrive after the card"
-    g.click(".op-save-seat")
-    assert g.state()["place"] == "saved", "save on the gesture"
-    page.locator('.op-room > [data-print="saved"]').wait_for()
-    g.mark("the player saves the seat")
-    page.wait_for_timeout(9000)
-    g.shot("saved")
+    g.until("s.place === 'saved'")
+    assert not page.locator(".op-save-seat").count()
+    g.mark("Wick calls Sana over")
+    g.shot("signal")
     g.until("s.place === 'shared'", 240000)
     g.wait(2500)
     page.locator('.op-room > [data-print="together"]').wait_for()

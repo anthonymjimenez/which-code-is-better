@@ -14,6 +14,7 @@ const moments = {
   ...reactions,
   news:{okafor:{to:'sana',trust:3,said:t('message.news.okafor'),read:t('message.news.okafor.read')}},
   honest:{okafor:{to:'hab',trust:3,said:t('message.honest.okafor'),read:t('message.honest.okafor.read')}},
+  windows:{pim:{to:'wick',trust:5,said:t('field.thanks'),read:t('field.read')}},
   torch:{sana:{to:'jo',trust:4,said:t('message.torch.sana'),read:t('message.torch.sana.read')}},
   // A first shared breakfast counts once. The message stays hidden until the director writes it.
   company:{sana:{...message,trust:4,strain:-1}},

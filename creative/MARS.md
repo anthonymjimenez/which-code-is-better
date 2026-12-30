@@ -4,7 +4,7 @@
 
 ![The surface and station](../img/world.jpg)
 
-A side trip with a friend. The strongest detail on the whole map might be a light someone bothered to leave on. At **Rover Zero** the maintenance log reads “LIGHTS RESTORED · AUTOMATIC”. Pim fixed it. Put his name on the log and he prints two copies. One’s for his mum.
+The first expedition can happen on Sol 1. Start with Rover Zero. Each of the fifteen prints doubles as a place to search. See [Fieldwork](../docs/FIELDWORK.md) for the eight finds, the shared case and Pim’s windows.
 
 ## Close-ups
 

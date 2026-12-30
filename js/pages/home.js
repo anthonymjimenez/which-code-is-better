@@ -1,3 +1,5 @@
+import { fieldBook, stone } from './fieldwork.js';
+import { arrange, specimenName } from '../fieldwork.js';
 import { breakfastPrint } from '../breakfast-print.js';
 import { inspections, observation as inspectObject } from '../inspection.js';
 import { atHome } from '../guidance.js';
@@ -27,6 +29,9 @@ export function home(s,save,leave,mix) {
   const welcome = btn('welcome',answer,coin('pim','happy'),el('span',{},t('ui.answer.pim')),icon('arrow',16));
   const caption = div('home-id');
   const tray = div('tray');
+  const stand=btn('stand',openBook);
+  stand.setAttribute('aria-label',t('field.book'));
+  host.append(stand);
   const layer = div('layer');
   const room = div('cabin',el('div',{className:'sol-scene'},host),caption,tray);
   const status=el('span',{className:'op-live',role:'status'});
@@ -45,8 +50,44 @@ export function home(s,save,leave,mix) {
     timers.add(id);
   }
   function commit(next) { s=next; save(s); }
+  const art=id=>id==='seat' ? breakfastPrint(s.who,'pair') : sticker(id);
+  const offer=()=>s.inHand || (s.sol===1 && !s.photoOffered && pins(s).includes('seat') && !s.wall.includes('seat') ? 'seat' : null);
+  const signal=btn('signal',()=>{
+    commit({...s,signalled:true});
+    signal.hidden=true;
+    host.classList.add('goodnight');
+    sfx('tap');
+    later(500,()=>{ if (!room.inert) sfx('tap'); });
+    later(2450,()=>{
+      host.classList.remove('goodnight');
+      if (room.inert || s.sol!==1) return;
+      glance.show({key:'fridge',title:t('home.wick'),line:t('home.reply'),photo:'pair',who:s.who},wall);
+      assistant.show(atHome(s),5400);
+    });
+  },t('home.signal'));
+  host.append(signal,div('bed-light'),div('window-light'));
+  function openBook() {
+    paper(t('field.book'),fieldBook(s,(next,action)=>{
+      commit(next);
+      paint();
+      if (action==='gift' || action==='case') later(150,()=>{
+        if (!room.inert) glance.show({key:'locker',title:t('field.book'),line:action==='gift'?t('field.sent'):t('field.added')},stand);
+      });
+    },close),btn('sub',()=>leave('rover-bay'),t('field.toBay')));
+  }
+  function unpack(show) {
+    if (show) commit(arrange(s,s.field.latest,'stand'));
+    else {
+      const {latest,...field}=s.field;
+      commit({...s,field});
+    }
+    sfx(show ? 'cup' : 'rustle');
+    paint();
+    (tray.querySelector('button') ?? stand).focus({preventScroll:true});
+  }
   function setItem(id) {
-    commit(id ? display(s,id) : {...s,inHand:undefined});
+    const next=id ? display(s,id) : {...s,inHand:undefined};
+    commit(offer()==='seat' ? {...next,photoOffered:true} : next);
     if (id) stage.pin();
     sfx('rustle');
     paint();
@@ -54,18 +95,25 @@ export function home(s,save,leave,mix) {
   }
   function paint() {
     caption.replaceChildren(icon('home',16),el('span',{},s.name+' · B-07'),label(solLabel(s)+(remembers(s,'news') ? ' · '+t('ui.remaining') : '')));
-    wall.replaceChildren(...s.wall.map(sticker));
+    wall.replaceChildren(...s.wall.map(art));
     tray.replaceChildren();
-    if (s.inHand) {
-      const id=s.inHand;
-      const preview=sticker(id);
-      preview.className='preview';
+    stand.hidden=!s.field;
+    stand.replaceChildren(s.field?.stand ? stone(s.field.stand) : icon('book',16));
+    const sample=s.field?.latest;
+    const id=offer();
+    signal.hidden=!!sample || !!id || s.sol!==1 || s.signalled===true || !s.wall.includes('seat');
+    if (sample) {
+      tray.append(stone(sample),div('copy',label(t('field.bag')),el('strong',{},specimenName(sample))),
+        primary(t('field.display'),()=>unpack(true)),btn('sub',()=>unpack(false),t('field.store')));
+    } else if (id) {
+      const preview=art(id);
+      preview.classList.add('preview');
       wall.append(preview);
-      tray.append(sticker(id),div('copy',label(t('ui.for.your.wall')),el('strong',{},keepsakes[id][0])),
+      tray.append(art(id),div('copy',label(id==='seat'?t('home.wick'):t('ui.for.your.wall')),el('strong',{},keepsakes[id][0])),
         primary(t('ui.pin.it.up'),()=>setItem(id)),btn('sub',()=>setItem(null),t('ui.tuck.away')));
     } else if (!s.wall.length) wall.append(label('B-07'));
     wall.classList.toggle('few',wall.childElementCount<=3);
-    if (!guest) assistant.show(atHome(s));
+    if (!guest) assistant.show(s.field?.latest || offer() || !signal.hidden ? null : atHome(s));
   }
   function close() {
     if (guest) {
@@ -75,7 +123,7 @@ export function home(s,save,leave,mix) {
     }
     room.inert=false;
     layer.replaceChildren();
-    assistant.show(atHome(s));
+    assistant.show(s.field?.latest || offer() || !signal.hidden ? null : atHome(s));
     (returnFocus?.isConnected && !returnFocus.hidden ? returnFocus : shelf).focus({preventScroll:true});
   }
   function paper(title,...parts) {
@@ -93,12 +141,12 @@ export function home(s,save,leave,mix) {
         commit(display(s,id)); paint();
         b.setAttribute('aria-pressed',String(s.wall.includes(id)));
         story.textContent=keepsakes[id][1]; sfx('rustle');
-      },sticker(id),text('span','',keepsakes[id][0]));
+      },art(id),text('span','',keepsakes[id][0]));
       b.setAttribute('aria-label',keepsakes[id][0]);
       b.setAttribute('aria-pressed',String(s.wall.includes(id)));
       grid.append(b);
     }
-    paper(t('ui.my.keepsakes'),grid,story,primary(t('ui.done'),close));
+    paper(t('ui.my.keepsakes'),grid,story,s.field && btn('sub',openBook,t('field.book')),primary(t('ui.done'),close));
   }
 
   function bedtime() {
@@ -162,11 +210,21 @@ export function home(s,save,leave,mix) {
       };
       const actions=(!s.companion && willCome(s,'pim'))
         ? [btn('sub',close,t('ui.see.you.later')),primary(t('ui.walk.out.together'),walk)]
-        : primary(t('ui.see.you.later'),close);
-      const card=bubble('pim',line,actions,{mix,mood:'happy',context:t('ui.b.07.morning.visit'),onClose:close});
+        : [primary(t('ui.see.you.later'),close)];
+      if (s.field?.bag.glass && !remembers(s,'windows')) {
+        actions.unshift(btn('sub',()=>{
+          commit(arrange(s,'glass','gift'));
+          paint();
+          close();
+          sfx('paperHouse');
+          glance.show({key:'locker',title:t('field.fitted'),line:t('field.sent')},stand);
+        },t('field.gift')));
+      }
+      const greeting=s.field?.stand==='glass' && !remembers(s,'windows') ? t('field.visit') : line;
+      const card=bubble('pim',greeting,actions,{mix,mood:'happy',context:t('ui.b.07.morning.visit'),onClose:close});
       layer.replaceChildren(card);
       voice=card.voice;
-      stage.chat(line,voice);
+      stage.chat(greeting,voice);
       card.querySelector('.speech-replies button').focus({preventScroll:true});
     });
   }

@@ -37,7 +37,7 @@ export function guideChannel(follow) {
     function reveal() {
       if (!dock.isConnected) return;
       if (document.hidden) { timer=setTimeout(reveal,700); return; }
-      const card=guideCard(lead,lead.action==='seat' ? null : follow);
+      const card=guideCard(lead,follow);
       const close=button('ai-fold',()=>collapse(true),icon('minus',16));
       close.setAttribute('aria-label',t('guide.hide'));
       card.querySelector('header').append(close);
@@ -45,7 +45,6 @@ export function guideChannel(follow) {
       compact.setAttribute('aria-label',t('guide.show')+' · '+lead.label);
       function collapse(focus) {
         clearTimeout(fold);
-        if (lead.action==='seat') { dock.replaceChildren(); return; }
         dock.replaceChildren(compact);
         if (focus) compact.focus({preventScroll:true});
       }
@@ -54,12 +53,12 @@ export function guideChannel(follow) {
         if (focus) close.focus({preventScroll:true});
         else fold=setTimeout(()=>{
           if (!card.matches(':hover,:focus-within')) collapse(false);
-        },lead.action==='seat'?6500:lead.message?16000:12000);
+        },lead.message?16000:12000);
       }
       if (heard.has(key)) return collapse(false);
       heard.add(key);
       expand(false);
-      if (lead.action!=='seat') sfx(lead.message?'intercept':'whisper');
+      sfx(lead.message?'intercept':'whisper');
     }
     timer=setTimeout(reveal,delay);
   }

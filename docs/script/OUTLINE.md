@@ -14,14 +14,14 @@ This is the outline. The words are yours. It says what each scene is for, who wa
 
 **What's underneath.** The mission has been extended a second time, to 32 months, and for the second time key staff left just before it was announced. The crew have made Wick the reason. See the [story bible](STORY-BIBLE.md).
 
-**The whole game in one sentence.** Someone saves you a seat, and two mornings later you save one for somebody else.
+**In one sentence.** A little signal you can share with Wick at bedtime brings the night shift in for breakfast.
 
 | | Sol 1 | Sol 2 | Sol 3 |
 |---|---|---|---|
-| You are | A guest | A neighbour | A host |
-| The gesture | Wick saves you a seat | Pim visits, and Jo keeps a cup warm | You save Sana a seat |
-| The feeling | Curiosity, then relief | Being noticed, and noticing who isn't | Quiet initiative |
-| The object | A card with a sun on it | A paper house, a cold cup | A worse copy of the sun |
+| You are | A guest | A neighbour | A familiar face |
+| The gesture | Wick saves you a seat | You can hold the light for Sana | Wick calls her over and she stays |
+| The feeling | Curiosity, then relief | Being useful to a tired friend | Recognition |
+| The object | A breakfast photo | A borrowed flashlight | Two flashes across the kitchen |
 | It turns when | The joke drops | Sana leaves with the cup | She sits down |
 | What stays | Your wall | Pim has seen your room | The crew set the place without you |
 
@@ -33,8 +33,8 @@ This is the outline. The words are yours. It says what each scene is for, who wa
 
 | | Wants | Hides | Shows it by | Sol 1 to Sol 3 |
 |---|---|---|---|---|
-| **Wick** | To be remembered as the one who welcomed you | He is blamed for stranding everyone | Over-preparing | Saves the seat, then gets to watch someone else do it |
-| **Jo** | Everyone fed | She counts who is missing | Plates and cups | Argues over a knife, then keeps a stranger's breakfast warm |
+| **Wick** | To be remembered as the one who welcomed you | He is blamed for stranding everyone | Over-preparing | Welcomes you, then risks inviting Sana over |
+| **Jo** | Everyone fed | She counts who is missing | Plates and cups | Blames Wick, then makes tea for him and Sana |
 | **Sana** | To get the job done, then rest | She's carrying other people's share | Fixing the rover, being useful | Absent, then passing through, then seated |
 | **Pim** | His name on his work | He doesn't think he counts as staff | Making things small | Shows you his world, then checks it against yours |
 | **Okafor** | To hold the place together without Priya | He doubts you | Coffee, a late nod | Hands you the cup, then lets you be |
@@ -63,7 +63,7 @@ Each card lists the job, the turn and what not to write. The ids are rows in the
 
 ### 1.3 Seat: Kitchen (`seat.*`)
 - **Job:** relief. Nobody needs you to rule on anything.
-- **In the room:** Jo wants her knife, Marcus wants a level table, Pim has already solved it.
+- **In the room:** Jo suspects Wick broke the radio. Pim points out the timing.
 - **Turn:** Wick's joke about his legs, a pause, then the truth.
 - **Canon:** he is being shunned. He is the only one sitting, and you sit down beside him without knowing what that says.
 - **Don't:** let Wick ask for sympathy, mention the blame, or let anyone answer him.
@@ -76,15 +76,24 @@ Each card lists the job, the turn and what not to write. The ids are rows in the
 - **Don't:** make him cute on purpose. He is serious about scale.
 - **Budget:** three lines.
 
-### 1.5 Rover: Rover bay, Sols 1 and 2 (`repair.*`)
+### 1.5 Goodnight · B-07 (`home.wick`, `home.signal`, `home.reply`)
+
+After the model, offer a copy of the fridge picture. Pin it and the window offers a two-flash goodnight. Wick answers. Let the player go to bed whenever they like. The signal comes back in the kitchen even if they missed it here.
+
+### 1.6 Rover bay · Sols 1 and 2 (`repair.*`, `beam.*`)
 - **Job:** meet Sana as the person who works while others have theories. Optional.
-- **Already staged:** bent over the front wheel. The rover can't be driven until Sol 3. You can hold the torch.
-- **Turn:** helping without offering an opinion is what earns her.
-- **Budget:** three lines.
+- Sana lends you her flashlight. Left hub, middle, then right under the cab. The click in her teeth makes the last wheel personal. Each cue stays visible until the beam settles.
+- Finishing all three earns the log entry and the keys. If you leave, Sana finishes by Sol 3.
+- Keep each cue short enough to read while aiming. Direction first if the line runs long.
+### First drive · Rover Zero and B-07
+
+Pim needs a little blue glass for his windows. He points to the old rover. Let the player use the flashlight again without a second tutorial. The find can come home or travel to the next stop. Once home, the new piece goes on the sill or back into the bag. See [Fieldwork](../FIELDWORK.md).
+
+On the next morning, use `field.visit` if the glass is on display. Gifting it changes the model on Pim’s locker. A second piece can stay in the bunker. The crew case opens on Sol 2.
 
 ### 2.1 Visit: B-07 (`visit.*`)
 - **Job:** the world noticed what you chose.
-- **Four versions:** house up, house stored, only the card, nothing. They are equally warm. Storing his gift is never wrong.
+- **Four versions:** house up, house stored, only the photo, nothing. They are equally warm. Storing his gift is never wrong.
 - **Turn:** he looks at the object before he speaks.
 - **Budget:** one line each.
 
@@ -110,12 +119,12 @@ Each card lists the job, the turn and what not to write. The ids are rows in the
 - **Don't:** make it an apology or a speech.
 - **Budget:** three lines.
 
-### 3.1 Place: Kitchen (`place.*`)
-- **Job:** the player does what Wick did, because they want to.
-- **Already staged:** Jo sets the cup out. One action: *Save a seat*. The stool scrapes as it did on Sol 1, and you turn over a scrap with a sun on it.
-- **Turn:** guest to host, in one tap.
-- **Don't:** have anyone suggest it. `place.notice` may say someone is late. It may not say what to do.
-- **Budget:** none to two lines.
+### 3.1 Two flashes · Kitchen (`place.*`)
+- Jo spots Sana passing. Wick tries to get her attention. The player can simply watch.
+- The two taps answer the first night. The cue belongs to Wick.
+- Use `place.blink` if the player signalled from B-07, otherwise `place.saved` explains the old custom.
+- Keep the light separate from the flashlight repair. Neither earlier action gates breakfast.
+- Give Jo and Wick one line each.
 
 ### 3.2 Company: Kitchen (`company.*`)
 - **Job:** the payoff.
@@ -123,10 +132,10 @@ Each card lists the job, the turn and what not to write. The ids are rows in the
 
 ![The frame the line lands on](frames/company.jpg)
 
-- **Already staged:** Sana stops, looks at the card, sits. Wick's hand goes to the table and it holds. The cup lands.
-- **Turn:** `company.sit`. She accepts without thanking you.
-- **Don't:** quote Wick, say "welcome", explain the card, defend Wick or mention the extension. The chair has already said it.
-- **The witness:** Jo, the accuser, offers tea to both. The second name is the thaw (`company.witness`).
+- Sana stops at the signal. Use `company.beam` if she and the player checked all three wheels, otherwise `company.pause`. She sits. Wick steadies the table. The cup lands.
+- She wants to see the sunrise. Wick knows which way to lean.
+- Let Jo offer to move the kettle. The practical favour is her way of joining them.
+- No apology speech. Nobody needs the extension explained again.
 - **Budget:** one line that matters, three at most around it.
 
 ### 3.3 Habit: Kitchen, any later visit (`company.said`, `company.read`, `company.summary`)
@@ -144,7 +153,7 @@ The director answered on 2026-12-26. The exact words and what they change are in
 3. **What is Perfect AI?** Mostly a gossip. Playfully sinister, even when the rest gets darker.
 4. **When's the ship?** 32 months from Sol 2, when the notice is read. It's the second extension.
 
-Later the same day: **Okafor** is a middle manager who over-promises and is truly invested in the team, and **the rover** is fixed on the night of Sol 2.
+Okafor means well and promises too much. Sana finishes as soon as you help her or by Sol 3 if you leave the repair to her.
 
 ## How we write it
 
@@ -155,7 +164,7 @@ The game now has a complete placeholder script that tells this story. [How to re
 3. **You:** save and reload the game. Your lines are in.
 4. **Together:** send me any scene for an edit. I mark problems and don't replace your line unless you ask.
 
-The placeholders were drafted by Claude from your canon. Treat none as yours until you have rewritten or deliberately adopted it.
+Treat the placeholders as drafts until you have rewritten or adopted them.
 
 ## After the three sols (a proposal, not canon)
 
@@ -163,7 +172,7 @@ For a publisher conversation. Each repeats the same shape: you receive a gesture
 
 | Episode | You receive | You give | Reuses |
 |---|---|---|---|
-| A seat at breakfast (built) | Wick's seat | Sana's place | Kitchen, B-07 |
+| A seat at breakfast (built) | Wick’s seat | The window signal | Kitchen, B-07, Rover bay |
 | Doubles | Jo and Marcus let you keep score | You give up your paddle so they play each other | Break room, the rally |
 | Night shift | Sana leaves a moon under your door | You take a shift so she can sleep | Medical, the chore chart |
 | His name on it | Pim repairs things unasked | You sign the log in his name | Rover Zero |

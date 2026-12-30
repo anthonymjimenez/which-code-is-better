@@ -347,7 +347,6 @@ export function crewStage(host,s,nodes,entry,{conflict,morning,fromRoom,arrivals
       if (me) beat(me,'nod');
     },
     stop, speak, listen, update, position:() => me ? stage.screenOf(me.root.position) : at,
-    savePlace() { setting?.save(); },
     takeSeat(contact) {
       joining = true; at = [56,84]; position(flat,at);
       if (!me) return contact();

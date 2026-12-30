@@ -9,7 +9,9 @@ export const lines = Object.fromEntries([
   row('sana','tired','lateCup.drives'),
   row('jo','thinking','place.notice'),
   row('wick','quiet','place.saved'),
-  row('sana','surprised','company.pause'),
+  row('sana','happy','company.pause'),
+  row('sana','happy','company.beam'),
+  row('wick','happy','place.blink'),
   row('sana','tired','company.sit'),
   row('wick','happy','company.steady'),
   row('jo','thinking','company.witness'),
@@ -21,6 +23,12 @@ export const lines = Object.fromEntries([
 export const message = { to:'wick', said:t('company.said'), read:t('company.read') };
 export const summary = t('company.summary');
 
-export const labels = { save:t('breakfast.label.save'), where:t('breakfast.label.where'), go:t('breakfast.label.go') };
+// Earlier visits change the words without changing who joins the table.
+export function greeting(s,id) {
+  if (id==='place.saved' && s.signalled) return 'place.blink';
+  if (id==='company.pause' && s.memories.includes('torch')) return 'company.beam';
+  return id;
+}
+
 // Only read aloud by screen readers.
-export const status = Object.fromEntries(['cup','cupTaken','place','saved','shared','habit'].map(k => [k,t('breakfast.status.'+k)]));
+export const status = Object.fromEntries(['cup','cupTaken','saved','shared','habit'].map(k => [k,t('breakfast.status.'+k)]));

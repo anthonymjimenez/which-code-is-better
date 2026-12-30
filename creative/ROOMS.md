@@ -32,7 +32,7 @@ Each one fits over the bunk. Its shape has to read at a glance. The sentence bes
 
 | Art | Find | On the wall |
 | --- | --- | --- |
-| [<img alt="Wick’s place card" src="../img/prints/seat.webp" width="46">](../img/prints/seat.webp) | Kitchen · sit with Wick<br><code>seat</code> | **Wick’s place card**<br>He drew a little sun where your title should go. |
+| [<img alt="Wick’s paper sun" src="../img/prints/seat.webp" width="46">](../img/prints/seat.webp) | Kitchen · sit with Wick<br><code>seat</code> | **Wick’s paper sun**<br>The sun is taped to a pair of badge photos. The player can hang a copy in B-07. |
 | [<img alt="Pim’s paper house" src="../img/prints/tiny.webp" width="46">](../img/prints/tiny.webp) | Crew quarters · locker<br><code>tiny</code> | **Pim’s paper house**<br>The windows are punched out with the tip of a pencil. |
 | [<img alt="Welcome pennant" src="../img/prints/banner.webp" width="46">](../img/prints/banner.webp) | Meeting room · notes<br><code>banner</code> | **Welcome pennant**<br>Wick left the last letter loose in case you change your name. |
 | [<img alt="Deputy duck" src="../img/prints/duck.webp" width="46">](../img/prints/duck.webp) | Codebase · desk duck<br><code>duck</code> | **Deputy duck**<br>The office duck had a spare badge. Naturally. |

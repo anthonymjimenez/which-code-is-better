@@ -40,4 +40,4 @@ For a final take, prefer a dry 48 kHz, 24-bit WAV. Mono for individual hits, ste
 
 The developer returns a short before and after from the same action, plus the build ID. Match the levels. Try one quick exit during the sound and one slow response. No phantom tap in Codebase, no repeat knock after answering and no voice cutting off the tail. Try muted play too. The doorway and Pim’s movement should still explain the invitation. Mark **keep**, **revise** or **use original** in the last column and say why.
 
-For the next exercise, reuse the **seat** scrape when the player saves a **place** for Sana. This time the player’s hand starts the motion. Have the cup land after she sits. Leave the **habit** beat alone. The room sounding ordinary again is the payoff.
+Compare the window signal with Wick’s call in the kitchen. Reuse two dry taps half a second apart. Try the rover with a slow aim, a quick pass and an early exit. Each steady beam earns one tool sound. Keep Sana audible. The stool only scrapes when she sits, then her cup lands.

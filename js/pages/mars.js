@@ -1,3 +1,5 @@
+import { available, collect, findAt, nextSite, specimenName, specimens, catalogued } from '../fieldwork.js';
+import { searchPlate, stone } from './fieldwork.js';
 // Out on Mars with a crew member. You pick a spot, the rover drives itself, your companion talks.
 // Out of signal range Perfect AI can't reach you: the only voice you have is the person beside you.
 import { t } from '../script.js';
@@ -16,7 +18,8 @@ const div = (c,...kids) => el('div',{className:'mr-'+c},...kids);
 const heading = (dx,dy) => ((Math.round(Math.atan2(-dy,dx)/(Math.PI/4))%8)+8)%8;
 
 export function mars(initial,save,leave,mix) {
-  let stopVoice;
+  let stopVoice,stopSearch;
+  const destination=()=>guidedPlace(s) ?? nextSite(s);
   let s = initial, x = HOME.x, y = HOME.y, h = 3, target = null, raf, last, said = 0, signal = false, carding = false, zoom = .3, view;
   const root = div('root'), map = div('map'), fog = el('canvas',{className:'mr-fog',width:W/10,height:H/10});
   const rover = el('img',{className:'mr-rover',src:'img/rover/r3.png',alt:t('ui.the.rover')});
@@ -30,7 +33,7 @@ export function mars(initial,save,leave,mix) {
   card.setAttribute('aria-labelledby','plate-name');
   // A preview of Pim's route is separate from permanently surveyed cells.
   function traceRoute() {
-    const guide = guidedPlace(s);
+    const guide = destination();
     if (!guide) return;
     ink.save();
     ink.globalCompositeOperation = 'source-over';
@@ -48,7 +51,7 @@ export function mars(initial,save,leave,mix) {
   map.append(fog,pins,mark,rover);
   const follow = t('ui.follow.pim').replace('{place}',pimRoute.destination)+'  →';
   const route = el('button',{type:'button',className:'mr-guide',hidden:true,onclick:() => {
-    const p = guidedPlace(s);
+    const p = destination();
     if (p) goTo(p.x,p.y);
   }},follow);
   root.append(map,top,log,voice,route,card);
@@ -70,10 +73,10 @@ export function mars(initial,save,leave,mix) {
   }
   function drawPins() {
     pins.replaceChildren();
-    const guide = guidedPlace(s);
+    const guide = destination();
     for (const p of PLACES) {
       const shortcut = guide === p;
-      if (guide && !shortcut && !s.found?.includes(p.id) && !surveyed(s,p.x,p.y)) continue;
+      if (guidedPlace(s) && !shortcut && !s.found?.includes(p.id) && !surveyed(s,p.x,p.y)) continue;
       const seen = shortcut || s.found?.includes(p.id) || surveyed(s,p.x,p.y);
       const pin = el('button',{type:'button',className:'mr-pin'+(s.found?.includes(p.id) ? ' found' : seen ? ' seen' : ' rumour'),
         onclick: e => { e.stopPropagation(); goTo(p.x,p.y); }},seen ? print(p.id) : '?',text('span','',(seen ? p.name : p.lead)));
@@ -81,6 +84,7 @@ export function mars(initial,save,leave,mix) {
       pin.classList.toggle('east',p.x>W*.72);
       pin.classList.toggle('west',p.x<W*.28);
       if (shortcut) pin.classList.add('shortcut');
+      if (!available(s,p)) pin.classList.add('searched');
       pin.style.left = p.x+'px'; pin.style.top = p.y+'px';
       pins.append(pin);
     }
@@ -89,11 +93,11 @@ export function mars(initial,save,leave,mix) {
     pins.append(bay);
   }
   function hud() {
-    const guide = guidedPlace(s);
+    const guide = destination();
     route.hidden = !!target || carding || !guide;
-    if (!route.hidden) route.textContent = Math.hypot(guide.x-x,guide.y-y) < ARRIVE ? t('ui.review.repair.log') : follow;
+    if (!route.hidden) route.textContent=guidedPlace(s) ? follow : t('field.next')+'  ·  '+guide.name+' →';
     log.hidden = !!target || carding;
-    log.replaceChildren(text('strong','',t('ui.mars')),text('span','', t('ui.survey')+' '+(s.found?.length ?? 0)+' / '+PLACES.length));
+    log.replaceChildren(text('strong','',t('ui.mars')),text('span','', t('field.book')+'  '+specimens.filter(id=>catalogued(s,id)).length+' / '+specimens.length));
     top.replaceChildren(
       signal ? div('signal',icon('signal',16),t('ui.no.signal.perfect.ai.cant.hear.you')) : div('signal on',icon('signal',16),t('ui.perfect.ai.is.listening')),
       el('button',{type:'button',className:'op-primary',onclick:goHome},icon('door',18),x === HOME.x && y === HOME.y ? t('ui.back.inside') : t('ui.head.home')));
@@ -128,7 +132,7 @@ export function mars(initial,save,leave,mix) {
   }
   function goHome() {
     if (x === HOME.x && y === HOME.y) return finish();
-    route.hidden = true;
+    route.hidden = true; mark.hidden=true;
     stopVoice?.();
     target = {x:HOME.x,y:HOME.y,home:true};
     voice.replaceChildren();
@@ -184,6 +188,7 @@ export function mars(initial,save,leave,mix) {
     voice.replaceChildren();
     map.inert = top.inert = true;
     const close = () => {
+      stopSearch?.(); stopSearch=null;
       stopVoice?.();
       carding = map.inert = top.inert = false;
       card.replaceChildren(); drawPins(); hud();
@@ -191,26 +196,46 @@ export function mars(initial,save,leave,mix) {
     };
     card.onkeydown = e => { if (e.key==='Escape') { e.stopPropagation(); close(); } };
     const guided = guidedPlace(s) === place;
-    const signed = place.id === pimRoute.place && s.memories.includes('trip:pim');
-    const road = COMPANIONS[s.companion]?.road;
-    const line = guided ? pimRoute.response : road?.[place.id%road.length];
-    stopVoice?.();
-    if (line) stopVoice=roomVoice(s.companion,line,guided?'worried':'neutral',mix);
-    const entry = guided ? pimRoute.log : signed ? pimRoute.signed : '';
-    const plate = div('plate',print(place.id),
-      text('span','mr-number','ARES   /   '+place.id),
-      text('span','print-stamp',first ? t('ui.first.visit') : t('ui.revisited')));
-    card.replaceChildren(div('card',plate,
-      div('entry',el('h2',{id:'plate-name'},place.name),
-        entry && text('small','mr-gain',entry),
-        !guided && text('p','',place.text),
-        line && div('said',el('img',{src:portraitPath(s.companion,guided?'worried':null),alt:''}),
-          el('p',{},text('strong','',crew[s.companion][0]),line)),
-        guided && el('button',{type:'button',className:'op-primary',onclick:() => {
-          commit(creditPim(s)); paintFog(); close(); goHome();
-        }},pimRoute.action),
-        el('button',{type:'button',className:guided?'op-sub':'op-primary',onclick:close},
-          guided ? t('ui.keep.exploring') : t('ui.keep.going'),icon('arrow',18)))));
+    const id=findAt(place);
+    const plate=div('plate',print(place.id));
+    const heading=el('h2',{id:'plate-name'},place.name);
+    const entry=div('entry',heading);
+    const cardBody=div('card',plate,entry);
+    card.replaceChildren(cardBody);
+    const button=(caption,action,primary=false)=>el('button',{type:'button',className:primary?'op-primary':'op-sub',onclick:action},caption);
+    const home=()=>{close();goHome();};
+    function comment(line) {
+      stopVoice?.();
+      if (line) stopVoice=roomVoice(s.companion,line,'happy',mix);
+      return div('said',el('img',{src:portraitPath(s.companion,'happy'),alt:''}),el('p',{},line));
+    }
+    const stamp=text('span','print-stamp',first ? t('ui.first.visit') : t('ui.revisited'));
+    if (available(s,place)) {
+      const hint=guided ? t('field.pim') : t('field.search');
+      entry.append(comment(hint),button(t('field.pass'),close));
+      stopSearch=searchPlate(plate,id,place,s.sol,()=>{
+        let next=collect(s,place);
+        if (next===s) return;
+        if (guided) next=creditPim(next);
+        commit(next);
+        sfx('take');
+        const photo=div('plate',print(place.id),div('recovered',stone(id)));
+        const name=el('h2',{id:'plate-name'},specimenName(id));
+        if (guided) photo.append(text('span','mr-number',pimRoute.signed));
+        const caption=guided ? t('field.first') : t('notes.'+id);
+        const collected=div('entry',text('small','mr-gain',place.name+'   /   '+t('field.bag')),name,
+          comment(caption),button(t('field.home'),home,true),button(t('ui.keep.exploring'),close));
+        cardBody.replaceChildren(photo,collected);
+        cardBody.scrollTop=0;
+        collected.querySelector('button').focus({preventScroll:true});
+      });
+    } else {
+      // A friend can still get credit if another crew member drove here first.
+      if (guided) { commit(creditPim(s)); paintFog(); }
+      plate.append(stamp);
+      entry.append(el('p',{},place.text),text('small','mr-gain',guided ? pimRoute.signed : t('field.spent')),
+        button(t('ui.keep.exploring'),close,true),button(t('ui.head.home'),home));
+    }
     card.querySelector('button').focus({preventScroll:true});
   }
   function finish() { root.dispose(); leave(s); }
@@ -218,7 +243,7 @@ export function mars(initial,save,leave,mix) {
     const r = map.getBoundingClientRect();
     goTo((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height);
   });
-  root.dispose = () => { stopVoice?.(); cancelAnimationFrame(raf); };
+  root.dispose = () => { stopSearch?.(); stopVoice?.(); cancelAnimationFrame(raf); };
   requestAnimationFrame(() => {
     commit(survey(s,x,y)); paintFog(); drawPins(); zoom = Math.min(root.clientWidth/W,root.clientHeight/H)*.88; camera(); watchView(); hud();
     say(guidedPlace(s) ? pimRoute.map : COMPANIONS[s.companion]?.road[0] ?? '');

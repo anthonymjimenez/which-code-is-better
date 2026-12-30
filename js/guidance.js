@@ -23,7 +23,7 @@ export function atHome(s) {
   return lead(visited(s) ? 'rest' : 'knock','sleep');
 }
 
-export function suggestion(s,staff,{placeReady=true,passed=false}={}) {
+export function suggestion(s,staff,{passed=false}={}) {
   if (!s.resident || s.inBunk) return null;
   const here=s.room, has=id=>remembers(s,id);
   const toward=(id,room,action,local,extra) =>
@@ -33,6 +33,8 @@ export function suggestion(s,staff,{placeReady=true,passed=false}={}) {
     if (!s.met) return toward('coffee','office','office','okafor');
     return lead('wick','kitchen','kitchen');
   }
+  if (s.field?.latest) return lead('unpack','home');
+  const ride=()=>toward(here==='rover-bay' ? 'depart' : 'outside','rover-bay','bay','cab');
   const brief=briefing(s);
   if (brief) return toward(brief,'office','office','okafor');
   const phase=table(s);
@@ -42,8 +44,7 @@ export function suggestion(s,staff,{placeReady=true,passed=false}={}) {
   }
   if (phase==='place') {
     if (here!=='kitchen') return lead('place','kitchen','kitchen');
-    if (!placeReady) return lead('look','watch','kitchen',{quiet:true});
-    return lead('chair','seat','kitchen');
+    return lead('look','watch','kitchen',{quiet:true});
   }
   if (phase==='habit') {
     if (s.habitSeen) return null;
@@ -56,6 +57,7 @@ export function suggestion(s,staff,{placeReady=true,passed=false}={}) {
   if (s.cupSeen) {
     if (passed && !has('torch')) return lead('passed','home');
     if (repairing(s) && !has('torch')) return toward(here==='rover-bay' ? 'light' : 'repair','rover-bay','bay','sana');
+    if (s.field && !Object.values(s.field.picked).includes(s.sol) && !passed) return ride();
     const together=here!=='meeting' && staff.marcus?.[0]==='meeting' && staff.wick?.[0]==='meeting';
     return lead('tomorrow','home',null,{message:torch,line:together ? t('trace.guide') : t('guide.tomorrow')});
   }
@@ -63,6 +65,10 @@ export function suggestion(s,staff,{placeReady=true,passed=false}={}) {
     if (here==='quarters') return lead(s.companion==='pim' ? 'together' : 'locker','locker','quarters');
     if (s.companion==='pim' || staff.pim?.[0]!=='kitchen') return lead('quarters','quarters','quarters',{message:torch});
     return toward('pim','kitchen','findPim','pim',{message:intercept(s,'wick','seat')});
+  }
+  if (s.sol===1 && !s.field && !passed && has('tiny')) {
+    if (repairing(s)) return toward(here==='rover-bay' ? 'light' : 'outing','rover-bay','bay','sana');
+    return ride();
   }
   return lead(visited(s) ? 'back' : 'wall','home',null,{message:torch});
 }

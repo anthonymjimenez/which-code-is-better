@@ -33,7 +33,8 @@ test('the assistant connects coffee, breakfast and the real note Wick sent',()=>
 });
 test('the wall, knock and sleep keep their own pace',()=>{
   const gift=discover(remember(sat,'tiny'),'tiny');
-  assert.equal(lead(gift).action,'home');
+  assert.equal(lead(gift).action,'bay');
+  assert.equal(lead(gift,{passed:true}).action,'home');
   assert.equal(atHome(home(gift)),null);
   const pinned=display(home(gift),'tiny');
   assert.equal(atHome(pinned).action,'sleep');
@@ -63,9 +64,21 @@ test('breakfast gets the room to itself and the repair remains optional',()=>{
   assert.equal(lead({...bay,sol:2,found:[885]}).action,'home');
   assert.equal(lead(leave(sleep(home(cup)))).id,'honest');
 });
-test('only the player saves a seat, and the last message waits for Jo',()=>{
-  assert.equal(lead(place,{placeReady:false}).quiet,true);
-  assert.equal(lead(place).action,'seat');
+test('a second outing is offered once, after breakfast, and can be skipped',()=>{
+  const field={bag:{glass:1},picked:{885:1},case:[]};
+  const morning={...remember(cup,'torch'),field};
+  assert.equal(lead({...news,field}).id,'cup');
+  assert.equal(lead(morning).id,'outside');
+  assert.equal(lead(morning,{passed:true}).action,'home');
+  const bay=travel(morning,'rover-bay');
+  assert.equal(lead(bay).action,'cab');
+  const second={...field,bag:{glass:1,rose:1},picked:{885:1,890:2}};
+  assert.equal(lead({...bay,field:{...second,latest:'rose'}}).id,'unpack');
+  assert.equal(lead({...bay,field:second}).id,'tomorrow');
+});
+test('Wick calls Sana over without a prompt, and the last message waits for Jo',()=>{
+  assert.equal(lead(place).quiet,true);
+  assert.equal(lead(place).action,'watch');
   const saved=savePlace(place);
   assert.equal(lead(saved).quiet,true);
   assert.equal(lead(travel(saved,'power')).id,'waiting');
@@ -87,7 +100,7 @@ test('asking again never awards trust and every cue has an editable line',()=>{
     next,news,cup,remember(cup,'torch'),third,final,place,savePlace(place),sharePlace(savePlace(place))]) {
     const before=JSON.stringify(s);
     for (const state of [s,...['quarters','power','kitchen','rover-bay'].map(room=>travel(s,room))]) {
-      for (const item of [introduction(),lead(state),lead(state,{passed:true,placeReady:false}),atHome(home(state))].filter(Boolean)) {
+      for (const item of [introduction(),lead(state),lead(state,{passed:true}),atHome(home(state))].filter(Boolean)) {
         assert.doesNotMatch(item.line,/\[missing/);
         assert.doesNotMatch(item.label,/\[missing/);
       }
